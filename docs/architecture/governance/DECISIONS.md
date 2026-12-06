@@ -137,3 +137,8 @@ review triggers, and lineage.
   unavailable hooks never satisfy completion or downstream inputs.
 
 - [ADR-0024 — Explicit audio goals and candidate review](decisions/ADR-0024-audio-delivery-goals.md) — proposed; source inclusion is not ratification.
+
+- [ADR-0025 — Finite finishing variants](decisions/ADR-0025-finite-finishing-variants.md)
+  remains proposed. Fixed selected output intent reuses current original/master
+  acceptance while native owners retain execution, reuse and final evidence.
+  Review before adding runtime coordination or shared physical encodes.
