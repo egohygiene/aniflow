@@ -645,3 +645,68 @@ fn public_planning_refuses_loose_files_without_creating_outputs_or_authority() {
     assert_eq!(std::fs::read_dir(&source).unwrap().count(), 1);
     assert_eq!(std::fs::read_dir(&root).unwrap().count(), 1);
 }
+
+#[test]
+fn absolute_roots_refuse_raw_controls_and_dot_components_before_path_normalization() {
+    for path in [
+        "/synthetic/out\nname",
+        "/synthetic/./variants",
+        "/synthetic/variants/../other",
+        "/synthetic/out\u{85}name",
+    ] {
+        let mut request = fixture_request(&[VariantRole::Clean]);
+        request.output_directory = path.into();
+        assert!(request.validate().is_err());
+        let mut request = fixture_request(&[VariantRole::Clean]);
+        request.video_run_directory = path.into();
+        assert!(request.validate().is_err());
+        let mut request = fixture_request(&[VariantRole::Clean]);
+        request.delivery.ffmpeg.executable = path.into();
+        assert!(request.validate().is_err());
+        let mut request = fixture_request(&[VariantRole::Clean]);
+        request.delivery.ffprobe.executable = path.into();
+        assert!(request.validate().is_err());
+    }
+}
+
+#[test]
+fn unselected_caption_presets_get_static_checks_without_opening_their_files() {
+    let request = fixture_request(&[VariantRole::Clean]);
+    request.validate().unwrap();
+    for field in 0..6 {
+        let mut request = request.clone();
+        let captions = request.captions.as_mut().unwrap();
+        match field {
+            0 => captions.lyrics_run_directory = "relative-lyrics".into(),
+            1 => captions.lyrics_delivery_directory = PathBuf::new(),
+            2 => captions.configuration.font.file = PathBuf::new(),
+            3 => captions.configuration.preview_cue_indices = vec![64],
+            4 => captions.configuration.settings.ffmpeg.executable = "relative-ffmpeg".into(),
+            5 => captions.configuration.settings.ffprobe.executable = "relative-ffprobe".into(),
+            _ => unreachable!(),
+        }
+        assert!(request.validate().is_err());
+    }
+}
+
+#[test]
+fn empty_executable_files_cannot_be_emitted_as_positive_component_evidence() {
+    use sha2::{Digest, Sha256};
+
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    let mut request = fixture_request(&[VariantRole::Clean]);
+    for pin in [&mut request.delivery.ffmpeg, &mut request.delivery.ffprobe] {
+        pin.executable = root.join(format!("{}.empty", pin.executable.file_name().unwrap().to_string_lossy()));
+        std::fs::write(&pin.executable, b"").unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&pin.executable, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        pin.sha256 = format!("{:x}", Sha256::digest(b""));
+    }
+    let error = observed_components(&request).unwrap_err();
+    assert!(error.to_string().contains("nonempty executable"));
+    assert_eq!(std::fs::read_dir(root).unwrap().count(), 2);
+}

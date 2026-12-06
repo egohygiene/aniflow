@@ -11,7 +11,7 @@ use crate::provider::{canonical_sha256, decode_json, require_sha256};
 use crate::video_assembly::AssemblyConfiguration;
 use crate::{CancellationToken, Result};
 use serde::{Deserialize, Serialize};
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
 pub const REQUEST_SCHEMA: &str = "aniflow.finishing-variants-request/v1";
 pub const PLAN_SCHEMA: &str = "aniflow.finishing-variants-plan/v1";
@@ -104,10 +104,13 @@ pub struct VariantProjectRequest {
 }
 
 fn absolute(path: &Path) -> bool {
+    let Some(text) = path.to_str() else {
+        return false;
+    };
     path.is_absolute()
-        && !path
-            .components()
-            .any(|part| matches!(part, Component::CurDir | Component::ParentDir))
+        && text.starts_with('/')
+        && !text.chars().any(char::is_control)
+        && !text.split('/').any(|part| matches!(part, "." | ".."))
 }
 fn identifier(value: &str) -> bool {
     !value.is_empty()
@@ -163,6 +166,8 @@ impl VariantProjectRequest {
         if self.schema != REQUEST_SCHEMA
             || !absolute(&self.video_run_directory)
             || !absolute(&self.output_directory)
+            || !absolute(&self.delivery.ffmpeg.executable)
+            || !absolute(&self.delivery.ffprobe.executable)
             || self.original_source_id.is_empty()
             || self.original_source_id.len() > 64
             || self.master_artifact_id.is_empty()
@@ -226,6 +231,17 @@ impl VariantProjectRequest {
         }
         if let Some(captions) = &self.captions {
             captions.configuration.validate()?;
+            if !absolute(&captions.lyrics_run_directory)
+                || !absolute(&captions.lyrics_delivery_directory)
+                || !absolute(&captions.configuration.font.file)
+                || !absolute(&captions.configuration.settings.ffmpeg.executable)
+                || !absolute(&captions.configuration.settings.ffprobe.executable)
+                || captions.configuration.preview_cue_indices.iter().any(|index| *index > 63)
+            {
+                return Err(state(
+                    "caption presets require normalized absolute paths and preview cue indices within 0..63",
+                ));
+            }
         }
         Ok(())
     }
@@ -477,6 +493,12 @@ fn observed_components(request: &VariantProjectRequest) -> Result<Vec<FinishingC
             .into_iter()
             .zip(crate::video_assembly::observe_components(settings)?)
         {
+            if byte_count == 0 {
+                return Err(crate::Error::new(
+                    crate::ErrorCategory::Dependency,
+                    "variant tool pins must identify nonempty executable files",
+                ));
+            }
             components.push(FinishingComponent { path: pin.executable.clone(), sha256, byte_count });
         }
     }

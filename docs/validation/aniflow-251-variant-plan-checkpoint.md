@@ -11,7 +11,7 @@ clean archival master. Exact selected combinations, safe separate mappings,
 per-media/output identities, compatible encode-intent grouping, ordered
 owner/review requirements and exclusive share bounds are represented.
 
-Nineteen meaningful Rust unit cases and one CLI parser case are authored:
+Twenty-two meaningful Rust unit cases and one CLI parser case are authored:
 finite subsets and independent roles, source/master isolation, closed/limited
 requests, unsafe/colliding paths, selective configuration and parent
 invalidation, output/encode grouping, identical two-pass filter intent,
@@ -22,7 +22,9 @@ case uses short non-media placeholder bytes and verifies no state is created.
 The managed execution environment failed to start. No local tests, compiler,
 formatter, Clippy, schema check, native tool, media/model, GPU or operator
 workflow has run for this checkpoint. Existing hosted-CI guards are preserved;
-a skipped job supplies no execution evidence. Qualification must be reported
+the first source head's Workflow expressions check passed and canonical CI was
+skipped by its opt-in guard. This supplies no compiler/test qualification.
+The explicit #64 deferral is retained; no manual qualification was dispatched. Qualification must be reported
 from actual later check results rather than inferred from authored tests.
 
 ## Retained acceptance
