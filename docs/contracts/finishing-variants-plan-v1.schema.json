@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-variants-plan-v1.schema.json",
+  "$comment": "Private, read-only source checkpoint; no created media, native child, supplied review or execution qualification. Exact Rust identities and current acceptance remain authoritative.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "project_sha256",
+    "payload"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.finishing-variants-plan/v1"
+    },
+    "project_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "accepted_completion_id",
+        "original_source",
+        "archival_master",
+        "components",
+        "captions_binding_sha256",
+        "variants",
+        "compatible_encode_groups",
+        "retained_outputs_upper_bound_bytes",
+        "peak_working_bytes",
+        "free_space_observed",
+        "extraction_or_upscale_requested",
+        "execution_available",
+        "acceptance_scope"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "finishing-variants-request-v1.schema.json"
+        },
+        "accepted_completion_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "original_source": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "artifact_type",
+            "sha256",
+            "byte_count",
+            "file_count"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_type": {
+              "type": "string",
+              "pattern": "^video/"
+            },
+            "sha256": {
+              "$ref": "music-video-intent-v1.schema.json#/$defs/sha256"
+            },
+            "byte_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "file_count": {
+              "const": 1
+            }
+          }
+        },
+        "archival_master": {
+          "allOf": [
+            {
+              "$ref": "final-video-handoff-v1.schema.json#/$defs/artifact"
+            },
+            {
+              "properties": {
+                "variant": {
+                  "const": "clean_archival_master"
+                }
+              }
+            }
+          ]
+        },
+        "components": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256",
+              "byte_count"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^/",
+                "not": {
+                  "pattern": "(^|/)\\.\\.?(/|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                }
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "byte_count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "captions_binding_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/variant"
+          }
+        },
+        "compatible_encode_groups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/encodeGroup"
+          }
+        },
+        "retained_outputs_upper_bound_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "peak_working_bytes": {
+          "type": "null"
+        },
+        "free_space_observed": {
+          "const": false
+        },
+        "extraction_or_upscale_requested": {
+          "const": false
+        },
+        "execution_available": {
+          "const": false
+        },
+        "acceptance_scope": {
+          "const": "read_only_intent_only; groups_are_not_native_reuse; no_output_review_or_publication_acceptance"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "readiness",
+        "reason"
+      ],
+      "properties": {
+        "phase": {
+          "enum": [
+            "branding",
+            "captions",
+            "color",
+            "invisible_mark",
+            "credentials",
+            "final_encode",
+            "metadata_mux",
+            "final_validation",
+            "final_review"
+          ]
+        },
+        "readiness": {
+          "enum": [
+            "omitted",
+            "pending_owner_support",
+            "pending_native_plan",
+            "pending_supplied_review"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selection",
+        "media_binding_sha256",
+        "output_binding_sha256",
+        "encode_group_sha256",
+        "filter_chain_sha256",
+        "pass_count",
+        "pass_filter_chain_sha256",
+        "retained_output_upper_bound_bytes",
+        "actual_final_bytes",
+        "actual_final_sha256",
+        "steps"
+      ],
+      "properties": {
+        "selection": {
+          "$ref": "finishing-variants-request-v1.schema.json#/$defs/variantSelection"
+        },
+        "media_binding_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "output_binding_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "encode_group_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "filter_chain_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pass_count": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "pass_filter_chain_sha256": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "retained_output_upper_bound_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "actual_final_bytes": {
+          "type": "null"
+        },
+        "actual_final_sha256": {
+          "type": "null"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      }
+    },
+    "encodeGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "encode_group_sha256",
+        "variant_ids",
+        "pass_count"
+      ],
+      "properties": {
+        "encode_group_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "variant_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "uniqueItems": true
+        },
+        "pass_count": {
+          "enum": [
+            1,
+            2
+          ]
+        }
+      }
+    }
+  }
+}

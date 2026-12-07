@@ -47,6 +47,13 @@ supersedes: []
 
 # aniflow Roadmap
 
+> December 6, 2026 #251 source checkpoint: a bounded read-only finite finishing
+> variant contract is authored under the existing finishing owner. Exact
+> original/master, selected siblings, separate media/output identities and
+> pending native/review/resource needs are explicit. Runtime composition,
+> #252/#254 execution and native/consumer qualification remain open.
+> [Guide](docs/finishing-variants.md).
+
 ## Current source and work order
 
 The requested #24 hands-on demo continuation is saved in

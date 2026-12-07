@@ -1,6 +1,7 @@
 //! A fixed tail over accepted video: caption preview/review/delivery, then
 //! optional metadata remux. Native children retain all media acceptance.
 pub mod next_action;
+pub mod variants;
 use super::{
     manual::{ManualReview, ReviewDecision},
     state, workspace,

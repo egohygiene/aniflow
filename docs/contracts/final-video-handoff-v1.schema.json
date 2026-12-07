@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "additionalProperties": false,
-  "$id": "aniflow.final-video-handoff/v1",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/final-video-handoff-v1.schema.json",
   "description": "Private read-only projection of accepted fixed-profile final media. Recheck current accepted bytes before optional packaging; this document grants no creative or publication approval.",
   "required": [
     "schema",
