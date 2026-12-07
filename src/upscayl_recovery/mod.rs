@@ -8,6 +8,7 @@ pub mod preview;
 pub mod progress;
 mod provider;
 pub mod resources;
+pub mod storage_preflight;
 mod runtime;
 pub mod selected;
 mod types;

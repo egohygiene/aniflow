@@ -109,6 +109,20 @@ fn mul(left: u64, right: u64) -> Result<u64> {
         .ok_or_else(|| invalid("Upscayl resource byte product overflow"))
 }
 
+/// Shared exact existing admission allowance; declarations do not grant reuse.
+pub(super) fn checkpoint_metadata_bound(frame_count: u64, frames_per_unit: u64) -> Result<u64> {
+    if frame_count == 0 || !(1..=256).contains(&frames_per_unit) {
+        return Err(invalid("checkpoint metadata requires a positive count and 1..256 frames per unit"));
+    }
+    let units = frame_count.div_ceil(frames_per_unit);
+    if frames_per_unit == 1 {
+        let count = sum(&[frame_count, 1])?;
+        mul(mul(count, count)?, 16_384)
+    } else {
+        mul(mul(sum(&[units, 1])?, sum(&[frame_count, units, 1])?)?, 16_384)
+    }
+}
+
 pub(super) fn disk_budget(
     settings: &UpscaylRecoveryConfiguration,
     frame_count: u64,
@@ -137,14 +151,7 @@ pub(super) fn disk_budget(
     }
     let units = frame_count.div_ceil(frames_per_unit);
     let output_copies = mul(mul(frame_count, settings.maximum_output_frame_bytes)?, 3)?;
-    let metadata = mul(mul(units + 1, sum(&[frame_count, units, 1])?)?, 16_384)?;
-    // Per-frame's original bound is (N+1)^2. Keep its exact conservative
-    // allowance rather than accidentally widening previously admitted storage.
-    let metadata = if settings.execution.is_per_frame() {
-        mul(mul(frame_count + 1, frame_count + 1)?, 16_384)?
-    } else {
-        metadata
-    };
+    let metadata = checkpoint_metadata_bound(frame_count, frames_per_unit)?;
     let component_copies = mul(component_bytes, 2)?;
     let scratch = mul(
         frames_per_unit,
