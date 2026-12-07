@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "aniflow.reference-handoff-state-lab/v1",
+  "$id": "https://github.com/egohygiene/aniflow/experiments/reference-frame-handoff/state.schema.json",
   "title": "Private hash-bound lab state; not a second media checkpoint owner",
   "type": "object",
   "additionalProperties": false,

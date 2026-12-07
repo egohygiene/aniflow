@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "aniflow.reference-handoff-submission-lab/v1",
+  "$id": "https://github.com/egohygiene/aniflow/experiments/reference-frame-handoff/submission.schema.json",
   "title": "One local fixture-copy reservation; not a real-provider exactly-once guarantee",
   "type": "object",
   "additionalProperties": false,

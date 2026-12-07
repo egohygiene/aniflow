@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "aniflow.reference-handoff-lab/v1",
+  "$id": "https://github.com/egohygiene/aniflow/experiments/reference-frame-handoff/handoff.schema.json",
   "title": "Experimental local reference handoff; not a production provider contract",
   "type": "object",
   "additionalProperties": false,

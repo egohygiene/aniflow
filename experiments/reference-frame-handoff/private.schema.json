@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "aniflow.reference-handoff-private-lab/v1",
+  "$id": "https://github.com/egohygiene/aniflow/experiments/reference-frame-handoff/private.schema.json",
   "title": "Private experiment request; credentials and actual external execution remain outside this lab",
   "type": "object",
   "additionalProperties": false,

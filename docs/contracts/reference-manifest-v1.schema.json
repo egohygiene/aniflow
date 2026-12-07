@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "aniflow.reference-manifest/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://github.com/egohygiene/aniflow/docs/contracts/reference-manifest-v1.schema.json",
   "description": "Source-bound sparse reference images. Rust recomputes ordered selection/reasons/intervals and fixed filenames. Wire shape grants neither runtime acceptance nor visual approval; samples cannot reconstruct the complete video.",
   "type": "object", "additionalProperties": false,
   "required": ["schema", "source_sha256", "source_byte_count", "source_frames", "source_period", "width", "height", "policy", "ffmpeg", "ffprobe", "images", "conversion", "native_qualified"],

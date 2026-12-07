@@ -45,6 +45,13 @@ remain private. A digest binds bytes; it is not authorship or authenticity.
 
 The five adjacent schemas describe this experimental wire shape only. They
 are outside the production contract registry and may change during evaluation.
+
+Their absolute `$id` values identify canonical schema locations. For offline
+validation, register the five local lab files plus the existing reference
+manifest, sampling and temporal-inspection schemas under their canonical
+repository-path URLs; those identifiers are not HTTP download instructions.
+The focused Python check uses a closed local registry and refuses retrieval.
+
 Schema structural limits do not implement the exact manifest/time relationship,
 runtime file checks or current deadline. Rust enforces UTF-8 byte bounds and
 Unicode-control exclusions, which can be stricter than JSON Schema string
@@ -206,7 +213,13 @@ After restoring an executor, run:
 cargo fmt --all -- --check
 cargo test --example reference_frame_handoff_lab
 cargo clippy --example reference_frame_handoff_lab -- -D warnings
+python3 -B tests/reference_handoff_schema.py
 ~~~
+
+The Python schema check requires already installed `jsonschema` and
+`referencing`; it installs nothing and contacts no service. Its synthetic
+values establish structure only and do not grant image review or native
+admission. This new regression is authored and **NOT RUN**.
 
 Run applicable owner schema/name checks and the repository's normal checks
 under the existing authorization/deferral. Then execute one short wholly
