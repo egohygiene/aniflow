@@ -1324,3 +1324,15 @@ consume the public contract; Aniflow invokes neither and grants no native,
 signature, time, ownership or publication authority. See
 [usage](../../release-evidence-handoff.md). ADR-0015 remains proposed and all
 execution/qualification is deferred with flow #88 last.
+
+## Finite finishing variant intent (#251)
+
+The existing finishing owner has a bounded read-only project planner over one
+current accepted original/clean archival master. Explicit roles select siblings;
+there is no Cartesian expansion, arbitrary graph scheduler or new acceptance
+database. Separate project, media and output/review identities preserve the
+scope of dependent changes. Native owners still control execution, validation,
+cancellation/resume and accepted reuse. Branding/share/fused-master work and
+measured peak resources remain explicitly pending. See
+[usage](../../finishing-variants.md) and proposed [ADR-0026](../../decisions/ADR-0026-finite-finishing-variants.md); source inclusion does
+not grant native, consumer, human-review or publication qualification.

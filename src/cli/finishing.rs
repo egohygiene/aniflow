@@ -3,6 +3,11 @@ use super::*;
 use aniflow::music_video_recipe::finishing::{self, FinishingRequest, FinishingStatus};
 #[derive(Debug, Subcommand)]
 pub(super) enum FinishingCommands {
+    /// Read-only finite variant intent; no render, acquisition or approval.
+    PlanVariants {
+        #[arg(long)]
+        request: PathBuf,
+    },
     Plan {
         #[arg(long)]
         request: PathBuf,
@@ -35,6 +40,7 @@ pub(super) enum FinishingCommands {
 impl FinishingCommands {
     pub(super) fn name(&self) -> CommandName {
         match self {
+            Self::PlanVariants { .. } => CommandName::VideoFinishingVariantsPlan,
             Self::Plan { .. } => CommandName::VideoFinishingPlan,
             Self::Run { .. } => CommandName::VideoFinishingRun,
             Self::Resume { .. } => CommandName::VideoFinishingResume,
@@ -73,6 +79,39 @@ pub(super) fn dispatch(
     let name = command.name();
     let token = cli_cancellation_token()?;
     let value = match command {
+        FinishingCommands::PlanVariants { request } => {
+            let request = finishing::variants::VariantProjectRequest::from_json_slice(
+                &read_bounded_configuration(&request, "finite variant project request", 262_144)?,
+            )?;
+            let value = finishing::variants::plan(&request, &token)?;
+            return print_result(name, presentation, &value, || {
+                println!("Requested variants: {}", value.payload.variants.len());
+                for variant in &value.payload.variants {
+                    println!(
+                        "  {} ({:?}, {}): {}",
+                        variant.selection.id,
+                        variant.selection.role,
+                        if variant.selection.required { "required" } else { "optional" },
+                        escape_terminal_controls(
+                            &value.payload.request.output_directory
+                                .join(&variant.selection.output_path).display().to_string()
+                        )
+                    );
+                    println!("    retained output upper bound: {} bytes; {} pass(es)",
+                        variant.retained_output_upper_bound_bytes, variant.pass_count);
+                }
+                println!("Compatible encode intents: {}", value.payload.compatible_encode_groups.len());
+                println!("Accepted original/master reused; extraction/upscaling are not requested");
+                println!("Peak working space and free-space admission: pending native owners");
+                for variant in &value.payload.variants {
+                    for step in &variant.steps {
+                        println!("  {} {:?}: {:?} ({})", variant.selection.id, step.phase,
+                            step.readiness, step.reason);
+                    }
+                }
+                println!("Read-only intent; native execution, final evidence and review remain pending");
+            });
+        }
         FinishingCommands::NextAction { run_directory } => {
             let value =
                 finishing::next_action::observe(&absolute_delivery_path(run_directory)?, &token)?;
@@ -208,4 +247,16 @@ mod tests {
             CommandName::VideoFinishingResume
         );
     }
+    #[test]
+    fn finite_variant_planning_has_request_only_and_cannot_render_or_approve() {
+        let base = ["aniflow", "video", "finishing", "plan-variants", "--request", "project.json"];
+        assert_eq!(
+            Cli::try_parse_from(base).unwrap().command.name(),
+            CommandName::VideoFinishingVariantsPlan
+        );
+        for flag in ["--run", "--approve", "--resume", "--force", "--variants"] {
+            assert!(Cli::try_parse_from(base.into_iter().chain([flag])).is_err());
+        }
+    }
+
 }

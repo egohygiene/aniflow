@@ -16,6 +16,8 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "finishing-variants-request-v1.schema.json": "aniflow.finishing-variants-request/v1",
+    "finishing-variants-plan-v1.schema.json": "aniflow.finishing-variants-plan/v1",
     "toolchain-audio-inspection-registration-v1.schema.json": "aniflow.toolchain.audio-inspection-registration/v1",
     "toolchain-registration-preparation-v1.schema.json": "aniflow.toolchain.registration-preparation/v1",
     "toolchain-preflight-v1.schema.json": "aniflow.toolchain.preflight/v1",
