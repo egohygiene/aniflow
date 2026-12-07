@@ -7,58 +7,58 @@ repository:
   continuity_path: "CONTINUITY.md"
 document:
   status: "active"
-  updated_at: "2026-12-07T22:44:18Z"
+  updated_at: "2026-12-07T23:51:15Z"
   max_bytes: 16384
   max_lines: 240
   stale_reason: null
   superseded_by: null
 scope:
-  purpose: "Reconcile the merged reviewed-reference experiment, current execution owners and a bounded documentation follow-up."
-  includes: ["Merged checkout-only experiment, exact source/review/admission bindings, authored controls and current tracker ownership."]
-  excludes: ["Real provider calls, uploads/spending, release/native qualification and historical receipt rewriting."]
+  purpose: "Hand off declared pre-extraction storage planning after the reference-schema and finishing-plan integrations."
+  includes: ["Model-free checked arithmetic, console-only request adapter, explicit uncertainty/authority limits and current merged/candidate source facts."]
+  excludes: ["Actual source scanning, checkpoint validation, reserve enforcement, native/provider/media/release qualification and historical receipt rewriting."]
   precedence: ["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"]
-  canonical_sources: ["AGENTS.md",".github/copilot-instructions.md","docs/reference-frames.md","experiments/reference-frame-handoff/README.md","docs/validation/aniflow-267-reference-handoff.md","https://github.com/egohygiene/aniflow/issues/267","https://github.com/egohygiene/aniflow/issues/212","https://github.com/egohygiene/aniflow/pull/269","https://github.com/egohygiene/flow/issues/88","https://github.com/egohygiene/aniflow/pull/270"]
+  canonical_sources: ["AGENTS.md",".github/copilot-instructions.md","src/upscayl_recovery/storage_preflight.rs","docs/upscayl-storage-preflight.md","docs/validation/aniflow-250-declared-storage-preflight.md","docs/decisions/ADR-0027-declared-storage-preflight.md","docs/finishing-variants.md","https://github.com/egohygiene/aniflow/issues/250","https://github.com/egohygiene/aniflow/issues/249","https://github.com/egohygiene/aniflow/pull/273","https://github.com/egohygiene/flow/issues/88"]
 work:
-  objective: "Keep merged source, current execution/acceptance ownership and unrun qualification separate."
-  success_conditions: ["Keep the lab source-only and preserve existing production paths and all historical evidence.","Bind portable state to frozen reviewed references and actual retained admission evidence.","Record unexecuted checks and use a working executor for the synthetic/media proof."]
+  objective: "Deliver a non-authoritative storage allowance before PNG extraction or model presence without changing existing processing/acceptance owners."
+  success_conditions: ["Caller declarations never become observed media/free-space or validated reuse authority.","Keep primary fresh free-space comparisons independent of claimed reuse and preserve exact checked arithmetic/shared metadata policy.","Retain actual source-entry/native/executable gates and current integration ancestry."]
   active_issue:
     provider: "github"
-    id: "egohygiene/aniflow#267"
-    url: "https://github.com/egohygiene/aniflow/issues/267"
+    id: "egohygiene/aniflow#250"
+    url: "https://github.com/egohygiene/aniflow/issues/250"
   next:
-    kind: "action"
-    id: "aniflow-267-execute-synthetic-handoff"
-    description: "Compile and exercise the synthetic handoff, interruption/retry/privacy controls and existing-owner returned-clip admission; fix observed failures."
+    kind: "issue"
+    id: "egohygiene/aniflow#249"
+    description: "After this source checkpoint integrates, wire existing source/media/filesystem/checkpoint observations into the operator journey and keep execution admission with existing owners."
     readiness: "blocked"
-    references: ["https://github.com/egohygiene/aniflow/pull/269","https://github.com/egohygiene/aniflow/issues/267","https://github.com/egohygiene/aniflow/pull/270"]
-    depends_on: ["working-executor"]
+    references: ["https://github.com/egohygiene/aniflow/issues/249","https://github.com/egohygiene/aniflow/issues/250","https://github.com/egohygiene/aniflow/pull/273"]
+    depends_on: ["egohygiene/aniflow#273-source-integration"]
 state:
   base:
-    revision: "c0e3a3e83c526ce9f90516305fff2d5c264ae97d"
-    ref: "c0e3a3e83c526ce9f90516305fff2d5c264ae97d"
-    verified_at: "2026-12-07T22:44:18Z"
+    revision: "bc7e946c977a04a88a2804fed3fa6491ca1624c6"
+    ref: "bc7e946c977a04a88a2804fed3fa6491ca1624c6"
+    verified_at: "2026-12-07T23:51:15Z"
   candidate:
-    branch: "codex/267-postmerge-reconciliation-20261207"
+    branch: "codex/250-declared-storage-preflight-20261207"
     revision: null
     pull_request:
       provider: "github"
-      id: "egohygiene/aniflow#270"
-      url: "https://github.com/egohygiene/aniflow/pull/270"
-    handoff_state: "in-progress"
+      id: "egohygiene/aniflow#273"
+      url: "https://github.com/egohygiene/aniflow/pull/273"
+    handoff_state: "ready-for-review"
   live:
     status: "verified"
-    observed_at: "2026-12-07T22:44:18Z"
-    default_branch_revision: "c0e3a3e83c526ce9f90516305fff2d5c264ae97d"
+    observed_at: "2026-12-07T23:51:15Z"
+    default_branch_revision: "bc7e946c977a04a88a2804fed3fa6491ca1624c6"
     issue_state: "open"
     pull_request_state: "draft"
-    notes: "PR #269 merged as c0e3a3e83c526ce9f90516305fff2d5c264ae97d with the exact delivered tree. PR #270 is the bounded documentation draft; PR #268 remains separate. Issue #267 execution/evaluation is still pending."
-  parallel_changes: [{"provider":"github","id":"egohygiene/aniflow#268","url":"https://github.com/egohygiene/aniflow/pull/268"}]
+    notes: "PR273 was open/draft at functional head40f22df1acfa3ade06afef5224fb3f78e92e07a1; this later ADR/handoff correction changes no functional Rust. PR271 merged3e0311b1; PR272 mergedbc7e946c after preserving original268 ancestry and GitHub marked268 merged. This candidate is source-only and unqualified."
+  parallel_changes: []
 review:
   status: "partial"
-  reviewed_at: "2026-12-07T22:44:18Z"
+  reviewed_at: "2026-12-07T23:51:15Z"
   reviewed_by: "Codex"
-  evidence: [{"command":"Immutable source/API/JSON/reference/naming and independent static review","outcome":"limited","observed_at":"2026-12-07T19:52:07Z","notes":"Eleven source files and twelve synthetic tests are authored. Static review repaired frozen snapshot/admission/privacy and read-limit overflow bindings. Exact readback and 1421 unchanged baseline blobs apply to source head52fe98da, before this operational handoff."},{"command":"Current compiler/tests/schema/native-media execution","outcome":"not-run","observed_at":"2026-12-07T19:52:07Z","notes":"Managed executor failed startup. Authored controls and static inspection do not prove runtime behavior."},{"command":"Live issue/PR/main reconciliation and exact tree readback","outcome":"limited","observed_at":"2026-12-07T22:44:18Z","notes":"Issue #64 is closed as superseded by flow #88; issue #212 and experiment267 are open. PR #269 merged at c0e3a3e83c526ce9f90516305fff2d5c264ae97d/tree101567f4032abc6dd159182932d3bf871003bfd1. Draft #270 corrects only two active documentation pointers and this handoff. No executable result is added."}]
-  environment_limitations: ["No current source compilation/test/schema-engine/media proof, hosted dispatch, real provider call, upload or paid execution.","Issue #64 closed as superseded by flow #88; its text in AGENTS is historical. Issue #267 owns this experiment evaluation and issue #212 retains actual Aniflow acceptance.","Earlier alignment cancellation/start-marker receipts and uncertain cause retain their original source and date. This reconciliation changes none of that evidence."]
+  evidence: [{"command":"GitHub live issue/PR/ref/tree and independent checked-arithmetic/API/schema/CLI source review","outcome":"limited","observed_at":"2026-12-07T23:51:15Z","notes":"Primary fresh comparisons grant no claim credit. Peer-found positional/object-enum JSON and missing available_bytes-key mismatches were repaired; explicit null stays unknown. Current main and integrated271/272/268 were read back. Source inspection is not compiler/runtime qualification."},{"command":"Remote JSON parse, local schema-reference/source readback and continuity metadata/heading/budget inspection","outcome":"limited","observed_at":"2026-12-07T23:51:15Z","notes":"Request/report use absolute logical location IDs and local definitions; actual JSON/YAML/schema engines, git diff --check and released owner conformance remain unavailable."},{"command":"Current Cargo/format/Clippy/unit/parser/console/schema/native/media/no-write execution","outcome":"not-run","observed_at":"2026-12-07T23:51:15Z","notes":"Fourteen library, one parser and two console controls are authored. No executable environment was available for this checkpoint; no test pass or current native/media outcome is inferred."}]
+  environment_limitations: ["Declared geometry/clock/count, free/allocated bytes and prerequisite states are not observed or authenticated.","PNG allowance and coexisting logical-byte summation are planning assumptions, not universal compressed-size/physical-allocation bounds or measured native memory.","Actual source-video dry run, validated resume credit, storage reserve enforcement and native Upscayl/Mac/GPU/full-video acceptance remain open under249/250/212.","Earlier alignment cancellation/start-marker receipts retain their original source/date and uncertain cause; no new result replaces them.","No hosted/paid dispatch, model/provider execution, release/tag, upload, publication or ADR ratification occurred."]
 privacy:
   classification: "public-repository"
   contains_sensitive_data: false
@@ -71,67 +71,69 @@ privacy:
 
 ## Purpose and precedence
 
-User/runtime instructions, scoped instructions, verified live state and canonical source owners outrank this handoff.
+User/runtime instructions, scoped instructions, live state and canonical owners outrank this operational snapshot.
 
 ## Resume protocol
 
-Read AGENTS.md, Copilot instructions, the reference-frame contract, lab guide and live #267/#270.
-Verify newer main and separate #268 heads before choosing work.
+Read AGENTS.md, the storage guide, source API and live #250/#249/#273. Recheck main and current heads;
+the linked exact-source records remain evidence with their own limits, not continuing authority.
 
 ## Current objective and success conditions
 
-Keep the merged optional synthetic reviewed-frame experiment separate from actual execution/evaluation and release acceptance.
-Correct active owner pointers without rewriting historical receipts or changing production execution.
+Provide declared-input arithmetic before models/PNGs exist while keeping observation, hard admission,
+compatible checkpoints and actual processing with the existing source/recovery/assembly owners.
 
 ## State snapshot
 
-PR #269 merged as c0e3a3e83c526ce9f90516305fff2d5c264ae97d, with exact tree
-101567f4032abc6dd159182932d3bf871003bfd1 matching its delivered source. Main is at that merge.
-Draft #270 changes only the two lab documentation files and this operational handoff.
-PR #268 remains a separate finishing draft at f181b84271cfcb39dbd521dc14c1714fbe5e0b49.
+Main was bc7e946c977a04a88a2804fed3fa6491ca1624c6 after #271 schema repair and #272 finishing integration.
+Original #268 was integrated through #272 and GitHub records it merged. Candidate #273 remained a draft.
+Functional snapshot40f22df1 adds declared storage; this later ADR/handoff correction does not change its Rust.
 
 ## Completed and material changes
 
-The merged checkout-only lab binds exact reviewed references, private finite request state, synthetic durable submission lookup
-and actual existing-owner clip admission. It adds no installed production command or provider router.
-Active guide/validation pointers now distinguish closed/superseded #64, current experiment #267, Aniflow acceptance #212
-and the final suite pass flow #88. Historical source and validation receipts retain their original bytes and limits.
+The candidate exposes storage_preflight::estimate and a console-only bounded nonsymlink JSON request.
+Fresh and conditional allowances, already allocated logical bytes, filesystem placement, reserves, exact
+rational declared clock and native4x/requested2x geometry stay separate. Existing metadata math is shared.
+No supplied claim grants measured availability, validated reuse or processing authority. The proposed
+new ADR0027 uses the current canonical record format; all legacy decisions and proposed0026 are preserved.
 
 ## Validation and review evidence
 
-Source `52fe98da`'s eleven new files, twelve authored controls and static repairs remain historical source evidence.
-The merged tree equals the delivered source tree. Current review checks live ownership and scoped documentation readback only.
-All compiler/test/format/schema-engine/native/media checks remain NOT RUN; source integration is not runtime acceptance.
+Independent source inspection repaired JSON positional/object-enum and available-key mismatches.
+Fourteen library, one parser and two console controls are authored; all compiler/test/format/Clippy/
+schema-engine/native/media/no-write execution is NOT RUN. Remote JSON/ref/source/metadata inspection
+is limited; official owner conformance and git diff --check are unavailable. Merge is not qualification.
 
 ## Blockers, risks, unknowns, and deferred work
 
-The execution environment remains unavailable. Actual synthetic handoff/retry/privacy controls and returned-clip admission
-must execute before resolving #267's evaluation. Aniflow native/release/human acceptance remains with #212 and related owners;
-flow #88 retains final suite validation and stays last.
-PR #268 has a separate observed ADR-0025 identity collision with main; this draft does not repair or qualify it.
+No executable workspace was available for this checkpoint. The estimate does not scan a video,
+observe filesystem identity/free space, validate claimed checkpoints or enforce a reserve during work.
+Physical allocation, actual PNG distribution, native/GPU/RSS/fault/quality and release acceptance remain.
+Historical alignment observations and their unproven cause are unchanged; proposed ADRs stay unaccepted.
 
 ## Next dependency-ready work
 
-Use a working executor for the experiment and existing-owner native admission, retain exact inputs/results and fix actual failures.
-Keep future real provider selection, uploads and spending within flow/manual ownership and explicit effect limits.
+After #273 source integration, #249 can compose existing source/media/storage/checkpoint owners over
+this API. Keep all original #250 native/full-video and #212 acceptance open. Flow #88 remains last.
 
 ## Parallel changes and reconciliation
 
-PR #268 owns finishing work; this draft does not modify that branch. Inspect newer changes before integrating Draft #270.
-The lab remains excluded from the published package; no cross-holon source dependency is introduced.
+The branch preserves #271/#272 through nonforce two-parent reconciliation. Shared contract, envelope,
+contract-checker and documentation edits retain the integrated finishing planner/ADR0026/schema IDs.
+Only this candidate was observed open. Recheck before merge; this timestamped draft does not promise integration.
 
 ## Privacy and redaction
 
-Keep prompts, account/provider identifiers and local paths private. Public results retain validated necessary references/evidence.
-This handoff contains public source identities, finite findings and limitations only.
+Only public source identities, finite findings and explicit limits are retained. Private paths, prompts,
+credentials, conversation text and unrelated context remain excluded.
 
 ## Handoff update protocol
 
-Refresh after actual source checks or live reconciliation. Current field/heading/budget inspection is limited;
-YAML/schema-engine and official conformance remain NOT RUN. Do not infer qualification or ADR acceptance from merge.
+Refresh after actual checks, integration or owner observations. Preserve declared versus observed data
+and the non-authoritative conditional scenario. No source merge ratifies ADR0026/0027 or qualifies releases.
 
 ## Compaction and supersession
 
-Keep below 240 lines/16,384 bytes. The [pre-reconciliation handoff](https://github.com/egohygiene/aniflow/blob/c0e3a3e83c526ce9f90516305fff2d5c264ae97d/CONTINUITY.md)
-retains the exact earlier operational record. The [prior historical handoff](https://github.com/egohygiene/aniflow/blob/c6ec54f2c9028886b0440b4ab91b61e57ccd3ada/CONTINUITY.md)
-retains older receipts and uncertainty; dated validation receipts retain their original bytes.
+Keep below 240 lines/16,384 UTF-8 bytes. The [prior operational snapshot](https://github.com/egohygiene/aniflow/blob/bc7e946c977a04a88a2804fed3fa6491ca1624c6/CONTINUITY.md)
+and [earlier historical handoff](https://github.com/egohygiene/aniflow/blob/c6ec54f2c9028886b0440b4ab91b61e57ccd3ada/CONTINUITY.md)
+retain original receipts and uncertainty. This current handoff does not rewrite those dated records.

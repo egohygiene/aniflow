@@ -1540,3 +1540,12 @@ identities, compatible encode-intent groups and pending owner/review/resource
 requirements. No runtime state or native acceptance follows from these plans.
 See [scope](../finishing-variants.md). Authored; execution/schema qualification
 must be reported separately.
+
+
+The [declared storage request](upscayl-storage-preflight-request-v1.schema.json)
+and [report](upscayl-storage-preflight-report-v1.schema.json) expose model-free
+pre-extraction arithmetic through a pure library API and console adapter.
+Supplied geometry/free space/reuse counts are not observations; primary free
+comparisons grant no reuse credit. Existing source/recovery owners retain
+execution and acceptance. See [scope](../upscayl-storage-preflight.md).
+Authored/unvalidated; source scan, physical allocation and native proof remain open.
