@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "aniflow.reference-handoff-review-lab/v1",
+  "$id": "https://github.com/egohygiene/aniflow/experiments/reference-frame-handoff/review.schema.json",
   "title": "Private caller-supplied review binding; not authenticated human authority",
   "type": "object",
   "additionalProperties": false,

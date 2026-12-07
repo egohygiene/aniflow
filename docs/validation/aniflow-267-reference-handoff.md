@@ -67,3 +67,43 @@ Decision impact: ADR not required for this isolated opt-in evaluation of the
 existing manual reference handoff and existing aniflow admission owner.
 No production contract, repository ownership, release support or architecture
 decision lifecycle is changed.
+
+## Schema resource-identifier repair
+
+A follow-up inspection against integrated source
+`0e3d1fc7bbe3023a633deb7de9cfd4aa55243074` found that the five lab
+schemas declared relative resource IDs such as
+`aniflow.reference-handoff-state-lab/v1`. Relative references resolve against
+a schema resource's base URI, rather than its wire `schema` constant.
+
+For example, resolving the old state ID against
+`https://github.com/egohygiene/aniflow/experiments/reference-frame-handoff/state.schema.json`
+produces a base ending in
+`reference-frame-handoff/aniflow.reference-handoff-state-lab/v1`.
+Resolving `handoff.schema.json#/$defs/sha256` from that base points into the
+nonexistent `aniflow.reference-handoff-state-lab/` child directory.
+The existing reference-manifest owner also had a relative ID; when it is a
+root resource, its temporal and sampling references acquire an unintended
+`docs/contracts/aniflow.reference-manifest/` prefix.
+
+The repair changes only the six resource IDs: five lab files plus the existing
+reference-manifest schema. They now identify their canonical absolute
+repository-path schema locations. Wire constants, validation constraints,
+Rust behavior and ownership are preserved. The temporal schema already has a
+canonical absolute ID. The sampling schema has no references and is unchanged.
+Canonical identifiers are offline registry keys, not automatic HTTP retrieval
+endpoints; validators can differ in how they register retrieval aliases.
+
+The new `tests/reference_handoff_schema.py` authors six regression methods
+using the repository's existing Python JSON Schema workflow. A closed local
+registry includes the eight required resources and refuses all retrieval.
+Complete synthetic handoff images exercise the existing image-to-temporal
+range references, and a complete manifest exercises period and sampling
+references. Negative controls include nested hashes/rationals, the old IDs used as root
+resources and an unavailable external URI.
+
+Remote inspection confirmed the JSON edits preserve every field except
+`$id`, and checked the intended URI targets and fragment definitions.
+This is limited source/URI inspection, **not an executed schema-engine result**.
+The new regression, existing Rust controls, actual media and platform passes
+remain **NOT RUN** until recorded against the exact repair commit.
