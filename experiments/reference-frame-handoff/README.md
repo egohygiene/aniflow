@@ -1,9 +1,9 @@
 # Reviewed reference handoff lab
 
 An opt-in **source-checkout experiment** for
-[Aniflow #267](https://github.com/egohygiene/aniflow/issues/267).
+[aniflow #267](https://github.com/egohygiene/aniflow/issues/267).
 It evaluates a small manual data boundary, not a production provider, cloud
-executor or new video pipeline. Flow continues to own real external execution,
+executor or new video pipeline. flow continues to own real external execution,
 routing, credentials, upload and spending authority.
 
 All new compiler/test/formatter/Clippy/schema/native/media checks are **NOT RUN**:
@@ -47,7 +47,7 @@ character limits. Neither schema validity nor a manifest grants v3 acceptance.
 
 ## Prepare a private local request
 
-Use a reviewed immutable checkout and a compatible Aniflow executable built
+Use a reviewed immutable checkout and a compatible aniflow executable built
 from that implementation. This example is intentionally excluded by Cargo's
 existing package include list; it is not a command installed by cargo install.
 
@@ -141,7 +141,7 @@ acknowledgement, then checks the same reservation/result on retry.
 A reservation without a complete matching candidate reports
 ambiguous-retained-submission. It cannot automatically resubmit. Real external
 providers may have ambiguous acknowledgement and may lack an idempotency API:
-Flow/manual operators must query the provider's actual job key or reconcile
+flow/manual operators must query the provider's actual job key or reconcile
 that ambiguity, never infer exactly-once behavior from this fixture.
 
 A cached response can be looked up after its submission deadline. The deadline
@@ -158,7 +158,7 @@ rename/file sync supports this local interruption experiment but does not prove
 power-loss durability, directory fsync, Windows replacement behavior or a
 hostile concurrent filesystem sandbox.
 
-## Admit the actual returned bytes through Aniflow
+## Admit the actual returned bytes through aniflow
 
 Returned status is NOT media acceptance. fake-submit intentionally accepts
 opaque pinned fixture bytes. The only path that records admitted status calls
@@ -210,9 +210,9 @@ source/tool/run/evidence identities. Run malformed/tampered references, wrong
 review, private-data canaries, deadline/budget, ambiguity and refusal controls.
 
 This boundary is worth evaluating because it preserves reviewed source/time
-identity across a manual creative step while retaining ordinary Aniflow source
+identity across a manual creative step while retaining ordinary aniflow source
 admission. It does not demonstrate model quality or real provider idempotency.
 Record the actual experiment result before deciding whether to add a supported
-handoff API. Real external execution remains with Flow #80; #257 and suite #88
+handoff API. Real external execution remains with flow #80; #257 and suite #88
 retain optional-AI and final qualification scope. This draft closes no proof or
 native release gate and accepts no ADR.

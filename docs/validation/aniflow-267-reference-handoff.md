@@ -24,7 +24,7 @@ is changed by this experiment.
   frame count, rational clock/duration and candidate/report hashes.
 - Five closed schemas are experimental descriptions outside the production
   registry. All actual external generation, upload, credentials and spending
-  remain outside this lab and owned by Flow/manual callers.
+  remain outside this lab and owned by flow/manual callers.
 
 ## Authored controls
 
@@ -59,6 +59,6 @@ open until its actual evaluation and remaining acceptance are reconciled;
 suite #88 remains the final qualification owner.
 
 Decision impact: ADR not required for this isolated opt-in evaluation of the
-existing manual reference handoff and existing Aniflow admission owner.
+existing manual reference handoff and existing aniflow admission owner.
 No production contract, repository ownership, release support or architecture
 decision lifecycle is changed.
