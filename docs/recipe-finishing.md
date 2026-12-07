@@ -80,3 +80,12 @@ ran. Actual Akashic files and operator decisions were not used. Qualification
 remains #64 and flow #88 (scheduled last); #107/#108/#112 remain open for broader
 acceptance. Known alignment cancellation/start-marker failure remains unresolved,
 cause unproven. ADR-0012/0014 remain proposed. No publication or release occurred.
+
+## Finite variant planning (#251)
+
+The separate [finite variant planner](finishing-variants.md) declares selected
+clean/branded/captioned/share sibling intent over one current accepted clean
+master. `video finishing plan-variants --request project.json` is read-only;
+existing v1 finishing execution remains unchanged. Typed branding/share
+execution, fused master finishing and per-variant lifecycle remain pending,
+with no actual bytes, review or acceptance inferred from a plan.

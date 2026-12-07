@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "additionalProperties": false,
-  "$id": "aniflow.delivery-metadata-policy/v1",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/delivery-metadata-policy-v1.schema.json",
   "required": [
     "schema",
     "mode",

@@ -143,6 +143,7 @@
         "cache_invalidate",
         "cache_prune",
         "video_finishing_plan",
+        "video_finishing_variants_plan",
         "video_finishing_run",
         "video_finishing_resume",
         "video_finishing_status",

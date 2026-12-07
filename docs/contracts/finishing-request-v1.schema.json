@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "aniflow.finishing-request/v1",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-request-v1.schema.json",
   "$comment": "Authored and unvalidated. Rust rechecks exact current native acceptance, immutable intent and supplied preview declaration. No full creative review, native qualification or publication authority.",
   "type": "object",
   "additionalProperties": false,

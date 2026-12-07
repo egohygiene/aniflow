@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "aniflow.caption-configuration/v1",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/caption-configuration-v1.schema.json",
   "$comment": "Authored, uncompiled and unvalidated. Rust rechecks current exact source/reviews/inputs/implementation and native v3 acceptance. No implicit creative approval or publication authority.",
   "type": "object",
   "additionalProperties": false,

@@ -1531,6 +1531,16 @@ pinned-byte readback grant different scopes, with no signature/time/native/
 ownership/publication authority. See [usage](../release-evidence-handoff.md).
 Authored/unvalidated; no actual disclosure or sibling invocation is performed.
 
+## Finite explicit finishing variants (#251)
+
+The [request](finishing-variants-request-v1.schema.json) and
+[private plan](finishing-variants-plan-v1.schema.json) retain exact current
+original/master bindings, explicit selected roles, separate media/output
+identities, compatible encode-intent groups and pending owner/review/resource
+requirements. No runtime state or native acceptance follows from these plans.
+See [scope](../finishing-variants.md). Authored; execution/schema qualification
+must be reported separately.
+
 
 The [declared storage request](upscayl-storage-preflight-request-v1.schema.json)
 and [report](upscayl-storage-preflight-report-v1.schema.json) expose model-free
