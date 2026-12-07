@@ -16,7 +16,8 @@ pub fn read_regular(path: &Path, limit: u64) -> LabResult<Vec<u8>> {
         return Err("expected a bounded regular input, without a symbolic-link leaf".into());
     }
     let mut bytes = Vec::new();
-    File::open(path)?.take(limit + 1).read_to_end(&mut bytes)?;
+    let read_limit = limit.checked_add(1).ok_or("input limit overflows its bounded read")?;
+    File::open(path)?.take(read_limit).read_to_end(&mut bytes)?;
     let after = fs::symlink_metadata(path)?;
     if bytes.len() as u64 > limit || bytes.len() as u64 != before.len()
         || after.len() != before.len() || !after.is_file() || after.file_type().is_symlink()
