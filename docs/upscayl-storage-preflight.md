@@ -109,3 +109,5 @@ extraction/resume and human seam/motion acceptance are not qualified here.
 The existing measured [indexed resource observer](upscayl-resources.md) remains
 unchanged in authority. This new estimate grants no media acceptance,
 processing, deletion, publication or output-reuse permission.
+
+The public planning boundary is recorded in [proposed ADR-0027](decisions/ADR-0027-declared-storage-preflight.md). It remains unaccepted.
