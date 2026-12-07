@@ -182,7 +182,17 @@ fn returned(root: &Path, state: &State, private: &PrivateRequest) -> LabResult<O
 pub fn status(root: &Path) -> LabResult<PublicStatus> {
     let root = root_directory(root)?;
     let (handoff, private, state) = load(&root)?;
-    let submission = returned(&root, &state, &private)?;
+    let submission = match returned(&root, &state, &private) {
+        Ok(value) => value,
+        Err(_) => return Ok(PublicStatus {
+            schema: "aniflow.reference-handoff-status-lab/v1",
+            request_id: handoff.request_id,
+            handoff_sha256: state.handoff_sha256,
+            state: "ambiguous-retained-submission",
+            candidate_sha256: None, admission: None,
+            actual_provider_called: false, human_review_authenticated: false,
+        }),
+    };
     if state.phase != Phase::Prepared && submission.is_none() {
         return Err("returned/admitted state has no matching candidate".into());
     }
