@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.reference-handoff-lab/v1",
+  "title": "Experimental local reference handoff; not a production provider contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "request_id",
+    "reference_manifest_sha256",
+    "review_sha256",
+    "source_sha256",
+    "first",
+    "last",
+    "experiment"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.reference-handoff-lab/v1"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,64}$"
+    },
+    "reference_manifest_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "review_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "source_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "first": {
+      "$ref": "../../docs/contracts/reference-manifest-v1.schema.json#/$defs/image"
+    },
+    "last": {
+      "$ref": "../../docs/contracts/reference-manifest-v1.schema.json#/$defs/image"
+    },
+    "experiment": {
+      "const": "synthetic-local-copy; no generation, runtime acceptance or human authenticity claim"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

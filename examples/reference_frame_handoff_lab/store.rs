@@ -277,7 +277,8 @@ pub fn admit(
         return Err("accepted extraction evidence changed before readback".into());
     }
     let report: FrameExtractionReport = serde_json::from_slice(&report_bytes)?;
-    let period = report.media.temporal_inspection.video_timeline()?.frame_period;
+    let period = report.media.temporal_inspection.video_timeline()?.frame_period
+        .ok_or("actual extraction evidence omitted a fixed frame period")?;
     if report.source_sha256 != submission.candidate_sha256
         || report.source_byte_count != submission.candidate_bytes
         || report.frame_count == 0 || report.width == 0 || report.height == 0

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.reference-handoff-state-lab/v1",
+  "title": "Private hash-bound lab state; not a second media checkpoint owner",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "handoff_sha256",
+    "private_request_sha256",
+    "phase",
+    "admission"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.reference-handoff-state-lab/v1"
+    },
+    "handoff_sha256": {
+      "$ref": "handoff.schema.json#/$defs/sha256"
+    },
+    "private_request_sha256": {
+      "$ref": "handoff.schema.json#/$defs/sha256"
+    },
+    "phase": {
+      "enum": [
+        "prepared",
+        "returned",
+        "admitted"
+      ]
+    },
+    "admission": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/admission"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "admitted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "admission": {
+            "$ref": "#/$defs/admission"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "admission": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_sha256",
+        "report_sha256",
+        "width",
+        "height",
+        "frame_count",
+        "frame_period",
+        "duration"
+      ],
+      "properties": {
+        "candidate_sha256": {
+          "$ref": "handoff.schema.json#/$defs/sha256"
+        },
+        "report_sha256": {
+          "$ref": "handoff.schema.json#/$defs/sha256"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "frame_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "frame_period": {
+          "$ref": "../../docs/contracts/temporal-inspection-v1.schema.json#/$defs/rational"
+        },
+        "duration": {
+          "$ref": "../../docs/contracts/temporal-inspection-v1.schema.json#/$defs/rational"
+        }
+      }
+    }
+  }
+}
