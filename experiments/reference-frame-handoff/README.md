@@ -28,6 +28,12 @@ Authored tests use clearly named synthetic review fixtures.
 The portable handoff contains an opaque caller-selected request ID, manifest
 and review digests, source digest, and the two existing reference records.
 Their filenames are fixed generated basenames, never absolute paths.
+Every readback reconstructs the handoff from the frozen manifest/review bytes
+and compares selected images. Admission summaries must match the retained exact
+owner report and returned candidate; editable state fields alone cannot mark
+an outcome admitted. This is local integrity checking, not authentication of a
+hostile owner who can forge all files.
+
 Portable status excludes prompts, producer/account identifiers, credentials,
 local paths and raw errors. Review/private documents and native run outputs
 remain private. A digest binds bytes; it is not authorship or authenticity.

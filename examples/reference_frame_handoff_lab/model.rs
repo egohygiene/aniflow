@@ -55,7 +55,7 @@ pub struct PrivateRequest {
     pub maximum_returned_bytes: u64,
 }
 impl PrivateRequest {
-    pub fn validate(&self, now: u64) -> LabResult<()> {
+    pub fn validate_static(&self) -> LabResult<()> {
         if self.schema != "aniflow.reference-handoff-private-lab/v1"
             || !bounded_text(&self.producer_label, 256)
             || !bounded_text(&self.account_label, 256)
@@ -67,12 +67,20 @@ impl PrivateRequest {
             || (self.maximum_cost_minor > 0 && self.spending_approval.is_none())
             || self.currency.len() != 3
             || !self.currency.bytes().all(|c| c.is_ascii_uppercase())
-            || self.deadline_unix_seconds <= now
-            || self.deadline_unix_seconds.saturating_sub(now) > 86_400
+            || self.deadline_unix_seconds == 0
             || self.maximum_attempts != 1
             || !(1..=MAX_RETURNED).contains(&self.maximum_returned_bytes)
         {
             return Err("private request needs explicit finite permissions/budget/deadline and one attempt".into());
+        }
+        Ok(())
+    }
+    pub fn validate(&self, now: u64) -> LabResult<()> {
+        self.validate_static()?;
+        if self.deadline_unix_seconds <= now
+            || self.deadline_unix_seconds.saturating_sub(now) > 86_400
+        {
+            return Err("fresh submission deadline must be within the next 24 hours".into());
         }
         Ok(())
     }

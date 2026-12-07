@@ -28,12 +28,14 @@ is changed by this experiment.
 
 ## Authored controls
 
-Ten synthetic test functions cover exact endpoint/review binding and source
+Twelve synthetic test functions cover exact endpoint/review binding and source
 preservation; wrong manifest/order/timing; missing spending permission and
 finite deadline/attempt/byte bounds; interrupted acknowledgement and cached
 lookup; ambiguous missing candidate; changed private/reference/fixture bytes;
 existing workspace, unknown fields, symlinked input, concurrent writer refusal;
-and failure to mark returned bytes admitted when native inputs are missing.
+failure to mark returned bytes admitted when native inputs are missing;
+frozen manifest/review mutation; and forged/private-canary admission claims
+without a matching actual retained owner report.
 The PNG fixtures are generated 2×2 RGB images; the fake returned protocol bytes
 are deliberately not claimed as a valid native clip.
 

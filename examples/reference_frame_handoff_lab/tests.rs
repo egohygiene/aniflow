@@ -203,3 +203,36 @@ fn missing_native_tools_cannot_mark_a_returned_fixture_admitted() {
     let state: State = store::read_json(&f.workspace().join("state.json")).unwrap();
     assert_eq!(state.phase, Phase::Returned); assert!(state.admission.is_none());
 }
+
+#[test]
+fn changed_frozen_manifest_or_review_is_refused_on_readback() {
+    for manifest in [false, true] {
+        let f = Fixture::new(); f.prepare().unwrap();
+        let path = f.workspace().join(if manifest { "reference-manifest.json" } else { "review.json" });
+        let mut value: serde_json::Value = store::read_json(&path).unwrap();
+        if manifest { value["width"] = serde_json::json!(4); }
+        else { value["reviewer"] = serde_json::json!("changed reviewer"); }
+        fs::write(path, serde_json::to_vec(&value).unwrap()).unwrap();
+        assert!(store::status(&f.workspace()).is_err());
+        assert!(store::fake_submit(&f.workspace(), &f.returned, &f.pin(), 1000, false).is_err());
+        assert!(!f.workspace().join("submission.json").exists());
+    }
+}
+#[test]
+fn editable_state_cannot_publish_private_or_unsupported_admission_claims() {
+    for report_hash in ["PRIVATE-PATH-CANARY".to_string(), "e".repeat(64)] {
+        let f = Fixture::new(); f.prepare().unwrap();
+        store::fake_submit(&f.workspace(), &f.returned, &f.pin(), 1000, false).unwrap();
+        let path = f.workspace().join("state.json");
+        let mut state: State = store::read_json(&path).unwrap();
+        state.phase = Phase::Admitted;
+        let period = RationalTime::new(1, 2).unwrap();
+        state.admission = Some(Admission { candidate_sha256: f.pin(), report_sha256: report_hash,
+            width: 2, height: 2, frame_count: 2, frame_period: period,
+            duration: period.checked_mul(2).unwrap() });
+        fs::write(&path, json_bytes(&state).unwrap()).unwrap();
+        // A malformed public digest refuses; a valid-looking digest without the
+        // actual retained owner report refuses too. Neither becomes public status.
+        assert!(store::status(&f.workspace()).is_err());
+    }
+}

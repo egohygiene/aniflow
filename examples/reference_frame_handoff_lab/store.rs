@@ -70,6 +70,17 @@ fn load(root: &Path) -> LabResult<(Handoff, PrivateRequest, State)> {
     let handoff: Handoff = read_json(&root.join("handoff.json"))?;
     let private: PrivateRequest = read_json(&root.join("private-request.json"))?;
     let state: State = read_json(&root.join("state.json"))?;
+    private.validate_static()?;
+    let raw_manifest = read_regular(&root.join("reference-manifest.json"), MAX_DOCUMENT)?;
+    let manifest: ReferenceManifest = serde_json::from_slice(&raw_manifest)?;
+    let raw_review = read_regular(&root.join("review.json"), MAX_DOCUMENT)?;
+    let review: Review = serde_json::from_slice(&raw_review)?;
+    let reconstructed = Handoff::from_review(
+        &handoff.request_id, &raw_manifest, &manifest, &raw_review, &review,
+    )?;
+    if reconstructed != handoff {
+        return Err("frozen reference/review snapshots no longer reconstruct the handoff".into());
+    }
     if handoff.schema != "aniflow.reference-handoff-lab/v1"
         || !identifier(&handoff.request_id)
         || state.schema != "aniflow.reference-handoff-state-lab/v1"
@@ -91,7 +102,52 @@ fn load(root: &Path) -> LabResult<(Handoff, PrivateRequest, State)> {
             return Err("retained reference bytes changed".into());
         }
     }
+    if let Some(admission) = &state.admission {
+        validate_admission(admission)?;
+        let submission = returned(root, &state, &private)?.ok_or("admission has no returned candidate")?;
+        let report = read_regular(&report_path(root, &admission.report_sha256), MAX_RETURNED)?;
+        if &admission_from_report(&report, &submission)? != admission {
+            return Err("stored admission differs from retained owner evidence".into());
+        }
+    }
     Ok((handoff, private, state))
+}
+fn validate_admission(value: &Admission) -> LabResult<()> {
+    if !valid_digest(&value.candidate_sha256) || !valid_digest(&value.report_sha256)
+        || value.width == 0 || value.height == 0
+        || !(1..=100_000).contains(&value.frame_count)
+        || value.frame_period <= aniflow::temporal::RationalTime::ZERO
+        || value.duration != value.frame_period.checked_mul(value.frame_count)?
+    {
+        return Err("admission summary is malformed or not a fixed positive media clock".into());
+    }
+    Ok(())
+}
+fn report_path(root: &Path, sha256: &str) -> PathBuf {
+    root.join(format!("admission-report-{sha256}.json"))
+}
+fn admission_from_report(bytes: &[u8], submission: &Submission) -> LabResult<Admission> {
+    let report: FrameExtractionReport = serde_json::from_slice(bytes)?;
+    let period = report.media.temporal_inspection.video_timeline()?.frame_period
+        .ok_or("actual extraction evidence omitted a fixed frame period")?;
+    if report.schema != "aniflow.frame-extraction-report/v1"
+        || report.source_sha256 != submission.candidate_sha256
+        || report.source_byte_count != submission.candidate_bytes
+        || report.media.temporal_inspection.source_sha256 != submission.candidate_sha256
+        || report.media.temporal_inspection.source_size_bytes != submission.candidate_bytes
+        || report.frame_count != report.media.frame_count
+        || report.width != report.media.width || report.height != report.media.height
+    {
+        return Err("owner evidence does not bind the returned candidate and media observations".into());
+    }
+    let value = Admission {
+        candidate_sha256: submission.candidate_sha256.clone(),
+        report_sha256: sha256(bytes), width: report.width, height: report.height,
+        frame_count: report.frame_count, frame_period: period,
+        duration: period.checked_mul(report.frame_count)?,
+    };
+    validate_admission(&value)?;
+    Ok(value)
 }
 pub fn prepare(
     root: &Path, request_id: &str, manifest_path: &Path, frames: &Path,
@@ -260,6 +316,7 @@ pub fn admit(
     let _lease = lease(&root)?;
     let (_, private, mut state) = load(&root)?;
     let submission = returned(&root, &state, &private)?.ok_or("no returned candidate")?;
+    if state.phase == Phase::Admitted { return status(&root); }
     let candidate = root.join("candidate.mp4");
     let settings = FrameExtractionConfiguration::from_json_slice(&read_regular(configuration, 65_536)?)?;
     let request = FrameExtractionRequest::new(&candidate, settings, aniflow_executable);
@@ -276,24 +333,17 @@ pub fn admit(
     if sha256(&report_bytes) != evidence.sha256 {
         return Err("accepted extraction evidence changed before readback".into());
     }
-    let report: FrameExtractionReport = serde_json::from_slice(&report_bytes)?;
-    let period = report.media.temporal_inspection.video_timeline()?.frame_period
-        .ok_or("actual extraction evidence omitted a fixed frame period")?;
-    if report.source_sha256 != submission.candidate_sha256
-        || report.source_byte_count != submission.candidate_bytes
-        || report.frame_count == 0 || report.width == 0 || report.height == 0
-        || report.frame_count != report.media.frame_count
-        || report.width != report.media.width || report.height != report.media.height
-    {
-        return Err("actual owner evidence does not match the returned candidate".into());
-    }
+    let admission = admission_from_report(&report_bytes, &submission)?;
     returned(&root, &state, &private)?.ok_or("candidate disappeared during admission")?;
-    state.admission = Some(Admission {
-        candidate_sha256: submission.candidate_sha256,
-        report_sha256: evidence.sha256.clone(), width: report.width, height: report.height,
-        frame_count: report.frame_count, frame_period: period,
-        duration: period.checked_mul(report.frame_count)?,
-    });
+    let retained = report_path(&root, &admission.report_sha256);
+    if fs::symlink_metadata(&retained).is_ok() {
+        if read_regular(&retained, MAX_RETURNED)? != report_bytes {
+            return Err("retained owner report differs from accepted bytes".into());
+        }
+    } else {
+        write_new(&retained, &report_bytes)?;
+    }
+    state.admission = Some(admission);
     state.phase = Phase::Admitted;
     replace_state(&root, &state)?;
     status(&root)
