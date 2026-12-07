@@ -8,7 +8,12 @@ routing, credentials, upload and spending authority.
 
 All new compiler/test/formatter/Clippy/schema/native/media checks are **NOT RUN**:
 the selected managed environment failed startup. Authoring these commands and
-tests is not proof they pass. The existing #64 qualification deferral remains.
+tests is not proof they pass. [#64](https://github.com/egohygiene/aniflow/issues/64) is closed as
+superseded; [#267](https://github.com/egohygiene/aniflow/issues/267) owns this
+experiment's execution/evaluation, [#212](https://github.com/egohygiene/aniflow/issues/212)
+retains Aniflow acceptance, and [flow #88](https://github.com/egohygiene/flow/issues/88)
+owns the final suite validation. These open owners are not passing results or
+additional execution authority.
 
 ## What crosses the boundary
 

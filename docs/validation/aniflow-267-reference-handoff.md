@@ -52,11 +52,16 @@ hosted qualification are **NOT RUN**. Pure source/JSON/reference inspection and
 remote byte preservation are narrower evidence. No test count is reported as
 a pass and no source-only record stands in for native admission.
 
-The repository's maintained #64 execution deferral and historical source
-receipts remain unchanged. No real provider, paid call, upload, credential,
-private media, model, new release/tag or hosted dispatch is involved. #267 stays
-open until its actual evaluation and remaining acceptance are reconciled;
-suite #88 remains the final qualification owner.
+[#64](https://github.com/egohygiene/aniflow/issues/64) is closed as superseded,
+with its still-applicable final validation scope transferred to
+[flow #88](https://github.com/egohygiene/flow/issues/88). Current experiment
+execution/evaluation remains under [#267](https://github.com/egohygiene/aniflow/issues/267),
+and [#212](https://github.com/egohygiene/aniflow/issues/212) retains Aniflow
+acceptance. Historical source receipts retain their original dates and limits.
+No real provider, paid call, upload, credential, private media, model, new
+release/tag or hosted dispatch is involved. #267 stays open until its actual
+evaluation and remaining acceptance are reconciled; open ownership is not a
+passing result or new execution authority.
 
 Decision impact: ADR not required for this isolated opt-in evaluation of the
 existing manual reference handoff and existing aniflow admission owner.
