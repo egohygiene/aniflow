@@ -1324,3 +1324,21 @@ consume the public contract; Aniflow invokes neither and grants no native,
 signature, time, ownership or publication authority. See
 [usage](../../release-evidence-handoff.md). ADR-0015 remains proposed and all
 execution/qualification is deferred with flow #88 last.
+
+
+## Declared pre-extraction storage planning (#250)
+
+`upscayl_recovery::storage_preflight` owns one pure finite calculation over
+declared geometry, exact rational frame clock/count, partition, role allowances
+and filesystem placement. Its console adapter reads one bounded regular JSON
+request and creates no run or output. It neither probes media nor acquires
+tools/models. Existing source/extraction/recovery/assembly owners retain all
+observation, execution, hard admission and checkpoint acceptance.
+
+Fresh free-space comparisons grant no credit to JSON reuse claims. A separate
+unverified conditional scenario explains those claims without authorizing
+processing or reuse. PNG allowances and logical-byte stage sums are planning
+assumptions; native RGB quantities are one-image lower bounds, not measured
+device/RSS or allocation peaks. Actual source-entry observation and reserve
+enforcement remain #249/#250 work. See [scope](../../upscayl-storage-preflight.md)
+and proposed ADR-0027; no ADR/native/release acceptance is inferred.

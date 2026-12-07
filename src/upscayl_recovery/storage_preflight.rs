@@ -156,6 +156,10 @@ pub struct Report {
     pub temporal_validation_performed: bool,
     pub source_scan_performed: bool,
     pub source_scan_cost: String,
+    pub peak_method: String,
+    pub simultaneous_native_images_assumed: u64,
+    pub native_working_memory_measured: bool,
+    pub allocated_blocks_measured: bool,
     pub free_space_observed: bool,
     pub processing_authorized: bool,
     pub output_reuse_authority: String,
@@ -203,6 +207,22 @@ impl Request {
     pub fn from_json_slice(bytes: &[u8]) -> Result<Self> {
         if bytes.len() > MAXIMUM_REQUEST_BYTES {
             return Err(invalid("storage preflight request exceeds 64 KiB"));
+        }
+        // Serde structs also accept positional sequences, and a unit enum may
+        // accept an object representation. Keep the published JSON shape exact.
+        // Decode the original bytes again into Self so duplicate fields are
+        // still rejected rather than erased by the temporary Value.
+        let shape: serde_json::Value = decode_json(bytes, "storage preflight request")?;
+        if !shape.is_object()
+            || ["source", "placement", "existing_frame_claims", "additional_allowances"]
+                .iter().any(|key| !shape.get(key).is_some_and(serde_json::Value::is_object))
+            || !shape.get("filesystems").and_then(serde_json::Value::as_array)
+                .is_some_and(|values| values.iter().all(serde_json::Value::is_object))
+            || !shape.get("prerequisites").and_then(serde_json::Value::as_array)
+                .is_some_and(|values| values.iter().all(|value| value.is_object()
+                    && value.get("state").is_some_and(serde_json::Value::is_string)))
+        {
+            return Err(invalid("storage preflight JSON requires object records and string prerequisite states"));
         }
         let request: Self = decode_json(bytes, "storage preflight request")?;
         request.validate()?;
@@ -363,6 +383,9 @@ pub fn estimate(request: &Request) -> Result<Report> {
         reuse_credit_basis: "unverified caller claims affect only the separately labelled conditional scenario; fresh free-space comparisons receive no credit; existing owners must reconstruct exact accepted checkpoints".into(),
         temporal_validation_performed: false, source_scan_performed: false,
         source_scan_cost: "not performed; actual read-only source scan and its finite I/O cost belong to the source-entry integration".into(),
+        peak_method: "conservative sum of coexisting declared logical allowances, not an observed temporal or filesystem allocation peak".into(),
+        simultaneous_native_images_assumed: 1,
+        native_working_memory_measured: false, allocated_blocks_measured: false,
         free_space_observed: false, processing_authorized: false,
         output_reuse_authority: "none".into(), native_qualified: false,
     })

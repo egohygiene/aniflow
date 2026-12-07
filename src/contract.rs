@@ -103,6 +103,7 @@ pub enum CommandName {
     VideoUpscaleRecoveryInventory,
     VideoUpscaleRecoveryProgress,
     VideoUpscaleRecoveryResources,
+    VideoUpscaleStorageEstimate,
     VideoRecoveredV2Plan,
     VideoRecoveredV2Run,
     VideoRecoveredV2Resume,
@@ -324,6 +325,7 @@ impl fmt::Display for CommandName {
             Self::VideoUpscaleRecoveryInventory => "video_upscale_recovery_inventory",
             Self::VideoUpscaleRecoveryProgress => "video_upscale_recovery_progress",
             Self::VideoUpscaleRecoveryResources => "video_upscale_recovery_resources",
+            Self::VideoUpscaleStorageEstimate => "video_upscale_storage_estimate",
             Self::VideoRecoveredV2Plan => "video_recovered_v2_plan",
             Self::VideoRecoveredV2Run => "video_recovered_v2_run",
             Self::VideoRecoveredV2Resume => "video_recovered_v2_resume",
@@ -784,6 +786,7 @@ mod toolchain_command_tests {
                 CommandName::VideoUpscaleRecoveryProgress,
                 "video_upscale_recovery_progress",
             ),
+            (CommandName::VideoUpscaleStorageEstimate, "video_upscale_storage_estimate"),
             (CommandName::VideoRecoveredV2Plan, "video_recovered_v2_plan"),
             (CommandName::VideoRecoveredV2Run, "video_recovered_v2_run"),
             (

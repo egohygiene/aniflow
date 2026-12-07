@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/upscayl-storage-preflight-request-v1.schema.json",
+  "title": "Declared-input Upscayl storage preflight request v1",
+  "description": "No media, checkpoint, dependency or filesystem observation occurs. Reuse claims affect only an unverified conditional scenario; actual existing owners retain all admission authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source",
+    "native_scale",
+    "output_scale",
+    "frames_per_checkpoint",
+    "selected_component_bytes",
+    "placement",
+    "filesystems",
+    "existing_frame_claims",
+    "additional_allowances",
+    "prerequisites"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.upscayl-storage-preflight-request/v1"
+    },
+    "source": {
+      "$ref": "#/$defs/geometry"
+    },
+    "native_scale": {
+      "const": 4
+    },
+    "output_scale": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 4
+    },
+    "frames_per_checkpoint": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 256
+    },
+    "selected_component_bytes": {
+      "$ref": "#/$defs/u64"
+    },
+    "placement": {
+      "$ref": "#/$defs/placement"
+    },
+    "filesystems": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/$defs/filesystem"
+      }
+    },
+    "existing_frame_claims": {
+      "$ref": "#/$defs/existing"
+    },
+    "additional_allowances": {
+      "$ref": "#/$defs/allowances"
+    },
+    "prerequisites": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/prerequisite"
+      }
+    }
+  },
+  "$defs": {
+    "u64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "not": {
+        "pattern": "[^A-Za-z0-9._-]"
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height",
+        "frame_count",
+        "frame_rate_numerator",
+        "frame_rate_denominator"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "frame_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "frame_rate_numerator": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "frame_rate_denominator": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        }
+      }
+    },
+    "filesystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "available_bytes",
+        "reserve_bytes",
+        "other_existing_bytes"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/token"
+        },
+        "available_bytes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/u64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reserve_bytes": {
+          "$ref": "#/$defs/u64"
+        },
+        "other_existing_bytes": {
+          "$ref": "#/$defs/u64"
+        }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extracted",
+        "upscaled",
+        "assembly",
+        "components"
+      ],
+      "properties": {
+        "extracted": {
+          "$ref": "#/$defs/token"
+        },
+        "upscaled": {
+          "$ref": "#/$defs/token"
+        },
+        "assembly": {
+          "$ref": "#/$defs/token"
+        },
+        "components": {
+          "$ref": "#/$defs/token"
+        }
+      }
+    },
+    "existing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extracted_frames",
+        "extracted_bytes",
+        "upscaled_frames",
+        "upscaled_bytes"
+      ],
+      "properties": {
+        "extracted_frames": {
+          "$ref": "#/$defs/u64"
+        },
+        "extracted_bytes": {
+          "$ref": "#/$defs/u64"
+        },
+        "upscaled_frames": {
+          "$ref": "#/$defs/u64"
+        },
+        "upscaled_bytes": {
+          "$ref": "#/$defs/u64"
+        }
+      }
+    },
+    "allowances": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_copy_bytes",
+        "master_bytes",
+        "delivery_bytes",
+        "mux_and_faststart_bytes",
+        "future_retained_failure_bytes"
+      ],
+      "properties": {
+        "source_copy_bytes": {
+          "$ref": "#/$defs/u64"
+        },
+        "master_bytes": {
+          "$ref": "#/$defs/u64"
+        },
+        "delivery_bytes": {
+          "$ref": "#/$defs/u64"
+        },
+        "mux_and_faststart_bytes": {
+          "$ref": "#/$defs/u64"
+        },
+        "future_retained_failure_bytes": {
+          "$ref": "#/$defs/u64"
+        }
+      }
+    },
+    "prerequisite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "state"
+      ],
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/token"
+        },
+        "state": {
+          "enum": [
+            "unverified",
+            "declared_available",
+            "declared_unavailable"
+          ]
+        }
+      }
+    }
+  }
+}

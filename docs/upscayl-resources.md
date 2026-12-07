@@ -93,3 +93,9 @@ Increasing a budget or changing model, chunk, geometry, managed package or
 runtime library identity requires a new exact plan; it cannot silently adopt
 old output. Conditional throughput remains a separate observation from exact
 accepted provider durations in [recovery progress](recovery-progress.md).
+
+
+Before an indexed frame set or Upscayl/model files exist, the separate
+[declared-input preflight](upscayl-storage-preflight.md) can calculate a finite
+planning allowance. It does not measure PNGs/free space or authorize processing
+and cannot replace this observer or existing checkpoint acceptance.

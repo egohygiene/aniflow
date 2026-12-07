@@ -188,3 +188,17 @@ fn request_loader_refuses_final_symlinks() {
     std::os::unix::fs::symlink(&target, &link).unwrap();
     assert!(Request::load(link).is_err());
 }
+
+#[test]
+fn json_admission_refuses_positional_records_and_object_enum_states() {
+    let original = serde_json::to_value(request()).unwrap();
+    let mut value = original.clone();
+    value["source"] = serde_json::json!([32, 16, 4, 30000, 1001]);
+    assert!(Request::from_json_slice(&serde_json::to_vec(&value).unwrap()).is_err());
+    value = original.clone();
+    value["prerequisites"][0]["state"] = serde_json::json!({"unverified": null});
+    assert!(Request::from_json_slice(&serde_json::to_vec(&value).unwrap()).is_err());
+    value = original;
+    value["filesystems"][0] = serde_json::json!(["workspace", null, 0, 0]);
+    assert!(Request::from_json_slice(&serde_json::to_vec(&value).unwrap()).is_err());
+}

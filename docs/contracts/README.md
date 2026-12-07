@@ -1530,3 +1530,12 @@ Only the public contract is portable; current private readback and portable
 pinned-byte readback grant different scopes, with no signature/time/native/
 ownership/publication authority. See [usage](../release-evidence-handoff.md).
 Authored/unvalidated; no actual disclosure or sibling invocation is performed.
+
+
+The [declared storage request](upscayl-storage-preflight-request-v1.schema.json)
+and [report](upscayl-storage-preflight-report-v1.schema.json) expose model-free
+pre-extraction arithmetic through a pure library API and console adapter.
+Supplied geometry/free space/reuse counts are not observations; primary free
+comparisons grant no reuse credit. Existing source/recovery owners retain
+execution and acceptance. See [scope](../upscayl-storage-preflight.md).
+Authored/unvalidated; source scan, physical allocation and native proof remain open.
