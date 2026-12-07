@@ -217,7 +217,8 @@ impl Request {
             || ["source", "placement", "existing_frame_claims", "additional_allowances"]
                 .iter().any(|key| !shape.get(key).is_some_and(serde_json::Value::is_object))
             || !shape.get("filesystems").and_then(serde_json::Value::as_array)
-                .is_some_and(|values| values.iter().all(serde_json::Value::is_object))
+                .is_some_and(|values| values.iter().all(|value| value.is_object()
+                    && value.get("available_bytes").is_some()))
             || !shape.get("prerequisites").and_then(serde_json::Value::as_array)
                 .is_some_and(|values| values.iter().all(|value| value.is_object()
                     && value.get("state").is_some_and(serde_json::Value::is_string)))

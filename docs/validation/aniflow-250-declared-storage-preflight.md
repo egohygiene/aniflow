@@ -15,7 +15,7 @@ readback and peer source review are limited evidence. The metadata arithmetic
 was factored from the existing observer with unchanged admitted per-frame/chunk
 formulas; all sums/products and positive count/divisor checks remain explicit.
 
-Thirteen library controls, one CLI parser control and two actual-console
+Fourteen library controls, one CLI parser control and two actual-console
 integration controls are authored. Compiler, Cargo/lock resolution, formatting,
 lint, unit/integration tests, schema-engine, generators, native/provider/media
 and actual no-write observations are **NOT RUN**. No paid/hosted workflow,

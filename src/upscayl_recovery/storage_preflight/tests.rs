@@ -202,3 +202,13 @@ fn json_admission_refuses_positional_records_and_object_enum_states() {
     value["filesystems"][0] = serde_json::json!(["workspace", null, 0, 0]);
     assert!(Request::from_json_slice(&serde_json::to_vec(&value).unwrap()).is_err());
 }
+
+#[test]
+fn available_bytes_key_is_explicit_but_null_remains_unknown() {
+    let mut value = serde_json::to_value(request()).unwrap();
+    value["filesystems"][0]["available_bytes"] = serde_json::Value::Null;
+    let parsed = Request::from_json_slice(&serde_json::to_vec(&value).unwrap()).unwrap();
+    assert_eq!(estimate(&parsed).unwrap().filesystems[0].planning_fits_declared_free_before_credit, None);
+    value["filesystems"][0].as_object_mut().unwrap().remove("available_bytes");
+    assert!(Request::from_json_slice(&serde_json::to_vec(&value).unwrap()).is_err());
+}
