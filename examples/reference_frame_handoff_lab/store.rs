@@ -190,7 +190,7 @@ pub fn status(root: &Path) -> LabResult<PublicStatus> {
             handoff_sha256: state.handoff_sha256,
             state: "ambiguous-retained-submission",
             candidate_sha256: None, admission: None,
-            actual_provider_called: false, human_review_authenticated: false,
+            external_generation_provider_called: false, human_review_authenticated: false,
         }),
     };
     if state.phase != Phase::Prepared && submission.is_none() {
@@ -206,7 +206,7 @@ pub fn status(root: &Path) -> LabResult<PublicStatus> {
             _ => "prepared",
         },
         candidate_sha256: submission.map(|s| s.candidate_sha256),
-        admission: state.admission, actual_provider_called: false,
+        admission: state.admission, external_generation_provider_called: false,
         human_review_authenticated: false,
     })
 }

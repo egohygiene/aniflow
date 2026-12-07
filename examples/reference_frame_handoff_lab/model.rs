@@ -167,6 +167,6 @@ pub struct PublicStatus {
     pub state: &'static str,
     pub candidate_sha256: Option<String>,
     pub admission: Option<Admission>,
-    pub actual_provider_called: bool,
+    pub external_generation_provider_called: bool,
     pub human_review_authenticated: bool,
 }

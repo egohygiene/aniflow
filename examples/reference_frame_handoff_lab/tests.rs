@@ -103,7 +103,7 @@ fn reviewed_endpoints_preserve_original_bytes_and_export_no_private_material() {
     for secret in ["PRIVATE-PROMPT", "PRIVATE-ACCOUNT", "PRIVATE-PRODUCER", f.root.to_str().unwrap()] {
         assert!(!portable.contains(secret));
     }
-    assert!(!status.actual_provider_called); assert!(!status.human_review_authenticated);
+    assert!(!status.external_generation_provider_called); assert!(!status.human_review_authenticated);
 }
 #[test]
 fn review_digest_order_and_shifted_timing_are_refused_without_a_workspace() {
