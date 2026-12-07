@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.reference-handoff-private-lab/v1",
+  "title": "Private experiment request; credentials and actual external execution remain outside this lab",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "producer_label",
+    "account_label",
+    "prompt",
+    "upload_approval",
+    "spending_approval",
+    "maximum_cost_minor",
+    "currency",
+    "deadline_unix_seconds",
+    "maximum_attempts",
+    "maximum_returned_bytes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.reference-handoff-private-lab/v1"
+    },
+    "producer_label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "account_label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "prompt": {
+      "type": "string",
+      "maxLength": 16384
+    },
+    "upload_approval": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      ]
+    },
+    "spending_approval": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      ]
+    },
+    "maximum_cost_minor": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "deadline_unix_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "maximum_attempts": {
+      "const": 1
+    },
+    "maximum_returned_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 67108864
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "maximum_cost_minor": {
+            "minimum": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spending_approval": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    }
+  ]
+}

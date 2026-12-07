@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.reference-handoff-submission-lab/v1",
+  "title": "One local fixture-copy reservation; not a real-provider exactly-once guarantee",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "handoff_sha256",
+    "private_request_sha256",
+    "candidate_sha256",
+    "candidate_bytes",
+    "submissions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.reference-handoff-submission-lab/v1"
+    },
+    "handoff_sha256": {
+      "$ref": "handoff.schema.json#/$defs/sha256"
+    },
+    "private_request_sha256": {
+      "$ref": "handoff.schema.json#/$defs/sha256"
+    },
+    "candidate_sha256": {
+      "$ref": "handoff.schema.json#/$defs/sha256"
+    },
+    "candidate_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 67108864
+    },
+    "submissions": {
+      "const": 1
+    }
+  }
+}
