@@ -45,6 +45,13 @@ fn completion(root: &Path, selected: &VariantPlan, token: &CancellationToken) ->
     exact_plan(root, selected)?;
     let before = crate::status_v3(root)?;
     let artifact_id = match &selected.owner {
+        OwnerRequest::CleanDelivery { request } => {
+            let report = crate::destination::video::observe(root, token)?;
+            if report.operation.intent.payload.request != *request {
+                return Err(invalid("accepted clean child is not this exact requested master/profile derivative"));
+            }
+            "destination_video"
+        }
         OwnerRequest::CreatorText { request } => {
             let report = creator_watermark::observe(root, token)?;
             if report.operation.intent.payload.request != *request {
@@ -148,7 +155,9 @@ fn observe_plan(root: &Path, plan: &Plan, token: &CancellationToken) -> Result<S
         parent_binding_sha256:plan.payload.parent_binding_sha256.clone(),
         required_ready:variants.iter().filter(|v| v.required).all(|v| v.state == VariantState::Accepted),
         all_selected_ready:variants.iter().all(|v| v.state == VariantState::Accepted),
-        variants, clean_parent_role:"retained_clean_archival_master; not_a_new_clean_encode".into(),
+        variants, clean_parent_role:if plan.payload.request.clean_delivery.is_some() {
+            "retained_clean_archival_master; clean_delivery_is_independent_derivative"
+        } else { "retained_clean_archival_master; not_a_new_clean_encode" }.into(),
         creative_approval:"not_recorded_by_fixed_automated_profile".into(), publication_authority:"none".into(),
     })
 }
@@ -205,6 +214,10 @@ fn execute<F: FnMut(&PipelineV3RunProgress)>(root: &Path, plan: &Plan, token: &C
             let exists = storage::exists(&child)?;
             if exists { exact_plan(&child, selected)?; }
             match &selected.owner {
+                OwnerRequest::CleanDelivery { request } => {
+                    if exists { crate::destination::video::resume(request.clone(), &child, token, &mut progress)?; }
+                    else { crate::destination::video::run_at(request.clone(), &child, &selected.native_plan, token, &mut progress)?; }
+                }
                 OwnerRequest::CreatorText { request } => {
                     if exists { creator_watermark::resume(request.clone(), &child, token, &mut progress)?; }
                     else { creator_watermark::run_at(request.clone(), &child, &selected.native_plan, token, &mut progress)?; }
