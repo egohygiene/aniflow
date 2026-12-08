@@ -28,6 +28,7 @@ const MAXIMUM_OBSERVATIONS: usize = 1_000_000;
 pub(crate) mod audio_decode;
 pub(crate) mod captions;
 pub(crate) mod destination;
+pub(crate) mod creator_watermark;
 pub(crate) mod gain_video;
 pub(crate) mod geometry;
 pub(crate) mod rife_preview;

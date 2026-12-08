@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/creator-text-binding-v1.schema.json",
+  "$comment": "PRIVATE source-bound typed creator-text contract. Cmap/global metrics are not shaping/visual approval; no schema-engine/native qualification. Scoped native definitions retain constraints from current owners at d5290bef8ec77901010ac9e69be541fc122c21ac with local references; Rust retains exact source/filter/media identity and cross-field admission.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "binding_sha256",
+    "payload"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.creator-text-binding/v1"
+    },
+    "binding_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "payload": {
+      "$ref": "#/$defs/text_payload"
+    }
+  },
+  "$defs": {
+    "font": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/",
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|/)\\.{1,2}(?:/|$)"
+          }
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "font_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "units_per_em",
+        "maximum_advance_units",
+        "bounding_width_units",
+        "bounding_height_units",
+        "mapped_characters",
+        "cmap_format"
+      ],
+      "properties": {
+        "units_per_em": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 16384
+        },
+        "maximum_advance_units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "bounding_width_units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "bounding_height_units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "mapped_characters": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "cmap_format": {
+          "enum": [
+            4,
+            12
+          ]
+        }
+      }
+    },
+    "sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {
+        "pattern": "[^0-9a-f]"
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size_width_basis_points",
+        "margin_x_width_basis_points",
+        "margin_y_width_basis_points",
+        "foreground",
+        "opacity_basis_points",
+        "position",
+        "box_color",
+        "box_opacity_basis_points",
+        "box_padding_pixels",
+        "outline_color",
+        "outline_pixels"
+      ],
+      "properties": {
+        "size_width_basis_points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2500
+        },
+        "margin_x_width_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2500
+        },
+        "margin_y_width_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2500
+        },
+        "foreground": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{6}$",
+          "not": {
+            "pattern": "[^0-9A-Fa-f]"
+          }
+        },
+        "opacity_basis_points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "bottom_right",
+            "bottom_left",
+            "top_right",
+            "top_left"
+          ]
+        },
+        "box_color": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{6}$",
+          "not": {
+            "pattern": "[^0-9A-Fa-f]"
+          }
+        },
+        "box_opacity_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "box_padding_pixels": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "outline_color": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{6}$",
+          "not": {
+            "pattern": "[^0-9A-Fa-f]"
+          }
+        },
+        "outline_pixels": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        }
+      }
+    },
+    "text_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settings",
+        "width",
+        "height",
+        "font_byte_count",
+        "text_byte_count",
+        "text_sha256",
+        "font_facts",
+        "font_size_pixels",
+        "margin_x_pixels",
+        "margin_y_pixels",
+        "planning_text_width_pixels",
+        "planning_text_height_pixels",
+        "filter_program_sha256",
+        "filter_sha256"
+      ],
+      "properties": {
+        "settings": {
+          "$ref": "#/$defs/text_settings"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 16384
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 16384
+        },
+        "font_byte_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "text_byte_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "text_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "font_facts": {
+          "$ref": "#/$defs/font_facts"
+        },
+        "font_size_pixels": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 512
+        },
+        "margin_x_pixels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "margin_y_pixels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "planning_text_width_pixels": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "planning_text_height_pixels": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "filter_program_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "filter_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "text_settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "font"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]"
+          }
+        },
+        "font": {
+          "$ref": "#/$defs/font"
+        },
+        "style": {
+          "$ref": "#/$defs/style"
+        }
+      }
+    }
+  }
+}
