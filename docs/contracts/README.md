@@ -1617,3 +1617,16 @@ variant with a separate `watermarked_delivery` artifact ID; no new clean
 encode or creative/publication authority follows. See
 [scope and commands](../creator-text-watermark.md). Compiler/schema/native
 qualification remains unrun; source inclusion is not support qualification.
+
+## Complete share video (#254)
+
+The closed [request](share-video-request-v1.schema.json),
+[operation](share-video-operation-v1.schema.json) and
+[private native report](share-video-report-v1.schema.json) bind a complete
+accepted clean master, exact rational byte budget, isolated two-pass identity
+and bounded retry observations. The default exclusive decimal cap admits at
+most 104,999,999 final bytes. Accepted AAC packets or silence are preserved;
+optional creator text is applied identically in both passes directly from the
+clean master. Full decode, clock/audio/metadata and final-size acceptance stay
+with the existing native/runtime owners. See [usage and limits](../share-video.md).
+Source/registration is not compiler, schema-engine, native or release proof.

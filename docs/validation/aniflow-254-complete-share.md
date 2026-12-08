@@ -20,10 +20,12 @@ cargo test --lib destination::video::share
 cargo test --lib video_assembly::media::share
 cargo test --bin aniflow cli::share::tests
 cargo fmt --all -- --check
+python3 scripts/check-contracts.py
 ```
 
-Those are proposed commands, not passing receipts. Use the repository's normal
-schema validator on all three new contracts and the changed machine envelope.
+Those are proposed commands, not passing receipts. The common contract checker includes all three new schemas and preserves the
+preceding creator registrations. Full JSON Schema-engine qualification remains
+separate from those source/shape checks.
 The historically recorded alignment cancellation failure remains independent;
 this source checkpoint does not claim a new baseline or repair it.
 
