@@ -69,6 +69,7 @@ records remain discoverable.
 
 | ID | Proposal | Status | Review trigger |
 | --- | --- | --- | --- |
+| [ADR-0028](../../decisions/ADR-0028-read-only-source-observation.md) | Observe a bounded volatile MOV source without application scratch | Proposed; no acceptance recorded | Review with #249 before broader formats, new effects or observation becomes processing/reuse authority |
 | [ADR-0027](../../decisions/ADR-0027-declared-storage-preflight.md) | Keep declared pre-extraction storage allowances outside execution/reuse authority | Proposed; no acceptance recorded | Review with #250 before estimates become admission, calibration, cleanup or observed host/model claims |
 | [aniflow-adr-0025](decisions/ADR-0025-managed-selected-toolchain.md) | Acquire selected verified external tool/model closures before existing pinned media setup | Proposed; no acceptance recorded | Review with #248 before external catalog trust, system installation, provider fallback or broader lifecycle ownership |
 | [aniflow-ADR-0006](decisions/ADR-0006-audio-analysis-foundation.md) | Bound normalized audio analysis to explicit source-relative evidence; #47 records loss-aware text conversion; #80 records native source-format inspection and signal evidence | Proposed; no acceptance recorded | Review with #42/#47; revisit before a later checkpoint expands payload, timing or review-authority semantics |

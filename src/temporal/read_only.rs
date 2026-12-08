@@ -115,6 +115,7 @@ pub struct Cost {
 #[derive(Debug, Clone, Serialize)]
 pub struct Report {
     pub schema: String,
+    pub limits: Limits,
     pub source_sha256: String,
     pub source_byte_count: u64,
     pub ffprobe_sha256: String,
@@ -376,7 +377,7 @@ pub fn inspect(request: &Request, token: &CancellationToken) -> Result<Report> {
     let elapsed_milliseconds = u64::try_from(budget.started.elapsed().as_millis())
         .map_err(|_| execution("source elapsed-time conversion overflow"))?;
     Ok(Report {
-        schema: REPORT_SCHEMA.into(), source_sha256: before.0, source_byte_count: before.1,
+        schema: REPORT_SCHEMA.into(), limits: request.limits.clone(), source_sha256: before.0, source_byte_count: before.1,
         ffprobe_sha256: request.ffprobe.sha256.clone(), ffprobe_version: "8.0.1".into(),
         width, height, frame_count,
         frame_rate_numerator: period.denominator(), frame_rate_denominator: denominator,

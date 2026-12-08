@@ -2,11 +2,15 @@
 //!
 //! This pure calculation observes no files, media, tools, models or free space.
 //! Its conditional reuse scenario is never checkpoint or execution authority.
+//! The separate `filesystem` child observes local placement capacity; it does
+//! not change this calculation's declared input basis or authority flags.
 use super::{invalid, resources, UPSCAYL_MAXIMUM_CHUNKS, UPSCAYL_MAXIMUM_CHUNK_FRAMES, UPSCAYL_MAXIMUM_FRAMES};
 use crate::provider::{canonical_sha256, decode_json};
 use crate::Result;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+
+pub mod filesystem;
 
 pub const REQUEST_SCHEMA: &str = "aniflow.upscayl-storage-preflight-request/v1";
 pub const REPORT_SCHEMA: &str = "aniflow.upscayl-storage-preflight-report/v1";

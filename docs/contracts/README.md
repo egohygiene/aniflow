@@ -1549,3 +1549,26 @@ Supplied geometry/free space/reuse counts are not observations; primary free
 comparisons grant no reuse credit. Existing source/recovery owners retain
 execution and acceptance. See [scope](../upscayl-storage-preflight.md).
 Authored/unvalidated; source scan, physical allocation and native proof remain open.
+
+## Read-only placement filesystem observations (#250)
+
+[Observation](filesystem-storage-observation-v1.schema.json) and
+[conditional comparison](filesystem-storage-comparison-v1.schema.json) are
+path-free output contracts owned by
+`upscayl_recovery::storage_preflight::filesystem`. Prospective workspace/output
+directories are observed without creation, and aliases share one logical
+filesystem capacity. Fresh allowances sum; the maximum remaining-headroom
+reserve applies once per observed filesystem. Unknown/unsupported paths carry
+no zero-capacity fallback or processing authority. Existing declared report
+labels and native flags are unchanged.
+See [scope and limits](../filesystem-storage-observation.md). Schema engines
+and native behavior remain unqualified until executed evidence is retained.
+
+
+The [read-only source report](read-only-source-inspection-v1.schema.json)
+records bounded MOV-family in-place observation before PNGs/models. It reuses
+the temporal contract and exposes source/tool hashes, clock/geometry and cost
+without paths/raw captures. Matching before/after identities are volatile;
+the report grants no snapshot, processing, output reuse or native acceptance.
+Its `$defs/limits` owns the explicit source-observer limits. See
+[scope](../read-only-source-inspection.md). Authored/unvalidated.

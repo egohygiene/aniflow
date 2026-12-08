@@ -8,7 +8,7 @@ use std::path::PathBuf;
 
 #[derive(Debug, Clone, Copy)]
 pub enum Mode {
-    Valid, BadVersion, MalformedInventory, WrongFormat, OversizedGeometry,
+    Valid, ValidAudio, BadVersion, MalformedInventory, WrongFormat, OversizedGeometry,
     VariableClock, Flood, Diagnostic, Busy, MutateSource,
 }
 
@@ -30,9 +30,11 @@ impl Fixture {
         Self { root, source, probe }
     }
     pub fn pin(&self, mode: Mode) -> AudioToolPin {
-        let raw: Value = serde_json::from_str(include_str!(
-            "../fixtures/temporal/cfr-integer-30.json"
-        )).unwrap();
+        let raw: Value = serde_json::from_str(if matches!(mode, Mode::ValidAudio) {
+            include_str!("../fixtures/temporal/synchronized-audio-video.json")
+        } else {
+            include_str!("../fixtures/temporal/cfr-integer-30.json")
+        }).unwrap();
         let mut inventory = raw["inventory"].clone();
         inventory["format"] = json!({"format_name": "mov,mp4,m4a,3gp,3g2,mj2"});
         let video = &mut inventory["streams"][0];
@@ -82,6 +84,20 @@ impl Fixture {
         let mutate = if matches!(mode, Mode::MutateSource) {
             format!("printf '%s' changed > {}\n", quote(self.source.to_str().unwrap()))
         } else { String::new() };
+        let frame_response = if matches!(mode, Mode::ValidAudio) {
+            format!("case \" $* \" in *' -select_streams 8 '*) printf '%s' {};; *) printf '%s' {};; esac",
+                quote(&serde_json::to_string(&raw["observations"][1]["frames"]).unwrap()),
+                quote(&serde_json::to_string(&frames).unwrap()))
+        } else {
+            format!("printf '%s' {}", quote(&serde_json::to_string(&frames).unwrap()))
+        };
+        let packet_response = if matches!(mode, Mode::ValidAudio) {
+            format!("case \" $* \" in *' -select_streams 8 '*) printf '%s' {};; *) printf '%s' {};; esac",
+                quote(&serde_json::to_string(&raw["observations"][1]["packets"]).unwrap()),
+                quote(&serde_json::to_string(&packets).unwrap()))
+        } else {
+            format!("printf '%s' {}", quote(&serde_json::to_string(&packets).unwrap()))
+        };
         let script = format!(
             "#!/bin/sh\n\
              test -z \"${{HOME+x}}\" || exit 91\n\
@@ -95,12 +111,10 @@ impl Fixture {
              case \" $* \" in *' -show_streams '*)\n\
                case \" $* \" in *' -nofind_stream_info '*) ;; *) exit 97;; esac\n\
                printf '%s' {};;\n\
-             *' -show_frames '*) printf '%s' {};;\n\
-             *' -show_packets '*) {mutate}printf '%s' {};;\n\
+             *' -show_frames '*) {frame_response};;\n\
+             *' -show_packets '*) {mutate}{packet_response};;\n\
              *) exit 98;; esac\n",
             quote(banner), quote(&inventory_text),
-            quote(&serde_json::to_string(&frames).unwrap()),
-            quote(&serde_json::to_string(&packets).unwrap()),
         );
         std::fs::write(&self.probe, script.as_bytes()).unwrap();
         std::fs::set_permissions(&self.probe, std::fs::Permissions::from_mode(0o755)).unwrap();
@@ -113,7 +127,8 @@ impl Fixture {
         Request {
             source_video: self.source.clone(), ffprobe: self.pin(mode),
             selection: serde_json::from_value(json!({
-                "video_stream": 7, "audio_stream": null, "no_audio": true,
+                "video_stream": 7, "audio_stream": if matches!(mode, Mode::ValidAudio) { Some(8) } else { None },
+                "no_audio": !matches!(mode, Mode::ValidAudio),
                 "discard_streams": [],
             })).unwrap(),
             limits: Limits::default(),

@@ -129,3 +129,21 @@ fn final_source_and_probe_symlinks_are_refused_without_unavailable_promotion() {
     request.ffprobe.executable = probe_link;
     assert_eq!(inspect(&request, &CancellationToken::default()).unwrap_err().category(), ErrorCategory::Configuration);
 }
+
+#[test]
+fn synchronized_audio_uses_all_six_calls_without_losing_aggregate_capture_or_clock() {
+    let fixture = Fixture::new();
+    let request = fixture.request(Mode::ValidAudio);
+    let before = fixture.inventory();
+    let report = inspect(&request, &CancellationToken::default()).unwrap();
+    assert_eq!((report.cost.tool_invocations, report.cost.media_probe_calls), (6, 5));
+    assert_eq!((report.frame_rate_numerator, report.frame_rate_denominator), (24000, 1001));
+    assert!(report.cost.captured_bytes <= request.limits.maximum_capture_bytes);
+    assert_eq!(report.temporal_inspection.selected.as_ref().unwrap().audio, Some(8));
+    let audio = report.temporal_inspection.timeline(8).unwrap();
+    assert_eq!(audio.frames.len(), 4);
+    assert_eq!(audio.source_time.as_ref().unwrap().end,
+               aniflow::temporal::RationalTime::new(8008, 48000).unwrap());
+    assert_eq!(fixture.inventory(), before);
+    assert!(!report.processing_authorized);
+}

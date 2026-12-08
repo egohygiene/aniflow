@@ -1,0 +1,365 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/filesystem-storage-observation-v1.schema.json",
+  "$comment": "Output-only private observation. No paths are serialized. Device IDs group an observed logical filesystem during the call, not underlying pools or global identities. Cross-field arithmetic and observation construction stay with the opaque Rust owner. Nonnegative numeric output is bounded by Rust u64; no request/admission semantics follow.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "identity_scope",
+    "placements",
+    "filesystems",
+    "all_placements_observed",
+    "processing_authorized",
+    "checkpoint_validation_performed",
+    "allocated_blocks_measured",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.filesystem-storage-observation/v1"
+    },
+    "identity_scope": {
+      "const": "unix_st_dev_within_this_observation; not an underlying shared-pool identity"
+    },
+    "placements": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/$defs/placement"
+      }
+    },
+    "filesystems": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/$defs/filesystem"
+      }
+    },
+    "all_placements_observed": {
+      "type": "boolean"
+    },
+    "processing_authorized": {
+      "const": false
+    },
+    "checkpoint_validation_performed": {
+      "const": false
+    },
+    "allocated_blocks_measured": {
+      "const": false
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    }
+  },
+  "$defs": {
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "state",
+        "reason",
+        "filesystem_id",
+        "target_exists",
+        "missing_components"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "allOf": [
+            {
+              "pattern": "^[a-z]"
+            },
+            {
+              "not": {
+                "pattern": "[^a-z0-9_-]"
+              }
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "observed",
+            "unavailable",
+            "unsupported_platform"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "symlink_component",
+                "non_directory_component",
+                "non_canonical_ancestor",
+                "path_unavailable",
+                "filesystem_unavailable",
+                "changed_during_observation",
+                "unsupported_platform"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "filesystem_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 13,
+              "maxLength": 32,
+              "pattern": "^unix-device-[0-9]{1,20}$",
+              "not": {
+                "pattern": "[^a-z0-9-]"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_exists": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "missing_components": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "observed"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "type": "null"
+              },
+              "filesystem_id": {
+                "type": "string",
+                "minLength": 13,
+                "maxLength": 32,
+                "pattern": "^unix-device-[0-9]{1,20}$",
+                "not": {
+                  "pattern": "[^a-z0-9-]"
+                }
+              },
+              "target_exists": {
+                "type": "boolean"
+              },
+              "missing_components": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 512
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "enum": [
+                  "symlink_component",
+                  "non_directory_component",
+                  "non_canonical_ancestor",
+                  "path_unavailable",
+                  "filesystem_unavailable",
+                  "changed_during_observation"
+                ]
+              },
+              "filesystem_id": {
+                "type": "null"
+              },
+              "target_exists": {
+                "type": "null"
+              },
+              "missing_components": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "unsupported_platform"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "unsupported_platform"
+              },
+              "filesystem_id": {
+                "type": "null"
+              },
+              "target_exists": {
+                "type": "null"
+              },
+              "missing_components": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target_exists": {
+                "const": true
+              }
+            },
+            "required": [
+              "target_exists"
+            ]
+          },
+          "then": {
+            "properties": {
+              "missing_components": {
+                "const": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target_exists": {
+                "const": false
+              }
+            },
+            "required": [
+              "target_exists"
+            ]
+          },
+          "then": {
+            "properties": {
+              "missing_components": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 512
+              }
+            }
+          }
+        }
+      ]
+    },
+    "filesystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "identity",
+        "roles",
+        "minimum_available_bytes",
+        "maximum_available_bytes",
+        "sample_count"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 13,
+          "maxLength": 32,
+          "pattern": "^unix-device-[0-9]{1,20}$",
+          "not": {
+            "pattern": "[^a-z0-9-]"
+          }
+        },
+        "identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unix_device"
+          ],
+          "properties": {
+            "unix_device": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "roles": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "allOf": [
+              {
+                "pattern": "^[a-z]"
+              },
+              {
+                "not": {
+                  "pattern": "[^a-z0-9_-]"
+                }
+              }
+            ]
+          }
+        },
+        "minimum_available_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maximum_available_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sample_count": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 16,
+          "multipleOf": 2
+        }
+      }
+    }
+  }
+}
