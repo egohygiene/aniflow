@@ -229,7 +229,9 @@ fn validate(placements: &[Placement]) -> Result<()> {
 
 fn cancelled(token: &CancellationToken) -> Result<()> {
     if token.is_cancelled() {
-        Err(invalid("filesystem storage observation cancelled"))
+        Err(crate::Error::new(
+            crate::ErrorCategory::Execution, "filesystem storage observation cancelled",
+        ))
     } else {
         Ok(())
     }
@@ -370,10 +372,19 @@ fn same_anchor(first: &Anchor, second: &Anchor) -> bool {
 /// Missing tails use the nearest observed canonical directory. This never scans
 /// media, adopts checkpoints, acquires components or creates logs/locks/state.
 pub fn observe(placements: &[Placement], token: &CancellationToken) -> Result<Observation> {
+    observe_with(placements, token, || {})
+}
+
+// A private between-pass seam supports deterministic path/cancellation controls.
+// The public owner always supplies an empty closure.
+fn observe_with<F: FnOnce()>(
+    placements: &[Placement], token: &CancellationToken, between_passes: F,
+) -> Result<Observation> {
     validate(placements)?;
     cancelled(token)?;
     #[cfg(not(unix))]
     {
+        let _ = between_passes;
         let values = placements.iter().map(|p| unavailable(
             &p.role, PlacementState::UnsupportedPlatform, Reason::UnsupportedPlatform,
         )).collect();
@@ -395,6 +406,7 @@ pub fn observe(placements: &[Placement], token: &CancellationToken) -> Result<Ob
                 }
             }
         }
+        between_passes();
         let mut groups = BTreeMap::<u64, FilesystemObservation>::new();
         for (index, placement) in placements.iter().enumerate() {
             cancelled(token)?;
