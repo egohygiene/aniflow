@@ -63,7 +63,8 @@ pub(super) fn verify(root: &Path, plan: &Plan) -> Result<()> {
     for name in ["plans", "children", "states"] { ensure_canonical_directory(&root.join(name))?; }
     let owner: Owner = local::read(&root.join("owner.json"))?;
     if owner != marker(plan) { return Err(invalid("coordinator original/master/output root changed; use a new coordination root")); }
-    for entry in fs::read_dir(root).map_err(|_| invalid("cannot inspect coordinator layout"))? {
+    for (index, entry) in fs::read_dir(root).map_err(|_| invalid("cannot inspect coordinator layout"))?.take(65).enumerate() {
+        if index >= 64 { return Err(invalid("coordinator root exceeds its 64-member observation limit; retained state needs explicit reconciliation")); }
         let entry = entry.map_err(|_| invalid("cannot read coordinator entry"))?;
         let name = entry.file_name();
         let name = name.to_str().ok_or_else(|| invalid("coordinator entry name is not UTF-8"))?;

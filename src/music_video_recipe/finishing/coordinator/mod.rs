@@ -217,6 +217,7 @@ pub(crate) fn current_plan(request: &Request, token: &CancellationToken) -> Resu
 }
 /// Read-only planning creates no directories, locks, state or native media.
 pub fn plan(request: &Request, token: &CancellationToken) -> Result<Plan> {
+    stopped(token)?;
     request.validate()?;
     variants::plan(&request.project, token)?;
     current_plan(request, token)

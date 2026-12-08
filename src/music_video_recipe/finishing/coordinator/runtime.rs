@@ -16,6 +16,7 @@ pub struct AcceptedVariant {
     completion: FinalVideoHandoff,
     child: PathBuf,
     native_plan_sha256: String,
+    parent_run_directory: PathBuf,
 }
 impl AcceptedVariant {
     pub fn variant_id(&self) -> &str { &self.id }
@@ -26,6 +27,7 @@ impl AcceptedVariant {
     pub fn completion(&self) -> &FinalVideoHandoff { &self.completion }
     pub fn child_run_directory(&self) -> &Path { &self.child }
     pub fn child_plan_sha256(&self) -> &str { &self.native_plan_sha256 }
+    pub fn parent_run_directory(&self) -> &Path { &self.parent_run_directory }
     pub fn recheck(&self, token: &CancellationToken) -> Result<()> {
         if accepted(&self.root, &self.id, token)? != *self {
             return Err(invalid("accepted finishing selection changed during use"));
@@ -168,6 +170,7 @@ pub fn accepted(root: &Path, id: &str, token: &CancellationToken) -> Result<Acce
         root:root.to_path_buf(), id:id.into(), role:selected.selection.role, binding:selected.binding_sha256.clone(),
         parent:plan.payload.parent_binding_sha256.clone(), artifact:mapped, completion, child,
         native_plan_sha256:selected.native_plan.plan_sha256.clone(),
+        parent_run_directory:plan.payload.request.project.video_run_directory.clone(),
     })
 }
 fn publish_state(root: &Path, selected: &VariantPlan, state: &VariantStatus) -> Result<()> {
@@ -200,6 +203,7 @@ fn execute<F: FnMut(&PipelineV3RunProgress)>(root: &Path, plan: &Plan, token: &C
                     else { share::run_at(request.clone(), &child, &selected.native_plan, token, &mut progress)?; }
                 }
             }
+            let _child_writer = ExclusiveWriter::acquire(&child, "writer.lock")?;
             let (_, artifact) = completion(&child, selected, token)?;
             storage::export(root, plan, selected, &artifact, token)?;
             // Reobserve owner acceptance after copying; source and output bytes both remain pinned.

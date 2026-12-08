@@ -580,6 +580,9 @@ pub(crate) fn observe_plan(request: &VariantProjectRequest, token: &Cancellation
 
 /// Genuinely read-only creation plan; occupied outputs still refuse.
 pub fn plan(request: &VariantProjectRequest, token: &CancellationToken) -> Result<VariantProjectPlan> {
+    if token.is_cancelled() { return Err(state("variant planning cancelled")); }
+    request.validate()?;
+    workspace::require_existing_canonical(&request.video_run_directory)?;
     inspect_output_root(request)?;
     let result = observe_plan(request, token)?;
     inspect_output_root(request)?;
