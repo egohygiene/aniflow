@@ -167,7 +167,7 @@
           "enum": [
             "lossless_master",
             "h264_delivery",
-            "metadata_delivery", "captioned_delivery"
+            "metadata_delivery", "captioned_delivery", "watermarked_delivery"
           ]
         },
         "variant": {
