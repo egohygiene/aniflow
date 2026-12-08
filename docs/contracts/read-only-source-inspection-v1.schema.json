@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/egohygiene/aniflow/docs/contracts/read-only-source-inspection-v1.schema.json",
   "title": "Volatile read-only source observation v1",
-  "description": "Observed bounded MOV-family probe without Aniflow scratch. Before/after identity is not an immutable snapshot, full coded-crop/audio-codec acceptance, native qualification or processing/reuse authority.",
+  "description": "Observed bounded MOV-family probe without aniflow scratch. Before/after identity is not an immutable snapshot, full coded-crop/audio-codec acceptance, native qualification or processing/reuse authority.",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -1376,7 +1376,7 @@ proposed [ADR-0029](../../decisions/ADR-0029-filesystem-storage-observation.md).
 existing bounded process runner, temporal parser and shared source profile/grid
 checks. Positive demuxer/protocol/data-reference policy and finite source,
 geometry, observation, aggregate capture and cooperative overall-time limits
-apply before its report. It creates no Aniflow snapshot, scratch, run or output.
+apply before its report. It creates no aniflow snapshot, scratch, run or output.
 
 Before/after identity is volatile, and the trusted executable is not an OS
 sandbox. The temporal assessment and displayed geometry do not supply full

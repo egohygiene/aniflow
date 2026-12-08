@@ -46,7 +46,7 @@ Probe only the selected original MOV-family source with a positive fixed
 demuxer/format/file-protocol policy and external-data-reference aliases disabled.
 Bound source length, selected geometry, frames/packets, aggregate capture,
 invocations and overall time. Perform before/after source identity observations
-and record their volatile scope. No Aniflow source copy, scratch, state, output,
+and record their volatile scope. No aniflow source copy, scratch, state, output,
 acquisition or network request is introduced.
 
 The public report exposes sanitized source/tool identities, exact observed

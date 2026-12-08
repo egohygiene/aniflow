@@ -44,9 +44,9 @@ These are source-derived FFmpeg 8.0.1 controls, not a native qualification:
 - [Decoder pixel option](https://github.com/FFmpeg/FFmpeg/blob/n8.0.1/libavcodec/options_table.h).
 
 The subprocess environment is cleared and the existing fixed
-`PATH=/usr/bin:/bin` is supplied. No current-directory/TMPDIR override, Aniflow
+`PATH=/usr/bin:/bin` is supplied. No current-directory/TMPDIR override, aniflow
 scratch, source snapshot, run, output directory or log file is created.
-Aniflow requests probe operations only. A trusted pinned executable and these
+aniflow requests probe operations only. A trusted pinned executable and these
 options are **not an OS sandbox** or proof that a tool cannot perform another
 effect. Source reads can update access metadata according to the host filesystem.
 

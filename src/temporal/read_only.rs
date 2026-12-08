@@ -284,7 +284,7 @@ fn rows<'a>(document: &'a Value, name: &str, limit: usize) -> Result<&'a Vec<Val
         .ok_or_else(|| media("source observation rows are missing, malformed or over the selected limit"))
 }
 
-/// Inspect a volatile source without an Aniflow snapshot, run, scratch or log.
+/// Inspect a volatile source without an aniflow snapshot, run, scratch or log.
 /// Cost includes complete selected frame/packet probes and two source hashes.
 /// The deadline is cooperative around kernel reads/parsing and requests the
 /// existing process owner's stop/wait; it is not a hard OS sandbox guarantee.

@@ -116,7 +116,7 @@ Historical alignment observations and their unproven cause are not replaced.
 
 The published source and filesystem APIs permit the explicit operator wrapper to proceed in the
 next stacked checkpoint. Preserve no-probe unavailability and normal malformed/drift/media failures;
-do not convert observations into processing/reuse or global storage-fit authority. Flow #88 stays last.
+do not convert observations into processing/reuse or global storage-fit authority. flow #88 stays last.
 
 ## Parallel changes and reconciliation
 
