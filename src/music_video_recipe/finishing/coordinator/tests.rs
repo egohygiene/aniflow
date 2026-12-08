@@ -26,7 +26,7 @@ fn request() -> Request {
             watermark_owner_configuration_sha256:Some(canonical_sha256(&creator).unwrap()),
             share:Some(variants::ShareSelection {owner_configuration_sha256:canonical_sha256(&share).unwrap(),
                 exclusive_maximum_bytes:share.policy.exclusive_maximum_bytes}),variants,
-        },creator_text:Some(creator),share:Some(share)}
+        },creator_text:Some(creator),share:Some(share),caption_review:None}
 }
 #[test]
 fn only_explicit_native_roles_are_supported_and_no_clean_encode_is_invented() {
@@ -143,4 +143,126 @@ fn symlink_output_root_or_owned_state_is_refused_without_touching_target() {
     symlink(&target,root.join("state.json")).unwrap();
     assert!(storage::replace(&root,"state.json",&json!({})).is_err());
     assert_eq!(std::fs::read(target).unwrap(),b"preserve");
+}
+
+fn caption_request() -> Request {
+    let mut selected = request();
+    selected.schema = REQUEST_SCHEMA_V2.into();
+    selected.project.schema = variants::REQUEST_SCHEMA_V2.into();
+    selected.project.captions = Some(super::super::FinishingCaptions {
+        lyrics_run_directory: "/synthetic/lyrics".into(), lyrics_delivery_directory: "/synthetic/srt".into(),
+        configuration: crate::subtitle_delivery::CaptionConfiguration {
+            schema: crate::subtitle_delivery::MASTER_CONFIGURATION_SCHEMA.into(),
+            mode: crate::subtitle_delivery::CaptionMode::BurnIn, settings: selected.project.delivery.clone(),
+            font: crate::subtitle_delivery::CaptionFont { file: "/synthetic/caption-font.ttf".into(), sha256: "e".repeat(64) },
+            style: crate::subtitle_delivery::CaptionStyle { font_size: 40, bottom_margin: 32,
+                foreground: "ffffff".into(), box_color: "000000".into(), box_opacity: 180 },
+            preview_cue_indices: vec![],
+        },
+    });
+    selected.caption_review = Some(CaptionReviewSelection {
+        preview_run_directory: "/synthetic/caption-preview".into(),
+        declaration: crate::music_video_recipe::manual::ManualReview {
+            schema: "aniflow.manual-review/v1".into(), context_sha256: "f".repeat(64),
+            subject_sha256: "a".repeat(64), decision: crate::music_video_recipe::manual::ReviewDecision::Approve,
+            reviewer: "synthetic".into(), notes: "declaration fixture only; no native preview is established".into(),
+        },
+    });
+    selected.project.variants.push(VariantSelection {
+        id: "captioned".into(), role: VariantRole::Captioned, required: true,
+        output_path: "captioned.mp4".into(), destinations: vec![],
+        audio: variants::VariantAudioPolicy::PreserveExact,
+    });
+    selected
+}
+#[test]
+fn legacy_coordinator_wire_stays_unchanged_and_rejects_even_null_caption_extensions() {
+    let legacy = request();
+    let value = serde_json::to_value(&legacy).unwrap();
+    assert!(value.get("caption_review").is_none());
+    assert_eq!(value["schema"], REQUEST_SCHEMA);
+    let decoded = Request::from_json_slice(&serde_json::to_vec(&value).unwrap()).unwrap();
+    assert_eq!(canonical_json_bytes(&decoded).unwrap(), canonical_json_bytes(&legacy).unwrap());
+    let mut widened = value;
+    widened["caption_review"] = serde_json::Value::Null;
+    assert!(Request::from_json_slice(&serde_json::to_vec(&widened).unwrap()).is_err());
+}
+#[test]
+fn captioned_child_uses_the_same_clean_master_and_exact_supplied_preview_declaration() {
+    let selected = caption_request();
+    selected.validate().unwrap();
+    let child = owner(&selected, selected.project.variants.last().unwrap()).unwrap();
+    let OwnerRequest::Caption { request: child } = child else { panic!("caption owner"); };
+    assert_eq!(child.request.schema, crate::subtitle_delivery::MASTER_REQUEST_SCHEMA);
+    assert_eq!(child.request.video_run_directory, selected.project.video_run_directory);
+    assert_eq!(child.request.artifact_id, selected.project.master_artifact_id);
+    assert_eq!(child.request.configuration, selected.project.captions.as_ref().unwrap().configuration);
+    assert_eq!(child.preview_run_directory, selected.caption_review.as_ref().unwrap().preview_run_directory);
+    assert_eq!(child.declaration, selected.caption_review.as_ref().unwrap().declaration);
+    assert_eq!(child.native().run.request, child.request);
+}
+#[test]
+fn caption_edits_change_only_caption_native_intent_and_never_rewrite_unrelated_siblings() {
+    let selected = caption_request();
+    let original = selected.project.variants.iter().map(|v| owner(&selected, v).unwrap()).collect::<Vec<_>>();
+    let mut changed = selected.clone();
+    changed.project.captions.as_mut().unwrap().configuration.style.font_size += 1;
+    changed.caption_review.as_mut().unwrap().declaration.context_sha256 = "b".repeat(64);
+    changed.validate().unwrap();
+    for (index, variant) in changed.project.variants.iter().enumerate() {
+        assert_eq!(owner(&changed, variant).unwrap() == original[index], variant.role != VariantRole::Captioned);
+    }
+}
+#[test]
+fn missing_or_rejected_preview_soft_mux_and_combined_caption_profiles_refuse() {
+    for case in 0..6 {
+        let mut selected = caption_request();
+        match case {
+            0 => selected.caption_review = None,
+            1 => selected.caption_review.as_mut().unwrap().declaration.decision =
+                crate::music_video_recipe::manual::ReviewDecision::Reject,
+            2 => selected.project.captions.as_mut().unwrap().configuration.mode =
+                crate::subtitle_delivery::CaptionMode::SoftMux,
+            3 => selected.project.variants.last_mut().unwrap().role = VariantRole::CaptionedShare,
+            4 => selected.project.schema = variants::REQUEST_SCHEMA.into(),
+            _ => selected.schema = REQUEST_SCHEMA.into(),
+        }
+        assert!(selected.validate().is_err());
+    }
+}
+#[test]
+fn caption_v2_closed_wire_preserves_original_enum_and_object_refusal() {
+    let selected = caption_request();
+    let value = serde_json::to_value(&selected).unwrap();
+    Request::from_json_slice(&serde_json::to_vec(&value).unwrap()).unwrap();
+    for path in [
+        "/caption_review", "/caption_review/declaration", "/project/captions",
+        "/project/captions/configuration/font", "/project/captions/configuration/style",
+    ] {
+        let mut bad = value.clone(); *bad.pointer_mut(path).unwrap() = json!([]);
+        assert!(Request::from_json_slice(&serde_json::to_vec(&bad).unwrap()).is_err());
+    }
+    for path in ["/caption_review/declaration/decision",
+        "/project/captions/configuration/mode",
+        "/project/captions/configuration/settings/delivery_metadata/mode"] {
+        let mut bad = value.clone(); *bad.pointer_mut(path).unwrap() = json!({"approve":null});
+        assert!(Request::from_json_slice(&serde_json::to_vec(&bad).unwrap()).is_err());
+    }
+}
+#[test]
+fn declared_caption_review_or_loose_media_never_grants_an_accepted_variant_handle() {
+    let temporary = tempfile::tempdir().unwrap();
+    let root = temporary.path().canonicalize().unwrap();
+    let source = root.join("source");
+    std::fs::create_dir(&source).unwrap();
+    std::fs::write(source.join("loose.mp4"), b"synthetic unaccepted media").unwrap();
+    let mut selected = caption_request();
+    selected.project.video_run_directory = source.clone();
+    let outputs = temporary.path().join("outputs");
+    std::fs::create_dir(&outputs).unwrap();
+    selected.project.output_directory = outputs.clone();
+    assert!(plan(&selected, &CancellationToken::default()).is_err());
+    assert!(accepted(&source, "captioned", &CancellationToken::default()).is_err());
+    assert_eq!(std::fs::read_dir(&outputs).unwrap().count(), 0);
+    assert_eq!(std::fs::read(source.join("loose.mp4")).unwrap(), b"synthetic unaccepted media");
 }

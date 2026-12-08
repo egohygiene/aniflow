@@ -1422,3 +1422,20 @@ acceptance. The clean parent is retained; the branded delivery remains distinct.
 Cmap/metric inspection is not shaping or visual approval, and a visible label
 is not ownership proof. See [scope](../../creator-text-watermark.md) and proposed
 [ADR-0034](../../decisions/ADR-0034-creator-text-watermark.md).
+
+## Direct archival-master supplied captions (#253)
+
+The explicit subtitle_delivery v2 profile reuses the existing manual SRT, pinned
+font/style, accepted preview/declaration, native provider and media acceptance
+owners. It burns directly from the same accepted clean FFV1 RGB/BT709 master
+through the existing delivery geometry/encoding helpers, with exact clock/AAC,
+full decode and explicit metadata/container evidence. Legacy caption/project/
+finishing/coordinator v1 contracts retain their original schema and byte shape.
+
+Finite project/coordinator v2 adds only an independent captioned owner selection
+with a genuinely supplied current preview declaration. Other caption/branding/
+share combinations and master soft mux refuse explicitly. Current opaque
+accepted variants retain exact source/SRT/font/style/review/native/output bindings;
+no automatic words/timing/creative approval, transcription or new render engine
+is introduced. See [scope](../../master-caption-composition.md) and proposed
+[ADR-0037](../../decisions/ADR-0037-master-caption-composition.md).

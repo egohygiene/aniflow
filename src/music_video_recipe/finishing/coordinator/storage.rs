@@ -41,6 +41,7 @@ pub(super) fn disjoint(root: &Path, request: &Request) -> Result<()> {
         request.project.output_directory.as_path(), request.provider_executable.as_path(),
         request.project.delivery.ffmpeg.executable.as_path(), request.project.delivery.ffprobe.executable.as_path()];
     if let Some(c) = &request.creator_text { paths.push(c.text.font.file.as_path()); }
+    paths.extend(captions::protected(request));
     for p in paths {
         if root.starts_with(p) || p.starts_with(root) {
             return Err(invalid("coordinator root must be separate from outputs, accepted source, font and tools"));
@@ -101,8 +102,8 @@ pub(super) fn active(root: &Path) -> Result<Plan> {
     crate::provider::require_sha256(&active.coordination_sha256, "active coordination plan")?;
     if active.schema != "aniflow.finishing-coordinator-active/v1" { return Err(invalid("unknown coordinator active pointer")); }
     let plan: Plan = local::read(&root.join("plans").join(format!("{}.json", active.coordination_sha256)))?;
-    if plan.schema != PLAN_SCHEMA || plan.coordination_sha256 != active.coordination_sha256
-        || canonical_sha256(&(PLAN_SCHEMA, &plan.payload))? != plan.coordination_sha256 {
+    if plan.schema != captions::plan_schema(&plan.payload.request) || plan.coordination_sha256 != active.coordination_sha256
+        || canonical_sha256(&(plan.schema.as_str(), &plan.payload))? != plan.coordination_sha256 {
         return Err(invalid("coordinator snapshot hash differs from its exact canonical plan"));
     }
     verify(root, &plan)?;

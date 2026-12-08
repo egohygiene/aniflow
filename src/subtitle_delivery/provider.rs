@@ -1,6 +1,17 @@
 //! Fixed native worker; v3 owns stage lifecycle and acceptance.
 use super::*;
 use crate::frame_io::{copy_pinned, ensure_parent, require_absent};
+fn copy_selected(
+    operation: &CaptionOperation, source: &Path, target: &Path, pin: &(String, u64),
+    maximum_bytes: u64, token: &CancellationToken,
+) -> Result<()> {
+    if operation.is_archival_master_profile() {
+        crate::frame_io::copy_pinned_with_reserve(source, target, pin, maximum_bytes, token,
+            operation.request.configuration.settings.minimum_free_bytes)
+    } else {
+        copy_pinned(source, target, pin, maximum_bytes, token)
+    }
+}
 pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) -> Result<()> {
     invocation.validate()?;
     let operation: CaptionOperation = serde_json::from_value(
@@ -9,6 +20,10 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
     )
     .map_err(|_| invalid("invalid closed caption operation"))?;
     operation.validate()?;
+    if operation.is_archival_master_profile()
+        && serde_json::to_value(&operation).map_err(|_| invalid("caption v2 cannot be encoded"))?
+            != serde_json::to_value(&invocation.configuration.values).map_err(|_| invalid("caption v2 values cannot be encoded"))?
+    { return Err(invalid("caption v2 requires the exact object/string wire shape")); }
     let work = operation.work;
     if !cfg!(unix)
         || invocation.configuration != operation.configuration()?
@@ -181,14 +196,29 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
         settings.minimum_free_bytes,
     )?;
     let tools = crate::video_assembly::observe_components(settings)?;
+    let private_parent = if operation.is_archival_master_profile() {
+        crate::frame_io::provider_work_parent(parent)?
+    } else { parent.to_path_buf() };
+    if operation.is_archival_master_profile() {
+        for source in [source, srt, font, settings.ffmpeg.executable.as_path(), settings.ffprobe.executable.as_path(), renderer.as_path()] {
+            if private_parent.starts_with(source) || source.starts_with(&private_parent) {
+                return Err(invalid("caption retained work overlaps selected inputs"));
+            }
+        }
+        crate::video_assembly::require_storage(&private_parent, operation.working_bytes()?, settings.minimum_free_bytes)?;
+    }
     let private = tempfile::Builder::new()
         .prefix(".caption-native-")
-        .tempdir_in(parent)
+        .tempdir_in(&private_parent)
         .map_err(|_| invalid("cannot reserve private caption work"))?;
     let root = private
         .path()
         .canonicalize()
         .map_err(|_| invalid("cannot resolve private caption work"))?;
+    let private = if operation.is_archival_master_profile() {
+        let _retained = private.keep();
+        None
+    } else { Some(private) };
     let result: Result<()> = (|| {
         let mut native = settings.clone();
         native.ffmpeg.executable = root.join("ffmpeg");
@@ -197,7 +227,7 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
             (&settings.ffmpeg, &native.ffmpeg.executable, &tools[0]),
             (&settings.ffprobe, &native.ffprobe.executable, &tools[1]),
         ] {
-            copy_pinned(
+            copy_selected(&operation,
                 &pin.executable,
                 destination,
                 expected,
@@ -217,7 +247,7 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
             root.join("font.ttf"),
         ];
         for i in 0..3 {
-            copy_pinned(sources[i], &snapshots[i], &expected[i], bounds[i], &token)?;
+            copy_selected(&operation, sources[i], &snapshots[i], &expected[i], bounds[i], &token)?;
         }
         let candidate = root.join("captioned.mp4");
         let report = if work == CaptionWork::Preview {
@@ -230,7 +260,7 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
                 &token,
             )?;
             local::bytes(&CaptionPreviewReport {
-                schema: "aniflow.caption-preview-report/v1".into(),
+                schema: if operation.is_archival_master_profile() { "aniflow.caption-preview-report/v2" } else { "aniflow.caption-preview-report/v1" }.into(),
                 operation: operation.clone(),
                 provider_lock_sha256: invocation.provider_lock_sha256.clone(),
                 context_sha256: operation.context()?,
@@ -241,24 +271,25 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
                 creative_approval: "not_performed".into(),
             })?
         } else {
-            let observed = crate::video_assembly::media::captions::deliver(
-                &operation,
-                &native,
-                &snapshots[0],
-                &snapshots[1],
-                &candidate,
-                &root,
-                &token,
-            )?;
-            copy_pinned(
+            let (observed, metadata) = if operation.is_archival_master_profile() {
+                let (media, metadata) = crate::video_assembly::media::captions::deliver_master(
+                    &operation, &native, &snapshots[0], &snapshots[1], &candidate, &root, &token,
+                )?;
+                (media, Some(metadata))
+            } else {
+                (crate::video_assembly::media::captions::deliver(
+                    &operation, &native, &snapshots[0], &snapshots[1], &candidate, &root, &token,
+                )?, None)
+            };
+            copy_selected(&operation,
                 &candidate,
                 media,
                 &(observed.output_sha256.clone(), observed.output_byte_count),
                 settings.maximum_output_bytes,
                 &token,
             )?;
-            local::bytes(&CaptionDeliveryReport {
-                schema: "aniflow.caption-delivery-report/v1".into(),
+            let delivery = CaptionDeliveryReport {
+                schema: if operation.is_archival_master_profile() { MASTER_DELIVERY_SCHEMA } else { "aniflow.caption-delivery-report/v1" }.into(),
                 operation: operation.clone(),
                 provider_lock_sha256: invocation.provider_lock_sha256.clone(),
                 media: observed,
@@ -268,7 +299,11 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
                 native_qualified: false,
                 creative_approval: "not_performed".into(),
                 publication_authority: "none".into(),
-            })?
+            };
+            match metadata {
+                Some(metadata) => local::bytes(&MasterCaptionDeliveryReport { schema: MASTER_REPORT_SCHEMA.into(), delivery, metadata })?,
+                None => local::bytes(&delivery)?,
+            }
         };
         for i in 0..3 {
             if identity(sources[i], bounds[i])? != expected[i]
@@ -284,14 +319,20 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
         {
             return Err(invalid("caption tool bytes changed during rendering"));
         }
+        if operation.is_archival_master_profile() {
+            crate::cache_v3::storage_guard::StorageGuard::new(parent, settings.minimum_free_bytes)?.check()?;
+        }
         local::write(evidence, &report)?;
+        if operation.is_archival_master_profile() {
+            crate::cache_v3::storage_guard::StorageGuard::new(parent, settings.minimum_free_bytes)?.check()?;
+        }
         local::sync(parent)?;
         Ok(())
     })();
     match result {
         Ok(()) => Ok(()),
         Err(error) => {
-            let _retained = private.keep();
+            if let Some(private) = private { let _retained = private.keep(); }
             Err(error)
         }
     }

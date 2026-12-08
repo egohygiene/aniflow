@@ -58,6 +58,9 @@ impl FinishingRequest {
             ));
         }
         if let Some(captions) = &self.captions {
+            if captions.configuration.schema != "aniflow.caption-configuration/v1" {
+                return Err(state("legacy finishing request requires caption configuration v1; select coordinator v2 for master captions"));
+            }
             captions.configuration.validate()?;
         }
         if let Some(settings) = &self.metadata {

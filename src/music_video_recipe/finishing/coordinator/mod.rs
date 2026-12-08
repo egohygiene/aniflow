@@ -1,6 +1,8 @@
 //! Finite finishing coordination. Existing native children retain media authority.
 mod runtime;
 mod storage;
+mod captions;
+pub use captions::{CaptionOwnerRequest, CaptionReviewSelection, PLAN_SCHEMA_V2, REQUEST_SCHEMA_V2, STATUS_SCHEMA_V2};
 pub use runtime::{accepted, resume, run, status, AcceptedVariant};
 use super::variants::{self, VariantProjectPlan, VariantProjectRequest, VariantRole, VariantSelection};
 use crate::creator_watermark;
@@ -31,6 +33,8 @@ pub struct Request {
     /// Unmarked share baseline; marked selections add the selected creator text.
     pub share: Option<share::ShareConfiguration>,
     pub provider_executable: PathBuf,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub caption_review: Option<CaptionReviewSelection>,
 }
 impl Request {
     pub fn from_json_slice(bytes: &[u8]) -> Result<Self> {
@@ -51,6 +55,7 @@ impl Request {
                 !v.is_object() || !v["role"].is_string() || !v["audio"].is_string()
             }))
         { return Err(invalid("coordinator requires object records, string roles and explicit nullable settings")); }
+        captions::shape(&shape)?;
         let value: Self = decode_json(bytes, "finishing coordinator request")
             .map_err(|_| invalid("coordinator request differs from the closed contract"))?;
         // Reuse the native owners' stricter JSON shape gates, including metadata enums.
@@ -75,14 +80,14 @@ impl Request {
     }
     pub fn validate(&self) -> Result<()> {
         self.project.validate()?;
+        captions::validate(self)?;
         let text = self.provider_executable.to_str().ok_or_else(|| invalid("provider path requires UTF-8"))?;
-        if self.schema != REQUEST_SCHEMA || !self.provider_executable.is_absolute()
+        if !self.provider_executable.is_absolute()
             || text.chars().any(char::is_control)
             || text.split('/').any(|part| matches!(part, "." | ".."))
-            || self.project.captions.is_some()
         { return Err(invalid("initial coordinator requires normalized provider paths and no caption selection")); }
         for variant in &self.project.variants {
-            if !matches!(variant.role, VariantRole::Watermarked | VariantRole::CleanShare | VariantRole::WatermarkedShare)
+            if !matches!(variant.role, VariantRole::Watermarked | VariantRole::CleanShare | VariantRole::WatermarkedShare | VariantRole::Captioned)
                 || !variant.destinations.is_empty()
             { return Err(invalid("initial coordinator supports independent text/share derivatives without destination publication")); }
         }
@@ -112,18 +117,21 @@ impl Request {
 pub enum OwnerRequest {
     CreatorText { request: creator_watermark::Request },
     Share { request: share::ShareRequest },
+    Caption { request: CaptionOwnerRequest },
 }
 impl OwnerRequest {
     fn plan(&self, token: &CancellationToken) -> Result<PipelineV3Plan> {
         match self {
             Self::CreatorText { request } => creator_watermark::plan(request, token),
             Self::Share { request } => share::plan(request, token),
+            Self::Caption { request } => crate::subtitle_delivery::delivery_plan(&request.native(), token),
         }
     }
     fn minimum_free_bytes(&self) -> u64 {
         match self {
             Self::CreatorText { request } => request.configuration.tools.minimum_free_bytes,
             Self::Share { request } => request.configuration.tools.minimum_free_bytes,
+            Self::Caption { request } => request.request.configuration.settings.minimum_free_bytes,
         }
     }
 }
@@ -152,6 +160,7 @@ pub struct Plan {
 }
 fn owner(request: &Request, selection: &VariantSelection) -> Result<OwnerRequest> {
     match selection.role {
+        VariantRole::Captioned => Ok(OwnerRequest::Caption { request: captions::owner(request)? }),
         VariantRole::Watermarked => Ok(OwnerRequest::CreatorText { request: creator_watermark::Request {
             schema: creator_watermark::REQUEST_SCHEMA.into(),
             source_run_directory: request.project.video_run_directory.clone(),
@@ -190,7 +199,8 @@ fn assemble(request: &Request, declared: VariantProjectPlan, token: &Cancellatio
             owner: selected, native_plan: native });
     }
     let payload = PlanPayload { request: request.clone(), declared, parent_binding_sha256: parent, variants };
-    let result = Plan { schema: PLAN_SCHEMA.into(), coordination_sha256: canonical_sha256(&(PLAN_SCHEMA, &payload))?, payload };
+    let schema = captions::plan_schema(request);
+    let result = Plan { schema: schema.into(), coordination_sha256: canonical_sha256(&(schema, &payload))?, payload };
     if canonical_json_bytes(&result)?.len() as u64 > DOCUMENT_BYTES { return Err(invalid("finite coordinator plan exceeds 2 MiB")); }
     Ok(result)
 }
@@ -201,6 +211,7 @@ pub(crate) fn current_plan(request: &Request, token: &CancellationToken) -> Resu
     let mut protected = vec![request.project.video_run_directory.as_path(), request.provider_executable.as_path(),
         request.project.delivery.ffmpeg.executable.as_path(), request.project.delivery.ffprobe.executable.as_path()];
     if let Some(c) = &request.creator_text { protected.push(c.text.font.file.as_path()); }
+    protected.extend(captions::protected(request));
     for input in protected {
         let output = &request.project.output_directory;
         if output.starts_with(input) || input.starts_with(output) {

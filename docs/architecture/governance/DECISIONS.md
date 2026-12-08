@@ -160,3 +160,8 @@ review triggers, and lineage.
   native qualification and physically observed placement are not granted.
 
 - [ADR-0033: Runtime storage reserve guard](../../decisions/ADR-0033-runtime-storage-reserve-guard.md) - proposed, 2026-12-07; no approval or native acceptance.
+
+- [ADR-0037 — Direct-master supplied-caption composition](../../decisions/ADR-0037-master-caption-composition.md)
+  remains proposed. Explicit versioned master burn-in composes current native and
+  genuine preview/review owners without changing legacy v1 identities or
+  granting full creative/publication approval. Source inclusion is not ratification.

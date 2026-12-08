@@ -1,0 +1,3934 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-coordinator-plan-v2.schema.json",
+  "$comment": "Private immutable selected owner plans; current native acceptance and genuine supplied review remain mandatory. No execution/schema-engine qualification is claimed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "coordination_sha256",
+    "payload"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.finishing-coordinator-plan/v2"
+    },
+    "coordination_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$",
+      "not": {
+        "pattern": "[^a-f0-9]"
+      }
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "declared",
+        "parent_binding_sha256",
+        "variants"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/r_hing_coordinator_request_v2_schema_json__3f68758a20aaba26"
+        },
+        "declared": {
+          "$ref": "#/$defs/r_finishing_variants_plan_v2_schema_json__a1624962796a0a6"
+        },
+        "parent_binding_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "not": {
+            "pattern": "[^a-f0-9]"
+          }
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "selection",
+              "binding_sha256",
+              "owner",
+              "native_plan"
+            ],
+            "properties": {
+              "selection": {
+                "$ref": "#/$defs/r_variantSelection_aacbde210ee4f485"
+              },
+              "binding_sha256": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64,
+                "pattern": "^[a-f0-9]{64}$",
+                "not": {
+                  "pattern": "[^a-f0-9]"
+                }
+              },
+              "owner": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "request"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "creator_text"
+                      },
+                      "request": {
+                        "$ref": "#/$defs/r_creator_text_request_v1_schema_json__3b7b0c798aee9d15"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "request"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "share"
+                      },
+                      "request": {
+                        "$ref": "#/$defs/r_share_video_request_v1_schema_json__1b31ec7addfbdc46"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "request"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "caption"
+                      },
+                      "request": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "request",
+                          "preview_run_directory",
+                          "declaration",
+                          "provider_executable"
+                        ],
+                        "properties": {
+                          "request": {
+                            "$ref": "#/$defs/r_caption_request_v2_schema_json__6bf62bd9deae2152"
+                          },
+                          "preview_run_directory": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096,
+                            "pattern": "^/",
+                            "not": {
+                              "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                            }
+                          },
+                          "declaration": {
+                            "allOf": [
+                              {
+                                "$ref": "#/$defs/r_review_5b095bca735dbea0"
+                              },
+                              {
+                                "properties": {
+                                  "decision": {
+                                    "const": "approve"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "provider_executable": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096,
+                            "pattern": "^/",
+                            "not": {
+                              "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "native_plan": {
+                "$ref": "#/$defs/r_pipeline_v3_plan_v1_schema_json__60c8a557b7d73a87"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "r__configuration_schema_json___defs_sha256_43fc3e5e8f73aba4": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "not": {
+        "pattern": "[^a-f0-9]"
+      }
+    },
+    "r__configuration_schema_json___defs_sha256_a4edd11c55d01b87": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "not": {
+        "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+      }
+    },
+    "r__delivery_metadata_policy_v1_schema_json_2c12f78ffea5d907": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "mode",
+        "approved"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.delivery-metadata-policy/v1"
+        },
+        "mode": {
+          "enum": [
+            "preserve",
+            "minimal",
+            "clear_inherited_then_apply_allowlist"
+          ]
+        },
+        "approved": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "creator": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "copyright": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "credits": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "project_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "release_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "public_url": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "preserve",
+                  "minimal"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "approved": {
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "r__delivery_metadata_policy_v1_schema_json_5c70f053d4205ed0": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "mode",
+        "approved"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.delivery-metadata-policy/v1"
+        },
+        "mode": {
+          "enum": [
+            "preserve",
+            "minimal",
+            "clear_inherited_then_apply_allowlist"
+          ]
+        },
+        "approved": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "creator": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "copyright": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "credits": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "project_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "release_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "public_url": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "preserve",
+                  "minimal"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "approved": {
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "r_absolutePath_bba4f973d388dc97": {
+      "$ref": "#/$defs/r_absolutePath_dc789fe59d7489a8"
+    },
+    "r_absolutePath_dc789fe59d7489a8": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?:/|[A-Za-z]:[\\\\/]|\\\\\\\\)[^\\u0000-\\u001F\\u007F-\\u009F]*$",
+      "not": {
+        "pattern": "(?:^|[\\\\/])\\.{1,2}(?:[\\\\/]|$)"
+      }
+    },
+    "r_artifactPort_3463213d5219391c": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "artifact_type",
+        "artifact_role",
+        "cardinality",
+        "immutable"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/r_localId_ca3bed82c2572295"
+        },
+        "artifact_type": {
+          "$ref": "#/$defs/r_artifactType_2c0a245c19e19bfb"
+        },
+        "artifact_role": {
+          "$ref": "#/$defs/r_artifactRole_3324422ba784f547"
+        },
+        "stream_role": {
+          "$ref": "#/$defs/r_streamRole_cecd67635f389819"
+        },
+        "cardinality": {
+          "enum": [
+            "one",
+            "optional",
+            "one_or_more",
+            "many"
+          ]
+        },
+        "immutable": {
+          "const": true
+        }
+      }
+    },
+    "r_artifactRole_3324422ba784f547": {
+      "enum": [
+        "temporal_source",
+        "temporal_component",
+        "intermediate",
+        "candidate_master",
+        "validated_master",
+        "validation_evidence",
+        "run_evidence",
+        "delivery_receipt"
+      ]
+    },
+    "r_artifactType_2c0a245c19e19bfb": {
+      "type": "string",
+      "pattern": "^[^\\s\\u0000-\\u001F\\u007F-\\u009F]+$"
+    },
+    "r_artifact_2e7de68b9adba750": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "variant",
+        "locator",
+        "sha256",
+        "byte_count",
+        "width",
+        "height",
+        "frame_count",
+        "frame_rate",
+        "video_interval",
+        "video_duration",
+        "video_codec",
+        "pixel_format",
+        "color_primaries",
+        "color_transfer",
+        "color_matrix",
+        "color_range",
+        "sample_aspect_ratio",
+        "orientation_degrees",
+        "audio",
+        "metadata",
+        "producer_lock_sha256",
+        "stage_invocation_sha256",
+        "stage_checkpoint_sha256",
+        "private_report_sha256"
+      ],
+      "properties": {
+        "artifact_id": {
+          "enum": [
+            "lossless_master",
+            "h264_delivery",
+            "metadata_delivery",
+            "captioned_delivery",
+            "watermarked_delivery",
+            "share_video"
+          ]
+        },
+        "variant": {
+          "enum": [
+            "clean_archival_master",
+            "destination_copy",
+            "subtitle_muxed_candidate"
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/r_absolutePath_bba4f973d388dc97"
+        },
+        "sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "frame_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "frame_rate": {
+          "$ref": "#/$defs/r_rational_4303de46f9767a26"
+        },
+        "video_interval": {
+          "$ref": "#/$defs/r_range_acc282f72f572b01"
+        },
+        "video_duration": {
+          "$ref": "#/$defs/r_rational_4303de46f9767a26"
+        },
+        "video_codec": {
+          "enum": [
+            "ffv1",
+            "h264"
+          ]
+        },
+        "pixel_format": {
+          "enum": [
+            "bgr0",
+            "yuv420p",
+            "rgb24",
+            "bgr24",
+            "0rgb",
+            "gbrp",
+            "yuv422p",
+            "yuv444p"
+          ]
+        },
+        "color_primaries": {
+          "const": "bt709"
+        },
+        "color_transfer": {
+          "const": "bt709"
+        },
+        "color_matrix": {
+          "enum": [
+            "rgb",
+            "gbr",
+            "bt709"
+          ]
+        },
+        "color_range": {
+          "enum": [
+            "pc",
+            "tv"
+          ]
+        },
+        "sample_aspect_ratio": {
+          "const": "1/1"
+        },
+        "orientation_degrees": {
+          "const": 0
+        },
+        "audio": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/r_audio_e9f0764a9d759fe4"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/r_elivery_metadata_summary_v1_schema_json__e91bac619d344e64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "producer_lock_sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        },
+        "stage_invocation_sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        },
+        "stage_checkpoint_sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        },
+        "private_report_sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        }
+      }
+    },
+    "r_audio_bdc947ff766ecaa8": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "const": "require_silent"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "reserve_bits_per_second",
+            "extra_bytes"
+          ],
+          "properties": {
+            "mode": {
+              "const": "copy_accepted_aac_or_silent"
+            },
+            "reserve_bits_per_second": {
+              "type": "integer",
+              "minimum": 8000,
+              "maximum": 2000000
+            },
+            "extra_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16777216
+            }
+          }
+        }
+      ]
+    },
+    "r_audio_e9f0764a9d759fe4": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "codec",
+        "profile",
+        "sample_rate_hz",
+        "channels",
+        "channel_layout",
+        "interval",
+        "packet_configuration_timing_sha256"
+      ],
+      "properties": {
+        "codec": {
+          "const": "aac"
+        },
+        "profile": {
+          "const": "LC"
+        },
+        "sample_rate_hz": {
+          "type": "integer",
+          "minimum": 8000,
+          "maximum": 192000
+        },
+        "channels": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channel_layout": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "interval": {
+          "$ref": "#/$defs/r_range_acc282f72f572b01"
+        },
+        "packet_configuration_timing_sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        }
+      }
+    },
+    "r_availabilityCode_5fbbddce4ec9d2ab": {
+      "enum": [
+        "not_registered",
+        "capability_mismatch",
+        "version_mismatch",
+        "executable_unavailable",
+        "executable_not_regular_file",
+        "executable_not_runnable",
+        "component_missing",
+        "component_version_mismatch",
+        "component_digest_mismatch",
+        "insufficient_cpu",
+        "insufficient_memory",
+        "insufficient_storage",
+        "gpu_unavailable",
+        "network_unavailable",
+        "offline_incompatible",
+        "side_effect_denied"
+      ]
+    },
+    "r_behavior_f3ea13ea4962dc7": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "determinism",
+        "fidelity",
+        "cacheable",
+        "content_changes",
+        "side_effects"
+      ],
+      "properties": {
+        "determinism": {
+          "enum": [
+            "deterministic",
+            "configuration_dependent",
+            "environment_dependent",
+            "nondeterministic"
+          ]
+        },
+        "fidelity": {
+          "enum": [
+            "lossless",
+            "lossy",
+            "observational",
+            "not_applicable"
+          ]
+        },
+        "cacheable": {
+          "type": "boolean"
+        },
+        "content_changes": {
+          "type": "boolean"
+        },
+        "side_effects": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/r_sideEffect_cfc8f799a4aa0a13"
+          }
+        }
+      }
+    },
+    "r_capabilityReference_89acf914441c54d4": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^aniflow/[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*$"
+        },
+        "version": {
+          "$ref": "#/$defs/r_semanticVersion_f3297909fe54700b"
+        }
+      }
+    },
+    "r_capabilityRequirement_b1b700ce97da3b73": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version_requirement"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^aniflow/[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*$"
+        },
+        "version_requirement": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]+$"
+        }
+      }
+    },
+    "r_capabilityRequirement_c6c05b917d5b4c62": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version_requirement"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^aniflow/[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*$"
+        },
+        "version_requirement": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]+$"
+        }
+      }
+    },
+    "r_capability_f4ada3c7b35a70c7": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "kind",
+        "configuration_schema",
+        "inputs",
+        "outputs",
+        "batching",
+        "max_concurrency",
+        "requirements",
+        "behavior",
+        "lifecycle"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^aniflow/[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*$"
+        },
+        "version": {
+          "$ref": "#/$defs/r_semanticVersion_f3297909fe54700b"
+        },
+        "kind": {
+          "enum": [
+            "frame_processor",
+            "audio_processor",
+            "timed_text_processor",
+            "whole_video_processor",
+            "stream_inspector",
+            "temporal_validator",
+            "artifact_validator",
+            "assembler_encoder",
+            "delivery_provider",
+            "lifecycle_observer"
+          ]
+        },
+        "configuration_schema": {
+          "$ref": "#/$defs/r_configurationSchema_f4bfaa41369e6b5a"
+        },
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/r_artifactPort_3463213d5219391c"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/r_artifactPort_3463213d5219391c"
+          }
+        },
+        "batching": {
+          "enum": [
+            "none",
+            "per_artifact",
+            "directory_batch",
+            "whole_artifact",
+            "stream"
+          ]
+        },
+        "max_concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "requirements": {
+          "$ref": "#/$defs/r_requirements_4207cd53b876a401"
+        },
+        "behavior": {
+          "$ref": "#/$defs/r_behavior_f3ea13ea4962dc7"
+        },
+        "lifecycle": {
+          "$ref": "#/$defs/r_lifecycle_a204102ec247860f"
+        }
+      }
+    },
+    "r_caption_configuration_v2_schema_json__ebf149ff4bdf852d": {
+      "$comment": "Explicit archival-master caption profile; legacy v1 contracts remain unchanged. Rust reobserves exact current owner evidence and cross-field identity. Compiler, schema-engine and native qualification are NOT RUN.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "mode",
+        "settings",
+        "font",
+        "style",
+        "preview_cue_indices"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.caption-configuration/v2"
+        },
+        "mode": {
+          "const": "burn_in"
+        },
+        "settings": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/r_configuration_schema_json__e2af56eb51de23af"
+            },
+            {
+              "required": [
+                "delivery_metadata"
+              ],
+              "properties": {
+                "delivery_metadata": {
+                  "$ref": "#/$defs/r_delivery_metadata_policy_v1_schema_json__f931b5a86b97b63a"
+                }
+              }
+            }
+          ]
+        },
+        "font": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "sha256"
+          ],
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^/",
+              "not": {
+                "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+              }
+            },
+            "sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$",
+              "not": {
+                "pattern": "[^a-f0-9]"
+              }
+            }
+          }
+        },
+        "style": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "font_size",
+            "bottom_margin",
+            "foreground",
+            "box_color",
+            "box_opacity"
+          ],
+          "properties": {
+            "font_size": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 128
+            },
+            "bottom_margin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "foreground": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{6}$",
+              "minLength": 6,
+              "maxLength": 6,
+              "not": {
+                "pattern": "[^a-fA-F0-9]"
+              }
+            },
+            "box_color": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{6}$",
+              "minLength": 6,
+              "maxLength": 6,
+              "not": {
+                "pattern": "[^a-fA-F0-9]"
+              }
+            },
+            "box_opacity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          }
+        },
+        "preview_cue_indices": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          }
+        }
+      }
+    },
+    "r_caption_request_v2_schema_json__6bf62bd9deae2152": {
+      "$comment": "Explicit archival-master caption profile; legacy v1 contracts remain unchanged. Rust reobserves exact current owner evidence and cross-field identity. Compiler, schema-engine and native qualification are NOT RUN.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "video_run_directory",
+        "artifact_id",
+        "lyrics_run_directory",
+        "lyrics_delivery_directory",
+        "configuration"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.caption-request/v2"
+        },
+        "video_run_directory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "lyrics_run_directory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        "lyrics_delivery_directory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        "configuration": {
+          "$ref": "#/$defs/r_caption_configuration_v2_schema_json__ebf149ff4bdf852d"
+        }
+      }
+    },
+    "r_componentRequirement_8c47418c2b45d35b": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version_requirement"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[^\\s\\u0000-\\u001F\\u007F-\\u009F]+$"
+        },
+        "version_requirement": {
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]+$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/r_sha256_1d6d0129a242497a"
+        }
+      }
+    },
+    "r_component_7fc0815c7145b3c0": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[^\\s\\u0000-\\u001F\\u007F-\\u009F]+$"
+        },
+        "version": {
+          "$ref": "#/$defs/r_semanticVersion_f3297909fe54700b"
+        },
+        "sha256": {
+          "$ref": "#/$defs/r_sha256_1d6d0129a242497a"
+        }
+      }
+    },
+    "r_computeRequirements_cf1a541c4cde0aa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum_cpu_threads",
+        "minimum_memory_mib",
+        "minimum_storage_mib",
+        "gpu",
+        "network"
+      ],
+      "properties": {
+        "minimum_cpu_threads": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "minimum_memory_mib": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "minimum_storage_mib": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "gpu": {
+          "$ref": "#/$defs/r_requirementLevel_c5bdfc77cc33a95e"
+        },
+        "network": {
+          "$ref": "#/$defs/r_requirementLevel_c5bdfc77cc33a95e"
+        }
+      }
+    },
+    "r_configurationSchema_f4bfaa41369e6b5a": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^aniflow\\.[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*/v[1-9][0-9]*$"
+        },
+        "version": {
+          "$ref": "#/$defs/r_semanticVersion_f3297909fe54700b"
+        },
+        "sha256": {
+          "$ref": "#/$defs/r_sha256_1d6d0129a242497a"
+        }
+      }
+    },
+    "r_configuration_34c7e698e9d57457": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "tools",
+        "text"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.creator-text-configuration/v1"
+        },
+        "tools": {
+          "$ref": "#/$defs/r_tools_466cfd268c402906"
+        },
+        "text": {
+          "$ref": "#/$defs/r_text_settings_b0afaf966f2aeab0"
+        }
+      }
+    },
+    "r_configuration_40d07f5e16d50556": {
+      "$ref": "#/$defs/r_configuration_34c7e698e9d57457"
+    },
+    "r_configuration_6d1fc0aa54a813a7": {
+      "$ref": "#/$defs/r_configuration_d6f67adebc88f914"
+    },
+    "r_configuration_d6f67adebc88f914": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "tools",
+        "policy",
+        "watermark"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.share-video-configuration/v1"
+        },
+        "tools": {
+          "$ref": "#/$defs/r_tools_7bd63e787f1fef1"
+        },
+        "policy": {
+          "$ref": "#/$defs/r_policy_8b0fc2bb3726c320"
+        },
+        "watermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/r_text_settings_a5919b1308141013"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "r_configuration_schema_json__e2af56eb51de23af": {
+      "title": "aniflow verified video assembly configuration v1",
+      "description": "Closed local FFmpeg/ffprobe 8.0.1 interface for two ordered Pipeline v3 stages: an RGB FFV1 MP4 master and a lossy H264 MP4 delivery, preserving selected AAC audio without reencoding. Exact tool paths must be distinct. Resource bounds are admission policy, not an OS sandbox or a storage reservation. Rust validates relationships between bounds; planning does not qualify native support.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "ffmpeg",
+        "ffprobe"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.video-assembly-configuration/v1"
+        },
+        "ffmpeg": {
+          "$ref": "#/$defs/r_tool_a05e6e4b13e24bef"
+        },
+        "ffprobe": {
+          "$ref": "#/$defs/r_tool_a05e6e4b13e24bef"
+        },
+        "timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 21600000,
+          "default": 21600000
+        },
+        "maximum_capture_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 67108864,
+          "default": 67108864
+        },
+        "maximum_source_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776,
+          "default": 68719476736
+        },
+        "maximum_output_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1099511627776,
+          "default": 137438953472
+        },
+        "maximum_frame_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 268435456,
+          "default": 268435456
+        },
+        "maximum_total_frame_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1099511627776,
+          "default": 274877906944
+        },
+        "maximum_pixels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 134217728,
+          "default": 134217728
+        },
+        "maximum_working_bytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 17592186044416,
+          "default": 2199023255552
+        },
+        "minimum_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1099511627776,
+          "default": 67108864
+        },
+        "delivery_metadata": {
+          "$ref": "#/$defs/r_delivery_metadata_policy_v1_schema_json__f931b5a86b97b63a"
+        },
+        "delivery_crf": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 51,
+          "default": 18
+        },
+        "preset": {
+          "type": "string",
+          "enum": [
+            "ultrafast",
+            "superfast",
+            "veryfast",
+            "faster",
+            "fast",
+            "medium",
+            "slow",
+            "slower",
+            "veryslow"
+          ],
+          "default": "slow"
+        }
+      }
+    },
+    "r_creator_text_request_v1_schema_json__3b7b0c798aee9d15": {
+      "$comment": "PRIVATE source-bound typed creator-text contract. Cmap/global metrics are not shaping/visual approval; no schema-engine/native qualification. Scoped native definitions retain constraints from current owners at d5290bef8ec77901010ac9e69be541fc122c21ac with local references; Rust retains exact source/filter/media identity and cross-field admission.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "source_run_directory",
+        "artifact_id",
+        "configuration",
+        "provider_executable"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.creator-text-request/v1"
+        },
+        "source_run_directory": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(^|/)\\.\\.?(/|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "configuration": {
+          "$ref": "#/$defs/r_configuration_34c7e698e9d57457"
+        },
+        "provider_executable": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(^|/)\\.\\.?(/|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        }
+      }
+    },
+    "r_delivery_metadata_policy_v1_schema_json__f931b5a86b97b63a": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "mode",
+        "approved"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.delivery-metadata-policy/v1"
+        },
+        "mode": {
+          "enum": [
+            "preserve",
+            "minimal",
+            "clear_inherited_then_apply_allowlist"
+          ]
+        },
+        "approved": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "creator": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "copyright": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "credits": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "project_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "release_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "public_url": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "preserve",
+                  "minimal"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "approved": {
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "r_derived_video_clock_v1_schema_json__40c81341ca53196b": {
+      "description": "Explicit duration-preserving 2x RIFE mapping. Rust enforces reduced positive rationals, equal complete extents, exact source/output grids and source-byte binding. This never rewrites the original temporal inspection.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "source_sha256",
+        "rife_plan_sha256",
+        "source_frames",
+        "source_period",
+        "output_frames",
+        "output_period",
+        "duration"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.rife-derived-clock/v1"
+        },
+        "source_sha256": {
+          "$ref": "#/$defs/r_sha256_262fe5ab6237736"
+        },
+        "rife_plan_sha256": {
+          "$ref": "#/$defs/r_sha256_262fe5ab6237736"
+        },
+        "source_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50000
+        },
+        "source_period": {
+          "$ref": "#/$defs/r_rational_db4e2edbecd9408f"
+        },
+        "output_frames": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 100000
+        },
+        "output_period": {
+          "$ref": "#/$defs/r_rational_db4e2edbecd9408f"
+        },
+        "duration": {
+          "$ref": "#/$defs/r_rational_db4e2edbecd9408f"
+        }
+      }
+    },
+    "r_elivery_metadata_summary_v1_schema_json__e91bac619d344e64": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Public-safe counts/scope only. Contains no inherited tag names or values and conveys no publication approval. Unsupported opaque/signature/signal scopes remain explicit.",
+      "required": [
+        "schema",
+        "mode",
+        "status",
+        "before_fields",
+        "after_fields",
+        "residual_fields",
+        "regenerated_fields",
+        "inspected_scope",
+        "unsupported_scope",
+        "source_credentials",
+        "signal_marks"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.delivery-metadata-summary/v1"
+        },
+        "mode": {
+          "enum": [
+            "preserve",
+            "minimal",
+            "clear_inherited_then_apply_allowlist"
+          ]
+        },
+        "status": {
+          "enum": [
+            "unsupported",
+            "clean_within_scope",
+            "residual_fields",
+            "failed"
+          ]
+        },
+        "before_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "after_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "residual_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "regenerated_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inspected_scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "unsupported_scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "source_credentials": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "signal_marks": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "r_encodeGroup_9960688d1566932f": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "encode_group_sha256",
+        "variant_ids",
+        "pass_count"
+      ],
+      "properties": {
+        "encode_group_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "variant_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "uniqueItems": true
+        },
+        "pass_count": {
+          "enum": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "r_finalOutput_f9fd3c440af6757a": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "artifact",
+        "required_validations"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/r_localId_ca3bed82c2572295"
+        },
+        "artifact": {
+          "$ref": "#/$defs/r_localId_ca3bed82c2572295"
+        },
+        "required_validations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/r_localId_ca3bed82c2572295"
+          }
+        }
+      }
+    },
+    "r_finishing_variants_plan_v2_schema_json__a1624962796a0a6": {
+      "$comment": "Declared finite project v2 for explicit direct-master captions. Read-only projection is not native execution or human review; legacy v1 stays unchanged.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "project_sha256",
+        "payload"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.finishing-variants-plan/v2"
+        },
+        "project_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request",
+            "accepted_completion_id",
+            "original_source",
+            "archival_master",
+            "components",
+            "captions_binding_sha256",
+            "variants",
+            "compatible_encode_groups",
+            "retained_outputs_upper_bound_bytes",
+            "peak_working_bytes",
+            "free_space_observed",
+            "extraction_or_upscale_requested",
+            "execution_available",
+            "acceptance_scope"
+          ],
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/r_nishing_variants_request_v2_schema_json__ecc241d6a76477a8"
+            },
+            "accepted_completion_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "original_source": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "artifact_type",
+                "sha256",
+                "byte_count",
+                "file_count"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "artifact_type": {
+                  "type": "string",
+                  "pattern": "^video/"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+                },
+                "byte_count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "file_count": {
+                  "const": 1
+                }
+              }
+            },
+            "archival_master": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/r_artifact_2e7de68b9adba750"
+                },
+                {
+                  "properties": {
+                    "variant": {
+                      "const": "clean_archival_master"
+                    }
+                  }
+                }
+              ]
+            },
+            "components": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "sha256",
+                  "byte_count"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^/",
+                    "not": {
+                      "pattern": "(^|/)\\.\\.?(/|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                    }
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "byte_count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "captions_binding_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$",
+              "not": {
+                "pattern": "[^a-f0-9]"
+              }
+            },
+            "variants": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/r_variant_62984712603db73f"
+              }
+            },
+            "compatible_encode_groups": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/r_encodeGroup_9960688d1566932f"
+              }
+            },
+            "retained_outputs_upper_bound_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "peak_working_bytes": {
+              "type": "null"
+            },
+            "free_space_observed": {
+              "const": false
+            },
+            "extraction_or_upscale_requested": {
+              "const": false
+            },
+            "execution_available": {
+              "const": false
+            },
+            "acceptance_scope": {
+              "const": "read_only_intent_only; groups_are_not_native_reuse; no_output_review_or_publication_acceptance"
+            }
+          }
+        }
+      }
+    },
+    "r_font_1a2b08826db723f": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/",
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|/)\\.{1,2}(?:/|$)"
+          }
+        },
+        "sha256": {
+          "$ref": "#/$defs/r_sha256_75884d4b87a5edf9"
+        }
+      }
+    },
+    "r_font_cb15b94ea6f351ae": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/",
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|/)\\.{1,2}(?:/|$)"
+          }
+        },
+        "sha256": {
+          "$ref": "#/$defs/r_sha256_70f2b601d7cee048"
+        }
+      }
+    },
+    "r_hing_coordinator_request_v2_schema_json__3f68758a20aaba26": {
+      "$comment": "Explicit master-caption coordination. A supplied declaration is rechecked against actual accepted preview; JSON alone grants no media or review authority.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "project",
+        "creator_text",
+        "share",
+        "provider_executable",
+        "caption_review"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.finishing-coordinator-request/v2"
+        },
+        "project": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/r_nishing_variants_request_v2_schema_json__ecc241d6a76477a8"
+            },
+            {
+              "properties": {
+                "variants": {
+                  "items": {
+                    "properties": {
+                      "role": {
+                        "enum": [
+                          "watermarked",
+                          "clean_share",
+                          "watermarked_share",
+                          "captioned"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "creator_text": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/r_configuration_40d07f5e16d50556"
+            }
+          ]
+        },
+        "share": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/r_configuration_6d1fc0aa54a813a7"
+            }
+          ]
+        },
+        "provider_executable": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        "caption_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "preview_run_directory",
+            "declaration"
+          ],
+          "properties": {
+            "preview_run_directory": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^/",
+              "not": {
+                "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+              }
+            },
+            "declaration": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/r_review_5b095bca735dbea0"
+                },
+                {
+                  "properties": {
+                    "decision": {
+                      "const": "approve"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "r_host_7633cc96ac2e5a8f": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpu_threads",
+        "memory_mib",
+        "storage_mib",
+        "gpu_available",
+        "network_available"
+      ],
+      "properties": {
+        "cpu_threads": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "memory_mib": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "storage_mib": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "gpu_available": {
+          "type": "boolean"
+        },
+        "network_available": {
+          "type": "boolean"
+        }
+      }
+    },
+    "r_implementation_d6d8ec78e667f4a7": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "executable_sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[^\\s\\u0000-\\u001F\\u007F-\\u009F]+$"
+        },
+        "executable_sha256": {
+          "$ref": "#/$defs/r_sha256_1d6d0129a242497a"
+        }
+      }
+    },
+    "r_inputBinding_4f42924468d65714": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "port",
+        "artifacts"
+      ],
+      "properties": {
+        "port": {
+          "$ref": "#/$defs/r_localId_ca3bed82c2572295"
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/r_localId_ca3bed82c2572295"
+          }
+        }
+      }
+    },
+    "r_inputIdentity_e7ed5bb7153aaa65": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "artifact_type",
+        "artifact_role",
+        "kind",
+        "file_count",
+        "byte_count",
+        "content_sha256"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/r_localId_ca3bed82c2572295"
+        },
+        "artifact_type": {
+          "$ref": "#/$defs/r_artifactType_2c0a245c19e19bfb"
+        },
+        "artifact_role": {
+          "$ref": "#/$defs/r_artifactRole_3324422ba784f547"
+        },
+        "stream_role": {
+          "$ref": "#/$defs/r_streamRole_cecd67635f389819"
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "directory"
+          ]
+        },
+        "file_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "content_sha256": {
+          "$ref": "#/$defs/r_sha256_1d6d0129a242497a"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "file"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "file_count": {
+                "const": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "r_lifecycle_a204102ec247860f": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "progress",
+        "cancellation"
+      ],
+      "properties": {
+        "progress": {
+          "enum": [
+            "none",
+            "lifecycle_events",
+            "item_counts",
+            "fractional"
+          ]
+        },
+        "cancellation": {
+          "enum": [
+            "unsupported",
+            "cooperative",
+            "process_signal"
+          ]
+        }
+      }
+    },
+    "r_localId_ca3bed82c2572295": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "r_ly_configuration_schema_json___defs_tool_386ccb14b4eaa24a": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "executable": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+          "allOf": [
+            {
+              "not": {
+                "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+              }
+            },
+            {
+              "not": {
+                "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+              }
+            }
+          ]
+        },
+        "version": {
+          "const": "8.0.1"
+        },
+        "sha256": {
+          "$ref": "#/$defs/r__configuration_schema_json___defs_sha256_a4edd11c55d01b87"
+        }
+      }
+    },
+    "r_ly_configuration_schema_json___defs_tool_6a68c456ad567f5d": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "executable": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+          "allOf": [
+            {
+              "not": {
+                "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+              }
+            },
+            {
+              "not": {
+                "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+              }
+            }
+          ]
+        },
+        "version": {
+          "const": "8.0.1"
+        },
+        "sha256": {
+          "$ref": "#/$defs/r__configuration_schema_json___defs_sha256_43fc3e5e8f73aba4"
+        }
+      }
+    },
+    "r_nishing_variants_request_v2_schema_json__ecc241d6a76477a8": {
+      "$comment": "Explicit archival-master caption profile; legacy v1 contracts remain unchanged. Rust reobserves exact current owner evidence and cross-field identity. Compiler, schema-engine and native qualification are NOT RUN.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "video_run_directory",
+        "original_source_id",
+        "master_artifact_id",
+        "output_directory",
+        "delivery",
+        "variants",
+        "captions"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.finishing-variants-request/v2"
+        },
+        "video_run_directory": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(^|/)\\.\\.?(/|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        "original_source_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "master_artifact_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "output_directory": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(^|/)\\.\\.?(/|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        "delivery": {
+          "$ref": "#/$defs/r_configuration_schema_json__e2af56eb51de23af"
+        },
+        "captions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lyrics_run_directory",
+            "lyrics_delivery_directory",
+            "configuration"
+          ],
+          "properties": {
+            "lyrics_run_directory": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^/",
+              "not": {
+                "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+              }
+            },
+            "lyrics_delivery_directory": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^/",
+              "not": {
+                "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+              }
+            },
+            "configuration": {
+              "$ref": "#/$defs/r_caption_configuration_v2_schema_json__ebf149ff4bdf852d"
+            }
+          }
+        },
+        "watermark_owner_configuration_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "share": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/r_shareSelection_6ab762bf2532d5ab"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/r_variantSelection_aacbde210ee4f485"
+          },
+          "contains": {
+            "type": "object",
+            "required": [
+              "role"
+            ],
+            "properties": {
+              "role": {
+                "const": "captioned"
+              }
+            }
+          },
+          "minContains": 1
+        }
+      }
+    },
+    "r_pipeline_v3_plan_v1_schema_json__60c8a557b7d73a87": {
+      "title": "aniflow deterministic Pipeline v3 resolved plan v1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "algorithm",
+        "canonicalization",
+        "plan_sha256",
+        "payload"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.pipeline-plan/v1"
+        },
+        "algorithm": {
+          "const": "sha256"
+        },
+        "canonicalization": {
+          "const": "aniflow.canonical-json/v1"
+        },
+        "plan_sha256": {
+          "$ref": "#/$defs/r_sha256_1d6d0129a242497a"
+        },
+        "payload": {
+          "$ref": "#/$defs/r_planPayload_86f3121564cdcf8"
+        }
+      }
+    },
+    "r_planPayload_86f3121564cdcf8": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pipeline_schema",
+        "pipeline_name",
+        "configuration_sha256",
+        "policy",
+        "inputs",
+        "stages",
+        "outputs"
+      ],
+      "properties": {
+        "pipeline_schema": {
+          "const": "aniflow.pipeline/v3"
+        },
+        "pipeline_name": {
+          "type": "string",
+          "pattern": "^(?=.*\\S)[^\\u0000-\\u001F\\u007F-\\u009F]+$"
+        },
+        "configuration_sha256": {
+          "$ref": "#/$defs/r_sha256_1d6d0129a242497a"
+        },
+        "toolchain_preflight_sha256": {
+          "$ref": "#/$defs/r_sha256_1d6d0129a242497a",
+          "description": "Optional exact toolchain preflight configuration required on every guarded run and resume."
+        },
+        "policy": {
+          "$ref": "#/$defs/r_policy_4039bd52e97ed5f"
+        },
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/r_inputIdentity_e7ed5bb7153aaa65"
+          }
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/r_resolvedStage_6dcb063c92a14fcd"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/r_finalOutput_f9fd3c440af6757a"
+          }
+        }
+      }
+    },
+    "r_plannedExpectedArtifact_683092549c4d137f": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "relative_path",
+        "artifact_type",
+        "artifact_role"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/r_localId_ca3bed82c2572295"
+        },
+        "relative_path": {
+          "type": "string",
+          "pattern": "^(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*//)(?!.*[\\\\:<>\\u0022|?*])(?!.*[. ](?:/|$))(?!.*(?:^|/)(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:\\.|/|$))artifacts/[^\\u0000-\\u001F\\u007F-\\u009F]+$"
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "directory"
+          ]
+        },
+        "artifact_type": {
+          "$ref": "#/$defs/r_artifactType_2c0a245c19e19bfb"
+        },
+        "artifact_role": {
+          "$ref": "#/$defs/r_artifactRole_3324422ba784f547"
+        },
+        "stream_role": {
+          "$ref": "#/$defs/r_streamRole_cecd67635f389819"
+        }
+      }
+    },
+    "r_plannedOutputBinding_80a1ca9b4111915d": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "port",
+        "artifacts"
+      ],
+      "properties": {
+        "port": {
+          "$ref": "#/$defs/r_localId_ca3bed82c2572295"
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/r_plannedExpectedArtifact_683092549c4d137f"
+          }
+        }
+      }
+    },
+    "r_plannedResolutionAttempt_103992fa9034f9c": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate",
+        "selection",
+        "available",
+        "reason_codes"
+      ],
+      "properties": {
+        "candidate": {
+          "$ref": "#/$defs/r_providerCandidate_32e348cf9c37cb59"
+        },
+        "selection": {
+          "$ref": "#/$defs/r_selection_d06804c6ebe16355"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/r_availabilityCode_5fbbddce4ec9d2ab"
+          }
+        }
+      }
+    },
+    "r_policy_4039bd52e97ed5f": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "allowed_side_effects",
+        "offline"
+      ],
+      "properties": {
+        "host": {
+          "$ref": "#/$defs/r_host_7633cc96ac2e5a8f"
+        },
+        "allowed_side_effects": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/r_sideEffect_cfc8f799a4aa0a13"
+          }
+        },
+        "offline": {
+          "type": "boolean"
+        }
+      }
+    },
+    "r_policy_8b0fc2bb3726c320": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exclusive_maximum_bytes",
+        "overhead_parts_per_million",
+        "audio",
+        "minimum_video_bits_per_second",
+        "maximum_video_bits_per_second",
+        "maximum_attempts",
+        "retry_safety_parts_per_million",
+        "maximum_candidate_bytes",
+        "maximum_pass_log_bytes",
+        "overall_timeout_milliseconds"
+      ],
+      "properties": {
+        "exclusive_maximum_bytes": {
+          "type": "integer",
+          "minimum": 1000000,
+          "maximum": 2147483648
+        },
+        "overhead_parts_per_million": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 250000
+        },
+        "audio": {
+          "$ref": "#/$defs/r_audio_bdc947ff766ecaa8"
+        },
+        "minimum_video_bits_per_second": {
+          "type": "integer",
+          "minimum": 100000,
+          "maximum": 500000000
+        },
+        "maximum_video_bits_per_second": {
+          "type": "integer",
+          "minimum": 100000,
+          "maximum": 500000000
+        },
+        "maximum_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "retry_safety_parts_per_million": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 250000
+        },
+        "maximum_candidate_bytes": {
+          "type": "integer",
+          "minimum": 1000000,
+          "maximum": 4294967296
+        },
+        "maximum_pass_log_bytes": {
+          "type": "integer",
+          "minimum": 65536,
+          "maximum": 268435456
+        },
+        "overall_timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 21600000
+        }
+      }
+    },
+    "r_printableText_36d645dbb068de97": {
+      "type": "string",
+      "pattern": "^(?=.*\\S)[^\\u0000-\\u001F\\u007F-\\u009F]+$"
+    },
+    "r_providerCandidate_32e348cf9c37cb59": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registration_id"
+      ],
+      "properties": {
+        "registration_id": {
+          "type": "string",
+          "pattern": "^[^\\s\\u0000-\\u001F\\u007F-\\u009F]+$"
+        }
+      }
+    },
+    "r_providerCandidate_3b312bc1381ffcf0": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registration_id"
+      ],
+      "properties": {
+        "registration_id": {
+          "type": "string",
+          "pattern": "^[^\\s\\u0000-\\u001F\\u007F-\\u009F]+$"
+        }
+      }
+    },
+    "r_providerLockPayload_2b5acce9784c0303": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registration_id",
+        "provider",
+        "capability",
+        "configuration_schema",
+        "effective_configuration_sha256",
+        "manifest_sha256",
+        "implementation",
+        "tools",
+        "codecs",
+        "models",
+        "authorized_side_effects",
+        "selection",
+        "offline"
+      ],
+      "properties": {
+        "registration_id": {
+          "type": "string",
+          "pattern": "^[^\\s\\u0000-\\u001F\\u007F-\\u009F]+$"
+        },
+        "provider": {
+          "$ref": "#/$defs/r_providerReference_54e0d726ab2a7b71"
+        },
+        "capability": {
+          "$ref": "#/$defs/r_capabilityReference_89acf914441c54d4"
+        },
+        "configuration_schema": {
+          "$ref": "#/$defs/r_configurationSchema_f4bfaa41369e6b5a"
+        },
+        "effective_configuration_sha256": {
+          "$ref": "#/$defs/r_sha256_1d6d0129a242497a"
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/r_sha256_1d6d0129a242497a"
+        },
+        "implementation": {
+          "$ref": "#/$defs/r_implementation_d6d8ec78e667f4a7"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/r_component_7fc0815c7145b3c0"
+          }
+        },
+        "codecs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/r_component_7fc0815c7145b3c0"
+          }
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/r_component_7fc0815c7145b3c0"
+          }
+        },
+        "authorized_side_effects": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/r_sideEffect_cfc8f799a4aa0a13"
+          }
+        },
+        "selection": {
+          "$ref": "#/$defs/r_selection_d06804c6ebe16355"
+        },
+        "offline": {
+          "type": "boolean"
+        }
+      }
+    },
+    "r_providerLock_61e160aa07863af3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "algorithm",
+        "lock_sha256",
+        "payload"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.provider-lock/v1"
+        },
+        "algorithm": {
+          "const": "sha256"
+        },
+        "lock_sha256": {
+          "$ref": "#/$defs/r_sha256_1d6d0129a242497a"
+        },
+        "payload": {
+          "$ref": "#/$defs/r_providerLockPayload_2b5acce9784c0303"
+        }
+      }
+    },
+    "r_providerReference_54e0d726ab2a7b71": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$"
+        },
+        "version": {
+          "$ref": "#/$defs/r_semanticVersion_f3297909fe54700b"
+        }
+      }
+    },
+    "r_providerSelectionIntent_e6f8702bb3d2eee8": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary",
+        "fallbacks"
+      ],
+      "properties": {
+        "replacement": {
+          "$ref": "#/$defs/r_providerCandidate_32e348cf9c37cb59"
+        },
+        "primary": {
+          "$ref": "#/$defs/r_providerCandidate_32e348cf9c37cb59"
+        },
+        "fallbacks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/r_providerCandidate_32e348cf9c37cb59"
+          }
+        }
+      }
+    },
+    "r_providerSelection_c3ce3b856a3a2bcb": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary"
+      ],
+      "properties": {
+        "replacement": {
+          "$ref": "#/$defs/r_providerCandidate_3b312bc1381ffcf0"
+        },
+        "primary": {
+          "$ref": "#/$defs/r_providerCandidate_3b312bc1381ffcf0"
+        },
+        "fallbacks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/r_providerCandidate_3b312bc1381ffcf0"
+          }
+        }
+      }
+    },
+    "r_range_acc282f72f572b01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/r_rational_4303de46f9767a26"
+        },
+        "end": {
+          "$ref": "#/$defs/r_rational_4303de46f9767a26"
+        }
+      }
+    },
+    "r_rational_4303de46f9767a26": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      }
+    },
+    "r_rational_db4e2edbecd9408f": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      }
+    },
+    "r_requirementLevel_c5bdfc77cc33a95e": {
+      "enum": [
+        "forbidden",
+        "optional",
+        "required"
+      ]
+    },
+    "r_requirements_4207cd53b876a401": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tools",
+        "codecs",
+        "models",
+        "compute"
+      ],
+      "properties": {
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/r_componentRequirement_8c47418c2b45d35b"
+          }
+        },
+        "codecs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/r_componentRequirement_8c47418c2b45d35b"
+          }
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/r_componentRequirement_8c47418c2b45d35b"
+          }
+        },
+        "compute": {
+          "$ref": "#/$defs/r_computeRequirements_cf1a541c4cde0aa"
+        }
+      }
+    },
+    "r_resolvedStage_6dcb063c92a14fcd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "depends_on",
+        "capability_requirement",
+        "capability",
+        "provider_selection",
+        "resolution_attempts",
+        "provider_lock",
+        "inputs",
+        "outputs",
+        "validations"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/r_localId_ca3bed82c2572295"
+        },
+        "depends_on": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/r_localId_ca3bed82c2572295"
+          }
+        },
+        "capability_requirement": {
+          "$ref": "#/$defs/r_capabilityRequirement_c6c05b917d5b4c62"
+        },
+        "capability": {
+          "$ref": "#/$defs/r_capability_f4ada3c7b35a70c7"
+        },
+        "provider_selection": {
+          "$ref": "#/$defs/r_providerSelectionIntent_e6f8702bb3d2eee8"
+        },
+        "resolution_attempts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/r_plannedResolutionAttempt_103992fa9034f9c"
+          }
+        },
+        "provider_lock": {
+          "$ref": "#/$defs/r_providerLock_61e160aa07863af3"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/r_inputBinding_4f42924468d65714"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/r_plannedOutputBinding_80a1ca9b4111915d"
+          }
+        },
+        "validations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/r_validation_574d286b19fb86ba"
+          }
+        },
+        "validation_providers": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "validation_id",
+              "stage"
+            ],
+            "properties": {
+              "validation_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "stage": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/r_resolvedStage_6dcb063c92a14fcd"
+                  },
+                  {
+                    "properties": {
+                      "validations": {
+                        "maxItems": 0
+                      },
+                      "validation_providers": {
+                        "maxItems": 0
+                      },
+                      "depends_on": {
+                        "maxItems": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "r_review_5b095bca735dbea0": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "context_sha256",
+        "subject_sha256",
+        "decision",
+        "reviewer",
+        "notes"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.manual-review/v1"
+        },
+        "context_sha256": {
+          "$ref": "#/$defs/r_sha256_18a938d7e0ac4303"
+        },
+        "subject_sha256": {
+          "$ref": "#/$defs/r_sha256_18a938d7e0ac4303"
+        },
+        "decision": {
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      }
+    },
+    "r_selection_3101f4a8abe4d932": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "video_stream",
+        "audio_stream",
+        "no_audio",
+        "discard_streams"
+      ],
+      "properties": {
+        "video_stream": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "audio_stream": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "no_audio": {
+          "type": "boolean"
+        },
+        "audio_extent": {
+          "const": "preserve_exact"
+        },
+        "discard_streams": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      }
+    },
+    "r_selection_d06804c6ebe16355": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "replacement",
+            "primary",
+            "fallback"
+          ]
+        },
+        "fallback_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "fallback"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "fallback_index"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "fallback_index"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "r_semanticVersion_f3297909fe54700b": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "r_sha256_18a938d7e0ac4303": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "r_sha256_1d6d0129a242497a": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "r_sha256_262fe5ab6237736": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "r_sha256_6d48907d9b94ae22": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "not": {
+        "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+      }
+    },
+    "r_sha256_70f2b601d7cee048": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {
+        "pattern": "[^0-9a-f]"
+      }
+    },
+    "r_sha256_75884d4b87a5edf9": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "not": {
+        "pattern": "[^a-f0-9]"
+      }
+    },
+    "r_sha256_7f39e45e72ae66a6": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "r_shareSelection_6ab762bf2532d5ab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner_configuration_sha256",
+        "exclusive_maximum_bytes"
+      ],
+      "properties": {
+        "owner_configuration_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "exclusive_maximum_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1099511627776
+        }
+      }
+    },
+    "r_share_video_request_v1_schema_json__1b31ec7addfbdc46": {
+      "description": "Separate complete share derivative. The cap is exclusive decimal bytes. Rust additionally checks UTF-8 byte/path/portable filename rules, policy relationships and exact current source/tool/font bindings. 192000 bps is only a copied-AAC planning reserve; no AAC conversion is authorized.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "source_run_directory",
+        "artifact_id",
+        "output_name",
+        "configuration",
+        "provider_executable"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.share-video-request/v1"
+        },
+        "source_run_directory": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/",
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|/)\\.{1,2}(?:/|$)"
+          }
+        },
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "output_name": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 240,
+          "pattern": "^[^.].*\\.mp4$",
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f/\\\\:]"
+          }
+        },
+        "configuration": {
+          "$ref": "#/$defs/r_configuration_d6f67adebc88f914"
+        },
+        "provider_executable": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/",
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|/)\\.{1,2}(?:/|$)"
+          }
+        }
+      },
+      "$comment": "Runtime limits text and paths by UTF-8 bytes, portable reserved basename and semantic policy relationships; schemas state code point ceilings. All fixed creator filter/font layout checks remain with the text owner."
+    },
+    "r_sideEffect_cfc8f799a4aa0a13": {
+      "enum": [
+        "filesystem_read",
+        "filesystem_write",
+        "environment_read",
+        "subprocess",
+        "network",
+        "ai",
+        "gpu",
+        "publish"
+      ]
+    },
+    "r_step_93b605face09752c": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "readiness",
+        "reason"
+      ],
+      "properties": {
+        "phase": {
+          "enum": [
+            "branding",
+            "captions",
+            "color",
+            "invisible_mark",
+            "credentials",
+            "final_encode",
+            "metadata_mux",
+            "final_validation",
+            "final_review"
+          ]
+        },
+        "readiness": {
+          "enum": [
+            "omitted",
+            "pending_owner_support",
+            "pending_native_plan",
+            "pending_supplied_review"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "r_streamRole_cecd67635f389819": {
+      "enum": [
+        "video",
+        "audio",
+        "subtitle",
+        "transcript",
+        "timed_metadata",
+        "attachment"
+      ]
+    },
+    "r_style_5192bb13fa15bbb3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size_width_basis_points",
+        "margin_x_width_basis_points",
+        "margin_y_width_basis_points",
+        "foreground",
+        "opacity_basis_points",
+        "position",
+        "box_color",
+        "box_opacity_basis_points",
+        "box_padding_pixels",
+        "outline_color",
+        "outline_pixels"
+      ],
+      "properties": {
+        "size_width_basis_points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2500
+        },
+        "margin_x_width_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2500
+        },
+        "margin_y_width_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2500
+        },
+        "foreground": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{6}$",
+          "not": {
+            "pattern": "[^0-9A-Fa-f]"
+          }
+        },
+        "opacity_basis_points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "bottom_right",
+            "bottom_left",
+            "top_right",
+            "top_left"
+          ]
+        },
+        "box_color": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{6}$",
+          "not": {
+            "pattern": "[^0-9A-Fa-f]"
+          }
+        },
+        "box_opacity_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "box_padding_pixels": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "outline_color": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{6}$",
+          "not": {
+            "pattern": "[^0-9A-Fa-f]"
+          }
+        },
+        "outline_pixels": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        }
+      }
+    },
+    "r_style_8f3d15ad1c8dc518": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size_width_basis_points",
+        "margin_x_width_basis_points",
+        "margin_y_width_basis_points",
+        "foreground",
+        "opacity_basis_points",
+        "position",
+        "box_color",
+        "box_opacity_basis_points",
+        "box_padding_pixels",
+        "outline_color",
+        "outline_pixels"
+      ],
+      "properties": {
+        "size_width_basis_points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2500
+        },
+        "margin_x_width_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2500
+        },
+        "margin_y_width_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2500
+        },
+        "foreground": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{6}$",
+          "not": {
+            "pattern": "[^0-9A-Fa-f]"
+          }
+        },
+        "opacity_basis_points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "bottom_right",
+            "bottom_left",
+            "top_right",
+            "top_left"
+          ]
+        },
+        "box_color": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{6}$",
+          "not": {
+            "pattern": "[^0-9A-Fa-f]"
+          }
+        },
+        "box_opacity_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "box_padding_pixels": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "outline_color": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{6}$",
+          "not": {
+            "pattern": "[^0-9A-Fa-f]"
+          }
+        },
+        "outline_pixels": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        }
+      }
+    },
+    "r_text_settings_a5919b1308141013": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "font"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]"
+          }
+        },
+        "font": {
+          "$ref": "#/$defs/r_font_1a2b08826db723f"
+        },
+        "style": {
+          "$ref": "#/$defs/r_style_5192bb13fa15bbb3"
+        }
+      }
+    },
+    "r_text_settings_b0afaf966f2aeab0": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "font"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]"
+          }
+        },
+        "font": {
+          "$ref": "#/$defs/r_font_cb15b94ea6f351ae"
+        },
+        "style": {
+          "$ref": "#/$defs/r_style_8f3d15ad1c8dc518"
+        }
+      }
+    },
+    "r_tool_a05e6e4b13e24bef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "executable": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+          "allOf": [
+            {
+              "not": {
+                "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+              }
+            },
+            {
+              "not": {
+                "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+              }
+            }
+          ]
+        },
+        "version": {
+          "const": "8.0.1"
+        },
+        "sha256": {
+          "$ref": "#/$defs/r_sha256_6d48907d9b94ae22"
+        }
+      }
+    },
+    "r_tools_466cfd268c402906": {
+      "title": "aniflow verified video assembly configuration v1",
+      "description": "Closed local FFmpeg/ffprobe 8.0.1 interface for two ordered Pipeline v3 stages: an RGB FFV1 MP4 master and a lossy H264 MP4 delivery, preserving selected AAC audio without reencoding. Exact tool paths must be distinct. Resource bounds are admission policy, not an OS sandbox or a storage reservation. Rust validates relationships between bounds; planning does not qualify native support.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "ffmpeg",
+        "ffprobe",
+        "preset",
+        "delivery_metadata"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.video-assembly-configuration/v1"
+        },
+        "ffmpeg": {
+          "$ref": "#/$defs/r_ly_configuration_schema_json___defs_tool_386ccb14b4eaa24a"
+        },
+        "ffprobe": {
+          "$ref": "#/$defs/r_ly_configuration_schema_json___defs_tool_386ccb14b4eaa24a"
+        },
+        "timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 21600000,
+          "default": 21600000
+        },
+        "maximum_capture_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 67108864,
+          "default": 67108864
+        },
+        "maximum_source_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776,
+          "default": 68719476736
+        },
+        "maximum_output_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1099511627776,
+          "default": 137438953472
+        },
+        "maximum_frame_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 268435456,
+          "default": 268435456
+        },
+        "maximum_total_frame_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1099511627776,
+          "default": 274877906944
+        },
+        "maximum_pixels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 134217728,
+          "default": 134217728
+        },
+        "maximum_working_bytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 17592186044416,
+          "default": 2199023255552
+        },
+        "minimum_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1099511627776,
+          "default": 67108864
+        },
+        "delivery_metadata": {
+          "$ref": "#/$defs/r__delivery_metadata_policy_v1_schema_json_2c12f78ffea5d907"
+        },
+        "delivery_crf": {
+          "const": 18
+        },
+        "preset": {
+          "const": "medium"
+        }
+      }
+    },
+    "r_tools_7bd63e787f1fef1": {
+      "title": "aniflow verified video assembly configuration v1",
+      "description": "Closed local FFmpeg/ffprobe 8.0.1 interface for two ordered Pipeline v3 stages: an RGB FFV1 MP4 master and a lossy H264 MP4 delivery, preserving selected AAC audio without reencoding. Exact tool paths must be distinct. Resource bounds are admission policy, not an OS sandbox or a storage reservation. Rust validates relationships between bounds; planning does not qualify native support.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "ffmpeg",
+        "ffprobe",
+        "preset",
+        "delivery_metadata"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.video-assembly-configuration/v1"
+        },
+        "ffmpeg": {
+          "$ref": "#/$defs/r_ly_configuration_schema_json___defs_tool_6a68c456ad567f5d"
+        },
+        "ffprobe": {
+          "$ref": "#/$defs/r_ly_configuration_schema_json___defs_tool_6a68c456ad567f5d"
+        },
+        "timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 21600000,
+          "default": 21600000
+        },
+        "maximum_capture_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 67108864,
+          "default": 67108864
+        },
+        "maximum_source_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776,
+          "default": 68719476736
+        },
+        "maximum_output_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1099511627776,
+          "default": 137438953472
+        },
+        "maximum_frame_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 268435456,
+          "default": 268435456
+        },
+        "maximum_total_frame_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1099511627776,
+          "default": 274877906944
+        },
+        "maximum_pixels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 134217728,
+          "default": 134217728
+        },
+        "maximum_working_bytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 17592186044416,
+          "default": 2199023255552
+        },
+        "minimum_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1099511627776,
+          "default": 67108864
+        },
+        "delivery_metadata": {
+          "$ref": "#/$defs/r__delivery_metadata_policy_v1_schema_json_5c70f053d4205ed0"
+        },
+        "delivery_crf": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 51,
+          "default": 18
+        },
+        "preset": {
+          "const": "medium"
+        }
+      }
+    },
+    "r_validation_574d286b19fb86ba": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "artifact",
+        "contract"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/r_localId_ca3bed82c2572295"
+        },
+        "artifact": {
+          "$ref": "#/$defs/r_localId_ca3bed82c2572295"
+        },
+        "contract": {
+          "$ref": "#/$defs/r_printableText_36d645dbb068de97"
+        },
+        "validator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capability",
+            "provider"
+          ],
+          "properties": {
+            "capability": {
+              "$ref": "#/$defs/r_capabilityRequirement_b1b700ce97da3b73"
+            },
+            "provider": {
+              "$ref": "#/$defs/r_providerSelection_c3ce3b856a3a2bcb"
+            }
+          }
+        },
+        "temporal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_artifact",
+            "source_selection",
+            "artifact_selection",
+            "allow_authored_subtitles"
+          ],
+          "properties": {
+            "source_artifact": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "source_selection": {
+              "$ref": "#/$defs/r_selection_3101f4a8abe4d932"
+            },
+            "artifact_selection": {
+              "$ref": "#/$defs/r_selection_3101f4a8abe4d932"
+            },
+            "allow_authored_subtitles": {
+              "type": "boolean"
+            },
+            "derived_video_clock": {
+              "$ref": "#/$defs/r_derived_video_clock_v1_schema_json__40c81341ca53196b"
+            }
+          }
+        }
+      }
+    },
+    "r_variantSelection_596e4eaf2ddf66f8": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "required",
+        "output_path",
+        "destinations",
+        "audio"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "role": {
+          "enum": [
+            "clean",
+            "watermarked",
+            "captioned",
+            "watermarked_captioned",
+            "clean_share",
+            "watermarked_share",
+            "captioned_share",
+            "watermarked_captioned_share"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "output_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^(?!.*(?:^|/)(?:\\.{1,2}|[Cc][Oo][Nn](?:\\.[^/]*)?|[Pp][Rr][Nn](?:\\.[^/]*)?|[Aa][Uu][Xx](?:\\.[^/]*)?|[Nn][Uu][Ll](?:\\.[^/]*)?|[Cc][Oo][Mm][1-9](?:\\.[^/]*)?|[Ll][Pp][Tt][1-9](?:\\.[^/]*)?)(?:/|$))(?!.*[ .](?:/|$))[A-Za-z0-9 ._-]+(?:/[A-Za-z0-9 ._-]+)*\\.mp4$"
+        },
+        "destinations": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "tiktok"
+            ]
+          },
+          "maxItems": 1,
+          "uniqueItems": true
+        },
+        "audio": {
+          "enum": [
+            "preserve_exact",
+            "require_silent_source"
+          ]
+        }
+      }
+    },
+    "r_variantSelection_aacbde210ee4f485": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "required",
+        "output_path",
+        "destinations",
+        "audio"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "role": {
+          "enum": [
+            "clean",
+            "watermarked",
+            "captioned",
+            "clean_share",
+            "watermarked_share"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "output_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^(?!.*(?:^|/)(?:\\.{1,2}|[Cc][Oo][Nn](?:\\.[^/]*)?|[Pp][Rr][Nn](?:\\.[^/]*)?|[Aa][Uu][Xx](?:\\.[^/]*)?|[Nn][Uu][Ll](?:\\.[^/]*)?|[Cc][Oo][Mm][1-9](?:\\.[^/]*)?|[Ll][Pp][Tt][1-9](?:\\.[^/]*)?)(?:/|$))(?!.*[ .](?:/|$))[A-Za-z0-9 ._-]+(?:/[A-Za-z0-9 ._-]+)*\\.mp4$"
+        },
+        "destinations": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "tiktok"
+            ]
+          },
+          "maxItems": 1,
+          "uniqueItems": true
+        },
+        "audio": {
+          "enum": [
+            "preserve_exact",
+            "require_silent_source"
+          ]
+        }
+      }
+    },
+    "r_variant_62984712603db73f": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selection",
+        "media_binding_sha256",
+        "output_binding_sha256",
+        "encode_group_sha256",
+        "filter_chain_sha256",
+        "pass_count",
+        "pass_filter_chain_sha256",
+        "retained_output_upper_bound_bytes",
+        "actual_final_bytes",
+        "actual_final_sha256",
+        "steps"
+      ],
+      "properties": {
+        "selection": {
+          "$ref": "#/$defs/r_variantSelection_596e4eaf2ddf66f8"
+        },
+        "media_binding_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "output_binding_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "encode_group_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "filter_chain_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pass_count": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "pass_filter_chain_sha256": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "retained_output_upper_bound_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "actual_final_bytes": {
+          "type": "null"
+        },
+        "actual_final_sha256": {
+          "type": "null"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": {
+            "$ref": "#/$defs/r_step_93b605face09752c"
+          }
+        }
+      }
+    }
+  }
+}

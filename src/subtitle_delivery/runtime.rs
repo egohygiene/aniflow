@@ -120,6 +120,7 @@ fn preview_operation(
     request: &CaptionRunRequest,
     token: &CancellationToken,
 ) -> Result<CaptionOperation> {
+    if request.request.is_archival_master_profile() { cancelled(token)?; }
     capture(
         &request.request,
         &identity(
@@ -581,7 +582,7 @@ pub fn preview_status(root: &Path, token: &CancellationToken) -> Result<CaptionP
     let (plan, before, path, frames, report_sha256) = accepted(root, CaptionWork::Preview)?;
     let report: CaptionPreviewReport = local::read(&path)?;
     report.operation.validate()?;
-    if report.schema != "aniflow.caption-preview-report/v1"
+    if report.schema != if report.operation.is_archival_master_profile() { "aniflow.caption-preview-report/v2" } else { "aniflow.caption-preview-report/v1" }
         || report.operation.work != CaptionWork::Preview
         || report
             .operation
@@ -662,7 +663,7 @@ pub fn preview_status(root: &Path, token: &CancellationToken) -> Result<CaptionP
         return Err(invalid("caption preview changed during observation"));
     }
     Ok(CaptionPreviewCompletion {
-        schema: "aniflow.caption-preview-completion/v1".into(),
+        schema: if report.operation.is_archival_master_profile() { "aniflow.caption-preview-completion/v2" } else { "aniflow.caption-preview-completion/v1" }.into(),
         binding: PreviewBinding {
             run_directory: root.to_path_buf(),
             report_sha256,
@@ -673,20 +674,27 @@ pub fn preview_status(root: &Path, token: &CancellationToken) -> Result<CaptionP
         report,
     })
 }
-pub fn delivery_report(root: &Path, token: &CancellationToken) -> Result<CaptionDeliveryReport> {
+fn delivery_observation(root: &Path, token: &CancellationToken, master: bool) -> Result<CaptionDeliveryObservation> {
     cancelled(token)?;
     let (plan, before, path, media, sha) = accepted(root, CaptionWork::Deliver)?;
-    let report: CaptionDeliveryReport = local::read(&path)?;
+    let master_report: Option<MasterCaptionDeliveryReport> = if master {
+        Some(local::read(&path)?)
+    } else { None };
+    let report: CaptionDeliveryReport = match &master_report {
+        Some(value) => value.delivery.clone(),
+        None => local::read(&path)?,
+    };
     report.operation.validate()?;
     input_bindings(&plan, &report.operation)?;
     let expected = &report.operation.source.artifact;
     let playback = &report.media.playback;
-    let pixels = if report.operation.request.configuration.mode == CaptionMode::SoftMux {
+    let pixels = if master { master::MASTER_PIXEL_POLICY } else if report.operation.request.configuration.mode == CaptionMode::SoftMux {
         "encoded_video_packets_verified; no_video_reencode"
     } else {
         "explicit_drawtext_burn_in_and_H264_reencode; original_frame_identity_not_asserted"
     };
-    if report.schema != "aniflow.caption-delivery-report/v1"
+    if report.schema != if master { MASTER_DELIVERY_SCHEMA } else { "aniflow.caption-delivery-report/v1" }
+        || report.operation.is_archival_master_profile() != master
         || report.operation.work != CaptionWork::Deliver
         || report
             .operation
@@ -742,9 +750,50 @@ pub fn delivery_report(root: &Path, token: &CancellationToken) -> Result<Caption
             "caption delivery report differs from current native byte/clock/audio/profile authority",
         ));
     }
+    if let Some(value) = &master_report {
+        let metadata = &value.metadata;
+        if value.schema != MASTER_REPORT_SCHEMA
+            || metadata.receipt.source_sha256 != expected.sha256
+            || metadata.receipt.candidate_sha256 != report.media.output_sha256
+            || metadata.receipt.effective_policy != report.operation.request.configuration.settings.delivery_metadata
+                .clone().ok_or_else(|| invalid("caption master metadata policy missing"))?
+            || metadata.receipt.public_summary.status != crate::delivery_metadata::MetadataInspectionStatus::CleanWithinScope
+        {
+            return Err(invalid("caption master metadata differs from exact selected output/policy acceptance"));
+        }
+        crate::delivery_metadata::mp4::agrees(&metadata.container, &metadata.receipt.after)?;
+    }
     require_current(&report.operation, token)?;
     if crate::status_v3(root)? != before || identity(&path, local::DOCUMENT_BYTES)?.0 != sha {
         return Err(invalid("caption delivery changed during observation"));
     }
-    Ok(report)
+    Ok(match master_report {
+        Some(value) => CaptionDeliveryObservation::Master(value),
+        None => CaptionDeliveryObservation::Legacy(report),
+    })
+}
+
+/// Legacy report type and wire identifier remain unchanged.
+pub fn delivery_report(root: &Path, token: &CancellationToken) -> Result<CaptionDeliveryReport> {
+    match delivery_observation(root, token, false)? {
+        CaptionDeliveryObservation::Legacy(value) => Ok(value),
+        _ => Err(invalid("legacy caption observation cannot project a master profile")),
+    }
+}
+pub fn master_delivery_report(root: &Path, token: &CancellationToken) -> Result<MasterCaptionDeliveryReport> {
+    match delivery_observation(root, token, true)? {
+        CaptionDeliveryObservation::Master(value) => Ok(value),
+        _ => Err(invalid("master caption observation cannot project a legacy profile")),
+    }
+}
+/// Select a report family only; each owner still reconstructs current acceptance.
+pub fn observe_delivery(root: &Path, token: &CancellationToken) -> Result<CaptionDeliveryObservation> {
+    cancelled(token)?;
+    let (_, _, path, _, _) = accepted(root, CaptionWork::Deliver)?;
+    let value: serde_json::Value = local::read(&path)?;
+    match value.get("schema").and_then(serde_json::Value::as_str) {
+        Some(MASTER_REPORT_SCHEMA) => Ok(CaptionDeliveryObservation::Master(master_delivery_report(root, token)?)),
+        Some("aniflow.caption-delivery-report/v1") => Ok(CaptionDeliveryObservation::Legacy(delivery_report(root, token)?)),
+        _ => Err(invalid("caption report family is unsupported; retained bytes are not upgraded")),
+    }
 }

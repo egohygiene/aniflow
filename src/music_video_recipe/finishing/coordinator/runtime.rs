@@ -59,6 +59,17 @@ fn completion(root: &Path, selected: &VariantPlan, token: &CancellationToken) ->
             }
             "share_video"
         }
+        OwnerRequest::Caption { request } => {
+            let report = crate::subtitle_delivery::master_delivery_report(root, token)?;
+            let operation = &report.delivery.operation;
+            if operation.request != request.request
+                || operation.preview.as_ref().map(|value| &value.run_directory) != Some(&request.preview_run_directory)
+                || operation.declaration.as_ref() != Some(&request.declaration)
+            {
+                return Err(invalid("accepted caption child is not this exact master/SRT/font/style/preview/review selection"));
+            }
+            "captioned_delivery"
+        }
     };
     let handoff = crate::final_video::observe(root)?;
     let matches = handoff.artifacts.iter().filter(|a| a.artifact_id == artifact_id).collect::<Vec<_>>();
@@ -133,7 +144,7 @@ fn observe_plan(root: &Path, plan: &Plan, token: &CancellationToken) -> Result<S
         return Err(invalid("finishing parent or selected assets changed during status observation"));
     }
     Ok(Status {
-        schema:STATUS_SCHEMA.into(), coordination_sha256:plan.coordination_sha256.clone(),
+        schema:captions::status_schema(&plan.payload.request).into(), coordination_sha256:plan.coordination_sha256.clone(),
         parent_binding_sha256:plan.payload.parent_binding_sha256.clone(),
         required_ready:variants.iter().filter(|v| v.required).all(|v| v.state == VariantState::Accepted),
         all_selected_ready:variants.iter().all(|v| v.state == VariantState::Accepted),
@@ -201,6 +212,10 @@ fn execute<F: FnMut(&PipelineV3RunProgress)>(root: &Path, plan: &Plan, token: &C
                 OwnerRequest::Share { request } => {
                     if exists { share::resume(request.clone(), &child, token, &mut progress)?; }
                     else { share::run_at(request.clone(), &child, &selected.native_plan, token, &mut progress)?; }
+                }
+                OwnerRequest::Caption { request } => {
+                    if exists { crate::subtitle_delivery::delivery_resume(request.native(), &child, token, &mut progress)?; }
+                    else { crate::subtitle_delivery::delivery_run_at(request.native(), &child, &selected.native_plan, token, &mut progress)?; }
                 }
             }
             let _child_writer = ExclusiveWriter::acquire(&child, "writer.lock")?;

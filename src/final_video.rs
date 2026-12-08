@@ -693,7 +693,8 @@ pub fn observe_captions(run_directory: impl AsRef<Path>) -> Result<FinalVideoHan
     let plan = crate::PipelineV3Plan::from_json_slice(&read_document(&workspace.plan(), None)?)
         .map_err(|_| invalid("caption completion plan malformed"))?;
     let before = crate::status_v3(root)?;
-    let report = captions::delivery_report(root, &crate::CancellationToken::default())?;
+    let observation = captions::observe_delivery(root, &crate::CancellationToken::default())?;
+    let report = observation.delivery();
     let stage = &plan.payload.stages[0];
     let media = output(&before, "captioned_delivery")?;
     let evidence = output(&before, "caption_delivery_evidence")?;
@@ -757,7 +758,7 @@ pub fn observe_captions(run_directory: impl AsRef<Path>) -> Result<FinalVideoHan
         sample_aspect_ratio: p.sample_aspect_ratio.clone(),
         orientation_degrees: p.orientation_degrees,
         audio: p.audio.clone(),
-        metadata: None,
+        metadata: observation.metadata().map(|evidence| evidence.receipt.public_summary.clone()),
         producer_lock_sha256: stage.provider_lock.lock_sha256.clone(),
         stage_invocation_sha256: checkpoint.payload.stage_invocation_sha256.clone(),
         stage_checkpoint_sha256: reference.checkpoint_sha256.clone(),
@@ -782,7 +783,7 @@ pub fn observe_captions(run_directory: impl AsRef<Path>) -> Result<FinalVideoHan
         })
         .collect();
     if crate::status_v3(root)? != before
-        || captions::delivery_report(root, &crate::CancellationToken::default())? != report
+        || captions::observe_delivery(root, &crate::CancellationToken::default())? != observation
     {
         return Err(invalid("caption completion changed during observation"));
     }
