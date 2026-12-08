@@ -8,6 +8,8 @@ use std::path::PathBuf;
 
 pub(crate) use store::{CacheSession, ExclusiveWriter, available_storage, require_safe_path};
 pub use store::{inspect_cache, invalidate_cache, prune_cache};
+#[cfg(unix)]
+pub(crate) use store::available_storage_on;
 
 pub const CACHE_POLICY_SCHEMA_V1: &str = "aniflow.cache-policy/v1";
 pub const CACHE_ENTRY_SCHEMA_V1: &str = "aniflow.cache-entry/v1";

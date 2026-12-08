@@ -704,11 +704,24 @@ pub(crate) fn ensure_storage(path: &Path, required: u64, reserve: u64) -> Result
 }
 
 #[cfg(unix)]
-pub(crate) fn available_storage(path: &Path) -> Result<u64> {
-    let stats = nix::sys::statvfs::statvfs(path).map_err(io_error)?;
+fn available_storage_bytes(stats: nix::sys::statvfs::Statvfs) -> Result<u64> {
     (stats.blocks_available() as u64)
         .checked_mul(stats.fragment_size() as u64)
         .ok_or_else(|| cache_error(CacheFailureCode::StorageLimit, "available storage overflow"))
+}
+
+#[cfg(unix)]
+pub(crate) fn available_storage(path: &Path) -> Result<u64> {
+    let stats = nix::sys::statvfs::statvfs(path).map_err(io_error)?;
+    available_storage_bytes(stats)
+}
+
+/// Same writer-available-byte policy, bound to an already opened directory.
+/// Existing path-based cache admission and its side effects remain unchanged.
+#[cfg(unix)]
+pub(crate) fn available_storage_on(directory: &File) -> Result<u64> {
+    let stats = nix::sys::statvfs::fstatvfs(directory).map_err(io_error)?;
+    available_storage_bytes(stats)
 }
 #[cfg(not(unix))]
 pub(crate) fn available_storage(_path: &Path) -> Result<u64> {

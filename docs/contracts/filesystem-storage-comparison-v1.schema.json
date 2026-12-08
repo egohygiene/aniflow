@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/filesystem-storage-comparison-v1.schema.json",
+  "$comment": "Output-only conditional arithmetic over a newly constructed opaque owner snapshot. No global fit/admission flag or unknown-to-zero capacity conversion. Shared backing pools, quotas and concurrent consumers prevent independent physical-capacity guarantees. Rust checks exact role coverage and sum/reserve overflow; no source/reuse/processing authority follows.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "filesystems",
+    "unavailable_roles",
+    "all_placements_observed",
+    "additional_basis",
+    "reserve_method",
+    "processing_authorized"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.filesystem-storage-comparison/v1"
+    },
+    "filesystems": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "filesystem_id",
+          "identity",
+          "roles",
+          "additional_bytes",
+          "reserve_bytes",
+          "required_free_bytes",
+          "observed_available_bytes",
+          "planning_fits",
+          "headroom_bytes",
+          "shortfall_bytes"
+        ],
+        "properties": {
+          "filesystem_id": {
+            "type": "string",
+            "minLength": 13,
+            "maxLength": 32,
+            "pattern": "^unix-device-[0-9]{1,20}$",
+            "not": {
+              "pattern": "[^a-z0-9-]"
+            }
+          },
+          "identity": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "unix_device"
+            ],
+            "properties": {
+              "unix_device": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "roles": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "allOf": [
+                {
+                  "pattern": "^[a-z]"
+                },
+                {
+                  "not": {
+                    "pattern": "[^a-z0-9_-]"
+                  }
+                }
+              ]
+            }
+          },
+          "additional_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reserve_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required_free_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "observed_available_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "planning_fits": {
+            "type": "boolean"
+          },
+          "headroom_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shortfall_bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "unavailable_roles": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "allOf": [
+          {
+            "pattern": "^[a-z]"
+          },
+          {
+            "not": {
+              "pattern": "[^a-z0-9_-]"
+            }
+          }
+        ]
+      }
+    },
+    "all_placements_observed": {
+      "type": "boolean"
+    },
+    "additional_basis": {
+      "const": "caller_supplied_fresh_logical_allowances; no physical-allocation measurement or checkpoint credit"
+    },
+    "reserve_method": {
+      "const": "sum additional bytes by observed logical filesystem; maximum requested remaining-headroom floor per filesystem"
+    },
+    "processing_authorized": {
+      "const": false
+    }
+  }
+}

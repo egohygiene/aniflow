@@ -1354,3 +1354,17 @@ assumptions; native RGB quantities are one-image lower bounds, not measured
 device/RSS or allocation peaks. Actual source-entry observation and reserve
 enforcement remain #249/#250 work. See [scope](../../upscayl-storage-preflight.md)
 and proposed ADR-0027; no ADR/native/release acceptance is inferred.
+
+## Read-only placement filesystem capacity (#250)
+
+The declared pre-extraction storage planner has a separate observation owner:
+`upscayl_recovery::storage_preflight::filesystem`. A bounded prospective path
+uses an observed canonical existing directory without creating state. Safe
+directory descriptors bind checked Unix availability to the observed inode and
+device; two passes detect observed placement changes. Same-device aliases share
+one minimum sampled capacity and aggregate fresh logical demand, with the
+maximum requested remaining-headroom floor. Distinct device identities do not
+establish independent backing pools. Snapshots are not reservations, physical
+allocation measurement, checkpoint acceptance or processing admission. Public
+reports omit paths. See [scope](../../filesystem-storage-observation.md) and
+proposed [ADR-0029](../../decisions/ADR-0029-filesystem-storage-observation.md).
