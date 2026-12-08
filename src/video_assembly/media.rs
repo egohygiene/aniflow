@@ -1066,6 +1066,10 @@ fn admitted_source_video(source: &Observation) -> Result<()> {
         .and_then(|s| s.video)
         .ok_or_else(|| refused("source video selection is unavailable"))?;
     let video = stream(&source.inventory, index)?;
+    admitted_source_video_inventory(video)
+}
+
+fn admitted_source_video_inventory(video: &Value) -> Result<()> {
     if !matches!(
         text(video, "pix_fmt")?,
         "rgb24" | "bgr24" | "bgr0" | "0rgb" | "gbrp" | "yuv420p" | "yuv422p" | "yuv444p"
@@ -1737,8 +1741,6 @@ pub(crate) fn admit_source(
     verify_versions(settings, scratch, cancellation, &group)
 }
 
-/// Native facts for the fixed source-extraction stage. This shares assembly's
-/// source admission rather than treating generated PNG metadata as source proof.
 pub(crate) struct SourceExtractionObservation {
     pub temporal: TemporalInspection,
     pub width: u32,
@@ -1748,6 +1750,92 @@ pub(crate) struct SourceExtractionObservation {
     pub geometry: geometry::SourceVideoGeometry,
 }
 
+fn extraction_source_grid(timeline: &crate::temporal::StreamTimeline, period: RationalTime) -> Result<()> {
+    for (ordinal, frame) in timeline.frames.iter().enumerate() {
+        if frame.source_time.start != period.checked_mul(ordinal as u64).map_err(media_error)?
+            || frame.source_time.end
+                != period
+                    .checked_mul(ordinal as u64 + 1)
+                    .map_err(media_error)?
+        {
+            return Err(refused(
+                "source extraction requires the original zero-origin contiguous CFR clock",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn extraction_source_dimensions(temporal: &TemporalInspection, inventory: &Value) -> Result<(u32, u32, String, String)> {
+    let selected = temporal
+        .selected
+        .as_ref()
+        .and_then(|value| value.video)
+        .ok_or_else(|| refused("source extraction has no selected moving video"))?;
+    let video = stream(inventory, selected)?;
+    let width = u32::try_from(positive(video, "width")?)
+        .map_err(|_| refused("source width is out of range"))?;
+    let height = u32::try_from(positive(video, "height")?)
+        .map_err(|_| refused("source height is out of range"))?;
+    let pixel_format = text(video, "pix_fmt")?.to_owned();
+    let color_range = text(video, "color_range")?.to_owned();
+    let rgb = matches!(
+        pixel_format.as_str(),
+        "rgb24" | "bgr24" | "bgr0" | "0rgb" | "gbrp"
+    );
+    if (rgb && (text(video, "color_space")? != "gbr" || color_range != "pc"))
+        || (!rgb && text(video, "color_space")? != "bt709")
+    {
+        return Err(refused(
+            "source extraction requires consistent RGB/full-range or BT.709 YUV color declarations",
+        ));
+    }
+    if width < 2 || height < 2 || width % 2 != 0 || height % 2 != 0 {
+        return Err(refused(
+            "source extraction for the delivery recipe requires even source dimensions",
+        ));
+    }
+    Ok((width, height, pixel_format, color_range))
+}
+
+/// Validate metadata/profile before the full selected frame/packet scans.
+/// No decoded geometry, coded-crop, audio-codec or processing acceptance follows.
+pub(crate) fn validate_read_only_source_inventory(
+    temporal: &TemporalInspection,
+    inventory: &Value,
+    maximum_pixels: u64,
+) -> Result<()> {
+    let index = temporal.selected.as_ref().and_then(|s| s.video)
+        .ok_or_else(|| refused("source preflight requires one resolved moving-video stream"))?;
+    let video = stream(inventory, index)?;
+    geometry::admit_inventory(video, maximum_pixels)?;
+    admitted_source_video_inventory(video)
+}
+
+/// Reuse the extraction source's pure profile/grid checks for an observation.
+/// This does not establish coded-crop, audio-codec, immutable snapshot or run
+/// admission; those remain with the actual extraction/assembly owners.
+pub(crate) fn validate_read_only_source_profile(
+    temporal: &TemporalInspection,
+    inventory: &Value,
+    video_frames: &Value,
+    maximum_pixels: u64,
+) -> Result<(u32, u32)> {
+    temporal.require_processing().map_err(media_error)?;
+    let index = temporal.selected.as_ref().and_then(|s| s.video)
+        .ok_or_else(|| refused("source preflight requires one resolved moving-video stream"))?;
+    validate_read_only_source_inventory(temporal, inventory, maximum_pixels)?;
+    video_frame_profile(inventory, video_frames, index)?;
+    let timeline = temporal.video_timeline().map_err(media_error)?;
+    let period = timeline.frame_period.ok_or_else(|| refused("source preflight requires an exact CFR period"))?;
+    timescales(period, None)?;
+    extraction_source_grid(timeline, period)?;
+    let (width, height, _, _) = extraction_source_dimensions(temporal, inventory)?;
+    Ok((width, height))
+}
+
+/// Native facts for the fixed source-extraction stage. This shares assembly's
+/// source admission rather than treating generated PNG metadata as source proof.
 pub(crate) fn observe_extraction_source(
     settings: &AssemblyConfiguration,
     source: &Path,
@@ -1771,47 +1859,8 @@ pub(crate) fn observe_extraction_source(
         .frame_period
         .ok_or_else(|| refused("source extraction requires an exact CFR period"))?;
     timescales(period, observation.audio.as_ref())?;
-    for (ordinal, frame) in timeline.frames.iter().enumerate() {
-        if frame.source_time.start != period.checked_mul(ordinal as u64).map_err(media_error)?
-            || frame.source_time.end
-                != period
-                    .checked_mul(ordinal as u64 + 1)
-                    .map_err(media_error)?
-        {
-            return Err(refused(
-                "source extraction requires the original zero-origin contiguous CFR clock",
-            ));
-        }
-    }
-    let selected = observation
-        .temporal
-        .selected
-        .as_ref()
-        .and_then(|value| value.video)
-        .ok_or_else(|| refused("source extraction has no selected moving video"))?;
-    let video = stream(&observation.inventory, selected)?;
-    let width = u32::try_from(positive(video, "width")?)
-        .map_err(|_| refused("source width is out of range"))?;
-    let height = u32::try_from(positive(video, "height")?)
-        .map_err(|_| refused("source height is out of range"))?;
-    let pixel_format = text(video, "pix_fmt")?.to_owned();
-    let color_range = text(video, "color_range")?.to_owned();
-    let rgb = matches!(
-        pixel_format.as_str(),
-        "rgb24" | "bgr24" | "bgr0" | "0rgb" | "gbrp"
-    );
-    if (rgb && (text(video, "color_space")? != "gbr" || color_range != "pc"))
-        || (!rgb && text(video, "color_space")? != "bt709")
-    {
-        return Err(refused(
-            "source extraction requires consistent RGB/full-range or BT.709 YUV color declarations",
-        ));
-    }
-    if width < 2 || height < 2 || width % 2 != 0 || height % 2 != 0 {
-        return Err(refused(
-            "source extraction for the delivery recipe requires even source dimensions",
-        ));
-    }
+    extraction_source_grid(timeline, period)?;
+    let (width, height, pixel_format, color_range) = extraction_source_dimensions(&observation.temporal, &observation.inventory)?;
     Ok(SourceExtractionObservation {
         temporal: observation.temporal,
         width,

@@ -1368,3 +1368,20 @@ establish independent backing pools. Snapshots are not reservations, physical
 allocation measurement, checkpoint acceptance or processing admission. Public
 reports omit paths. See [scope](../../filesystem-storage-observation.md) and
 proposed [ADR-0029](../../decisions/ADR-0029-filesystem-storage-observation.md).
+
+
+## Volatile source observation before extraction (#249)
+
+`temporal::read_only` observes a selected MOV-family original through the
+existing bounded process runner, temporal parser and shared source profile/grid
+checks. Positive demuxer/protocol/data-reference policy and finite source,
+geometry, observation, aggregate capture and cooperative overall-time limits
+apply before its report. It creates no aniflow snapshot, scratch, run or output.
+
+Before/after identity is volatile, and the trusted executable is not an OS
+sandbox. The temporal assessment and displayed geometry do not supply full
+coded-crop, audio-codec, native decoded-pixel or processing acceptance. Existing
+snapshot, extraction, recovery and assembly owners retain those responsibilities.
+The old no-tool plan is unchanged. Typed dependency unavailability remains
+distinct from declaration, drift, media and cancellation failures. See
+[scope](../../read-only-source-inspection.md) and proposed ADR-0028.

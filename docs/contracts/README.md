@@ -1563,3 +1563,12 @@ no zero-capacity fallback or processing authority. Existing declared report
 labels and native flags are unchanged.
 See [scope and limits](../filesystem-storage-observation.md). Schema engines
 and native behavior remain unqualified until executed evidence is retained.
+
+
+The [read-only source report](read-only-source-inspection-v1.schema.json)
+records bounded MOV-family in-place observation before PNGs/models. It reuses
+the temporal contract and exposes source/tool hashes, clock/geometry and cost
+without paths/raw captures. Matching before/after identities are volatile;
+the report grants no snapshot, processing, output reuse or native acceptance.
+Its `$defs/limits` owns the explicit source-observer limits. See
+[scope](../read-only-source-inspection.md). Authored/unvalidated.

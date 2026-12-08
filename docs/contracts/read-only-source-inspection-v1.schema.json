@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/read-only-source-inspection-v1.schema.json",
+  "title": "Volatile read-only source observation v1",
+  "description": "Observed bounded MOV-family probe without aniflow scratch. Before/after identity is not an immutable snapshot, full coded-crop/audio-codec acceptance, native qualification or processing/reuse authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "limits",
+    "source_sha256",
+    "source_byte_count",
+    "ffprobe_sha256",
+    "ffprobe_version",
+    "width",
+    "height",
+    "frame_count",
+    "frame_rate_numerator",
+    "frame_rate_denominator",
+    "temporal_inspection",
+    "cost",
+    "input_basis",
+    "snapshot_created",
+    "processing_authorized",
+    "output_reuse_authority",
+    "application_outputs_created",
+    "native_qualified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.read-only-source-inspection/v1"
+    },
+    "limits": {
+      "$ref": "#/$defs/limits"
+    },
+    "source_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "source_byte_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 68719476736
+    },
+    "ffprobe_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "ffprobe_version": {
+      "const": "8.0.1"
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 4294967295
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 4294967295
+    },
+    "frame_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "frame_rate_numerator": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "frame_rate_denominator": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    "temporal_inspection": {
+      "$ref": "temporal-inspection-v1.schema.json"
+    },
+    "cost": {
+      "$ref": "#/$defs/cost"
+    },
+    "input_basis": {
+      "const": "volatile_before_after_identity"
+    },
+    "snapshot_created": {
+      "const": false
+    },
+    "processing_authorized": {
+      "const": false
+    },
+    "output_reuse_authority": {
+      "const": "none"
+    },
+    "application_outputs_created": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "u64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maximum_source_bytes",
+        "timeout_milliseconds",
+        "maximum_capture_bytes",
+        "maximum_video_frames",
+        "maximum_observations",
+        "maximum_source_pixels"
+      ],
+      "properties": {
+        "maximum_source_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 68719476736
+        },
+        "timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 21600000
+        },
+        "maximum_capture_bytes": {
+          "type": "integer",
+          "minimum": 8192,
+          "maximum": 268435456
+        },
+        "maximum_video_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "maximum_observations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "maximum_source_pixels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 134217728
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_hash_bytes",
+        "source_hash_passes",
+        "tool_invocations",
+        "media_probe_calls",
+        "captured_bytes",
+        "elapsed_milliseconds",
+        "probe_io_bytes_measured"
+      ],
+      "properties": {
+        "source_hash_bytes": {
+          "$ref": "#/$defs/u64"
+        },
+        "source_hash_passes": {
+          "const": 2
+        },
+        "tool_invocations": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 6
+        },
+        "media_probe_calls": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 5
+        },
+        "captured_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 268435456
+        },
+        "elapsed_milliseconds": {
+          "$ref": "#/$defs/u64"
+        },
+        "probe_io_bytes_measured": {
+          "const": false
+        }
+      }
+    }
+  }
+}

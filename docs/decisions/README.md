@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- |
 | ADR-0026 | Finite finishing variants | proposed | 2026-12-06 | [Record](ADR-0026-finite-finishing-variants.md) |
 | ADR-0027 | Declared pre-extraction storage planning | proposed | 2026-12-07 | [Record](ADR-0027-declared-storage-preflight.md) |
+| ADR-0028 | Read-only source observation | proposed | 2026-12-07 | [Record](ADR-0028-read-only-source-observation.md) |
 | ADR-0029 | Observed filesystem capacity without admission authority | proposed | 2026-12-07 | [Record](ADR-0029-filesystem-storage-observation.md) |
 
 This index starts with the new canonical-format proposal. The existing
