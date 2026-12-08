@@ -770,13 +770,13 @@
       "properties": {
         "numerator": {
           "type": "integer",
-          "minimum": -9223372036854776000,
-          "maximum": 9223372036854776000
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
         },
         "denominator": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 9223372036854776000
+          "maximum": 9223372036854775807
         }
       }
     },

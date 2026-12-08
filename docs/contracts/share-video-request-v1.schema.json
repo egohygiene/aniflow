@@ -600,5 +600,6 @@
         }
       }
     }
-  }
+  },
+  "$comment": "Runtime limits text and paths by UTF-8 bytes, portable reserved basename and semantic policy relationships; schemas state code point ceilings. All fixed creator filter/font layout checks remain with the text owner."
 }

@@ -136,3 +136,31 @@ fn provider_profile_has_no_model_network_or_audio_reencode_capability() {
     assert!(text.contains("\"models\":[]"));assert!(text.contains("\"network\":\"forbidden\""));
     assert!(!text.contains("normalize"));assert!(!text.contains("audio_encoder"));
 }
+
+#[test]
+fn new_contracts_have_absolute_ids_and_closed_local_references() {
+    let docs=[
+        include_str!("../../../../docs/contracts/share-video-request-v1.schema.json"),
+        include_str!("../../../../docs/contracts/share-video-operation-v1.schema.json"),
+        include_str!("../../../../docs/contracts/share-video-report-v1.schema.json"),
+    ];
+    fn check(root:&serde_json::Value,node:&serde_json::Value) {
+        match node {
+            serde_json::Value::Object(values)=>{
+                if let Some(reference)=values.get("$ref") {
+                    let s=reference.as_str().unwrap();
+                    assert!(s.starts_with("#/"));
+                    assert!(root.pointer(&s[1..]).is_some(),"unresolved {s}");
+                }
+                for child in values.values(){check(root,child);}
+            },
+            serde_json::Value::Array(values)=>for child in values{check(root,child);},
+            _=>{},
+        }
+    }
+    for document in docs {
+        let root:serde_json::Value=serde_json::from_str(document).unwrap();
+        assert!(root["$id"].as_str().unwrap().starts_with("https://github.com/egohygiene/aniflow/docs/contracts/"));
+        check(&root,&root);
+    }
+}

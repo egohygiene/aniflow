@@ -226,7 +226,11 @@
         "delivery_audio_processing_plan",
         "delivery_audio_processing_run",
         "delivery_audio_processing_resume",
-        "delivery_audio_processing_status"
+        "delivery_audio_processing_status",
+        "video_share_plan",
+        "video_share_run",
+        "video_share_resume",
+        "video_share_status"
       ]
     },
     "status": {

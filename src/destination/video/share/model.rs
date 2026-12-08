@@ -149,7 +149,7 @@ impl ShareRequest {
             || self.output_name.contains(['/', '\\', ':'])
             || self.output_name.starts_with('.') || self.output_name.ends_with(" .mp4") || !self.output_name.ends_with(".mp4")
         { return Err(invalid("share requires an exact accepted source and one new MP4 basename")); }
-        let stem=self.output_name.split('.').next().unwrap_or_default().to_ascii_uppercase();
+        let stem=self.output_name.split('.').next().unwrap_or_default().trim_end_matches([' ','.']).to_ascii_uppercase();
         if matches!(stem.as_str(),"CON"|"PRN"|"AUX"|"NUL"|"COM1"|"COM2"|"COM3"|"COM4"|"COM5"|"COM6"|"COM7"|"COM8"|"COM9"|"LPT1"|"LPT2"|"LPT3"|"LPT4"|"LPT5"|"LPT6"|"LPT7"|"LPT8"|"LPT9") {
             return Err(invalid("share output is a reserved portable filename"));
         }

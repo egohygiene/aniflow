@@ -77,6 +77,7 @@ mod rife_chunks;
 mod rife_movie;
 mod spatial_carrier;
 mod video_export;
+mod share;
 mod video_lyrics;
 
 #[derive(Debug, Parser)]
@@ -145,6 +146,11 @@ enum TemporalCommands {
 
 #[derive(Debug, Subcommand)]
 enum VideoCommands {
+    /// Encode a separate complete sharing copy below an exclusive decimal byte cap.
+    Share {
+        #[command(subcommand)]
+        command:share::ShareCommands,
+    },
     /// Calculate a declared storage allowance without media, models or state writes.
     UpscaleStorageEstimate(storage_preflight::StorageEstimateArguments),
     /// Explicit bounded source/storage observations before extraction or acquisition.
@@ -1393,6 +1399,7 @@ impl Commands {
                 VideoCommands::MetadataRemux { command } => command.name(),
                 VideoCommands::FrameReview { command } => command.name(),
                 VideoCommands::Rife { command } => command.name(),
+                VideoCommands::Share { command } => command.name(),
             },
             Self::Toolchain { command } => match command {
                 ToolchainCommands::Managed(_) => CommandName::ToolchainManaged,
@@ -2584,6 +2591,7 @@ fn dispatch_video(command: VideoCommands, presentation: Presentation) -> Command
         VideoCommands::MetadataRemux { command } => metadata_remux::dispatch(command, presentation),
         VideoCommands::FrameReview { command } => frame_review::dispatch(command, presentation),
         VideoCommands::Rife { command } => rife::dispatch(command, presentation),
+        VideoCommands::Share { command } => share::dispatch(command,presentation),
         VideoCommands::Completion {
             run_directory,
             public_summary,

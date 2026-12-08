@@ -175,6 +175,7 @@ pub(crate) fn execute(op:&ShareOperation,settings:&AssemblyConfiguration,source:
 }
 fn validate_candidate(operation:&ShareOperation,settings:&AssemblyConfiguration,source:&Path,
     output:&Path,scratch:&Path,token:&CancellationToken,before:&Observation)->Result<VideoExportMedia> {
+    let selection=operation.selection();
     let after = observe(
         output,
         &selection,
@@ -387,4 +388,18 @@ mod tests {
         std::os::unix::fs::symlink(outside.path(),dir.path().join("x264-0.log")).unwrap();
         assert!(inspect_attempt(dir.path(),&operation(),true,&CancellationToken::default()).is_err());
     }
+    #[test]
+    fn pass_two_explicitly_copies_accepted_aac_without_encoder_or_channel_changes() {
+        let op=operation();let mut b=before();
+        b.audio=Some(AudioFacts{codec:"aac".into(),profile:"LC".into(),sample_rate:48_000,
+            channels:2,channel_layout:"stereo".into(),extradata_size:2,extradata_sha256:"a".repeat(64),packets:Vec::new()});
+        b.inventory["streams"].as_array_mut().unwrap().push(serde_json::json!({"index":1,"codec_type":"audio","tags":{}}));
+        let settings=&op.intent.payload.request.configuration.tools;
+        let a=pass_arguments(&op,settings,Path::new("/synthetic/source.mp4"),Path::new("/synthetic/share.mp4"),&b,1_000_000,2).unwrap();
+        assert_eq!(pair(&a,"-c:a"),"copy");
+        assert!(!a.iter().any(|a|a==std::ffi::OsStr::new("-an")));
+        assert_eq!(a.iter().filter(|a|*a==std::ffi::OsStr::new("-i")).count(),1);
+        for denied in ["-b:a","-ar","-ac","-af","-shortest"]{assert!(!a.iter().any(|a|a==std::ffi::OsStr::new(denied)));}
+    }
+
 }

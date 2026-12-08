@@ -128,9 +128,12 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
     )?;
     let observed = crate::video_assembly::observe_components(settings)?;
     let token = CancellationToken::default();
+    let work_parent=crate::frame_io::retained_provider_work_parent(parent,&[
+        source,settings.ffmpeg.executable.as_path(),settings.ffprobe.executable.as_path()])?;
+    crate::video_assembly::require_storage(&work_parent,operation.working_bytes()?,settings.minimum_free_bytes)?;
     let scratch = tempfile::Builder::new()
         .prefix(".share-video-")
-        .tempdir_in(&private_work_parent(parent)?)
+        .tempdir_in(&work_parent)
         .map_err(|_| invalid("cannot reserve share scratch"))?;
     let root = scratch
         .path()
@@ -233,16 +236,4 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
         let _=local::write(&retained.join("failure.json"),b"{\"accepted\":false,\"cause\":\"unproven\",\"schema\":\"aniflow.share-video-failure/v1\"}");
     }
     result
-}
-
-fn private_work_parent(parent:&Path)->Result<PathBuf> {
-    let working=std::env::current_dir().map_err(|_|invalid("cannot inspect share provider working directory"))?;
-    let selected=if working.file_name()==Some(std::ffi::OsStr::new("provider-work")) {
-        match working.parent().map(|attempt|attempt.join("candidate")) {
-            Some(candidate) if parent.starts_with(&candidate) && candidate.canonicalize().ok().as_ref()==Some(&candidate)=>working,
-            _=>parent.to_path_buf(),
-        }
-    }else{parent.to_path_buf()};
-    crate::frame_io::ensure_canonical_directory(&selected)?;
-    Ok(selected)
 }
