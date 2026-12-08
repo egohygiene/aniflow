@@ -257,7 +257,7 @@ enum VideoCommands {
         #[arg(long, conflicts_with = "plan")]
         resume_run_directory: Option<PathBuf>,
         /// Observe source/storage before acquisition or processing; needs --output-directory.
-        #[arg(long, conflicts_with_all = ["plan", "resume_run_directory", "frames_directory", "frame_index", "prior_upscale_run_directory"])]
+        #[arg(long, requires = "output_directory", conflicts_with_all = ["plan", "resume_run_directory", "frames_directory", "frame_index", "prior_upscale_run_directory"])]
         storage_preflight: bool,
         /// Cooperative whole source/storage observation deadline; default 120000 ms.
         #[arg(long, requires = "storage_preflight")]

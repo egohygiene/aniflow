@@ -64,6 +64,7 @@ pub struct Selection {
     pub model: String,
     pub backend: String,
     pub declared_native_scale: u8,
+    pub native_scale_basis: String,
     pub requested_output_scale: u8,
     pub frames_per_checkpoint: u32,
     pub offline: bool,
@@ -113,6 +114,7 @@ pub struct Report {
     pub processing_authorized: bool,
     pub application_outputs_created: bool,
     pub native_qualified: bool,
+    pub selected_processing_compatibility_established: bool,
 }
 
 fn configuration(message: &str) -> Error { Error::new(ErrorCategory::Configuration, message) }
@@ -270,12 +272,22 @@ pub fn observe(request: &Request, catalog: &ManagedCatalog, token: &Cancellation
         .map_err(|_| configuration("managed selection elapsed-time overflow"))?;
     let operator = operator_preflight::observe(&input, token)?;
     check(token)?;
+    if let Some(source) = &operator.source_observation {
+        let scale = u64::from(settings.output_scale);
+        let requested_pixels = mul(mul(u64::from(source.width), u64::from(source.height))?, mul(scale, scale)?)?;
+        if requested_pixels > settings.maximum_output_pixels {
+            return Err(configuration("observed requested output geometry exceeds the selected managed output-pixel policy"));
+        }
+    }
     Ok(Report {
         schema: REPORT_SCHEMA.into(),
         configuration_sha256: canonical_sha256(settings)?,
         selected: Selection {
             package_id: tool.package_id.clone(), version, model: tool.model.clone(),
             backend: tool.backend.clone(), declared_native_scale: native_scale,
+            native_scale_basis: if tool.package_id.is_empty() {
+                "current_manual_provider_profile_assumption".into()
+            } else { "catalog_declaration".into() },
             requested_output_scale: settings.output_scale,
             frames_per_checkpoint: settings.frames_per_chunk,
             offline: planned.offline, no_download: planned.no_download,
@@ -314,5 +326,6 @@ pub fn observe(request: &Request, catalog: &ManagedCatalog, token: &Cancellation
         operator, selection_elapsed_milliseconds,
         acquisition_performed: false, processing_authorized: false,
         application_outputs_created: false, native_qualified: false,
+        selected_processing_compatibility_established: false,
     })
 }

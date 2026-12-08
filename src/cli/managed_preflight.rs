@@ -72,19 +72,31 @@ mod tests {
 
     #[test]
     fn managed_preflight_needs_a_parent_and_excludes_execution_or_indexed_modes() {
-        let base = [
+        let normal = [
             "aniflow", "video", "music-video", "--source-video", "source.mp4",
-            "--output-directory", "prospective-work", "--storage-preflight",
+            "--output-directory", "prospective-work",
         ];
-        assert!(Cli::try_parse_from(base).is_ok());
-        for flag in ["--plan", "--resume-run-directory", "--frames-directory",
-                     "--frame-index", "--prior-upscale-run-directory"] {
-            assert!(Cli::try_parse_from(base.into_iter().chain([flag, "unused"])).is_err());
-        }
+        assert!(Cli::try_parse_from(normal).is_ok());
+        assert!(Cli::try_parse_from(normal.into_iter().chain(["--storage-preflight"])).is_ok());
         assert!(Cli::try_parse_from([
             "aniflow", "video", "music-video", "--source-video", "source.mp4",
             "--storage-preflight",
         ]).is_err());
+        let plan = ["aniflow", "video", "music-video", "--source-video", "source.mp4", "--plan"];
+        assert!(Cli::try_parse_from(plan).is_ok());
+        assert!(Cli::try_parse_from(plan.into_iter().chain(["--storage-preflight", "--output-directory", "work"])).is_err());
+        let resume = ["aniflow", "video", "music-video", "--source-video", "source.mp4", "--resume-run-directory", "run"];
+        assert!(Cli::try_parse_from(resume).is_ok());
+        assert!(Cli::try_parse_from(resume.into_iter().chain(["--storage-preflight"])).is_err());
+        let indexed = normal.into_iter().chain([
+            "--frames-directory", "frames", "--frame-index", "index.json",
+            "--configuration", "recipe.json",
+        ]).collect::<Vec<_>>();
+        assert!(Cli::try_parse_from(indexed.clone()).is_ok());
+        assert!(Cli::try_parse_from(indexed.iter().copied().chain(["--storage-preflight"])).is_err());
+        assert!(Cli::try_parse_from(indexed.into_iter().chain([
+            "--prior-upscale-run-directory", "upscale", "--storage-preflight",
+        ])).is_err());
     }
 
     #[test]
