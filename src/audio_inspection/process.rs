@@ -35,6 +35,19 @@ pub(crate) fn failure(code: Code, tool: &str, message: &str) -> AudioInspectionD
 }
 
 pub(crate) fn hash_regular(path: &Path, maximum: u64) -> std::io::Result<(String, u64)> {
+    hash_regular_controlled(path, maximum, &|| false)
+}
+
+/// The callback is checked between bounded reads; it cannot preempt blocked
+/// kernel I/O. Existing callers retain the original uncontrolled behavior.
+pub(crate) fn hash_regular_controlled(
+    path: &Path,
+    maximum: u64,
+    stop: &dyn Fn() -> bool,
+) -> std::io::Result<(String, u64)> {
+    if stop() {
+        return Err(std::io::Error::new(std::io::ErrorKind::Interrupted, "controlled input observation stopped"));
+    }
     let file = open_regular(path)?;
     let metadata = file.metadata()?;
     if !metadata.file_type().is_file() || metadata.len() > maximum {
@@ -47,7 +60,13 @@ pub(crate) fn hash_regular(path: &Path, maximum: u64) -> std::io::Result<(String
     let mut count = 0;
     let mut buffer = [0_u8; 65536];
     loop {
+        if stop() {
+            return Err(std::io::Error::new(std::io::ErrorKind::Interrupted, "controlled input observation stopped"));
+        }
         let size = input.read(&mut buffer)?;
+        if stop() {
+            return Err(std::io::Error::new(std::io::ErrorKind::Interrupted, "controlled input observation stopped"));
+        }
         if size == 0 {
             break;
         }
@@ -94,8 +113,22 @@ pub(crate) fn open_regular(path: &Path) -> std::io::Result<File> {
 }
 
 pub(crate) fn verify_pin(pin: &AudioToolPin, id: &str) -> ToolResult<()> {
-    let (digest, _) = hash_regular(&pin.executable, 512 * 1024 * 1024).map_err(|error| {
-        let code = if error.kind() == std::io::ErrorKind::NotFound {
+    verify_pin_with_control(pin, id, None)
+}
+
+fn verify_pin_with_control(
+    pin: &AudioToolPin,
+    id: &str,
+    stop: Option<&dyn Fn() -> bool>,
+) -> ToolResult<()> {
+    let observed = match stop {
+        Some(control) => hash_regular_controlled(&pin.executable, 512 * 1024 * 1024, control),
+        None => hash_regular(&pin.executable, 512 * 1024 * 1024),
+    };
+    let (digest, _) = observed.map_err(|error| {
+        let code = if stop.is_some() && error.kind() == std::io::ErrorKind::Interrupted {
+            Code::Cancelled
+        } else if error.kind() == std::io::ErrorKind::NotFound {
             Code::MissingTool
         } else {
             Code::InvalidTool
@@ -192,6 +225,29 @@ pub(crate) fn run_tool(
         false,
         config.tool_timeout_milliseconds,
         config.maximum_tool_output_bytes,
+        None,
+    )
+}
+
+/// Piped, clean-environment observation without scratch or output files.
+/// The trusted executable is not an OS sandbox; stop/wait inherits this owner.
+pub(crate) fn run_tool_read_only(
+    pin: &AudioToolPin,
+    id: &str,
+    arguments: &[OsString],
+    cancellation: &CancellationToken,
+    timeout_milliseconds: u64,
+    maximum_output_bytes_per_stream: u64,
+    overall_stop: &dyn Fn() -> bool,
+) -> ToolResult<ToolCapture> {
+    if !(1..=21_600_000).contains(&timeout_milliseconds)
+        || !(1024..=67_108_864).contains(&maximum_output_bytes_per_stream)
+    {
+        return Err(failure(Code::InvalidTool, id, "read-only observation requires finite deadline and capture limits"));
+    }
+    run_tool_configured(
+        pin, id, arguments, cancellation, GroupPolicy::Own, None, true,
+        timeout_milliseconds, maximum_output_bytes_per_stream, Some(overall_stop),
     )
 }
 
@@ -223,6 +279,7 @@ pub(crate) fn run_tool_isolated(
         true,
         config.tool_timeout_milliseconds,
         config.maximum_tool_output_bytes,
+        None,
     )
 }
 
@@ -268,6 +325,7 @@ pub(crate) fn run_tool_isolated_with_limits(
         true,
         timeout_milliseconds,
         maximum_tool_output_bytes,
+        None,
     )
 }
 
@@ -282,6 +340,7 @@ fn run_tool_configured(
     clean_environment: bool,
     timeout_milliseconds: u64,
     maximum_tool_output_bytes: u64,
+    overall_stop: Option<&dyn Fn() -> bool>,
 ) -> ToolResult<ToolCapture> {
     if !cfg!(unix) {
         return Err(failure(
@@ -290,14 +349,14 @@ fn run_tool_configured(
             "this adapter requires Unix process-group cancellation",
         ));
     }
-    if cancellation.is_cancelled() {
+    if cancellation.is_cancelled() || overall_stop.is_some_and(|control| control()) {
         return Err(failure(
             Code::Cancelled,
             id,
             "inspection was cancelled before tool launch",
         ));
     }
-    verify_pin(pin, id)?;
+    verify_pin_with_control(pin, id, overall_stop)?;
     let mut command = Command::new(&pin.executable);
     if clean_environment {
         command.env_clear().env("PATH", "/usr/bin:/bin");
@@ -347,7 +406,7 @@ fn run_tool_configured(
     let mut captured_stderr = None;
     let mut status = None;
     loop {
-        let reason = if cancellation.is_cancelled() {
+        let reason = if cancellation.is_cancelled() || overall_stop.is_some_and(|control| control()) {
             Some((Code::Cancelled, "inspection cancelled"))
         } else if Instant::now() >= deadline {
             Some((Code::ToolTimeout, "tool exceeded the configured deadline"))
@@ -405,7 +464,7 @@ fn run_tool_configured(
                 if matches!(policy, GroupPolicy::Own) {
                     stop(&mut child, &policy);
                 }
-                verify_pin(pin, id)?;
+                verify_pin_with_control(pin, id, overall_stop)?;
                 return Ok(ToolCapture {
                     stdout: stdout.clone(),
                     stderr: stderr.clone(),
