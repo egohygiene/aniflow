@@ -72,7 +72,11 @@ fn inspect_attempt(root:&Path,op:&ShareOperation,complete_logs:bool,token:&Cance
         }
         match name.as_str() {
             "candidate.mp4" if metadata.len()<=policy.maximum_candidate_bytes=>{},
-            "watermark-font.ttf"|"watermark.txt"=>{},
+            "watermark-font.ttf"|"watermark.txt"=>{
+                let binding=op.intent.payload.watermark.as_ref().ok_or_else(||refused("unexpected share text asset"))?;
+                let expected=if name=="watermark-font.ttf" {binding.font_byte_count()}else{binding.text_byte_count()};
+                if metadata.len()!=expected {return Err(refused("share private text asset length changed"));}
+            },
             "x264-0.log"|"x264-0.log.mbtree"|"x264-0.log.temp"|"x264-0.log.mbtree.temp"=>{
                 total=total.checked_add(metadata.len()).ok_or_else(||refused("share log size overflow"))?;
                 if total>policy.maximum_pass_log_bytes{return Err(refused("share pass logs exceeded their declared allowance"));}

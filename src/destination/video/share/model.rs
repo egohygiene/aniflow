@@ -135,7 +135,10 @@ impl ShareRequest {
     }
     pub fn validate(&self) -> Result<()> {
         self.configuration.validate()?;
-        for path in [&self.source_run_directory, &self.provider_executable] {
+        let mut paths=vec![self.source_run_directory.as_path(),self.provider_executable.as_path(),
+            self.configuration.tools.ffmpeg.executable.as_path(),self.configuration.tools.ffprobe.executable.as_path()];
+        if let Some(w)=&self.configuration.watermark {paths.push(w.font.file.as_path());}
+        for path in paths {
             let text=path.to_str().ok_or_else(||invalid("share paths require UTF-8"))?;
             if text.chars().any(char::is_control) || text.split('/').any(|v|matches!(v,"."|".."))
                 || path.components().any(|c|matches!(c,std::path::Component::ParentDir|std::path::Component::CurDir)) {

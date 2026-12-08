@@ -164,3 +164,22 @@ fn new_contracts_have_absolute_ids_and_closed_local_references() {
         check(&root,&root);
     }
 }
+
+#[test]
+fn optional_watermark_records_are_closed_and_single_line_without_font_io() {
+    let mut request=operation().intent.payload.request;
+    request.configuration.watermark=Some(crate::creator_watermark::text::TextSettings::incompris(
+        crate::subtitle_delivery::CaptionFont{file:"/synthetic/font.ttf".into(),sha256:"a".repeat(64)}));
+    let value=serde_json::to_value(&request).unwrap();
+    assert!(ShareRequest::from_json_slice(&serde_json::to_vec(&value).unwrap()).is_ok());
+    for pointer in ["/configuration/watermark","/configuration/watermark/font","/configuration/watermark/style"] {
+        let mut bad=value.clone();*bad.pointer_mut(pointer).unwrap()=serde_json::json!([]);
+        assert!(ShareRequest::from_json_slice(&serde_json::to_vec(&bad).unwrap()).is_err(),"{pointer}");
+    }
+    let mut bad=value.clone();bad["configuration"]["watermark"]["style"]["position"]=serde_json::json!({"bottom_right":null});
+    assert!(ShareRequest::from_json_slice(&serde_json::to_vec(&bad).unwrap()).is_err());
+    for separator in ['\n','\u{2028}','\u{2029}'] {
+        let mut bad=value.clone();bad["configuration"]["watermark"]["text"]=serde_json::json!(format!("Creator{separator}Text"));
+        assert!(ShareRequest::from_json_slice(&serde_json::to_vec(&bad).unwrap()).is_err());
+    }
+}

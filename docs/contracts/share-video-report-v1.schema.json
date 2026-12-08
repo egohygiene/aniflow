@@ -288,7 +288,7 @@
           "minLength": 1,
           "maxLength": 128,
           "not": {
-            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]"
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]"
           }
         },
         "font": {
@@ -3332,7 +3332,7 @@
         },
         "byte_count": {
           "type": "integer",
-          "minimum": 1,
+          "minimum": 0,
           "maximum": 268435456
         }
       }

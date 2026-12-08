@@ -137,7 +137,8 @@ impl ShareReport {
         let p=&self.operation.intent.payload;
         let policy=&p.request.configuration.policy;
         if self.attempts.is_empty() || self.attempts.len()>usize::from(policy.maximum_attempts)
-            || self.observed_copied_audio_payload_bytes>p.budget.audio_reserve_bytes {
+            || self.observed_copied_audio_payload_bytes>p.budget.audio_reserve_bytes
+            || p.artifact.audio.is_some()!=(self.observed_copied_audio_payload_bytes>0) {
             return Err(invalid("share report exceeds its finite attempt/audio allowance"));
         }
         let mut rate=p.budget.initial_video_bits_per_second;
@@ -147,7 +148,7 @@ impl ShareReport {
             let mut names=std::collections::BTreeSet::new();
             for log in &a.pass_logs {
                 if !matches!(log.name.as_str(),"x264-0.log"|"x264-0.log.mbtree")
-                    || !names.insert(log.name.as_str()) || log.byte_count==0
+                    || !names.insert(log.name.as_str()) || (log.name=="x264-0.log" && log.byte_count==0)
                     || log.sha256.len()!=64 || !log.sha256.bytes().all(|b|b.is_ascii_hexdigit()&&!b.is_ascii_uppercase()) {
                     return Err(invalid("share statistics identities are invalid or duplicated"));
                 }
