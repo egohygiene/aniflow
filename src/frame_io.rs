@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use std::ffi::OsString;
 use std::fs::OpenOptions;
 use std::io::{Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 const MAXIMUM_PNG_CHUNKS: u64 = 65_536;
 fn fail(message: impl Into<String>) -> Error {
     Error::new(ErrorCategory::Media, message)
@@ -20,6 +20,93 @@ pub(crate) fn ensure_canonical_directory(path: &Path) -> Result<()> {
         return Err(fail("frame requires a canonical nonsymlink directory"));
     }
     Ok(())
+}
+
+/// Select only the existing v3 attempt's retained sibling work directory.
+/// Standalone callers keep their assigned-parent behavior. This does not adopt
+/// another attempt, create directories or weaken canonical path admission.
+pub(crate) fn provider_work_parent(parent: &Path) -> Result<PathBuf> {
+    let working = std::env::current_dir().map_err(|_| {
+        Error::new(ErrorCategory::Io, "cannot inspect current provider work directory")
+    })?;
+    provider_work_parent_at(parent, &working)
+}
+
+fn provider_work_parent_at(parent: &Path, working: &Path) -> Result<PathBuf> {
+    let selected = if working.file_name().is_some_and(|name| name == "provider-work") {
+        let candidate = working.parent().map(|attempt| attempt.join("candidate"));
+        match candidate {
+            Some(candidate)
+                if parent.starts_with(&candidate)
+                    && candidate.canonicalize().ok().as_deref() == Some(candidate.as_path()) =>
+            {
+                working.to_path_buf()
+            }
+            _ => parent.to_path_buf(),
+        }
+    } else {
+        parent.to_path_buf()
+    };
+    ensure_canonical_directory(&selected)?;
+    Ok(selected)
+}
+
+/// Preserve a failed disposable collection view without allocating another
+/// full image set. Only a same-filesystem rename into a freshly generated work
+/// directory is attempted. Confined work paths are assumed; this is not an
+/// adversarial atomic no-replace or cross-filesystem copy protocol.
+pub(crate) fn retain_partial_directory(directory: &Path, private_parent: &Path) -> Result<()> {
+    #[cfg(not(unix))]
+    {
+        let _ = (directory, private_parent);
+        Err(Error::new(ErrorCategory::Dependency, "partial collection retention requires Unix filesystem identity"))
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt as _;
+        ensure_canonical_directory(directory)?;
+        ensure_canonical_directory(private_parent)?;
+        let before = std::fs::symlink_metadata(directory)
+            .map_err(|_| Error::new(ErrorCategory::Io, "cannot inspect partial collection view"))?;
+        let parent = std::fs::metadata(private_parent)
+            .map_err(|_| Error::new(ErrorCategory::Io, "cannot inspect retained collection filesystem"))?;
+        if before.dev() != parent.dev() {
+            return Err(Error::new(ErrorCategory::State, "partial collection retention crosses filesystems; no copy attempted"));
+        }
+        let retained = tempfile::Builder::new().prefix(".collection-failure-")
+            .tempdir_in(private_parent)
+            .map_err(|_| Error::new(ErrorCategory::Io, "cannot reserve collection failure directory"))?
+            .keep();
+        let target = retained.join("partial-frames");
+        require_absent(&target)?;
+        let current = std::fs::symlink_metadata(directory)
+            .map_err(|_| Error::new(ErrorCategory::Io, "cannot recheck partial collection view"))?;
+        if !current.is_dir() || current.file_type().is_symlink()
+            || current.dev() != before.dev() || current.ino() != before.ino()
+            || std::fs::metadata(&retained).map_or(true, |meta| meta.dev() != before.dev())
+        {
+            return Err(Error::new(ErrorCategory::State, "partial collection identity changed before retention"));
+        }
+        std::fs::rename(directory, &target)
+            .map_err(|_| Error::new(ErrorCategory::Io, "cannot retain partial collection view without copying"))?;
+        let moved = std::fs::symlink_metadata(&target)
+            .map_err(|_| Error::new(ErrorCategory::Io, "cannot inspect retained partial collection view"))?;
+        if moved.dev() != before.dev() || moved.ino() != before.ino() || !moved.is_dir() {
+            return Err(Error::new(ErrorCategory::State, "retained collection identity differs"));
+        }
+        Ok(())
+    }
+}
+
+/// Never mask the typed primary refusal when best-effort retention fails.
+pub(crate) fn collection_failure(error: Error, directory: &Path, private_parent: &Path) -> Error {
+    match retain_partial_directory(directory, private_parent) {
+        Ok(()) => error,
+        Err(_) => Error::new(error.category(), format!(
+            "{}; partial collection retention unavailable; the outer runtime may remove the assigned view",
+            error.message()
+        )),
+    }
 }
 
 pub(crate) fn ensure_parent(parent: &Path) -> Result<()> {
@@ -103,20 +190,50 @@ pub(crate) fn copy_pinned(
     maximum: u64,
     cancellation: &CancellationToken,
 ) -> Result<()> {
+    copy_pinned_controlled(source, destination, expected, maximum, cancellation, None)
+}
+
+/// Stage a new pinned file while observing the actual destination filesystem.
+/// Existing unguarded callers retain their original copy/policy behavior.
+pub(crate) fn copy_pinned_with_reserve(
+    source: &Path,
+    destination: &Path,
+    expected: &(String, u64),
+    maximum: u64,
+    cancellation: &CancellationToken,
+    minimum_free_bytes: u64,
+) -> Result<()> {
+    let parent = destination.parent().ok_or_else(|| fail("frame snapshot has no destination parent"))?;
+    let guard = crate::cache_v3::storage_guard::StorageGuard::new(parent, minimum_free_bytes)?;
+    copy_pinned_controlled(source, destination, expected, maximum, cancellation, Some(&guard))
+}
+
+fn copy_pinned_controlled(
+    source: &Path,
+    destination: &Path,
+    expected: &(String, u64),
+    maximum: u64,
+    cancellation: &CancellationToken,
+    guard: Option<&crate::cache_v3::storage_guard::StorageGuard>,
+) -> Result<()> {
     if identity(source, maximum)? != *expected {
         return Err(fail("frame input bytes differ from their pinned identity"));
     }
     let mut input = open_regular(source)
         .map_err(|_| fail("cannot safely open frame input"))?
         .take(maximum.saturating_add(1));
+    if let Some(guard) = guard { guard.check()?; }
     let mut output = OpenOptions::new()
         .create_new(true)
         .write(true)
         .open(destination)
         .map_err(|_| fail("cannot reserve private frame snapshot"))?;
+    if let Some(guard) = guard { guard.check_destination(&output, 0)?; }
     let mut digest = Sha256::new();
     let mut total = 0_u64;
-    let mut buffer = [0_u8; 65_536];
+    // Legacy copies retain their buffer and policy. Guarded copies check each
+    // bounded 1 MiB write, avoiding per-64 KiB filesystem sampling overhead.
+    let mut buffer = vec![0_u8; if guard.is_some() { 1_048_576 } else { 65_536 }];
     loop {
         if cancellation.is_cancelled() {
             return Err(Error::new(
@@ -134,14 +251,17 @@ pub(crate) fn copy_pinned(
             .checked_add(count as u64)
             .filter(|value| *value <= maximum)
             .ok_or_else(|| fail("frame snapshot exceeds its configured byte bound"))?;
+        if let Some(guard) = guard { guard.check_destination(&output, count as u64)?; }
         digest.update(&buffer[..count]);
         output
             .write_all(&buffer[..count])
             .map_err(|_| fail("cannot write frame snapshot"))?;
+        if let Some(guard) = guard { guard.check_destination(&output, 0)?; }
     }
     output
         .sync_all()
         .map_err(|_| fail("cannot synchronize frame snapshot"))?;
+    if let Some(guard) = guard { guard.check_destination(&output, 0)?; }
     if (format!("{:x}", digest.finalize()), total) != *expected
         || identity(destination, maximum)? != *expected
     {
@@ -388,3 +508,6 @@ mod tests {
         }
     }
 }
+
+#[cfg(all(test, unix))]
+mod reserve_tests;

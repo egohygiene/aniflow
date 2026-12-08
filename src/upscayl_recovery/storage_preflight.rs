@@ -314,8 +314,11 @@ pub fn estimate(request: &Request) -> Result<Report> {
             conditional_remaining_allowance_bytes: conditional,
         });
     };
-    push("extracted-pngs", &p.extracted, mul(s.frame_count, input_png)?,
-         c.extracted_bytes, mul(s.frame_count - c.extracted_frames, input_png)?);
+    // Native private, disposable candidate and accepted extraction copies may
+    // coexist until outer validation/publication. Credit only an accepted copy.
+    let extracted_copies = mul(s.frame_count, 3)?;
+    push("extracted-pngs", &p.extracted, mul(extracted_copies, input_png)?,
+         c.extracted_bytes, mul(extracted_copies - c.extracted_frames, input_png)?);
     // Match the existing three-copy output policy. Only the claimed accepted
     // copy receives a conditional credit; candidate/failure copies remain.
     let output_copies = mul(s.frame_count, 3)?;

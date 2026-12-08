@@ -39,7 +39,7 @@ fn png_allowance_does_not_use_compressed_source_video_length() {
     let scanlines = (32 * 3 + 1) * 16_u64;
     assert_eq!(report.geometry.input_png_allowance_bytes, scanlines + scanlines.div_ceil(100) + 65_536);
     assert_eq!(item(&report, "extracted-pngs").fresh_additional_allowance_bytes,
-               4 * report.geometry.input_png_allowance_bytes);
+               12 * report.geometry.input_png_allowance_bytes);
     assert_eq!(item(&report, "upscaled-candidate-and-accepted-pngs").fresh_additional_allowance_bytes,
                12 * report.geometry.output_png_allowance_bytes);
 }
@@ -58,7 +58,7 @@ fn supplied_reuse_claim_changes_only_conditional_scenario_not_free_comparison() 
         assert_eq!(before.planning_fits_declared_free_before_credit, after.planning_fits_declared_free_before_credit);
     }
     assert_eq!(item(&report, "extracted-pngs").conditional_remaining_allowance_bytes,
-               2 * report.geometry.input_png_allowance_bytes);
+               10 * report.geometry.input_png_allowance_bytes);
     assert_eq!(item(&report, "upscaled-candidate-and-accepted-pngs").conditional_remaining_allowance_bytes,
                11 * report.geometry.output_png_allowance_bytes);
     assert_eq!(report.filesystems[0].declared_already_allocated_bytes, 3000);
