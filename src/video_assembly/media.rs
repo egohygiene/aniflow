@@ -609,6 +609,7 @@ fn run_with_group(
             error.code, error.message
         ))
     }))?;
+    guard.check()?;
     if !capture.stderr.is_empty() {
         return Err(refused(format!(
             "assembly {id} emitted an error diagnostic"

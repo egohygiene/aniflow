@@ -520,12 +520,6 @@ fn run_tool_configured(
     let mut captured_stderr = None;
     let mut status = None;
     loop {
-        if let Some(guard) = guard {
-            if let Err(error) = guard() {
-                stop(&mut child, &policy);
-                return Err(error);
-            }
-        }
         let reason = if cancellation.is_cancelled() || overall_stop.is_some_and(|control| control()) {
             Some((Code::Cancelled, "inspection cancelled"))
         } else if Instant::now() >= deadline {
@@ -536,6 +530,12 @@ fn run_tool_configured(
         if let Some((code, message)) = reason {
             stop(&mut child, &policy);
             return Err(failure(code, id, message));
+        }
+        if let Some(guard) = guard {
+            if let Err(error) = guard() {
+                stop(&mut child, &policy);
+                return Err(error);
+            }
         }
         for (receiver, captured) in [
             (&stdout, &mut captured_stdout),
@@ -595,3 +595,6 @@ fn run_tool_configured(
         thread::sleep(Duration::from_millis(5));
     }
 }
+
+#[cfg(all(test, unix))]
+mod guarded_tests;

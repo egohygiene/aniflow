@@ -215,6 +215,7 @@ pub(crate) fn run(
             error.code, error.message
         ))
     }))?;
+    guard.check()?;
     if !capture.stderr.is_empty() {
         return Err(refused("source extraction emitted an error diagnostic"));
     }

@@ -179,3 +179,6 @@ impl StorageGuard {
         Ok(guard)
     }
 }
+
+#[cfg(test)]
+mod tests;

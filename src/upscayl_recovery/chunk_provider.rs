@@ -320,6 +320,7 @@ fn execute_private_chunk(
             if let Ok(bytes) = canonical_json_bytes(&detail) { let _ = write_new(&root.join("failure.json"),&bytes); }
             Error::new(ErrorCategory::Execution,format!("upscayl chunk {} process failed ({:?}): {}; this whole chunk requires an explicit retry",operation.chunk_ordinal,diagnostic.code,diagnostic.message))
         }))?;
+    guard.check()?;
     let elapsed = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
     private_membership(root, &names, &param_name, &weights_name, config)?;
     let mut frames = Vec::with_capacity(operation.frames.len());
@@ -516,205 +517,205 @@ pub fn execute_chunk_collect_invocation(request: &ProviderInvocationRequest) -> 
         .map_err(|_| io_failure("cannot exclusively create collected chunk frame view"))?;
     let cancellation = CancellationToken::default();
     let result = (|| {
-    let mut output_index = UpscaylOutputIndex {
-        schema: UPSCAYL_OUTPUT_INDEX_SCHEMA_V1.to_owned(),
-        source_index: source_index.clone(),
-        output_width: dimensions.0,
-        output_height: dimensions.1,
-        output_profile: source_index.frame_profile.clone(),
-        frames: Vec::with_capacity(source_index.frames.len()),
-    };
-    let mut chunks = Vec::with_capacity(chunk_count as usize);
-    let mut dependencies: Vec<(PathBuf, (String, u64), u64)> =
-        Vec::with_capacity(source_index.frames.len() + chunk_count as usize);
-    let mut directories: Vec<(PathBuf, Vec<OsString>)> = Vec::with_capacity(chunk_count as usize);
-    for chunk_ordinal in 0..chunk_count {
-        let images = named(
-            &request.inputs,
-            "frames",
-            &format!("chunk_frames_{chunk_ordinal:06}"),
-        )?;
-        let evidence = named(
-            &request.inputs,
-            "evidence",
-            &format!("chunk_evidence_{chunk_ordinal:06}"),
-        )?;
-        port(
-            images,
-            ArtifactKind::Directory,
-            ArtifactRole::Intermediate,
-            StreamRole::Video,
-            CHUNK_FRAMES_TYPE,
-        )?;
-        evidence_port(evidence, CHUNK_REPORT_TYPE)?;
-        let (report, report_identity): (UpscaylChunkReport, _) =
-            read_document(&evidence.path, UPSCAYL_MAXIMUM_CHUNK_REPORT_BYTES)?;
-        let start = (chunk_ordinal * chunk_size) as usize;
-        let end = ((chunk_ordinal + 1) * chunk_size).min(operation.frame_count) as usize;
-        if report.frames.len() != end - start {
-            return Err(refused(
-                "chunk evidence must contain its complete exact frame range",
-            ));
-        }
-        let mut expected_frames = Vec::with_capacity(end - start);
-        for (ordinal, observation) in (start..end).zip(&report.frames) {
-            let frame = &source_index.frames[ordinal];
-            let expected = UpscaylFrameSpec {
-                source_sha256: source_index.temporal_inspection.source_sha256.clone(),
-                source_byte_count: source_index.temporal_inspection.source_size_bytes,
-                frame_index_sha256: operation.frame_index_sha256.clone(),
-                ordinal: frame.ordinal,
-                filename: frame.filename.clone(),
-                source_time: timeline.frames[ordinal].source_time,
-                input_sha256: frame.sha256.clone(),
-                input_byte_count: observation.frame.input_byte_count,
-                input_width: source_index.width,
-                input_height: source_index.height,
-            };
-            if observation.frame != expected
-                || observation.output_byte_count == 0
-                || observation.output_byte_count > config.maximum_output_frame_bytes
-            {
+        let mut output_index = UpscaylOutputIndex {
+            schema: UPSCAYL_OUTPUT_INDEX_SCHEMA_V1.to_owned(),
+            source_index: source_index.clone(),
+            output_width: dimensions.0,
+            output_height: dimensions.1,
+            output_profile: source_index.frame_profile.clone(),
+            frames: Vec::with_capacity(source_index.frames.len()),
+        };
+        let mut chunks = Vec::with_capacity(chunk_count as usize);
+        let mut dependencies: Vec<(PathBuf, (String, u64), u64)> =
+            Vec::with_capacity(source_index.frames.len() + chunk_count as usize);
+        let mut directories: Vec<(PathBuf, Vec<OsString>)> = Vec::with_capacity(chunk_count as usize);
+        for chunk_ordinal in 0..chunk_count {
+            let images = named(
+                &request.inputs,
+                "frames",
+                &format!("chunk_frames_{chunk_ordinal:06}"),
+            )?;
+            let evidence = named(
+                &request.inputs,
+                "evidence",
+                &format!("chunk_evidence_{chunk_ordinal:06}"),
+            )?;
+            port(
+                images,
+                ArtifactKind::Directory,
+                ArtifactRole::Intermediate,
+                StreamRole::Video,
+                CHUNK_FRAMES_TYPE,
+            )?;
+            evidence_port(evidence, CHUNK_REPORT_TYPE)?;
+            let (report, report_identity): (UpscaylChunkReport, _) =
+                read_document(&evidence.path, UPSCAYL_MAXIMUM_CHUNK_REPORT_BYTES)?;
+            let start = (chunk_ordinal * chunk_size) as usize;
+            let end = ((chunk_ordinal + 1) * chunk_size).min(operation.frame_count) as usize;
+            if report.frames.len() != end - start {
                 return Err(refused(
-                    "chunk frame evidence differs from exact source timing or identity",
+                    "chunk evidence must contain its complete exact frame range",
                 ));
             }
-            for digest in [
-                &observation.output_sha256,
-                &observation.input_decoded_rgb24_sha256,
-                &observation.output_decoded_rgb24_sha256,
-            ] {
-                require_sha256(digest, "chunk frame observation SHA-256")?;
+            let mut expected_frames = Vec::with_capacity(end - start);
+            for (ordinal, observation) in (start..end).zip(&report.frames) {
+                let frame = &source_index.frames[ordinal];
+                let expected = UpscaylFrameSpec {
+                    source_sha256: source_index.temporal_inspection.source_sha256.clone(),
+                    source_byte_count: source_index.temporal_inspection.source_size_bytes,
+                    frame_index_sha256: operation.frame_index_sha256.clone(),
+                    ordinal: frame.ordinal,
+                    filename: frame.filename.clone(),
+                    source_time: timeline.frames[ordinal].source_time,
+                    input_sha256: frame.sha256.clone(),
+                    input_byte_count: observation.frame.input_byte_count,
+                    input_width: source_index.width,
+                    input_height: source_index.height,
+                };
+                if observation.frame != expected
+                    || observation.output_byte_count == 0
+                    || observation.output_byte_count > config.maximum_output_frame_bytes
+                {
+                    return Err(refused(
+                        "chunk frame evidence differs from exact source timing or identity",
+                    ));
+                }
+                for digest in [
+                    &observation.output_sha256,
+                    &observation.input_decoded_rgb24_sha256,
+                    &observation.output_decoded_rgb24_sha256,
+                ] {
+                    require_sha256(digest, "chunk frame observation SHA-256")?;
+                }
+                expected_frames.push(expected);
             }
-            expected_frames.push(expected);
-        }
-        let expected = UpscaylChunkOperation {
-            schema: UPSCAYL_CHUNK_OPERATION_SCHEMA_V1.to_owned(),
-            settings: config.clone(),
-            chunk_ordinal,
-            frames: expected_frames,
-        };
-        expected.validate()?;
-        require_sha256(&report.provider_lock_sha256, "chunk provider lock SHA-256")?;
-        if report.schema != UPSCAYL_CHUNK_REPORT_SCHEMA_V1
-            || report.stage_id != format!("upscale_chunk_{chunk_ordinal:06}")
-            || report.chunk_ordinal != chunk_ordinal
-            || report.configuration_sha256
-                != expected
-                    .provider_configuration()?
-                    .effective_configuration_sha256
-            || report.upscayl_sha256 != config.upscayl.sha256
-            || report.decoder_sha256 != config.import.ffmpeg.sha256
-            || report.model_param_sha256 != config.model.param.sha256
-            || report.model_weights_sha256 != config.model.weights.sha256
-            || report.native_scale != config.model.native_scale
-            || report.output_scale != config.output_scale
-            || (report.output_width, report.output_height) != dimensions
-            || report.backend_qualification != "unqualified"
-        {
-            return Err(refused(
-                "chunk evidence differs from its exact locked settings and provider operation",
+            let expected = UpscaylChunkOperation {
+                schema: UPSCAYL_CHUNK_OPERATION_SCHEMA_V1.to_owned(),
+                settings: config.clone(),
+                chunk_ordinal,
+                frames: expected_frames,
+            };
+            expected.validate()?;
+            require_sha256(&report.provider_lock_sha256, "chunk provider lock SHA-256")?;
+            if report.schema != UPSCAYL_CHUNK_REPORT_SCHEMA_V1
+                || report.stage_id != format!("upscale_chunk_{chunk_ordinal:06}")
+                || report.chunk_ordinal != chunk_ordinal
+                || report.configuration_sha256
+                    != expected
+                        .provider_configuration()?
+                        .effective_configuration_sha256
+                || report.upscayl_sha256 != config.upscayl.sha256
+                || report.decoder_sha256 != config.import.ffmpeg.sha256
+                || report.model_param_sha256 != config.model.param.sha256
+                || report.model_weights_sha256 != config.model.weights.sha256
+                || report.native_scale != config.model.native_scale
+                || report.output_scale != config.output_scale
+                || (report.output_width, report.output_height) != dimensions
+                || report.backend_qualification != "unqualified"
+            {
+                return Err(refused(
+                    "chunk evidence differs from its exact locked settings and provider operation",
+                ));
+            }
+            let names: Vec<OsString> = report
+                .frames
+                .iter()
+                .map(|frame| frame.frame.filename.clone().into())
+                .collect();
+            inventory(&images.path, &names)?;
+            for observation in &report.frames {
+                let image = images.path.join(&observation.frame.filename);
+                let observed = inspect_png(
+                    &image,
+                    dimensions.0,
+                    dimensions.1,
+                    config.maximum_output_frame_bytes,
+                )?;
+                if observed
+                    != (
+                        observation.output_sha256.clone(),
+                        observation.output_byte_count,
+                    )
+                {
+                    return Err(refused(
+                        "accepted chunk frame differs from its full-decode observation",
+                    ));
+                }
+                copy_pinned_with_reserve(
+                    &image,
+                    &output.path.join(&observation.frame.filename),
+                    &observed,
+                    config.maximum_output_frame_bytes,
+                    &cancellation,
+                    config.minimum_free_bytes,
+                )?;
+                dependencies.push((image, observed, config.maximum_output_frame_bytes));
+                output_index.frames.push(RifeFrame {
+                    ordinal: observation.frame.ordinal,
+                    filename: observation.frame.filename.clone(),
+                    sha256: observation.output_sha256.clone(),
+                });
+            }
+            dependencies.push((
+                evidence.path.clone(),
+                report_identity,
+                UPSCAYL_MAXIMUM_CHUNK_REPORT_BYTES,
             ));
+            directories.push((images.path.clone(), names));
+            chunks.push(report);
         }
-        let names: Vec<OsString> = report
+        let names: Vec<OsString> = source_index
             .frames
             .iter()
-            .map(|frame| frame.frame.filename.clone().into())
+            .map(|frame| frame.filename.clone().into())
             .collect();
-        inventory(&images.path, &names)?;
-        for observation in &report.frames {
-            let image = images.path.join(&observation.frame.filename);
-            let observed = inspect_png(
-                &image,
-                dimensions.0,
-                dimensions.1,
-                config.maximum_output_frame_bytes,
-            )?;
-            if observed
-                != (
-                    observation.output_sha256.clone(),
-                    observation.output_byte_count,
-                )
-            {
-                return Err(refused(
-                    "accepted chunk frame differs from its full-decode observation",
-                ));
-            }
-            copy_pinned_with_reserve(
-                &image,
-                &output.path.join(&observation.frame.filename),
-                &observed,
-                config.maximum_output_frame_bytes,
-                &cancellation,
-            config.minimum_free_bytes,
-            )?;
-            dependencies.push((image, observed, config.maximum_output_frame_bytes));
-            output_index.frames.push(RifeFrame {
-                ordinal: observation.frame.ordinal,
-                filename: observation.frame.filename.clone(),
-                sha256: observation.output_sha256.clone(),
-            });
-        }
-        dependencies.push((
-            evidence.path.clone(),
-            report_identity,
-            UPSCAYL_MAXIMUM_CHUNK_REPORT_BYTES,
-        ));
-        directories.push((images.path.clone(), names));
-        chunks.push(report);
-    }
-    let names: Vec<OsString> = source_index
-        .frames
-        .iter()
-        .map(|frame| frame.filename.clone().into())
-        .collect();
-    inventory(&output.path, &names)?;
-    for chunk in &chunks {
-        for frame in &chunk.frames {
-            if identity(
-                &output.path.join(&frame.frame.filename),
-                config.maximum_output_frame_bytes,
-            )? != (frame.output_sha256.clone(), frame.output_byte_count)
-            {
-                return Err(refused("collected chunk output changed before completion"));
+        inventory(&output.path, &names)?;
+        for chunk in &chunks {
+            for frame in &chunk.frames {
+                if identity(
+                    &output.path.join(&frame.frame.filename),
+                    config.maximum_output_frame_bytes,
+                )? != (frame.output_sha256.clone(), frame.output_byte_count)
+                {
+                    return Err(refused("collected chunk output changed before completion"));
+                }
             }
         }
-    }
-    for (path, observed, maximum) in dependencies {
-        if identity(&path, maximum)? != observed {
-            return Err(refused("chunk dependency changed during collection"));
+        for (path, observed, maximum) in dependencies {
+            if identity(&path, maximum)? != observed {
+                return Err(refused("chunk dependency changed during collection"));
+            }
         }
-    }
-    for (directory, names) in directories {
-        inventory(&directory, &names)?;
-    }
-    if identity(&index_input.path, RIFE_MAXIMUM_INDEX_BYTES)? != index_identity {
-        return Err(refused("source index changed during chunk collection"));
-    }
-    components.verify(config)?;
-    output_index.validate()?;
-    let report = UpscaylChunkRecoveryReport {
-        schema: UPSCAYL_CHUNK_RECOVERY_REPORT_SCHEMA_V1.to_owned(),
-        stage_id: request.stage_id.clone(),
-        provider_lock_sha256: request.provider_lock_sha256.clone(),
-        configuration_sha256: request.configuration.effective_configuration_sha256.clone(),
-        source_relationship: "declared_not_verified".to_owned(),
-        historical_processing: "unknown".to_owned(),
-        backend_qualification: "unqualified".to_owned(),
-        output_index,
-        chunks,
-    };
-    let index_bytes = canonical_json_bytes(&report.output_index)?;
-    let report_bytes = canonical_json_bytes(&report)?;
-    if index_bytes.len() as u64 > UPSCAYL_MAXIMUM_REPORT_BYTES
-        || report_bytes.len() as u64 > UPSCAYL_MAXIMUM_REPORT_BYTES
-    {
-        return Err(refused(
-            "complete chunk index/report exceeds its bounded size",
-        ));
-    }
-    write_new(&index_output.path, &index_bytes)?;
-    write_new(&evidence_output.path, &report_bytes)
+        for (directory, names) in directories {
+            inventory(&directory, &names)?;
+        }
+        if identity(&index_input.path, RIFE_MAXIMUM_INDEX_BYTES)? != index_identity {
+            return Err(refused("source index changed during chunk collection"));
+        }
+        components.verify(config)?;
+        output_index.validate()?;
+        let report = UpscaylChunkRecoveryReport {
+            schema: UPSCAYL_CHUNK_RECOVERY_REPORT_SCHEMA_V1.to_owned(),
+            stage_id: request.stage_id.clone(),
+            provider_lock_sha256: request.provider_lock_sha256.clone(),
+            configuration_sha256: request.configuration.effective_configuration_sha256.clone(),
+            source_relationship: "declared_not_verified".to_owned(),
+            historical_processing: "unknown".to_owned(),
+            backend_qualification: "unqualified".to_owned(),
+            output_index,
+            chunks,
+        };
+        let index_bytes = canonical_json_bytes(&report.output_index)?;
+        let report_bytes = canonical_json_bytes(&report)?;
+        if index_bytes.len() as u64 > UPSCAYL_MAXIMUM_REPORT_BYTES
+            || report_bytes.len() as u64 > UPSCAYL_MAXIMUM_REPORT_BYTES
+        {
+            return Err(refused(
+                "complete chunk index/report exceeds its bounded size",
+            ));
+        }
+        write_new(&index_output.path, &index_bytes)?;
+        write_new(&evidence_output.path, &report_bytes)
     })();
     result.map_err(|error| crate::frame_io::collection_failure(error, &output.path, &private_parent))
 }

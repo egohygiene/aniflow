@@ -39,8 +39,9 @@ cross-field count/byte consistency and checked arithmetic.
   universal PNG bound, sampled compression result or the provider's hard cap.
   Provider padding/metadata, a different encoder or real PNG sizes may exceed
   it. The report separately says whether it fits the current 256 MiB PNG cap.
-- Extracted PNGs are retained. The upscale output term follows the existing
-  three-copy candidate/accepted-output allowance. Active PNG scratch covers one
+- Extraction charges three coexisting PNG copies: retained native work,
+  disposable candidate and accepted publication. The upscale output term follows
+  the existing three-copy candidate/accepted-output allowance. Active PNG scratch covers one
   selected checkpoint. Append-only metadata reuses the exact existing
   per-frame/chunk calculation; four maximum report allowances and two selected
   component-snapshot copies stay explicit.
@@ -74,7 +75,7 @@ The primary fresh-run/free-space comparison grants **no reuse credit** to a
 JSON claim. Separately, `conditional_remaining_allowance_bytes` shows arithmetic
 if claimed existing frames were later reconstructed as exactly accepted and
 compatible by the existing source/recovery owners. It reduces the extracted
-term by claimed input frames and only one of the three output copies by claimed
+term by only one accepted copy per claimed input frame and only one of the three output copies by claimed
 accepted output frames. This unverified scenario does not authorize reuse and
 cannot make the primary free-space result pass.
 
@@ -83,7 +84,8 @@ allocated blocks or guarantees about APFS copy-on-write, compression, sparse
 files, snapshots, quotas or concurrent writers. Actual source-entry integration
 must observe relevant filesystem identity/free space, reconstruct compatible
 checkpoints, account for retained attempts, and recheck the reserve during
-extraction/upscale/assembly. Those #249/#250 outcomes remain open.
+extraction/upscale/assembly. The [runtime reserve guard](runtime-storage-guard.md)
+adds cooperative checks; actual #249/#250 qualification outcomes remain open.
 
 ## Qualification
 

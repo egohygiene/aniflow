@@ -520,7 +520,7 @@ fn execute_private_frame(
         source,
         config.import.maximum_frame_bytes,
         cancellation,
-            config.minimum_free_bytes,
+        config.minimum_free_bytes,
     )?;
     let limits = config.import.tool_limits();
     crate::frame_decode::verify_version(&decoder, &limits, cancellation, root)?;
@@ -574,6 +574,7 @@ fn execute_private_frame(
             if let Ok(bytes) = canonical_json_bytes(&detail) { let _ = write_new(&root.join("failure.json"), &bytes); }
             Error::new(ErrorCategory::Execution, format!("upscayl frame {} process failed ({:?}): {}; inspect retained evidence before explicitly resuming", frame.ordinal, diagnostic.code, diagnostic.message))
         }))?;
+    guard.check()?;
     let elapsed = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
     verify_private_membership(root, &param_name, &weights_name, config)?;
     if identity(&snapshot, config.import.maximum_frame_bytes)? != *source {
@@ -622,7 +623,7 @@ fn execute_private_frame(
         &observed,
         config.maximum_output_frame_bytes,
         cancellation,
-            config.minimum_free_bytes,
+        config.minimum_free_bytes,
     )?;
     let report = UpscaylFrameReport {
         schema: (if operation.schema == UPSCAYL_SELECTED_FRAME_OPERATION_SCHEMA_V2 {
@@ -833,126 +834,126 @@ pub fn execute_collect_invocation(request: &ProviderInvocationRequest) -> Result
         .map_err(|_| io_failure("cannot exclusively create complete upscayl frame view"))?;
     let cancellation = CancellationToken::default();
     let result = (|| {
-    let mut output_index = UpscaylOutputIndex {
-        schema: UPSCAYL_OUTPUT_INDEX_SCHEMA_V1.to_owned(),
-        source_index: source_index.clone(),
-        output_width: dimensions.0,
-        output_height: dimensions.1,
-        output_profile: "rgb8_sdr_bt709_square_unrotated".to_owned(),
-        frames: Vec::with_capacity(source_index.frames.len()),
-    };
-    let mut reports = Vec::with_capacity(source_index.frames.len());
-    let mut dependencies: Vec<(PathBuf, (String, u64), u64)> =
-        Vec::with_capacity(source_index.frames.len() * 2);
-    for (ordinal, frame) in source_index.frames.iter().enumerate() {
-        let image = named(
-            &request.inputs,
-            "frames",
-            &format!("frame_{:06}", frame.ordinal),
-        )?;
-        let evidence = named(
-            &request.inputs,
-            "evidence",
-            &format!("evidence_{:06}", frame.ordinal),
-        )?;
-        png_port(image)?;
-        evidence_port(
-            evidence,
-            "application/vnd.aniflow.upscayl-frame-report+json",
-        )?;
-        let (report, report_identity): (UpscaylFrameReport, _) =
-            read_document(&evidence.path, UPSCAYL_MAXIMUM_FRAME_REPORT_BYTES)?;
-        verify_frame_report(
-            &report,
-            &source_index,
-            &operation.frame_index_sha256,
-            ordinal,
-            config,
-            dimensions,
-        )?;
-        let observed = inspect_png(
-            &image.path,
-            dimensions.0,
-            dimensions.1,
-            config.maximum_output_frame_bytes,
-        )?;
-        if observed != (report.output_sha256.clone(), report.output_byte_count) {
+        let mut output_index = UpscaylOutputIndex {
+            schema: UPSCAYL_OUTPUT_INDEX_SCHEMA_V1.to_owned(),
+            source_index: source_index.clone(),
+            output_width: dimensions.0,
+            output_height: dimensions.1,
+            output_profile: "rgb8_sdr_bt709_square_unrotated".to_owned(),
+            frames: Vec::with_capacity(source_index.frames.len()),
+        };
+        let mut reports = Vec::with_capacity(source_index.frames.len());
+        let mut dependencies: Vec<(PathBuf, (String, u64), u64)> =
+            Vec::with_capacity(source_index.frames.len() * 2);
+        for (ordinal, frame) in source_index.frames.iter().enumerate() {
+            let image = named(
+                &request.inputs,
+                "frames",
+                &format!("frame_{:06}", frame.ordinal),
+            )?;
+            let evidence = named(
+                &request.inputs,
+                "evidence",
+                &format!("evidence_{:06}", frame.ordinal),
+            )?;
+            png_port(image)?;
+            evidence_port(
+                evidence,
+                "application/vnd.aniflow.upscayl-frame-report+json",
+            )?;
+            let (report, report_identity): (UpscaylFrameReport, _) =
+                read_document(&evidence.path, UPSCAYL_MAXIMUM_FRAME_REPORT_BYTES)?;
+            verify_frame_report(
+                &report,
+                &source_index,
+                &operation.frame_index_sha256,
+                ordinal,
+                config,
+                dimensions,
+            )?;
+            let observed = inspect_png(
+                &image.path,
+                dimensions.0,
+                dimensions.1,
+                config.maximum_output_frame_bytes,
+            )?;
+            if observed != (report.output_sha256.clone(), report.output_byte_count) {
+                return Err(refused(
+                    "accepted frame bytes differ from their decoded frame observations",
+                ));
+            }
+            copy_pinned_with_reserve(
+                &image.path,
+                &frames_output.path.join(&frame.filename),
+                &observed,
+                config.maximum_output_frame_bytes,
+                &cancellation,
+                config.minimum_free_bytes,
+            )?;
+            dependencies.push((
+                image.path.clone(),
+                observed,
+                config.maximum_output_frame_bytes,
+            ));
+            dependencies.push((
+                evidence.path.clone(),
+                report_identity,
+                UPSCAYL_MAXIMUM_FRAME_REPORT_BYTES,
+            ));
+            output_index.frames.push(RifeFrame {
+                ordinal: frame.ordinal,
+                filename: frame.filename.clone(),
+                sha256: report.output_sha256.clone(),
+            });
+            reports.push(report);
+        }
+        let names: Vec<OsString> = source_index
+            .frames
+            .iter()
+            .map(|frame| frame.filename.clone().into())
+            .collect();
+        inventory(&frames_output.path, &names)?;
+        for (frame, report) in output_index.frames.iter().zip(&reports) {
+            if identity(
+                &frames_output.path.join(&frame.filename),
+                config.maximum_output_frame_bytes,
+            )? != (report.output_sha256.clone(), report.output_byte_count)
+            {
+                return Err(refused("collected output changed before completion"));
+            }
+        }
+        for (path, observed, maximum) in dependencies {
+            if identity(&path, maximum)? != observed {
+                return Err(refused("upscayl dependency changed during collection"));
+            }
+        }
+        if identity(&index_input.path, RIFE_MAXIMUM_INDEX_BYTES)? != index_identity {
+            return Err(refused("source index changed during collection"));
+        }
+        components.verify(config)?;
+        output_index.validate()?;
+        let report = UpscaylRecoveryReport {
+            schema: UPSCAYL_RECOVERY_REPORT_SCHEMA_V1.to_owned(),
+            stage_id: request.stage_id.clone(),
+            provider_lock_sha256: request.provider_lock_sha256.clone(),
+            configuration_sha256: request.configuration.effective_configuration_sha256.clone(),
+            source_relationship: "declared_not_verified".to_owned(),
+            historical_processing: "unknown".to_owned(),
+            backend_qualification: "unqualified".to_owned(),
+            output_index,
+            frames: reports,
+        };
+        let index_bytes = canonical_json_bytes(&report.output_index)?;
+        let report_bytes = canonical_json_bytes(&report)?;
+        if index_bytes.len() as u64 > UPSCAYL_MAXIMUM_REPORT_BYTES
+            || report_bytes.len() as u64 > UPSCAYL_MAXIMUM_REPORT_BYTES
+        {
             return Err(refused(
-                "accepted frame bytes differ from their decoded frame observations",
+                "complete upscayl index/report exceeds its bounded size",
             ));
         }
-        copy_pinned_with_reserve(
-            &image.path,
-            &frames_output.path.join(&frame.filename),
-            &observed,
-            config.maximum_output_frame_bytes,
-            &cancellation,
-            config.minimum_free_bytes,
-        )?;
-        dependencies.push((
-            image.path.clone(),
-            observed,
-            config.maximum_output_frame_bytes,
-        ));
-        dependencies.push((
-            evidence.path.clone(),
-            report_identity,
-            UPSCAYL_MAXIMUM_FRAME_REPORT_BYTES,
-        ));
-        output_index.frames.push(RifeFrame {
-            ordinal: frame.ordinal,
-            filename: frame.filename.clone(),
-            sha256: report.output_sha256.clone(),
-        });
-        reports.push(report);
-    }
-    let names: Vec<OsString> = source_index
-        .frames
-        .iter()
-        .map(|frame| frame.filename.clone().into())
-        .collect();
-    inventory(&frames_output.path, &names)?;
-    for (frame, report) in output_index.frames.iter().zip(&reports) {
-        if identity(
-            &frames_output.path.join(&frame.filename),
-            config.maximum_output_frame_bytes,
-        )? != (report.output_sha256.clone(), report.output_byte_count)
-        {
-            return Err(refused("collected output changed before completion"));
-        }
-    }
-    for (path, observed, maximum) in dependencies {
-        if identity(&path, maximum)? != observed {
-            return Err(refused("upscayl dependency changed during collection"));
-        }
-    }
-    if identity(&index_input.path, RIFE_MAXIMUM_INDEX_BYTES)? != index_identity {
-        return Err(refused("source index changed during collection"));
-    }
-    components.verify(config)?;
-    output_index.validate()?;
-    let report = UpscaylRecoveryReport {
-        schema: UPSCAYL_RECOVERY_REPORT_SCHEMA_V1.to_owned(),
-        stage_id: request.stage_id.clone(),
-        provider_lock_sha256: request.provider_lock_sha256.clone(),
-        configuration_sha256: request.configuration.effective_configuration_sha256.clone(),
-        source_relationship: "declared_not_verified".to_owned(),
-        historical_processing: "unknown".to_owned(),
-        backend_qualification: "unqualified".to_owned(),
-        output_index,
-        frames: reports,
-    };
-    let index_bytes = canonical_json_bytes(&report.output_index)?;
-    let report_bytes = canonical_json_bytes(&report)?;
-    if index_bytes.len() as u64 > UPSCAYL_MAXIMUM_REPORT_BYTES
-        || report_bytes.len() as u64 > UPSCAYL_MAXIMUM_REPORT_BYTES
-    {
-        return Err(refused(
-            "complete upscayl index/report exceeds its bounded size",
-        ));
-    }
-    write_new(&index_output.path, &index_bytes)?;
-    write_new(&evidence_output.path, &report_bytes)
+        write_new(&index_output.path, &index_bytes)?;
+        write_new(&evidence_output.path, &report_bytes)
     })();
     result.map_err(|error| crate::frame_io::collection_failure(error, &frames_output.path, &private_parent))
 }

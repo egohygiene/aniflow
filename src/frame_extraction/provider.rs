@@ -293,7 +293,7 @@ fn execute_private(
         source_identity,
         settings.maximum_source_bytes,
         cancellation,
-            settings.minimum_free_bytes,
+        settings.minimum_free_bytes,
     )?;
     let (index, media) = media::execute(
         &private_settings,

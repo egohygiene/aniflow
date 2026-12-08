@@ -149,3 +149,5 @@ review triggers, and lineage.
   Review before adding runtime coordination or shared physical encodes.
 
 - [ADR-0030: Operator source/storage preflight](../../decisions/ADR-0030-operator-storage-preflight.md) — proposed, 2026-12-07; no approval or native acceptance.
+
+- [ADR-0033: Runtime storage reserve guard](../../decisions/ADR-0033-runtime-storage-reserve-guard.md) - proposed, 2026-12-07; no approval or native acceptance.

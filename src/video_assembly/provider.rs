@@ -392,7 +392,7 @@ fn execute_private(
         source_identity,
         config.maximum_source_bytes,
         cancellation,
-            config.minimum_free_bytes,
+        config.minimum_free_bytes,
     )?;
     copy_pinned_with_reserve(
         index_path,
@@ -400,7 +400,7 @@ fn execute_private(
         index_identity,
         ASSEMBLY_MAXIMUM_INDEX_BYTES,
         cancellation,
-            config.minimum_free_bytes,
+        config.minimum_free_bytes,
     )?;
     let mut frames_directory = None;
     let mut master_copy = None;
@@ -419,7 +419,7 @@ fn execute_private(
                     observed,
                     config.maximum_frame_bytes,
                     cancellation,
-            config.minimum_free_bytes,
+                    config.minimum_free_bytes,
                 )?;
             }
             frames_directory = Some(directory);
@@ -434,7 +434,7 @@ fn execute_private(
                 observed,
                 config.maximum_output_bytes,
                 cancellation,
-            config.minimum_free_bytes,
+                config.minimum_free_bytes,
             )?;
             master_copy = Some(copy);
         }
@@ -601,7 +601,7 @@ fn execute_private(
         &observed_output,
         config.maximum_output_bytes,
         cancellation,
-            config.minimum_free_bytes,
+        config.minimum_free_bytes,
     )?;
     write_new(&binding(&request.outputs, "evidence")?.path, &bytes)
 }
