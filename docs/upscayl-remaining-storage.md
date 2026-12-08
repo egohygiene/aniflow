@@ -59,3 +59,6 @@ download, log, acceptance record, directory or run revision is created. Reports
 contain no private file paths or raw retained service/tool bodies. These are
 volatile observations; actual resume must independently validate reuse. Nothing
 here grants execution, cleanup, publication or native qualification.
+
+The request schema documents slash-absolute paths; runtime also requires native
+absolute-path semantics. Windows wire/native qualification is not established.

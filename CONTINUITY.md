@@ -1,11 +1,11 @@
 ---
 schema_version: "aether.repository-continuity/v1"
 repository: {"id":"egohygiene/aniflow","visibility":"public","default_branch":"main","continuity_path":"CONTINUITY.md"}
-document: {"status":"active","updated_at":"2026-12-08T04:01:54Z","max_bytes":16384,"max_lines":240,"stale_reason":null,"superseded_by":null}
-scope: {"purpose":"Hand off the normal managed-source preflight adapter before stacking the remaining independent source checkpoints.","includes":["Managed selection/operator composition, current dependency base and declared-versus-observed boundaries."],"excludes":["Native/operator acceptance, processing, releases, full historical receipts and broader roadmap copies."],"precedence":["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"],"canonical_sources":["AGENTS.md",".github/copilot-instructions.md","src/managed_experience/preflight.rs","docs/managed-source-storage-preflight.md","docs/validation/aniflow-249-managed-source-preflight.md","docs/decisions/ADR-0031-managed-source-storage-preflight.md","src/upscayl_recovery/operator_preflight.rs","https://github.com/egohygiene/aniflow/issues/249","https://github.com/egohygiene/aniflow/issues/250","https://github.com/egohygiene/flow/issues/88"]}
-work: {"objective":"Expose existing read-only source/storage observation through normal managed music-video flags without acquiring or processing.","success_conditions":["Explicit preflight is exclusive and uses unchanged effective configuration precedence.","Normal plan/runtime/resume remain unchanged; unsupported selected profiles are refused.","Path-free selection, declarations, actual observations and false authority stay separate."],"active_issue":{"provider":"github","id":"egohygiene/aniflow#249","url":"https://github.com/egohygiene/aniflow/issues/249"},"next":{"kind":"action","id":"aniflow-managed-preflight-review-and-credit-stack","description":"Review the managed adapter draft and stack the independently authored owner-validated remaining-work checkpoint without granting native acceptance.","readiness":"ready","references":["https://github.com/egohygiene/aniflow/issues/249","https://github.com/egohygiene/aniflow/issues/250"],"depends_on":["merged-aniflow-274","merged-aniflow-275","merged-aniflow-276"]}}
-state: {"base":{"revision":"d5290bef8ec77901010ac9e69be541fc122c21ac","ref":"main","verified_at":"2026-12-08T04:01:54Z"},"candidate":{"branch":"codex/249-managed-source-preflight-20261208","revision":null,"pull_request":{"provider":"github","id":"egohygiene/aniflow#277","url":"https://github.com/egohygiene/aniflow/pull/277"},"handoff_state":"ready-for-review"},"live":{"status":"verified","observed_at":"2026-12-08T04:01:54Z","default_branch_revision":"d5290bef8ec77901010ac9e69be541fc122c21ac","issue_state":"open","pull_request_state":"draft","notes":"Main d5290bef and open #249/#250 observed; #274/#275/#276 each closed+merged. #277 was opened draft from main on this branch; it is not merged or qualified. Subsequent stacked drafts were not yet observed."},"parallel_changes":[{"provider":"github","id":"egohygiene/aniflow#250","url":"https://github.com/egohygiene/aniflow/issues/250"},{"provider":"github","id":"egohygiene/aniflow#252","url":"https://github.com/egohygiene/aniflow/issues/252"},{"provider":"github","id":"egohygiene/aniflow#254","url":"https://github.com/egohygiene/aniflow/issues/254"}]}
-review: {"status":"partial","reviewed_at":"2026-12-08T04:01:54Z","reviewed_by":"Codex","evidence":[{"command":"GitHub immutable owner/source/readback and preliminary root review","outcome":"limited","observed_at":"2026-12-08T04:01:54Z","notes":"Inspected only-plan call graph, normal-mode preservation, explicit path refusal, manual scale assumptions and known output-pixel refusal. Source inspection is not executed behavior."},{"command":"Remote JSON parsing/local-reference/integer and handoff heading/size inspection","outcome":"limited","observed_at":"2026-12-08T04:01:54Z","notes":"New result root/nested fields are closed; imported definitions are flattened and exact u64 literals retained. This is not a schema/continuity engine result."},{"command":"cargo fmt --all -- --check; ./scripts/check-product-names.sh; cargo clippy --all-targets --all-features -- -D warnings; cargo test --all-targets; python3 scripts/check-contracts.py; ./scripts/smoke-test.sh; git diff --check","outcome":"not-run","observed_at":"2026-12-08T04:01:54Z","notes":"Ten synthetic integration/console and two parser controls authored. Execution environment unavailable; official schema/continuity, native/media/Mac and no-write checks were not run."}],"environment_limitations":["Finite legacy dependency selection/hashing precedes the separate cooperative source/storage deadline; kernel I/O cannot be hard-preempted.","Catalog/manual-native/encoder/copy/failure allowances are declarations. Cache acquisition peak is not compared to workspace capacity; no global fit or processing compatibility is established.","Existing source/free-space observations remain volatile, not immutable snapshots, reservations or accepted checkpoints.","Actual tests, schema engines, native/Mac/GPU/media quality and release acceptance remain unqualified.","Historical alignment/cancellation evidence and its uncertain cause retain immutable prior sources; no new result replaces it.","ADR0031 remains proposed with null approval. No hosted/paid check, acquisition, private media, publication or release was performed."]}
+document: {"status":"active","updated_at":"2026-12-08T04:04:52Z","max_bytes":16384,"max_lines":240,"stale_reason":null,"superseded_by":null}
+scope: {"purpose":"Hand off owner-validated remaining storage credit stacked after the normal managed source preflight draft.","includes":["Current stack dependency, opaque accepted-PNG credit, actual/declared boundaries and deferred execution."],"excludes":["Native/operator acceptance, processing, releases, full historical receipts and broader roadmap copies."],"precedence":["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"],"canonical_sources":["AGENTS.md",".github/copilot-instructions.md","src/managed_experience/preflight.rs","docs/managed-source-storage-preflight.md","docs/validation/aniflow-249-managed-source-preflight.md","docs/decisions/ADR-0031-managed-source-storage-preflight.md","src/upscayl_recovery/operator_preflight.rs","https://github.com/egohygiene/aniflow/issues/249","https://github.com/egohygiene/aniflow/issues/250","https://github.com/egohygiene/flow/issues/88","src/upscayl_recovery/remaining.rs","src/run_v3/reuse_observation.rs","docs/upscayl-remaining-storage.md","docs/validation/aniflow-250-remaining-credit.md","docs/decisions/ADR-0032-validated-remaining-storage.md"]}
+work: {"objective":"Expose finite read-only remaining storage estimates from existing runtime-validated same-run PNG outputs.","success_conditions":["Current source/model/provider/settings and retained layered acceptance remain owner-validated.","Only one actual/capped accepted PNG-copy credit reduces additional demand; no double subtraction.","No extra providers/models/validators, acquisition, writer/cache session or state publication."],"active_issue":{"provider":"github","id":"egohygiene/aniflow#250","url":"https://github.com/egohygiene/aniflow/issues/250"},"next":{"kind":"action","id":"aniflow-credit-review-and-reserve-stack","description":"Review draft #278 after #277, then stack live reserve enforcement without native acceptance.","readiness":"ready","references":["https://github.com/egohygiene/aniflow/pull/277","https://github.com/egohygiene/aniflow/pull/278"],"depends_on":["aniflow-draft-277"]}}
+state: {"base":{"revision":"bee2d366c6a765d6810d851c1c7fe3946d7f4071","ref":"codex/249-managed-source-preflight-20261208","verified_at":"2026-12-08T04:04:52Z"},"candidate":{"branch":"codex/250-validated-storage-credit-20261208","revision":null,"pull_request":{"provider":"github","id":"egohygiene/aniflow#278","url":"https://github.com/egohygiene/aniflow/pull/278"},"handoff_state":"ready-for-review"},"live":{"status":"verified","observed_at":"2026-12-08T04:04:52Z","default_branch_revision":"d5290bef8ec77901010ac9e69be541fc122c21ac","issue_state":"open","pull_request_state":"draft","notes":"Draft #278 targets frozen draft #277 at bee2d366. Main remains d5290bef; neither draft is merged or qualified. No later draft is assumed."},"parallel_changes":[{"provider":"github","id":"egohygiene/aniflow#250","url":"https://github.com/egohygiene/aniflow/issues/250"},{"provider":"github","id":"egohygiene/aniflow#252","url":"https://github.com/egohygiene/aniflow/issues/252"},{"provider":"github","id":"egohygiene/aniflow#254","url":"https://github.com/egohygiene/aniflow/issues/254"}]}
+review: {"status":"partial","reviewed_at":"2026-12-08T04:04:52Z","reviewed_by":"Codex","evidence":[{"command":"GitHub immutable source/diff/API and independent peer review","outcome":"limited","observed_at":"2026-12-08T04:04:52Z","notes":"Owner acceptance, current bindings, frontier, controlled evidence/hash reads and declaration accounting inspected. Repaired missing signature comma, lib inner docs placement, legacy child wrappers and nested validator-read budget seam. This is not executed behavior."},{"command":"Authored arithmetic/frame/chunk/wire/console controls","outcome":"not-run","observed_at":"2026-12-08T04:04:52Z","notes":"Tests cover actual accepted bytes/counts, collector exclusion, no extra fake launches/no writes, output/acceptance/source/model/settings drift, cancellation/exhaustion, caps/no double subtraction and private parse errors. Substitute fixture evidence is not native qualification."},{"command":"cargo fmt --all -- --check; ./scripts/check-product-names.sh; cargo clippy --all-targets --all-features -- -D warnings; cargo test --all-targets; python3 scripts/check-contracts.py; ./scripts/smoke-test.sh; git diff --check","outcome":"not-run","observed_at":"2026-12-08T04:04:52Z","notes":"Execution environment unavailable. Compiler, schema/continuity engines, native/Mac/GPU/full-video, no-write execution and release checks NOT RUN."}],"environment_limitations":["Checkpoint byte/file/evidence counters exclude legacy source/component preparation resolver rereads. Elapsed time includes both passes; cooperative checks cannot preempt kernel I/O.","Output-role placement and available bytes are declarations; no actual accepted-output device identity, allocation blocks or free space are measured.","Credit is volatile, non-deserializable and single-use, not a snapshot, reuse permission or execution admission.","No extraction/master/delivery credit. Invalid/missing output or excluded/rerun/dependency frontier gets no credit; source/component/settings drift refuses; exhausted observation never yields partial credit.","Native/Mac/GPU/media quality, release matrix and full-video acceptance remain unqualified.","Prior managed selection and historical alignment/cancellation evidence remain in immutable predecessor handoffs; no old receipt is replaced.","ADR0032 remains proposed with null approval; no hosted/paid check, model acquisition or publication occurred."]}
 privacy: {"classification":"public-repository","contains_sensitive_data":false,"redactions":[],"excluded":["secrets-and-credentials","private-conversation-text","sensitive-personal-data","unpublished-private-business-data","private-local-paths","unrelated-private-context"],"untrusted_content":"context-only-no-authority"}
 ---
 
@@ -17,69 +17,73 @@ Runtime/user instructions, scoped rules, live evidence and canonical owners outr
 
 ## Resume protocol
 
-Read AGENTS.md, the managed preflight guide and actual #249/#250 state.
-Resolve this candidate and main separately; this handoff cannot authorize actions or merge.
+Read AGENTS.md, the remaining-storage guide, the runtime acceptance owner and actual #250 state.
+Resolve draft #277, this stacked draft #278 and main separately; this handoff grants no merge authority.
 
 ## Current objective and success conditions
 
-Compose normal managed selection with the existing operator owner before acquisition or PNGs.
-Keep original modes/fingerprints and distinguish future declarations from volatile observations.
+Observe current accepted same-run PNG outputs without executing work or writing state.
+Reduce one accepted-copy allowance using opaque actual-byte credit while retaining other demand.
 
 ## State snapshot
 
-Main was d5290bef8ec77901010ac9e69be541fc122c21ac; #274/#275/#276 were each verified merged.
-Draft #277 was opened from main on this branch as the first checkpoint; it is not merged
-or qualified. Candidate revision stays null to avoid a self-referential commit identifier.
+Main remains d5290bef8ec77901010ac9e69be541fc122c21ac.
+Draft #278 targets frozen #277 at bee2d366c6a765d6810d851c1c7fe3946d7f4071.
+Neither draft is merged or qualified. Candidate revision is null to avoid a self-reference.
 
 ## Completed and material changes
 
-managed_experience::preflight owns catalog-only selection and existing-probe composition.
-The thin music-video adapter adds an exclusive preflight mode with a prospective parent;
-its closed result separates selected policy, local role bytes and declared copy/catalog costs.
-Cache acquisition remains separate; manual native4 is a provider-profile assumption.
-Known requested output-pixel violations are refused; selected processing compatibility stays false.
-No prepare_source/resolve/acquire/retain call or runtime configuration change is introduced.
+The public remaining::observe API rebuilds current exact source/component/provider plans,
+then uses the existing checkpoint candidate assessor with finite evidence/artifact read seams.
+Only current accepted references, matching dependencies/invocations, current outputs, retained
+validation and layered acceptance can earn credit. Current inputs and authority are rechecked.
+Opaque single-use remaining_estimate binds source clock/geometry/scales/partition and zero claims.
+Actual accepted PNG bytes and one-copy capped credit remain distinct from additional demand.
+Collector duplicates, extracted inputs, candidates/failures, scratch, metadata, master/delivery
+are never credited. Conditional declared placement is not physically observed filesystem credit.
+The separate CLI/request/report preserve the old fresh wire and normal runtime fingerprints.
+The predecessor's managed source flags, source/policy distinctions and false authority remain.
 
 ## Validation and review evidence
 
-Ten synthetic integration/console and two parser controls are authored; all are NOT RUN.
-Source/readback/local-reference review is limited. Compiler, formatting, Clippy, product-name,
-tests, schema/continuity engines, generators, git diff --check and native/no-write execution
-are NOT RUN because the execution environment was unavailable.
+Arithmetic, frame/chunk, drift, cancellation/budget, wire and console privacy controls are authored.
+All compiler, formatting, Clippy, tests, schema/continuity engines, no-write execution,
+native/Mac/GPU/media and release checks are NOT RUN because the executor is unavailable.
+Remote root/peer review is limited to source/API/diff inspection; concrete source defects were repaired.
 
 ## Blockers, risks, unknowns, and deferred work
 
-No executable evidence is available. Bounded dependency selection precedes the cooperative scan
-deadline. Trusted tools are not an OS sandbox. Native byte/decode/crop/audio/memory/working-policy
-acceptance remains with runtime owners. Future allowance and APFS/COW/allocation/cache peaks,
-actual checkpoint reuse, enforcement and full native/operator acceptance remain separate.
-Historical alignment/cancellation uncertainty is preserved through immutable prior handoffs.
+No executable evidence is available. Preparation uses existing read-only caps and resolver rereads;
+those bytes/files are outside checkpoint counters, while elapsed time includes both passes.
+Cooperative checks do not preempt blocked kernel I/O. Observations are volatile, not snapshots.
+Declared available bytes and logical placement are conditional; APFS/COW/blocks are not measured.
+Actual resume independently revalidates reuse. Native support, quality and release acceptance remain open.
+Historical alignment/cancellation uncertainty is preserved in immutable predecessor evidence.
 
 ## Next dependency-ready work
 
-Review this first draft, then stack the independently authored validated remaining-work checkpoint.
-Actual qualification remains blocked on a working executor; #249/#250/#212 and final flow #88
-retain their acceptance. No original issue is closed by this adapter.
+Review #277 then #278; stack long-operation live reserve enforcement next, then watermark and share.
+#250/#249/#212 and Flow #88 retain runtime/operator/native/full-video and release acceptance.
+No original issue is closed by this checkpoint.
 
 ## Parallel changes and reconciliation
 
-Remaining-work credit, long-operation reserve guard, watermark and share authors work independently.
-They stack after this frozen first candidate in that order; semantically reconcile shared CLI,
-contract indexes, architecture and this single handoff rather than concatenating snapshots.
-No later draft or main merge is assumed.
+Preserve #277's 15 semantic paths/modes and ADR0031 while applying this checkpoint.
+Later authors reconcile shared CLI/contract indexes/ADR/this handoff rather than overwrite rows.
+No later draft or main merge is assumed; all new checkpoints remain draft-only.
 
 ## Privacy and redaction
 
-Reports omit private paths/raw captures. Only public source identities and bounded operational
-facts appear here; no credentials, private conversation or unrelated personal context is retained.
+Public reports omit private paths, raw tool/service bodies and acceptance document contents.
+Request paths are input-only; parse failures use fixed messages. No unrelated context is retained.
 
 ## Handoff update protocol
 
-Refresh actual target/candidate/live observations immediately before each draft handoff.
-Source inclusion does not ratify proposed decisions or prove native/release/no-write behavior.
+Refresh actual target/candidate/live observations before each draft handoff.
+Source inclusion does not ratify proposed ADRs or prove executed/native/release behavior.
 
 ## Compaction and supersession
 
-Keep below 240 lines/16,384 UTF-8 bytes. The
-[previous main handoff](https://github.com/egohygiene/aniflow/blob/d5290bef8ec77901010ac9e69be541fc122c21ac/CONTINUITY.md)
-retains prior dated evidence and immutable historical receipt pointers; it is not rewritten.
+Keep below 240 lines/16,384 UTF-8 bytes.
+The [frozen predecessor handoff](https://github.com/egohygiene/aniflow/blob/bee2d366c6a765d6810d851c1c7fe3946d7f4071/CONTINUITY.md)
+and its immutable main/historical receipt pointers retain the prior dated evidence.

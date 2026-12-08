@@ -153,3 +153,8 @@ review triggers, and lineage.
 - [ADR-0031 — Managed source storage preflight](../../decisions/ADR-0031-managed-source-storage-preflight.md)
   remains proposed. Normal recipe flags compose existing read-only owners without
   acquisition, processing compatibility or authority. Source inclusion is not ratification.
+
+- [ADR-0032 — Owner-validated remaining storage](../../decisions/ADR-0032-validated-remaining-storage.md)
+  remains proposed with null approval. Same-run retained acceptance and actual PNG
+  bytes earn only a capped single-copy planning credit; execution/reuse authority,
+  native qualification and physically observed placement are not granted.
