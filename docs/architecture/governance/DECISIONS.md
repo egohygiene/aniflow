@@ -158,3 +158,5 @@ review triggers, and lineage.
   remains proposed with null approval. Same-run retained acceptance and actual PNG
   bytes earn only a capped single-copy planning credit; execution/reuse authority,
   native qualification and physically observed placement are not granted.
+
+- [ADR-0033: Runtime storage reserve guard](../../decisions/ADR-0033-runtime-storage-reserve-guard.md) - proposed, 2026-12-07; no approval or native acceptance.

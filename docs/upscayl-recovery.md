@@ -346,3 +346,10 @@ is unchanged and its cause remains unproven. See the
 [chunk checkpoint handoff](validation/aniflow-37-chunks-checkpoint.md) for
 deferred work; the [per-frame handoff](validation/aniflow-37-checkpoint.md)
 retains its original dated observations.
+
+## Runtime reserve checks
+
+Selected native writes and bounded copies now use the existing reserve while
+work runs; retained attempts remain unaccepted. See [runtime guard scope,
+allocation changes and deferred checks](runtime-storage-guard.md). No new
+configuration/fingerprint field, automatic retry or cleanup is added.

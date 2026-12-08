@@ -8,7 +8,7 @@ use std::path::Path;
 use super::*;
 use crate::audio_inspection::AudioToolObservation;
 use crate::frame_io::{
-    copy_pinned, ensure_parent, identity, inspect_png, inventory, require_absent,
+    copy_pinned_with_reserve, ensure_parent, identity, inspect_png, inventory, require_absent,
 };
 use crate::provider::canonical_json_bytes;
 use crate::{
@@ -317,14 +317,19 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
     // existing native validator's separate temporary volume only when this
     // stage will produce a new candidate that still needs validation.
     require_validator_storage(config)?;
+    let private_parent = crate::frame_io::provider_work_parent(parent)?;
+    require_storage(&private_parent, needed, config.minimum_free_bytes)?;
     let private = tempfile::Builder::new()
         .prefix(".video-assembly-")
-        .tempdir_in(parent)
+        .tempdir_in(&private_parent)
         .map_err(|_| io_failure("cannot reserve private assembly work"))?;
     let root = private
         .path()
         .canonicalize()
         .map_err(|_| refused("cannot resolve private assembly work"))?;
+    // Keep native work outside disposable candidate cleanup, including when
+    // the outer runtime later refuses otherwise successful outputs.
+    let retained = private.keep();
     let cancellation = CancellationToken::default();
     let result = execute_private(
         request,
@@ -339,7 +344,6 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
         &cancellation,
     );
     if let Err(error) = &result {
-        let retained = private.keep();
         preserve_failure(&retained, operation.stage, error);
     }
     result
@@ -379,22 +383,24 @@ fn execute_private(
             &components[1],
         ),
     ] {
-        copy_pinned(original, copy, observed, MAXIMUM_TOOL_BYTES, cancellation)?;
+        copy_pinned_with_reserve(original, copy, observed, MAXIMUM_TOOL_BYTES, cancellation, config.minimum_free_bytes)?;
         private_executable(copy)?;
     }
-    copy_pinned(
+    copy_pinned_with_reserve(
         source_path,
         &source_copy,
         source_identity,
         config.maximum_source_bytes,
         cancellation,
+        config.minimum_free_bytes,
     )?;
-    copy_pinned(
+    copy_pinned_with_reserve(
         index_path,
         &index_copy,
         index_identity,
         ASSEMBLY_MAXIMUM_INDEX_BYTES,
         cancellation,
+        config.minimum_free_bytes,
     )?;
     let mut frames_directory = None;
     let mut master_copy = None;
@@ -407,12 +413,13 @@ fn execute_private(
             for (position, (frame, observed)) in
                 index.frames().iter().zip(frame_observations).enumerate()
             {
-                copy_pinned(
+                copy_pinned_with_reserve(
                     &input_frames.join(&frame.filename),
                     &directory.join(format!("frame-{position:08}.png")),
                     observed,
                     config.maximum_frame_bytes,
                     cancellation,
+                    config.minimum_free_bytes,
                 )?;
             }
             frames_directory = Some(directory);
@@ -421,12 +428,13 @@ fn execute_private(
             let observed =
                 master_identity.ok_or_else(|| refused("missing pinned master identity"))?;
             let copy = root.join("master.mp4");
-            copy_pinned(
+            copy_pinned_with_reserve(
                 &binding(&request.inputs, "master")?.path,
                 &copy,
                 observed,
                 config.maximum_output_bytes,
                 cancellation,
+                config.minimum_free_bytes,
             )?;
             master_copy = Some(copy);
         }
@@ -587,12 +595,13 @@ fn execute_private(
     if bytes.len() as u64 > ASSEMBLY_MAXIMUM_REPORT_BYTES {
         return Err(refused("assembly evidence exceeds its 64 MiB bound"));
     }
-    copy_pinned(
+    copy_pinned_with_reserve(
         &candidate,
         &binding(&request.outputs, "media")?.path,
         &observed_output,
         config.maximum_output_bytes,
         cancellation,
+        config.minimum_free_bytes,
     )?;
     write_new(&binding(&request.outputs, "evidence")?.path, &bytes)
 }

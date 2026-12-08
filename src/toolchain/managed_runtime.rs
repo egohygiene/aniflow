@@ -243,6 +243,19 @@ impl ManagedRuntimePin {
     }
 
     pub fn stage(&self, executable_parent: &Path, token: &CancellationToken) -> Result<()> {
+        self.stage_controlled(executable_parent, token, None)
+    }
+
+    /// Upscayl's additive runtime guard; legacy callers retain stage behavior.
+    pub fn stage_with_reserve(
+        &self, executable_parent: &Path, token: &CancellationToken, minimum_free_bytes: u64,
+    ) -> Result<()> {
+        self.stage_controlled(executable_parent, token, Some(minimum_free_bytes))
+    }
+
+    fn stage_controlled(
+        &self, executable_parent: &Path, token: &CancellationToken, minimum_free_bytes: Option<u64>,
+    ) -> Result<()> {
         cancelled(token)?;
         self.observed_bytes()?;
         crate::frame_io::ensure_canonical_directory(executable_parent)?;
@@ -266,13 +279,14 @@ impl ManagedRuntimePin {
                     }
                 }
             }
-            copy_pinned(
-                &file.path,
-                &destination,
-                &(file.sha256.clone(), file.byte_count),
-                MAX_FILE,
-                token,
-            )?;
+            let expected = (file.sha256.clone(), file.byte_count);
+            if let Some(minimum) = minimum_free_bytes {
+                crate::frame_io::copy_pinned_with_reserve(
+                    &file.path, &destination, &expected, MAX_FILE, token, minimum,
+                )?;
+            } else {
+                copy_pinned(&file.path, &destination, &expected, MAX_FILE, token)?;
+            }
         }
         self.verify_staged(executable_parent)
     }

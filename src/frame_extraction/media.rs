@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use super::FrameExtractionConfiguration;
-use crate::audio_inspection::process::{run_tool_isolated_with_limits, GroupPolicy};
+use crate::audio_inspection::process::{run_tool_isolated_with_limits_guarded, GroupPolicy};
 use crate::frame_io::{identity, inspect_png, inventory};
 use crate::temporal::TemporalInspection;
 use crate::video_assembly::media::{
@@ -196,7 +196,8 @@ pub(crate) fn run(
     scratch: &Path,
     cancellation: &CancellationToken,
 ) -> Result<Vec<u8>> {
-    let capture = run_tool_isolated_with_limits(
+    let guard = crate::cache_v3::storage_guard::StorageGuard::new(scratch, settings.minimum_free_bytes)?;
+    let capture = run_tool_isolated_with_limits_guarded(
         &settings.ffmpeg,
         "ffmpeg",
         args,
@@ -206,13 +207,15 @@ pub(crate) fn run(
         Some(scratch),
         settings.timeout_milliseconds,
         settings.maximum_capture_bytes as u64,
+        &|| guard.poll(),
     )
-    .map_err(|error| {
+    .map_err(|failure| failure.map_tool(|error| {
         refused(format!(
             "source extraction failed ({:?}): {}",
             error.code, error.message
         ))
-    })?;
+    }))?;
+    guard.check()?;
     if !capture.stderr.is_empty() {
         return Err(refused("source extraction emitted an error diagnostic"));
     }
@@ -286,7 +289,7 @@ pub(crate) fn execute(
     let required = super::checked_working_bytes(settings, source_bytes, tool_bytes)?
         .checked_add(
             sequence_ceiling
-                .checked_mul(2)
+                .checked_mul(3)
                 .ok_or_else(|| refused("extraction frame copy bound overflow"))?,
         )
         .filter(|bytes| *bytes <= settings.maximum_working_bytes)
