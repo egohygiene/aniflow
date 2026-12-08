@@ -102,6 +102,10 @@ deliberately before starting a new intent.
 
 ## Recovery and evidence
 
+The completion handoff projects its one direct accepted master input. The full
+parent handoff and transitive provenance remain hash-bound in the private
+operation/report; ancestor inputs are not flattened beyond the handoff contract.
+
 Provider work is retained outside the runtime's disposable candidate directory
 using its existing canonical provider-work relationship. Successful and failed
 attempt trees keep private logs/candidates and bounded receipts. Generic v3

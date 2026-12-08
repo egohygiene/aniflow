@@ -183,3 +183,18 @@ fn optional_watermark_records_are_closed_and_single_line_without_font_io() {
         assert!(ShareRequest::from_json_slice(&serde_json::to_vec(&bad).unwrap()).is_err());
     }
 }
+
+#[test]
+fn three_source_clean_parent_projects_one_direct_share_input_without_flattening() {
+    let mut payload=operation().intent.payload;
+    payload.source.source_lineage=(0..3).map(|index|crate::final_video::FinalSourceIdentity{
+        id:format!("parent_{index}"),artifact_type:"application/octet-stream".into(),
+        sha256:"f".repeat(64),byte_count:10,file_count:1}).collect();
+    let direct=crate::final_video::FinalSourceIdentity{id:"source_video".into(),artifact_type:"video/mp4".into(),
+        sha256:payload.artifact.sha256.clone(),byte_count:payload.artifact.byte_count,file_count:1};
+    assert_eq!(completion_lineage(vec![direct.clone()],&payload).unwrap(),vec![direct.clone()]);
+    assert_eq!(payload.source.source_lineage.len(),3);
+    assert!(completion_lineage(vec![direct.clone(),direct.clone()],&payload).is_err());
+    let mut wrong=direct;wrong.sha256="0".repeat(64);
+    assert!(completion_lineage(vec![wrong],&payload).is_err());
+}

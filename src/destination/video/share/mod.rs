@@ -173,3 +173,17 @@ impl ShareReport {
         Ok(())
     }
 }
+
+pub(crate) fn completion_lineage(
+    direct:Vec<crate::final_video::FinalSourceIdentity>,
+    payload:&SharePayload,
+)->Result<Vec<crate::final_video::FinalSourceIdentity>> {
+    // The handoff projects this stage's one accepted master. The complete
+    // transitive parent handoff stays hash-bound in the private operation.
+    if direct.len()!=1 || direct[0].id!="source_video" || direct[0].artifact_type!="video/mp4"
+        || direct[0].sha256!=payload.artifact.sha256 || direct[0].byte_count!=payload.artifact.byte_count
+        || direct[0].file_count!=1 {
+        return Err(invalid("share completion lineage differs from its one exact accepted master"));
+    }
+    Ok(direct)
+}

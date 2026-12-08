@@ -1365,7 +1365,7 @@ fn observe_share(root: impl AsRef<Path>) -> Result<FinalVideoHandoff> {
         &delivery.sha256,
         vec![(&artifact.artifact_id, &artifact.sha256, artifact.byte_count)],
     ))?;
-    let mut source_lineage = plan
+    let source_lineage = plan
         .payload
         .inputs
         .iter()
@@ -1377,19 +1377,7 @@ fn observe_share(root: impl AsRef<Path>) -> Result<FinalVideoHandoff> {
             file_count: i.file_count,
         })
         .collect::<Vec<_>>();
-    for (ordinal, ancestor) in report
-        .operation
-        .intent
-        .payload
-        .source
-        .source_lineage
-        .iter()
-        .enumerate()
-    {
-        let mut entry = ancestor.clone();
-        entry.id = format!("ancestor_{ordinal:04}");
-        source_lineage.push(entry);
-    }
+    let source_lineage=crate::destination::video::share::completion_lineage(source_lineage,&report.operation.intent.payload)?;
     if crate::status_v3(root)? != before
         || crate::destination::video::share::observe(root, &token)? != report
     {
