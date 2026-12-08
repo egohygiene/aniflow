@@ -13,11 +13,11 @@ are explicit normalized absolute local paths. The request document is at most
 64 KiB. Select the current executable as provider_executable.
 
 ```sh
-aniflow --json video watermark intent --request watermark.json
-aniflow --json video watermark plan --request watermark.json
+aniflow --output json video watermark intent --request watermark.json
+aniflow --output json video watermark plan --request watermark.json
 aniflow video watermark run --request watermark.json --output-directory /absolute/existing/output-parent
 aniflow video watermark resume --request watermark.json --run-directory /absolute/existing/watermark-run
-aniflow --json video watermark status --run-directory /absolute/existing/watermark-run
+aniflow --output json video watermark status --run-directory /absolute/existing/watermark-run
 ```
 
 intent reads current accepted source evidence and the pinned font. plan also
@@ -49,7 +49,7 @@ font size must remain within 8..512 pixels and the font-metric planning
 allowance must fit the selected safe area.
 
 Supply a pinned single-face static TTF or OTF font of at most 16 MiB. Text is one
-nonempty visible line, at most 512 UTF-8 bytes and 128 Unicode characters.
+nonempty line with nonzero selected foreground opacity, at most 512 UTF-8 bytes and 128 Unicode characters.
 Control characters and Unicode line/paragraph separators are refused. Font
 inspection checks consistent selected cmap format 4/12 mappings and global
 metrics. These are planning checks; they do not establish shaping, language

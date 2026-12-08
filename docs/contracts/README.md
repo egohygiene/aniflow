@@ -1603,3 +1603,17 @@ are distinct. Filesystem assignment remains conditional declared role placement,
 not an observed output-device mapping. No processing/reuse/native authority is
 granted. See [usage and limits](../upscayl-remaining-storage.md). All controls and
 schema-engine qualification are NOT RUN.
+
+## Selected creator text watermark (#252)
+
+The closed [request](creator-text-request-v1.schema.json),
+[intent](creator-text-intent-v1.schema.json),
+[operation](creator-text-operation-v1.schema.json),
+[text binding](creator-text-binding-v1.schema.json) and
+[private native report](creator-text-report-v1.schema.json) bind one current
+accepted clean master, typed visible text, exact font/text/filter identities
+and a distinct branded candidate. They preserve the existing destination-copy
+variant with a separate `watermarked_delivery` artifact ID; no new clean
+encode or creative/publication authority follows. See
+[scope and commands](../creator-text-watermark.md). Compiler/schema/native
+qualification remains unrun; source inclusion is not support qualification.

@@ -56,7 +56,7 @@ fn named_reference_profile_preserves_explicit_encode_metadata_and_audio_policy()
 fn request_json_rejects_positional_records_object_enum_and_unknown_modes() {
     let value=serde_json::to_value(request()).unwrap();
     Request::from_json_slice(&serde_json::to_vec(&value).unwrap()).unwrap();
-    for kind in 0..6 {
+    for kind in 0..7 {
         let mut changed=value.clone();
         match kind {
             0=>changed=json!([]),
@@ -64,6 +64,7 @@ fn request_json_rejects_positional_records_object_enum_and_unknown_modes() {
             2=>changed["configuration"]["tools"]=json!([]),
             3=>changed["configuration"]["text"]["font"]=json!([]),
             4=>changed["configuration"]["text"]["style"]["position"]=json!({"bottom_right":null}),
+            5=>changed["configuration"]["tools"]["delivery_metadata"]["mode"]=json!({"preserve":null}),
             _=>changed["configuration"]["image"]=json!({"file":"/private/unrequested-image.png"}),
         }
         assert!(Request::from_json_slice(&serde_json::to_vec(&changed).unwrap()).is_err());

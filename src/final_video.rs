@@ -1385,7 +1385,7 @@ pub fn observe_creator_text(root: impl AsRef<Path>) -> Result<FinalVideoHandoff>
         source_lineage,
         artifacts: vec![artifact],
         creative_approval:
-            "awaiting_creator_text_visual_review; media_acceptance_only".into(),
+            "not_recorded_by_fixed_automated_profile".into(),
         publication_authority: "none".into(),
         proof_state: "not_asserted".into(),
     })

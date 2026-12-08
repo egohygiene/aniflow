@@ -1410,3 +1410,15 @@ distinct; selected processing compatibility and authority remain unestablished.
 Legacy plan, runtime, configuration and resume owners are unchanged. See
 [scope](../../managed-source-storage-preflight.md) and proposed
 [ADR-0031](../../decisions/ADR-0031-managed-source-storage-preflight.md).
+
+## Selected visible creator text (#252)
+
+`creator_watermark` owns one fixed native text derivative of a current
+accepted clean archival master. Typed bounded style and static pinned font/text
+assets become a frozen filter closure, reusable unchanged by selected share
+passes. Existing Pipeline v3/provider/process/media owners retain execution,
+reserve guards, checkpoints, full decode, exact clock/audio and final-byte
+acceptance. The clean parent is retained; the branded delivery remains distinct.
+Cmap/metric inspection is not shaping or visual approval, and a visible label
+is not ownership proof. See [scope](../../creator-text-watermark.md) and proposed
+[ADR-0034](../../decisions/ADR-0034-creator-text-watermark.md).

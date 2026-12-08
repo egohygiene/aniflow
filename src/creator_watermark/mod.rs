@@ -107,11 +107,14 @@ impl Request {
         let object = |v: Option<&serde_json::Value>| v.is_some_and(serde_json::Value::is_object);
         let tools = config.and_then(|v| v.get("tools"));
         let text = config.and_then(|v| v.get("text"));
+        let metadata = tools.and_then(|v| v.get("delivery_metadata"));
         let style = text.and_then(|v| v.get("style"));
         if !value.is_object() || !object(config) || !object(tools) || !object(text)
             || !object(tools.and_then(|v| v.get("ffmpeg")))
             || !object(tools.and_then(|v| v.get("ffprobe")))
-            || !object(tools.and_then(|v| v.get("delivery_metadata")))
+            || !object(metadata)
+            || !metadata.and_then(|v| v.get("mode")).is_some_and(serde_json::Value::is_string)
+            || !object(metadata.and_then(|v| v.get("approved")))
             || !object(text.and_then(|v| v.get("font")))
             || style.is_some_and(|v| !v.is_object()
                 || !v.get("position").is_some_and(serde_json::Value::is_string))

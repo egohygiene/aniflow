@@ -97,5 +97,5 @@ authority. Preserve historical requests and retained acceptance evidence.
 ## Follow-up work
 
 Finish any explicitly remaining #252 image/preview/variant work and intended
-native/operator/visual qualification. #251/#254/#212 and Flow #88 retain separate
+native/operator/visual qualification. #251/#254/#212 and flow #88 retain separate
 coordination, under-cap share, integration and release acceptance.

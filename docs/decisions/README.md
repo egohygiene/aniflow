@@ -10,6 +10,7 @@
 | ADR-0031 | Managed source storage preflight | proposed | 2026-12-07 | [Record](ADR-0031-managed-source-storage-preflight.md) |
 | ADR-0032 | Owner-validated remaining storage | proposed | 2026-12-08 | [Record](ADR-0032-validated-remaining-storage.md) |
 | ADR-0033 | Runtime storage reserve monitoring | proposed | 2026-12-07 | [Record](ADR-0033-runtime-storage-reserve-guard.md) |
+| ADR-0034 | Visible creator text over an accepted clean master | proposed | 2026-12-08 | [Record](ADR-0034-creator-text-watermark.md) |
 
 This index starts with the new canonical-format proposal. The existing
 [historical decision collection](../architecture/governance/DECISIONS.md)

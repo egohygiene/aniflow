@@ -51,5 +51,11 @@ meaning.
 
 #252 remains open for any explicitly deferred image overlay, preview/full-variant
 coordination and intended native/operator/visual acceptance. #251, #254, #212 and
-Flow #88 retain their separate coordination, share-output, integration and final
+flow #88 retain their separate coordination, share-output, integration and final
 qualification responsibilities. ADR-0034 remains proposed with null approval.
+
+Seventeen controls are authored: six owner/request/source-preservation methods,
+nine text/font/filter/materialization methods, and two CLI parser methods.
+Independent source review corrected the guide's machine-output flag, the new
+completion's canonical creative-state constant, and metadata mode wire-shape
+validation. These counts and source repairs are not executable passes.
