@@ -152,12 +152,14 @@ Peak working space, pass logs, retries, candidates and measured free-space
 admission remain pending the native finishing owners; configured limits and
 retained-output sums are not measured resource admission.
 
-This checkpoint supplies no variant runner, completion database or accepted
-state. #252 owns actual visible branding and portable font/capability admission;
+This read-only planner supplies no variant runner or accepted state. The
+separate [finite coordinator](finishing-coordinator.md) now composes the supported
+text/share native owners while preserving this planner's original wire contract. #252 owns actual visible branding and portable font/capability admission;
 #254 owns share-rate budgeting, two-pass/retry argv and complete-file cap
-acceptance. Master-to-caption fusion and per-variant native composition,
-cancellation/resume, selective accepted reuse, required-failure aggregation and
-independent final-file evidence remain #251 follow-up work. Color, invisible
+acceptance. The coordinator's bounded text/share composition, cancellation/resume,
+selective accepted-child reuse, required-failure aggregation and exact mapped
+copy evidence are authored source. Master-to-caption fusion, broader combinations
+and executed native/consumer qualification remain #251/#253 follow-up work. Color, invisible
 marks and credentials are explicitly omitted, with reasons, rather than
 silently enabled or qualified. Existing successful siblings must remain native
 owner evidence when those continuations are implemented.

@@ -6,6 +6,7 @@ mod runtime;
 pub use intent::{intent, recheck};
 pub use runtime::{completion, observe, plan, resume, run};
 pub(crate) use runtime::accepted;
+pub(crate) use runtime::run_at;
 pub use provider::execute_invocation;
 
 use crate::destination::local;

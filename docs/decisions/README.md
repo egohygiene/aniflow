@@ -12,6 +12,7 @@
 | ADR-0033 | Runtime storage reserve monitoring | proposed | 2026-12-07 | [Record](ADR-0033-runtime-storage-reserve-guard.md) |
 | ADR-0034 | Visible creator text over an accepted clean master | proposed | 2026-12-08 | [Record](ADR-0034-creator-text-watermark.md) |
 | ADR-0035 | Complete bounded share derivatives | proposed | 2026-12-08 | [Record](ADR-0035-complete-share-video.md) |
+| ADR-0036 | Finite native finishing coordination | proposed | 2026-12-08 | [Record](ADR-0036-finite-finishing-coordinator.md) |
 
 This index starts with the new canonical-format proposal. The existing
 [historical decision collection](../architecture/governance/DECISIONS.md)

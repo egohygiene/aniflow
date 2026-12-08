@@ -15,6 +15,8 @@ use std::path::{Path, PathBuf};
 
 pub const REQUEST_SCHEMA: &str = "aniflow.finishing-variants-request/v1";
 pub const PLAN_SCHEMA: &str = "aniflow.finishing-variants-plan/v1";
+pub const REQUEST_SCHEMA_V2: &str = "aniflow.finishing-variants-request/v2";
+pub const PLAN_SCHEMA_V2: &str = "aniflow.finishing-variants-plan/v2";
 const MAXIMUM_VARIANTS: usize = 16;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -156,6 +158,24 @@ impl VariantProjectRequest {
         if bytes.len() > 262_144 {
             return Err(state("variant project request exceeds 256 KiB"));
         }
+        if let Ok(shape) = serde_json::from_slice::<serde_json::Value>(bytes) {
+            if shape.get("schema").and_then(serde_json::Value::as_str) == Some(REQUEST_SCHEMA_V2) {
+                if !shape.is_object() || !shape["captions"].is_object() || !shape["delivery"].is_object()
+                    || !shape["variants"].is_array()
+                    || shape["variants"].as_array().is_some_and(|rows| rows.iter().any(|row|
+                        !row.is_object() || !row["role"].is_string() || !row["audio"].is_string()))
+                {
+                    return Err(state("caption project v2 requires object records and string selections"));
+                }
+                crate::subtitle_delivery::CaptionRequest::from_json_slice(&crate::provider::canonical_json_bytes(&serde_json::json!({
+                    "schema":crate::subtitle_delivery::MASTER_REQUEST_SCHEMA,
+                    "video_run_directory":shape["video_run_directory"],"artifact_id":shape["master_artifact_id"],
+                    "lyrics_run_directory":shape["captions"]["lyrics_run_directory"],
+                    "lyrics_delivery_directory":shape["captions"]["lyrics_delivery_directory"],
+                    "configuration":shape["captions"]["configuration"]
+                }))?)?;
+            }
+        }
         let request: Self = decode_json(bytes, "finite finishing variants request")?;
         request.validate()?;
         Ok(request)
@@ -163,7 +183,7 @@ impl VariantProjectRequest {
 
     pub fn validate(&self) -> Result<()> {
         self.delivery.validate()?;
-        if self.schema != REQUEST_SCHEMA
+        if !matches!(self.schema.as_str(), REQUEST_SCHEMA | REQUEST_SCHEMA_V2)
             || !absolute(&self.video_run_directory)
             || !absolute(&self.output_directory)
             || !absolute(&self.delivery.ffmpeg.executable)
@@ -229,7 +249,16 @@ impl VariantProjectRequest {
                 ));
             }
         }
+        if self.schema == REQUEST_SCHEMA_V2 && (self.captions.is_none()
+            || !self.variants.iter().any(|variant| variant.role == VariantRole::Captioned)
+            || self.variants.iter().any(|variant| variant.role.captions() && variant.role != VariantRole::Captioned))
+        { return Err(state("caption project v2 selects only independent direct-master captioned derivatives")); }
         if let Some(captions) = &self.captions {
+            let expected = if self.schema == REQUEST_SCHEMA_V2 { crate::subtitle_delivery::MASTER_CONFIGURATION_SCHEMA }
+                else { "aniflow.caption-configuration/v1" };
+            if captions.configuration.schema != expected {
+                return Err(state("caption configuration version must match the explicit finite project profile"));
+            }
             captions.configuration.validate()?;
             if !absolute(&captions.lyrics_run_directory)
                 || !absolute(&captions.lyrics_delivery_directory)
@@ -444,8 +473,11 @@ fn resolve(
             steps: vec![
                 step(VariantPhase::Branding, selection.role.watermark(), pending,
                     "#252 must admit typed settings, fonts and the exact native overlay"),
-                step(VariantPhase::Captions, selection.role.captions(), pending,
-                    "existing caption preview/review remains required; fused clean-master encoding is not implemented"),
+                step(VariantPhase::Captions, selection.role.captions(),
+                    if request.schema == REQUEST_SCHEMA_V2 { VariantReadiness::PendingNativePlan } else { pending },
+                    if request.schema == REQUEST_SCHEMA_V2 {
+                        "explicit master-caption v2 owner requires current supplied preview/review and a separately accepted native child"
+                    } else { "existing caption preview/review remains required; fused clean-master encoding is not implemented" }),
                 step(VariantPhase::Color, false, pending, ""),
                 step(VariantPhase::InvisibleMark, false, pending, ""),
                 step(VariantPhase::FinalEncode, true, pending,
@@ -476,9 +508,10 @@ fn resolve(
         execution_available: false,
         acceptance_scope: "read_only_intent_only; groups_are_not_native_reuse; no_output_review_or_publication_acceptance".into(),
     };
+    let schema = if request.schema == REQUEST_SCHEMA_V2 { PLAN_SCHEMA_V2 } else { PLAN_SCHEMA };
     Ok(VariantProjectPlan {
-        schema: PLAN_SCHEMA.into(),
-        project_sha256: canonical_sha256(&(PLAN_SCHEMA, &payload))?,
+        schema: schema.into(),
+        project_sha256: canonical_sha256(&(schema, &payload))?,
         payload,
     })
 }
@@ -556,15 +589,13 @@ fn inspect_output_root(request: &VariantProjectRequest) -> Result<()> {
     Ok(())
 }
 
-/// Genuinely read-only: reobserve existing acceptance and pinned components.
-/// No source probe, acquisition, sample render, child run, lock or directory write.
-pub fn plan(request: &VariantProjectRequest, token: &CancellationToken) -> Result<VariantProjectPlan> {
-    if token.is_cancelled() {
-        return Err(state("variant planning cancelled"));
-    }
+/// Reobserve current native parent/components without granting output replacement.
+/// Coordinator resume separately verifies every retained mapped output.
+pub(crate) fn observe_plan(request: &VariantProjectRequest, token: &CancellationToken) -> Result<VariantProjectPlan> {
+    if token.is_cancelled() { return Err(state("variant planning cancelled")); }
     request.validate()?;
     workspace::require_existing_canonical(&request.video_run_directory)?;
-    inspect_output_root(request)?;
+    inspect_directory_ancestor(&request.output_directory)?;
     let completion = final_video::observe(&request.video_run_directory)?;
     let master = completion.artifacts.iter()
         .find(|artifact| artifact.artifact_id == request.master_artifact_id)
@@ -574,11 +605,19 @@ pub fn plan(request: &VariantProjectRequest, token: &CancellationToken) -> Resul
     let result = resolve(request, &completion, components.clone(), captions.clone())?;
     if final_video::observe(&request.video_run_directory)? != completion
         || observed_components(request)? != components
-        || caption_binding(request, master)? != captions
-        || token.is_cancelled()
-    {
+        || caption_binding(request, master)? != captions || token.is_cancelled() {
         return Err(state("variant source, components or reviewed lyrics changed during planning"));
     }
+    Ok(result)
+}
+
+/// Genuinely read-only creation plan; occupied outputs still refuse.
+pub fn plan(request: &VariantProjectRequest, token: &CancellationToken) -> Result<VariantProjectPlan> {
+    if token.is_cancelled() { return Err(state("variant planning cancelled")); }
+    request.validate()?;
+    workspace::require_existing_canonical(&request.video_run_directory)?;
+    inspect_output_root(request)?;
+    let result = observe_plan(request, token)?;
     inspect_output_root(request)?;
     Ok(result)
 }
