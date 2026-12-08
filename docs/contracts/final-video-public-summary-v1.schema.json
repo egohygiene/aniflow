@@ -41,13 +41,18 @@
           "artifact_id": {
             "enum": [
               "lossless_master",
-              "h264_delivery", "metadata_delivery", "captioned_delivery", "watermarked_delivery"
+              "h264_delivery",
+              "metadata_delivery",
+              "captioned_delivery",
+              "watermarked_delivery",
+              "share_video"
             ]
           },
           "variant": {
             "enum": [
               "clean_archival_master",
-              "destination_copy", "subtitle_muxed_candidate"
+              "destination_copy",
+              "subtitle_muxed_candidate"
             ]
           },
           "sha256": {

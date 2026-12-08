@@ -16,6 +16,9 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "share-video-request-v1.schema.json": "aniflow.share-video-request/v1",
+    "share-video-operation-v1.schema.json": "aniflow.share-video-operation/v1",
+    "share-video-report-v1.schema.json": "aniflow.share-video-report/v1",
     "creator-text-request-v1.schema.json": "aniflow.creator-text-request/v1",
     "creator-text-intent-v1.schema.json": "aniflow.creator-text-intent/v1",
     "creator-text-operation-v1.schema.json": "aniflow.creator-text-operation/v1",
