@@ -150,14 +150,14 @@ pub(super) fn dispatch(command: CaptionCommands, presentation: Presentation) -> 
             })
         }
         CaptionCommands::DeliveryStatus { run_directory } => {
-            let value = captions::delivery_report(
+            let value = captions::observe_delivery(
                 &absolute_delivery_path(run_directory)?,
                 &cli_cancellation_token()?,
             )?;
             print_result(name, presentation, &value, || {
                 println!(
                     "{:?} candidate: {} bytes; final creative review remains separate",
-                    value.operation.request.configuration.mode, value.media.output_byte_count
+                    value.delivery().operation.request.configuration.mode, value.delivery().media.output_byte_count
                 )
             })
         }

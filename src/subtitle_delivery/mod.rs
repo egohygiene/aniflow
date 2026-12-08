@@ -2,6 +2,9 @@
 mod provider;
 mod runtime;
 mod types;
+pub(crate) mod master;
+pub use master::{CaptionDeliveryObservation, MasterCaptionDeliveryReport, MasterCaptionMetadata,
+    MASTER_CONFIGURATION_SCHEMA, MASTER_DELIVERY_SCHEMA, MASTER_OPERATION_SCHEMA, MASTER_REPORT_SCHEMA, MASTER_REQUEST_SCHEMA};
 use crate::destination::{cancelled, invalid, local};
 use crate::frame_io::{ensure_canonical_directory, identity};
 use crate::music_video_recipe::{
@@ -14,7 +17,7 @@ use crate::{CancellationToken, Result};
 pub(crate) use provider::execute_invocation;
 pub use runtime::{
     delivery_plan, delivery_report, delivery_resume, delivery_run, preview_plan, preview_resume,
-    preview_run, preview_status,
+    preview_run, preview_status, master_delivery_report, observe_delivery,
 };
 pub(crate) use runtime::{delivery_run_at, preview_run_at};
 use std::path::Path;
@@ -34,8 +37,10 @@ impl CaptionConfiguration {
     pub fn validate(&self) -> Result<()> {
         self.settings.validate()?;
         crate::provider::require_sha256(&self.font.sha256, "caption font")?;
-        if self.schema != "aniflow.caption-configuration/v1"
-            || self.settings.delivery_metadata.is_some()
+        if !matches!(self.schema.as_str(), "aniflow.caption-configuration/v1" | MASTER_CONFIGURATION_SCHEMA)
+            || (self.schema == "aniflow.caption-configuration/v1" && self.settings.delivery_metadata.is_some())
+            || (self.schema == MASTER_CONFIGURATION_SCHEMA
+                && (self.mode != CaptionMode::BurnIn || self.settings.delivery_metadata.is_none()))
             || !(8..=128).contains(&self.style.font_size)
             || self.style.bottom_margin > 4096
             || !hex(&self.style.foreground)
@@ -59,13 +64,24 @@ impl CaptionRequest {
         if bytes.len() > 65_536 {
             return Err(invalid("caption request exceeds 64 KiB"));
         }
+        if let Ok(header) = serde_json::from_slice::<serde_json::Value>(bytes) {
+            if header.get("schema").and_then(serde_json::Value::as_str) == Some(MASTER_REQUEST_SCHEMA) {
+                master::request_shape(&header)?;
+                let request: Self = crate::provider::decode_json(bytes, "caption v2 request")
+                    .map_err(|_| invalid("caption v2 request does not match its closed fields"))?;
+                request.validate()?;
+                return Ok(request);
+            }
+        }
         let value: Self = crate::provider::decode_json(bytes, "caption request")?;
         value.validate()?;
         Ok(value)
     }
     pub fn validate(&self) -> Result<()> {
         self.configuration.validate()?;
-        if self.schema != "aniflow.caption-request/v1"
+        if self.is_archival_master_profile() { master::validate_request_paths(self)?; }
+        if !matches!(self.schema.as_str(), "aniflow.caption-request/v1" | MASTER_REQUEST_SCHEMA)
+            || (self.is_archival_master_profile() != (self.configuration.schema == MASTER_CONFIGURATION_SCHEMA))
             || self.artifact_id.is_empty()
             || self.artifact_id.len() > 64
         {
@@ -179,28 +195,32 @@ fn capture(
             "caption source exceeds selected media/pixel bounds",
         ));
     }
-    if source.artifact_id == "captioned_delivery"
-        || source.variant != crate::final_video::FinalVideoVariant::DestinationCopy
-        || source.video_codec != "h264"
-        || source.pixel_format != "yuv420p"
-        || source.color_primaries != "bt709"
-        || source.color_transfer != "bt709"
-        || source.color_matrix != "bt709"
-        || source.color_range != "tv"
-        || !crate::final_video::square_pixels(&source.sample_aspect_ratio)
-        || source.orientation_degrees != 0
-        || source.video_interval.start != RationalTime::ZERO
-        || source.frame_count == 0
-        || source.frame_count > 100_000
-        || request.configuration.style.bottom_margin >= source.height
-        || source
-            .audio
-            .as_ref()
-            .is_some_and(|a| a.codec != "aac" || a.profile != "LC")
-    {
-        return Err(invalid(
-            "caption source must be a current uncaptioned fixed H.264 SDR/CFR destination copy with original AAC and square/unrotated zero-origin picture",
-        ));
+    if request.is_archival_master_profile() {
+        master::check_master_source(&source, &request.configuration)?;
+    } else {
+        if source.artifact_id == "captioned_delivery"
+            || source.variant != crate::final_video::FinalVideoVariant::DestinationCopy
+            || source.video_codec != "h264"
+            || source.pixel_format != "yuv420p"
+            || source.color_primaries != "bt709"
+            || source.color_transfer != "bt709"
+            || source.color_matrix != "bt709"
+            || source.color_range != "tv"
+            || !crate::final_video::square_pixels(&source.sample_aspect_ratio)
+            || source.orientation_degrees != 0
+            || source.video_interval.start != RationalTime::ZERO
+            || source.frame_count == 0
+            || source.frame_count > 100_000
+            || request.configuration.style.bottom_margin >= source.height
+            || source
+                .audio
+                .as_ref()
+                .is_some_and(|a| a.codec != "aac" || a.profile != "LC")
+        {
+            return Err(invalid(
+                "caption source must be a current uncaptioned fixed H.264 SDR/CFR destination copy with original AAC and square/unrotated zero-origin picture",
+            ));
+        }
     }
     let lyrics = lyrics::observe_delivery(
         &request.lyrics_run_directory,
@@ -211,7 +231,7 @@ fn capture(
     let font = observe_font(&request.configuration.font)?;
     crate::video_assembly::observe_components(&request.configuration.settings)?;
     let result = CaptionOperation {
-        schema: SCHEMA.into(),
+        schema: if request.is_archival_master_profile() { MASTER_OPERATION_SCHEMA.into() } else { SCHEMA.into() },
         work: CaptionWork::Preview,
         renderer_sha256: renderer_sha256.into(),
         request: request.clone(),
@@ -272,7 +292,7 @@ impl CaptionOperation {
     fn validate(&self) -> Result<()> {
         self.request.validate()?;
         crate::provider::require_sha256(&self.renderer_sha256, "caption renderer implementation")?;
-        if self.schema != SCHEMA
+        if self.schema != if self.is_archival_master_profile() { MASTER_OPERATION_SCHEMA } else { SCHEMA }
             || self.cues != cues(&self.lyrics, &self.source.artifact)?
             || self.preview_ordinals != selection(&self.request.configuration, &self.cues)?
             || self.font_byte_count > FONT_BYTES
@@ -281,6 +301,7 @@ impl CaptionOperation {
                 "caption operation differs from its exact source/carrier/frame selection",
             ));
         }
+        if self.is_archival_master_profile() { master::check_master_source(&self.source.artifact, &self.request.configuration)?; }
         match self.work {
             CaptionWork::Preview if self.preview.is_none() && self.declaration.is_none() => {}
             CaptionWork::Deliver => {
@@ -303,13 +324,17 @@ impl CaptionOperation {
         local::bytes(self)?;
         Ok(())
     }
-    fn schema_reference() -> crate::ConfigurationSchemaReference {
-        crate::ConfigurationSchemaReference {
-            id: SCHEMA.into(),
-            version: "1.0.0".into(),
-            sha256: local::hash(include_bytes!(
-                "../../docs/contracts/caption-operation-v1.schema.json"
-            )),
+    fn schema_reference(&self) -> crate::ConfigurationSchemaReference {
+        if self.is_archival_master_profile() {
+            crate::ConfigurationSchemaReference {
+                id: MASTER_OPERATION_SCHEMA.into(), version: "2.0.0".into(),
+                sha256: local::hash(include_bytes!("../../docs/contracts/caption-operation-v2.schema.json")),
+            }
+        } else {
+            crate::ConfigurationSchemaReference {
+                id: SCHEMA.into(), version: "1.0.0".into(),
+                sha256: local::hash(include_bytes!("../../docs/contracts/caption-operation-v1.schema.json")),
+            }
         }
     }
     fn configuration(&self) -> Result<crate::ProviderConfiguration> {
@@ -325,7 +350,7 @@ impl CaptionOperation {
                 id: self.work.capability().into(),
                 version: "1.0.0".into(),
             },
-            Self::schema_reference(),
+            self.schema_reference(),
             value
                 .as_object()
                 .unwrap()
@@ -336,8 +361,8 @@ impl CaptionOperation {
     }
     fn manifest(&self) -> Result<crate::ProviderManifest> {
         let port = |name: &str, kind: &str, role: &str, stream: &str| serde_json::json!({"name":name,"artifact_type":kind,"artifact_role":role,"stream_role":stream,"cardinality":"one","immutable":true});
-        let value = serde_json::json!({"schema":"aniflow.provider-manifest/v1","provider":{"id":PROVIDER_ID,"version":"1.0.0","display_name":"aniflow selected caption preview/delivery"},"configuration_schemas":[Self::schema_reference()],"capabilities":[{
-            "id":self.work.capability(),"version":"1.0.0","kind":"assembler_encoder","configuration_schema":Self::schema_reference(),
+        let value = serde_json::json!({"schema":"aniflow.provider-manifest/v1","provider":{"id":PROVIDER_ID,"version":"1.0.0","display_name":"aniflow selected caption preview/delivery"},"configuration_schemas":[self.schema_reference()],"capabilities":[{
+            "id":self.work.capability(),"version":"1.0.0","kind":"assembler_encoder","configuration_schema":self.schema_reference(),
             "inputs":[port("source","video/mp4","temporal_source","video"),port("srt","application/x-subrip","temporal_component","subtitle"),port("font","application/octet-stream","intermediate","attachment")],
             "outputs":[port("media",self.work.media_type(),if self.work==CaptionWork::Preview {"intermediate"}else{"candidate_master"},"video"),port("evidence","application/vnd.aniflow.caption-report+json","validation_evidence","timed_metadata")],
             "batching":"whole_artifact","max_concurrency":1,"requirements":{"tools":crate::video_assembly::component_inventory(&self.request.configuration.settings).tools.iter().map(|t|serde_json::json!({"id":t.id,"version_requirement":format!("={}",t.version),"sha256":t.sha256})).collect::<Vec<_>>(),"codecs":[],"models":[],"compute":{"minimum_cpu_threads":1,"minimum_memory_mib":0,"minimum_storage_mib":0,"gpu":"forbidden","network":"forbidden"}},

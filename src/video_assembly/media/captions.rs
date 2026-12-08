@@ -37,6 +37,9 @@ fn source_observation(
     )?;
     admitted_source_video(&observed)?;
     let expected = &operation.source.artifact;
+    if operation.is_archival_master_profile() {
+        super::destination::source_matches(&observed, expected)?;
+    }
     let timeline = observed.temporal.video_timeline().map_err(media_error)?;
     let video = stream(&observed.inventory, 0)?;
     if positive(video, "width")? != u64::from(expected.width)
@@ -100,7 +103,7 @@ fn write_filter(operation: &CaptionOperation, root: &Path, suffix: &str) -> Resu
             return Err(refused("caption text snapshot changed"));
         }
     }
-    let script = format!("{}{}", filter(operation), suffix);
+    let script = format!("{}{}", selected_filter(operation)?, suffix);
     let path = root.join(format!(
         "filter-{}.txt",
         crate::destination::local::hash(script.as_bytes())
@@ -187,7 +190,68 @@ pub(crate) fn preview(
     crate::destination::local::sync(frames)?;
     Ok(result)
 }
+
+/// The existing geometry/delivery owner supplies RGB→BT709 conversion. The
+/// exact same selected program is used for preview and the one final encode.
+pub(crate) fn selected_filter(operation: &CaptionOperation) -> Result<String> {
+    let captions = filter(operation);
+    if !operation.is_archival_master_profile() { return Ok(captions); }
+    let source = &operation.source.artifact;
+    let geometry = crate::destination::video::resolve_geometry(source.width, source.height,
+        &crate::destination::video::GeometryRule::ExactAspect { width: source.width, height: source.height }, false)?;
+    Ok(format!("{},{}", geometry.filter(&source.color_range)?, captions))
+}
+fn master_frames(operation: &CaptionOperation, before: &Observation) -> Result<FrameSet> {
+    let timeline = before.temporal.video_timeline().map_err(media_error)?;
+    Ok(FrameSet {
+        directory: None, width: operation.source.artifact.width, height: operation.source.artifact.height,
+        period: timeline.frame_period.ok_or_else(|| refused("caption master period unavailable"))?,
+        frame_count: timeline.frames.len(), source_inspection: before.temporal.clone(), derived_video_clock: None,
+    })
+}
+fn master_arguments(operation: &CaptionOperation, settings: &AssemblyConfiguration,
+    source: &Path, output: &Path, before: &Observation) -> Result<Vec<OsString>>
+{
+    let frames = master_frames(operation, before)?;
+    let audio = before.audio.as_ref().map(|_| 1);
+    let mut args = encode_arguments(AssemblyStageKind::Delivery, source, &frames,
+        Some(source), output, audio, timescales(frames.period, before.audio.as_ref())?, settings)?;
+    let filters = args.iter().enumerate().filter(|(_, value)| value.as_os_str() == std::ffi::OsStr::new("-vf"))
+        .map(|(index, _)| index).collect::<Vec<_>>();
+    if filters.len() != 1 || filters[0] + 1 >= args.len() {
+        return Err(refused("caption master requires one fixed delivery filter slot"));
+    }
+    args[filters[0] + 1] = selected_filter(operation)?.into();
+    args.pop().ok_or_else(|| refused("caption master output slot unavailable"))?;
+    crate::delivery_metadata::append_arguments(&mut args,
+        settings.delivery_metadata.as_ref().ok_or_else(|| refused("caption master metadata policy unavailable"))?,
+        &crate::delivery_metadata::inventory(&before.inventory)?, 1, 0, audio)?;
+    args.extend(["-fs".into(), settings.maximum_output_bytes.to_string().into()]);
+    args.push(output.as_os_str().into());
+    Ok(args)
+}
+
 pub(crate) fn deliver(
+    operation: &CaptionOperation, settings: &AssemblyConfiguration, source: &Path,
+    srt: &Path, output: &Path, root: &Path, token: &CancellationToken,
+) -> Result<CaptionMediaEvidence> {
+    if operation.is_archival_master_profile() {
+        return Err(refused("caption master requires its explicit metadata-bearing delivery API"));
+    }
+    Ok(deliver_observed(operation, settings, source, srt, output, root, token)?.0)
+}
+pub(crate) fn deliver_master(
+    operation: &CaptionOperation, settings: &AssemblyConfiguration, source: &Path,
+    srt: &Path, output: &Path, root: &Path, token: &CancellationToken,
+) -> Result<(CaptionMediaEvidence, crate::subtitle_delivery::MasterCaptionMetadata)> {
+    if !operation.is_archival_master_profile() {
+        return Err(refused("caption master delivery requires the explicit v2 profile"));
+    }
+    let (media, metadata) = deliver_observed(operation, settings, source, srt, output, root, token)?;
+    Ok((media, metadata.ok_or_else(|| refused("caption master metadata acceptance unavailable"))?))
+}
+
+fn deliver_observed(
     operation: &CaptionOperation,
     settings: &AssemblyConfiguration,
     source: &Path,
@@ -195,7 +259,7 @@ pub(crate) fn deliver(
     output: &Path,
     root: &Path,
     token: &CancellationToken,
-) -> Result<CaptionMediaEvidence> {
+) -> Result<(CaptionMediaEvidence, Option<crate::subtitle_delivery::MasterCaptionMetadata>)> {
     let before = source_observation(operation, settings, source, root, token)?;
     let copied = operation.request.configuration.mode == CaptionMode::SoftMux;
     let packets = if copied {
@@ -274,6 +338,9 @@ pub(crate) fn deliver(
         "-n",
     ]));
     args.push(output.as_os_str().to_owned());
+    if operation.is_archival_master_profile() {
+        args = master_arguments(operation, settings, source, output, &before)?;
+    }
     run(&settings.ffmpeg, "ffmpeg", &args, settings, root, token)?;
     let after = observe(
         output,
@@ -312,23 +379,44 @@ pub(crate) fn deliver(
             token,
         )?;
     }
-    for field in [
-        "width",
-        "height",
-        "pix_fmt",
-        "sample_aspect_ratio",
-        "color_range",
-        "color_space",
-        "color_primaries",
-        "color_transfer",
-        "field_order",
-    ] {
-        if stream(&before.inventory, 0)?.get(field) != stream(&after.inventory, 0)?.get(field) {
-            return Err(refused(
-                "caption candidate changed a required picture property",
-            ));
+    let metadata = if operation.is_archival_master_profile() {
+        validate_output(&after, &before, &master_frames(operation, &before)?, AssemblyStageKind::Delivery)?;
+        let mut receipt = crate::delivery_metadata::verify(
+            settings.delivery_metadata.as_ref().ok_or_else(|| refused("caption master metadata policy unavailable"))?,
+            crate::delivery_metadata::inventory(&before.inventory)?,
+            crate::delivery_metadata::inventory(&after.inventory)?,
+            &before.temporal.source_sha256, &after.temporal.source_sha256,
+            0, before.audio.as_ref().map(|_| 1),
+        )?;
+        let container = crate::delivery_metadata::mp4::inspect(output, settings.maximum_output_bytes, token)?;
+        crate::delivery_metadata::mp4::agrees(&container, &receipt.after)?;
+        if receipt.public_summary.status != crate::delivery_metadata::MetadataInspectionStatus::Unsupported {
+            return Err(refused("caption master metadata dictionary policy has residual or failed fields"));
         }
-    }
+        receipt.public_summary.status = crate::delivery_metadata::MetadataInspectionStatus::CleanWithinScope;
+        receipt.public_summary.inspected_scope = "ffprobe dictionaries plus bounded MP4 global mdta; structural properties independently checked".into();
+        receipt.public_summary.unsupported_scope = "signal marks, credential authenticity, native/platform/quality qualification".into();
+        Some(crate::subtitle_delivery::MasterCaptionMetadata { receipt, container })
+    } else {
+        for field in [
+            "width",
+            "height",
+            "pix_fmt",
+            "sample_aspect_ratio",
+            "color_range",
+            "color_space",
+            "color_primaries",
+            "color_transfer",
+            "field_order",
+        ] {
+            if stream(&before.inventory, 0)?.get(field) != stream(&after.inventory, 0)?.get(field) {
+                return Err(refused(
+                    "caption candidate changed a required picture property",
+                ));
+            }
+        }
+        None
+    };
     full_decode(
         output,
         operation.source.artifact.audio.is_some(),
@@ -378,7 +466,7 @@ pub(crate) fn deliver(
     let interval = temporal
         .source_time
         .ok_or_else(|| refused("caption picture interval missing"))?;
-    Ok(CaptionMediaEvidence {
+    Ok((CaptionMediaEvidence {
         source_sha256: before.temporal.source_sha256,
         output_sha256: after.temporal.source_sha256.clone(),
         output_byte_count: after.temporal.source_size_bytes,
@@ -389,7 +477,9 @@ pub(crate) fn deliver(
         video_interval: interval,
         playback,
         video_packets_preserved: copied,
-        pixel_policy: if copied {
+        pixel_policy: if operation.is_archival_master_profile() {
+            crate::subtitle_delivery::master::MASTER_PIXEL_POLICY
+        } else if copied {
             "encoded_video_packets_verified; no_video_reencode"
         } else {
             "explicit_drawtext_burn_in_and_H264_reencode; original_frame_identity_not_asserted"
@@ -397,7 +487,7 @@ pub(crate) fn deliver(
         .into(),
         authored_subtitle_track: copied,
         full_decode_observed: true,
-    })
+    }, metadata))
 }
 
 /// Shared full authored text/millisecond round trip for soft mux and later
