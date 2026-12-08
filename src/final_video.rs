@@ -995,6 +995,7 @@ pub fn observe(run_directory: impl AsRef<Path>) -> Result<FinalVideoHandoff> {
             "metadata-only-remux" => observe_remux(root),
             "caption_delivery" => observe_captions(root),
             "selected-destination-video-export" => observe_destination(root),
+            "creator-text-watermark" => observe_creator_text(root),
             "selected-gain-video" => crate::delivery_audio::gain_video::completion(
                 root,
                 &crate::CancellationToken::default(),
@@ -1279,6 +1280,112 @@ pub fn observe_destination(root: impl AsRef<Path>) -> Result<FinalVideoHandoff> 
         artifacts: vec![artifact],
         creative_approval:
             "not_recorded_by_destination_export; exact final creative review required".into(),
+        publication_authority: "none".into(),
+        proof_state: "not_asserted".into(),
+    })
+}
+
+/// Current exact native creator-text candidate; clean parent remains independent.
+pub fn observe_creator_text(root: impl AsRef<Path>) -> Result<FinalVideoHandoff> {
+    let root = root.as_ref();
+    canonical(root)?;
+    let token = crate::CancellationToken::default();
+    let (plan, before, report, locator) = crate::creator_watermark::accepted(root, &token)?;
+    let stage = &plan.payload.stages[0];
+    let media = output(&before, "watermarked_delivery")?;
+    let evidence = output(&before, "watermark_evidence")?;
+    let workspace = crate::PipelineV3Workspace::open_read_only(root)?;
+    let reference = before
+        .payload
+        .stages
+        .iter()
+        .find(|s| s.stage_id == "creator_text")
+        .and_then(|s| s.checkpoint.as_ref())
+        .ok_or_else(|| invalid("creator text checkpoint missing"))?;
+    let checkpoint = crate::load_stage_checkpoint(&workspace, reference)?;
+    let delivery = before
+        .payload
+        .delivery
+        .as_ref()
+        .ok_or_else(|| invalid("creator text delivery acceptance missing"))?;
+    let acceptance: crate::validation::AcceptanceRecord = decode_json(
+        &read_document(
+            &owned(root, &delivery.relative_path)?,
+            Some(&delivery.sha256),
+        )?,
+        "creator text delivery acceptance",
+    )?;
+    acceptance.validate()?;
+    if acceptance.sha256()? != delivery.sha256
+        || acceptance.plan_sha256 != plan.plan_sha256
+        || acceptance.layer != crate::validation::ValidationLayer::Delivery
+    {
+        return Err(invalid("creator text delivery acceptance changed"));
+    }
+    let timeline = report.media.candidate.video_timeline().map_err(temporal)?;
+    let interval = timeline
+        .source_time
+        .ok_or_else(|| invalid("accepted creator text video interval missing"))?;
+    let rate = timeline
+        .frame_period
+        .ok_or_else(|| invalid("accepted creator text frame period missing"))?
+        .reciprocal()
+        .map_err(temporal)?;
+    let p = &report.media.playback;
+    let g = &report.media.geometry;
+    let artifact = FinalVideoArtifact {
+        artifact_id: media.id.clone(),
+        variant: FinalVideoVariant::DestinationCopy,
+        locator,
+        sha256: media.sha256.clone(),
+        byte_count: media.byte_count,
+        width: g.width,
+        height: g.height,
+        frame_count: timeline.frames.len() as u64,
+        frame_rate: rate,
+        video_interval: interval,
+        video_duration: interval.duration().map_err(temporal)?,
+        video_codec: p.video_codec.clone(),
+        pixel_format: p.pixel_format.clone(),
+        color_primaries: p.color_primaries.clone(),
+        color_transfer: p.color_transfer.clone(),
+        color_matrix: p.color_matrix.clone(),
+        color_range: p.color_range.clone(),
+        sample_aspect_ratio: p.sample_aspect_ratio.clone(),
+        orientation_degrees: p.orientation_degrees,
+        audio: p.audio.clone(),
+        metadata: Some(report.media.metadata.public_summary.clone()),
+        producer_lock_sha256: stage.provider_lock.lock_sha256.clone(),
+        stage_invocation_sha256: checkpoint.payload.stage_invocation_sha256,
+        stage_checkpoint_sha256: reference.checkpoint_sha256.clone(),
+        private_report_sha256: evidence.sha256.clone(),
+    };
+    let completion_id = canonical_sha256(&(
+        FINAL_VIDEO_HANDOFF_V1,
+        &plan.plan_sha256,
+        &delivery.sha256,
+        vec![(&artifact.artifact_id, &artifact.sha256, artifact.byte_count)],
+    ))?;
+    // Keep original media lineage; the private report/checkpoint binds the exact
+    // immediate clean parent and text/font assets without relabelling fonts as media.
+    let source_lineage = report.operation.intent.payload.source.source_lineage.clone();
+    if crate::status_v3(root)? != before
+        || crate::creator_watermark::observe(root, &token)? != report
+    {
+        return Err(invalid(
+            "creator text acceptance changed during completion projection",
+        ));
+    }
+    Ok(FinalVideoHandoff {
+        schema: FINAL_VIDEO_HANDOFF_V1.into(),
+        completion_id,
+        plan_sha256: plan.plan_sha256,
+        run_manifest_sha256: before.manifest_sha256,
+        delivery_acceptance_sha256: delivery.sha256.clone(),
+        source_lineage,
+        artifacts: vec![artifact],
+        creative_approval:
+            "awaiting_creator_text_visual_review; media_acceptance_only".into(),
         publication_authority: "none".into(),
         proof_state: "not_asserted".into(),
     })

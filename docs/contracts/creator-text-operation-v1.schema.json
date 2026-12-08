@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/creator-text-operation-v1.schema.json",
+  "$comment": "Core authoring checkpoint; the linked closed intent/request/binding resources follow in the complete source checkpoint. No schema-engine or native qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "intent"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.creator-text-operation/v1"
+    },
+    "intent": {
+      "$ref": "creator-text-intent-v1.schema.json"
+    }
+  }
+}
