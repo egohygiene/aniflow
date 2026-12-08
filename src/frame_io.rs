@@ -103,17 +103,45 @@ pub(crate) fn copy_pinned(
     maximum: u64,
     cancellation: &CancellationToken,
 ) -> Result<()> {
+    copy_pinned_controlled(source, destination, expected, maximum, cancellation, None)
+}
+
+/// Stage a new pinned file while observing the actual destination filesystem.
+/// Existing unguarded callers retain their original copy/policy behavior.
+pub(crate) fn copy_pinned_with_reserve(
+    source: &Path,
+    destination: &Path,
+    expected: &(String, u64),
+    maximum: u64,
+    cancellation: &CancellationToken,
+    minimum_free_bytes: u64,
+) -> Result<()> {
+    let parent = destination.parent().ok_or_else(|| fail("frame snapshot has no destination parent"))?;
+    let guard = crate::cache_v3::storage_guard::StorageGuard::new(parent, minimum_free_bytes)?;
+    copy_pinned_controlled(source, destination, expected, maximum, cancellation, Some(&guard))
+}
+
+fn copy_pinned_controlled(
+    source: &Path,
+    destination: &Path,
+    expected: &(String, u64),
+    maximum: u64,
+    cancellation: &CancellationToken,
+    guard: Option<&crate::cache_v3::storage_guard::StorageGuard>,
+) -> Result<()> {
     if identity(source, maximum)? != *expected {
         return Err(fail("frame input bytes differ from their pinned identity"));
     }
     let mut input = open_regular(source)
         .map_err(|_| fail("cannot safely open frame input"))?
         .take(maximum.saturating_add(1));
+    if let Some(guard) = guard { guard.check()?; }
     let mut output = OpenOptions::new()
         .create_new(true)
         .write(true)
         .open(destination)
         .map_err(|_| fail("cannot reserve private frame snapshot"))?;
+    if let Some(guard) = guard { guard.check_destination(&output, 0)?; }
     let mut digest = Sha256::new();
     let mut total = 0_u64;
     let mut buffer = [0_u8; 65_536];
@@ -134,14 +162,17 @@ pub(crate) fn copy_pinned(
             .checked_add(count as u64)
             .filter(|value| *value <= maximum)
             .ok_or_else(|| fail("frame snapshot exceeds its configured byte bound"))?;
+        if let Some(guard) = guard { guard.check_destination(&output, count as u64)?; }
         digest.update(&buffer[..count]);
         output
             .write_all(&buffer[..count])
             .map_err(|_| fail("cannot write frame snapshot"))?;
+        if let Some(guard) = guard { guard.check_destination(&output, 0)?; }
     }
     output
         .sync_all()
         .map_err(|_| fail("cannot synchronize frame snapshot"))?;
+    if let Some(guard) = guard { guard.check_destination(&output, 0)?; }
     if (format!("{:x}", digest.finalize()), total) != *expected
         || identity(destination, maximum)? != *expected
     {

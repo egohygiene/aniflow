@@ -26,6 +26,25 @@ pub(crate) struct ToolCapture {
 }
 pub(crate) type ToolResult<T> = std::result::Result<T, AudioInspectionDiagnostic>;
 
+#[derive(Debug)]
+pub(crate) enum GuardedToolFailure {
+    Tool(AudioInspectionDiagnostic),
+    Guard(crate::Error),
+}
+pub(crate) type GuardedToolResult<T> = std::result::Result<T, GuardedToolFailure>;
+impl From<AudioInspectionDiagnostic> for GuardedToolFailure {
+    fn from(value: AudioInspectionDiagnostic) -> Self { Self::Tool(value) }
+}
+impl GuardedToolFailure {
+    /// Preserve each legacy owner's tool mapping while retaining the original
+    /// operation-guard category/message. This enum is never serialized.
+    pub(crate) fn map_tool(
+        self, mapper: impl FnOnce(AudioInspectionDiagnostic) -> crate::Error,
+    ) -> crate::Error {
+        match self { Self::Tool(diagnostic) => mapper(diagnostic), Self::Guard(error) => error }
+    }
+}
+
 pub(crate) fn failure(code: Code, tool: &str, message: &str) -> AudioInspectionDiagnostic {
     AudioInspectionDiagnostic {
         code,
@@ -226,6 +245,7 @@ pub(crate) fn run_tool(
         config.tool_timeout_milliseconds,
         config.maximum_tool_output_bytes,
         None,
+        None,
     )
 }
 
@@ -247,7 +267,7 @@ pub(crate) fn run_tool_read_only(
     }
     run_tool_configured(
         pin, id, arguments, cancellation, GroupPolicy::Own, None, true,
-        timeout_milliseconds, maximum_output_bytes_per_stream, Some(overall_stop),
+        timeout_milliseconds, maximum_output_bytes_per_stream, Some(overall_stop), None,
     )
 }
 
@@ -279,6 +299,7 @@ pub(crate) fn run_tool_isolated(
         true,
         config.tool_timeout_milliseconds,
         config.maximum_tool_output_bytes,
+        None,
         None,
     )
 }
@@ -326,7 +347,97 @@ pub(crate) fn run_tool_isolated_with_limits(
         timeout_milliseconds,
         maximum_tool_output_bytes,
         None,
+        None,
     )
+}
+
+
+/// Existing isolated execution with an explicit fallible operation guard.
+/// Guard refusal requests the same stop/wait scope as cancellation; no broader
+/// descendant or filesystem containment is implied.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn run_tool_isolated_guarded(
+    pin: &AudioToolPin,
+    id: &str,
+    arguments: &[OsString],
+    config: &AudioInspectionConfiguration,
+    cancellation: &CancellationToken,
+    policy: GroupPolicy,
+    directory: Option<&Path>,
+    guard: &dyn Fn() -> crate::Result<()>,
+) -> GuardedToolResult<ToolCapture> {
+    if directory.is_none() {
+        return Err(failure(Code::InvalidTool, id, "isolated execution requires a private directory").into());
+    }
+    run_tool_with_guard(
+        pin, id, arguments, cancellation, policy, directory,
+        config.tool_timeout_milliseconds, config.maximum_tool_output_bytes, guard,
+    )
+}
+
+/// Bounded native execution with an explicit operation guard. Legacy entry
+/// points retain their existing ToolResult and serialized diagnostics.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn run_tool_isolated_with_limits_guarded(
+    pin: &AudioToolPin,
+    id: &str,
+    arguments: &[OsString],
+    config: &AudioInspectionConfiguration,
+    cancellation: &CancellationToken,
+    policy: GroupPolicy,
+    directory: Option<&Path>,
+    timeout_milliseconds: u64,
+    maximum_tool_output_bytes: u64,
+    guard: &dyn Fn() -> crate::Result<()>,
+) -> GuardedToolResult<ToolCapture> {
+    config.validate().map_err(|_| {
+        failure(Code::InvalidTool, id, "isolated execution requires a valid capture configuration")
+    })?;
+    if directory.is_none()
+        || !(1..=21_600_000).contains(&timeout_milliseconds)
+        || !(1024..=67_108_864).contains(&maximum_tool_output_bytes)
+    {
+        return Err(failure(
+            Code::InvalidTool, id,
+            "native execution requires a private directory, a 1 ms to six hour deadline and 1 KiB to 64 MiB capture bounds",
+        ).into());
+    }
+    run_tool_with_guard(
+        pin, id, arguments, cancellation, policy, directory,
+        timeout_milliseconds, maximum_tool_output_bytes, guard,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_tool_with_guard(
+    pin: &AudioToolPin,
+    id: &str,
+    arguments: &[OsString],
+    cancellation: &CancellationToken,
+    policy: GroupPolicy,
+    directory: Option<&Path>,
+    timeout_milliseconds: u64,
+    maximum_tool_output_bytes: u64,
+    guard: &dyn Fn() -> crate::Result<()>,
+) -> GuardedToolResult<ToolCapture> {
+    // A local adapter keeps the original typed failure without changing any
+    // legacy diagnostic vocabulary or giving the process owner storage policy.
+    let guard_failure = std::cell::RefCell::new(None);
+    let adapter = || {
+        guard().map_err(|error| {
+            *guard_failure.borrow_mut() = Some(error);
+            failure(Code::ToolFailed, id, "operation guard refused; partial work remains unaccepted")
+        })
+    };
+    let result = run_tool_configured(
+        pin, id, arguments, cancellation, policy, directory, true,
+        timeout_milliseconds, maximum_tool_output_bytes, None, Some(&adapter),
+    );
+    let refused = guard_failure.borrow_mut().take();
+    match refused {
+        Some(error) => Err(GuardedToolFailure::Guard(error)),
+        None => result.map_err(GuardedToolFailure::Tool),
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -341,6 +452,7 @@ fn run_tool_configured(
     timeout_milliseconds: u64,
     maximum_tool_output_bytes: u64,
     overall_stop: Option<&dyn Fn() -> bool>,
+    guard: Option<&dyn Fn() -> ToolResult<()>>,
 ) -> ToolResult<ToolCapture> {
     if !cfg!(unix) {
         return Err(failure(
@@ -356,7 +468,9 @@ fn run_tool_configured(
             "inspection was cancelled before tool launch",
         ));
     }
+    if let Some(guard) = guard { guard()?; }
     verify_pin_with_control(pin, id, overall_stop)?;
+    if let Some(guard) = guard { guard()?; }
     let mut command = Command::new(&pin.executable);
     if clean_environment {
         command.env_clear().env("PATH", "/usr/bin:/bin");
@@ -406,6 +520,12 @@ fn run_tool_configured(
     let mut captured_stderr = None;
     let mut status = None;
     loop {
+        if let Some(guard) = guard {
+            if let Err(error) = guard() {
+                stop(&mut child, &policy);
+                return Err(error);
+            }
+        }
         let reason = if cancellation.is_cancelled() || overall_stop.is_some_and(|control| control()) {
             Some((Code::Cancelled, "inspection cancelled"))
         } else if Instant::now() >= deadline {
@@ -465,6 +585,7 @@ fn run_tool_configured(
                     stop(&mut child, &policy);
                 }
                 verify_pin_with_control(pin, id, overall_stop)?;
+                if let Some(guard) = guard { guard()?; }
                 return Ok(ToolCapture {
                     stdout: stdout.clone(),
                     stderr: stderr.clone(),

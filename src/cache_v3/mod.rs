@@ -1,5 +1,6 @@
 //! Opt-in local stage cache. Cache storage never grants acceptance authority.
 mod store;
+pub(crate) mod storage_guard;
 
 use crate::{Error, ErrorCategory, Result};
 use chrono::{DateTime, Utc};
