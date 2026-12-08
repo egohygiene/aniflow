@@ -82,6 +82,7 @@ mod spatial_carrier;
 mod video_export;
 mod share;
 mod variants;
+mod media_bundle;
 mod video_lyrics;
 
 #[derive(Debug, Parser)]
@@ -150,6 +151,8 @@ enum TemporalCommands {
 
 #[derive(Debug, Subcommand)]
 enum VideoCommands {
+    /// Copy explicitly selected accepted finishing variants into a fresh local bundle.
+    Bundle { #[command(subcommand)] command:media_bundle::BundleCommands },
     /// Coordinate only the explicitly selected native finishing descendants.
     Variants {
         #[command(subcommand)]
@@ -1427,6 +1430,7 @@ impl Commands {
                 VideoCommands::FrameReview { command } => command.name(),
                 VideoCommands::Rife { command } => command.name(),
                 VideoCommands::Share { command } => command.name(),
+                VideoCommands::Bundle { command } => command.name(),
                 VideoCommands::Variants { command } => command.name(),
             },
             Self::Toolchain { command } => match command {
@@ -2622,6 +2626,7 @@ fn dispatch_video(command: VideoCommands, presentation: Presentation) -> Command
         VideoCommands::FrameReview { command } => frame_review::dispatch(command, presentation),
         VideoCommands::Rife { command } => rife::dispatch(command, presentation),
         VideoCommands::Share { command } => share::dispatch(command,presentation),
+        VideoCommands::Bundle { command } => media_bundle::dispatch(command,presentation),
         VideoCommands::Variants { command } => variants::dispatch(command,presentation),
         VideoCommands::Completion {
             run_directory,

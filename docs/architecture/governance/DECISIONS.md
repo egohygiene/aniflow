@@ -165,3 +165,8 @@ review triggers, and lineage.
   remains proposed. Explicit versioned master burn-in composes current native and
   genuine preview/review owners without changing legacy v1 identities or
   granting full creative/publication approval. Source inclusion is not ratification.
+
+- [ADR-0038 — Selected media bundle integrity](../../decisions/ADR-0038-selected-media-bundle.md)
+  remains proposed with null approval. Opaque current native acceptance supplies
+  only the explicit copied subset; public relative hashes and optional current
+  final-audio observations grant no destination, creative or publication approval.

@@ -1646,3 +1646,19 @@ Compiler, tests, schema engines and native/platform qualification are NOT RUN.
 ## Explicit archival-master captions and coordination v2 (#253)
 
 [caption-configuration-v2](caption-configuration-v2.schema.json), [caption-request-v2](caption-request-v2.schema.json), [caption-operation-v2](caption-operation-v2.schema.json), [caption-preview-report-v2](caption-preview-report-v2.schema.json), [caption-preview-completion-v2](caption-preview-completion-v2.schema.json), [caption-delivery-report-v2](caption-delivery-report-v2.schema.json), [caption-master-delivery-report-v1](caption-master-delivery-report-v1.schema.json), [finishing-variants-request-v2](finishing-variants-request-v2.schema.json), [finishing-variants-plan-v2](finishing-variants-plan-v2.schema.json), [finishing-coordinator-request-v2](finishing-coordinator-request-v2.schema.json), [finishing-coordinator-plan-v2](finishing-coordinator-plan-v2.schema.json), [finishing-coordinator-status-v2](finishing-coordinator-status-v2.schema.json) compose the existing reviewed-SRT/font/preview/delivery owners with a distinct archival-master burn-in profile. New v2 request/configuration/operation and project/coordinator documents keep legacy v1 schemas and serialized values unchanged. The required metadata-bearing master report wraps v2 delivery observations; standard accepted completion remains captioned_delivery. No supplied JSON, preview-only declaration or persisted status grants current native acceptance or full creative/publication authority. See [scope](../master-caption-composition.md). All authored controls and executable/schema/native qualification remain NOT RUN.
+
+## Selected accepted local media bundle (#255)
+
+The closed [request](media-bundle-request-v1.schema.json),
+[plan](media-bundle-plan-v1.schema.json),
+[manifest](media-bundle-manifest-v1.schema.json) and
+[status](media-bundle-status-v1.schema.json) compose opaque current finishing
+acceptance with a new private local packet. Only the explicit accepted H.264
+subset is copied; the clean archival parent stays at its original source.
+Share only public/: private request/QC pointers remain local. Actual relative
+member hashes, media clocks, accepted native bindings and optional complete-file
+audio observations stay separate from pending destination goals, genuine
+creative review and publication. The manifest is an atomic completion marker
+after exact copy/membership/current-owner checks. No caller accepted flag,
+measurement, proof adoption or upload is added. See
+[operator guide](../media-bundle.md). Authored; runtime/schema engines NOT RUN.

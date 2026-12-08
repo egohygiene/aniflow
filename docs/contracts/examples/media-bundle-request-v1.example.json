@@ -1,0 +1,21 @@
+{
+  "schema": "aniflow.media-bundle-request/v1",
+  "coordinator_run_directory": "/absolute/accepted/variant-coordinator",
+  "selected_variant_ids": [
+    "branded",
+    "clean-share"
+  ],
+  "public_metadata": {
+    "title": "Example release",
+    "creator": "Example creator",
+    "release_id": "example-release",
+    "version": "v1",
+    "credits": "",
+    "description": null,
+    "artwork_references": [],
+    "provenance_reference": null
+  },
+  "final_audio_qc": [],
+  "maximum_bundle_bytes": 3221225472,
+  "minimum_free_bytes": 1073741824
+}
