@@ -24,6 +24,8 @@ PUBLIC_CONTRACTS = {
     "upscayl-storage-preflight-report-v1.schema.json": "aniflow.upscayl-storage-preflight-report/v1",
     "upscayl-operator-preflight-request-v1.schema.json": "aniflow.upscayl-operator-preflight-request/v1",
     "upscayl-operator-preflight-report-v1.schema.json": "aniflow.upscayl-operator-preflight-report/v1",
+    "upscayl-storage-remaining-request-v1.schema.json": "aniflow.upscayl-storage-remaining-request/v1",
+    "upscayl-storage-remaining-report-v1.schema.json": "aniflow.upscayl-storage-remaining-report/v1",
     "finishing-variants-request-v1.schema.json": "aniflow.finishing-variants-request/v1",
     "finishing-variants-plan-v1.schema.json": "aniflow.finishing-variants-plan/v1",
     "toolchain-audio-inspection-registration-v1.schema.json": "aniflow.toolchain.audio-inspection-registration/v1",
@@ -107,6 +109,7 @@ PUBLIC_COMPANION_CONTRACTS = {
 PUBLIC_EXAMPLES = {
     "upscayl-storage-preflight-request-v1.example.json": "aniflow.upscayl-storage-preflight-request/v1",
     "upscayl-operator-preflight-request-v1.example.json": "aniflow.upscayl-operator-preflight-request/v1",
+    "upscayl-storage-remaining-request-v1.example.json": "aniflow.upscayl-storage-remaining-request/v1",
     "toolchain-audio-inspection-registration-v1.example.json": "aniflow.toolchain.audio-inspection-registration/v1",
     "toolchain-registration-preparation-v1.example.json": "aniflow.toolchain.registration-preparation/v1",
     "toolchain-preflight-v1.example.json": "aniflow.toolchain.preflight/v1",

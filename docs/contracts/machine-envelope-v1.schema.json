@@ -173,6 +173,7 @@
         "video_upscale_recovery_progress",
         "video_upscale_recovery_resources",
         "video_upscale_storage_estimate",
+        "video_upscale_storage_remaining",
         "video_upscale_storage_preflight",
         "video_spatial_carrier_plan",
         "video_spatial_carrier_create",

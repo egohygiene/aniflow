@@ -1,0 +1,655 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verified",
+    "checkpoint_observation_limits",
+    "checkpoint_observation_cost",
+    "preparation_io_cost",
+    "fresh",
+    "items",
+    "filesystems",
+    "verified_single_copy_credit_bytes",
+    "remaining_additional_allowance_bytes",
+    "observation_basis",
+    "allocated_blocks_measured",
+    "free_space_observed",
+    "processing_authorized",
+    "output_reuse_authority",
+    "native_qualified",
+    "placement_basis"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.upscayl-storage-remaining-report/v1"
+    },
+    "verified": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan_sha256",
+        "manifest_sha256",
+        "current_configuration_sha256",
+        "checked_stages",
+        "uncredited_stages",
+        "verified_checkpoint_units",
+        "verified_accepted_pngs",
+        "verified_accepted_png_bytes"
+      ],
+      "properties": {
+        "plan_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "current_configuration_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "checked_stages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "uncredited_stages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "verified_checkpoint_units": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "verified_accepted_pngs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "verified_accepted_png_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        }
+      }
+    },
+    "checkpoint_observation_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maximum_read_bytes",
+        "maximum_files",
+        "maximum_entries",
+        "maximum_evidence_bytes",
+        "maximum_single_evidence_bytes",
+        "maximum_file_bytes",
+        "maximum_elapsed_milliseconds"
+      ],
+      "properties": {
+        "maximum_read_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 140737488355328
+        },
+        "maximum_files": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000000
+        },
+        "maximum_entries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4000000
+        },
+        "maximum_evidence_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967296
+        },
+        "maximum_single_evidence_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 67108864
+        },
+        "maximum_file_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776
+        },
+        "maximum_elapsed_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 21600000
+        }
+      }
+    },
+    "checkpoint_observation_cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read_bytes",
+        "evidence_bytes",
+        "files",
+        "entries",
+        "elapsed_milliseconds"
+      ],
+      "properties": {
+        "read_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "evidence_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "entries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "elapsed_milliseconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        }
+      }
+    },
+    "preparation_io_cost": {
+      "type": "string"
+    },
+    "fresh": {
+      "$ref": "#/$defs/freshReport"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 11,
+      "maxItems": 11,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "filesystem_id",
+          "fresh_additional_allowance_bytes",
+          "verified_single_copy_credit_bytes",
+          "remaining_additional_allowance_bytes"
+        ],
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "filesystem_id": {
+            "type": "string"
+          },
+          "fresh_additional_allowance_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          },
+          "verified_single_copy_credit_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          },
+          "remaining_additional_allowance_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          }
+        }
+      }
+    },
+    "filesystems": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "declared_available_bytes",
+          "reserve_bytes",
+          "fresh_additional_allowance_bytes",
+          "verified_single_copy_credit_bytes",
+          "verified_already_allocated_png_bytes",
+          "declared_other_existing_bytes",
+          "remaining_additional_allowance_bytes",
+          "required_free_after_verified_credit_bytes",
+          "planning_fits_declared_free_after_verified_credit"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "declared_available_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 18446744073709551615
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reserve_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          },
+          "fresh_additional_allowance_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          },
+          "verified_single_copy_credit_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          },
+          "verified_already_allocated_png_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          },
+          "declared_other_existing_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          },
+          "remaining_additional_allowance_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          },
+          "required_free_after_verified_credit_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          },
+          "planning_fits_declared_free_after_verified_credit": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "verified_single_copy_credit_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "remaining_additional_allowance_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "observation_basis": {
+      "type": "string"
+    },
+    "allocated_blocks_measured": {
+      "const": false
+    },
+    "free_space_observed": {
+      "const": false
+    },
+    "processing_authorized": {
+      "const": false
+    },
+    "output_reuse_authority": {
+      "const": "none; actual resume revalidates independently"
+    },
+    "native_qualified": {
+      "const": false
+    },
+    "placement_basis": {
+      "const": "conditional declared role placement; actual accepted-output filesystem identity is not observed"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.upscayl-storage-remaining-report/v1",
+  "$defs": {
+    "freshReport": {
+      "title": "Declared-input Upscayl storage preflight report v1",
+      "description": "Non-authoritative logical-byte planning, not measured occupancy, validated checkpoint reuse, media acceptance or permission to process.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "request_sha256",
+        "input_basis",
+        "png_allowance_method",
+        "geometry",
+        "items",
+        "filesystems",
+        "prerequisites",
+        "reuse_credit_basis",
+        "temporal_validation_performed",
+        "source_scan_performed",
+        "source_scan_cost",
+        "peak_method",
+        "simultaneous_native_images_assumed",
+        "native_working_memory_measured",
+        "allocated_blocks_measured",
+        "free_space_observed",
+        "processing_authorized",
+        "output_reuse_authority",
+        "native_qualified"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.upscayl-storage-preflight-report/v1"
+        },
+        "request_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "input_basis": {
+          "const": "declared_not_inspected"
+        },
+        "png_allowance_method": {
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/freshReport/$defs/geometry"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 11,
+          "maxItems": 11,
+          "items": {
+            "$ref": "#/$defs/freshReport/$defs/item"
+          }
+        },
+        "filesystems": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/freshReport/$defs/filesystem"
+          }
+        },
+        "prerequisites": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/freshReport/$defs/prerequisite"
+          }
+        },
+        "reuse_credit_basis": {
+          "type": "string"
+        },
+        "temporal_validation_performed": {
+          "const": false
+        },
+        "source_scan_performed": {
+          "const": false
+        },
+        "source_scan_cost": {
+          "type": "string"
+        },
+        "peak_method": {
+          "type": "string"
+        },
+        "simultaneous_native_images_assumed": {
+          "const": 1
+        },
+        "native_working_memory_measured": {
+          "const": false
+        },
+        "allocated_blocks_measured": {
+          "const": false
+        },
+        "free_space_observed": {
+          "const": false
+        },
+        "processing_authorized": {
+          "const": false
+        },
+        "output_reuse_authority": {
+          "const": "none"
+        },
+        "native_qualified": {
+          "const": false
+        }
+      },
+      "$defs": {
+        "u64": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "[^A-Za-z0-9._-]"
+          }
+        },
+        "geometry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input_width",
+            "input_height",
+            "requested_width",
+            "requested_height",
+            "native_width",
+            "native_height",
+            "frame_count",
+            "frame_rate_numerator",
+            "frame_rate_denominator",
+            "duration_numerator",
+            "duration_denominator",
+            "input_png_allowance_bytes",
+            "output_png_allowance_bytes",
+            "native_rgb24_bytes_per_image",
+            "native_float32_rgb_bytes_per_image",
+            "native_intermediate_png_written_by_current_adapter",
+            "input_allowance_within_current_png_cap",
+            "output_allowance_within_current_png_cap"
+          ],
+          "properties": {
+            "input_width": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "input_height": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "requested_width": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "requested_height": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "native_width": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "native_height": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "frame_count": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "frame_rate_numerator": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "frame_rate_denominator": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "duration_numerator": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "duration_denominator": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "input_png_allowance_bytes": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "output_png_allowance_bytes": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "native_rgb24_bytes_per_image": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "native_float32_rgb_bytes_per_image": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "native_intermediate_png_written_by_current_adapter": {
+              "const": false
+            },
+            "input_allowance_within_current_png_cap": {
+              "type": "boolean"
+            },
+            "output_allowance_within_current_png_cap": {
+              "type": "boolean"
+            }
+          }
+        },
+        "item": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "filesystem_id",
+            "fresh_additional_allowance_bytes",
+            "declared_already_allocated_bytes",
+            "conditional_remaining_allowance_bytes"
+          ],
+          "properties": {
+            "role": {
+              "$ref": "#/$defs/freshReport/$defs/token"
+            },
+            "filesystem_id": {
+              "$ref": "#/$defs/freshReport/$defs/token"
+            },
+            "fresh_additional_allowance_bytes": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "declared_already_allocated_bytes": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "conditional_remaining_allowance_bytes": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            }
+          }
+        },
+        "filesystem": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "declared_available_bytes",
+            "reserve_bytes",
+            "declared_already_allocated_bytes",
+            "fresh_additional_allowance_bytes",
+            "required_free_before_any_reuse_credit_bytes",
+            "planning_fits_declared_free_before_credit",
+            "planning_headroom_bytes",
+            "planning_shortfall_bytes",
+            "conditional_remaining_allowance_bytes"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/freshReport/$defs/token"
+            },
+            "declared_available_bytes": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/freshReport/$defs/u64"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reserve_bytes": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "declared_already_allocated_bytes": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "fresh_additional_allowance_bytes": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "required_free_before_any_reuse_credit_bytes": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            },
+            "planning_fits_declared_free_before_credit": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "planning_headroom_bytes": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/freshReport/$defs/u64"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "planning_shortfall_bytes": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/freshReport/$defs/u64"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "conditional_remaining_allowance_bytes": {
+              "$ref": "#/$defs/freshReport/$defs/u64"
+            }
+          }
+        },
+        "prerequisite": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "state"
+          ],
+          "properties": {
+            "role": {
+              "$ref": "#/$defs/freshReport/$defs/token"
+            },
+            "state": {
+              "enum": [
+                "unverified",
+                "declared_available",
+                "declared_unavailable"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

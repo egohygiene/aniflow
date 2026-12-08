@@ -44,6 +44,8 @@ use crate::state_v3::{
 };
 use crate::toolchain::{ToolchainPreflightConfiguration, require_toolchain_preflight};
 use crate::workspace_v3::PipelineV3Workspace;
+mod reuse_observation;
+pub(crate) use reuse_observation::observe_reusable;
 mod validation_gate;
 use validation_gate::*;
 mod cache_gate;
@@ -670,6 +672,13 @@ pub fn status_v3(run_directory: impl AsRef<Path>) -> Result<PipelineV3RunManifes
 }
 
 fn load_workspace_plan(workspace: &PipelineV3Workspace) -> Result<PipelineV3Plan> {
+    load_workspace_plan_controlled(workspace, None)
+}
+
+fn load_workspace_plan_controlled(workspace: &PipelineV3Workspace,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
+) -> Result<PipelineV3Plan> {
+    if let Some(budget) = budget { budget.check()?; }
     let metadata = fs::symlink_metadata(workspace.plan()).map_err(|error| {
         Error::new(
             ErrorCategory::State,
@@ -682,12 +691,10 @@ fn load_workspace_plan(workspace: &PipelineV3Workspace) -> Result<PipelineV3Plan
             "immutable Pipeline v3 plan must be a regular file",
         ));
     }
-    let bytes = fs::read(workspace.plan()).map_err(|error| {
-        Error::new(
-            ErrorCategory::State,
-            format!("failed to read immutable Pipeline v3 plan: {error}"),
-        )
-    })?;
+    let bytes = if let Some(budget) = budget {
+        budget.read_evidence(&workspace.plan())?
+    } else { fs::read(workspace.plan()).map_err(|error| Error::new(
+        ErrorCategory::State, format!("failed to read immutable Pipeline v3 plan: {error}")))? };
     PipelineV3Plan::from_json_slice(&bytes).map_err(|failure| {
         Error::new(
             ErrorCategory::State,
@@ -714,6 +721,15 @@ fn validate_provider_lock_evidence(
     workspace: &PipelineV3Workspace,
     plan: &PipelineV3Plan,
 ) -> Result<()> {
+    validate_provider_lock_evidence_controlled(workspace, plan, None)
+}
+
+fn validate_provider_lock_evidence_controlled(
+    workspace: &PipelineV3Workspace,
+    plan: &PipelineV3Plan,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
+) -> Result<()> {
+    if let Some(budget) = budget { budget.check()?; }
     for stage in executable_stages(plan) {
         let path = provider_lock_path(workspace, stage);
         let relative_path = workspace_relative_path(workspace, &path)?;
@@ -721,7 +737,7 @@ fn validate_provider_lock_evidence(
             relative_path,
             sha256: stage.provider_lock.lock_sha256.clone(),
         };
-        let bytes = read_regular_workspace_evidence(workspace, &reference).map_err(|error| {
+        let bytes = read_regular_workspace_evidence_controlled(workspace, &reference, budget).map_err(|error| {
             Error::new(
                 ErrorCategory::State,
                 format!(
@@ -2950,6 +2966,21 @@ fn assess_checkpoint_candidate(
     checkpoint: StageCheckpoint,
     reference: StageCheckpointReference,
 ) -> Result<std::result::Result<ReusableCheckpoint, Vec<CompatibilityReason>>> {
+    assess_checkpoint_candidate_controlled(workspace, plan, stage, artifacts, checkpoints, execution_bounds, checkpoint, reference, None)
+}
+
+fn assess_checkpoint_candidate_controlled(
+    workspace: &PipelineV3Workspace,
+    plan: &PipelineV3Plan,
+    stage: &ResolvedPipelineStage,
+    artifacts: &BTreeMap<String, RuntimeArtifact>,
+    checkpoints: &BTreeMap<String, StageCheckpoint>,
+    execution_bounds: ProviderExecutionBounds,
+    checkpoint: StageCheckpoint,
+    reference: StageCheckpointReference,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
+) -> Result<std::result::Result<ReusableCheckpoint, Vec<CompatibilityReason>>> {
+    if let Some(budget) = budget { budget.check()?; }
     let mut reasons = Vec::new();
     if checkpoint.payload.plan_sha256 != plan.plan_sha256 {
         reasons.push(CompatibilityReason::new(
@@ -2980,15 +3011,14 @@ fn assess_checkpoint_candidate(
             "stage invocation semantics or semantic dependencies changed",
         )?);
     }
-    compare_dependency_evidence(workspace, stage, &checkpoint, checkpoints, &mut reasons)?;
-    validate_execution_report_evidence(
+    compare_dependency_evidence_controlled(workspace, stage, &checkpoint, checkpoints, &mut reasons, budget)?;
+    validate_execution_report_evidence_controlled(
         workspace,
         stage,
         execution_bounds,
         &current_invocation,
         &checkpoint,
-        &mut reasons,
-    )?;
+        &mut reasons, budget)?;
 
     let mut runtime_outputs = Vec::new();
     let mut observed_evidence = Vec::new();
@@ -3002,7 +3032,12 @@ fn assess_checkpoint_candidate(
             )?);
             continue;
         }
-        match observe_existing_artifact(&path, kind) {
+        let observation = match budget {
+            Some(budget) => crate::provider_runtime::observe_existing_artifact_budgeted(
+                &path, kind, budget.token(), budget),
+            None => observe_existing_artifact(&path, kind),
+        };
+        match observation {
             Ok(observation) => {
                 observed_evidence.push(ArtifactEvidence {
                     id: expected.id.clone(),
@@ -3052,20 +3087,20 @@ fn assess_checkpoint_candidate(
             "checkpoint output metadata or content identity changed",
         )?);
     }
-    validate_validation_evidence(
+    validate_validation_evidence_controlled(
         workspace,
         stage,
         &checkpoint,
         &observed_evidence,
-        &mut reasons,
-    )?;
+        &mut reasons, budget)?;
 
-    if let Err(error) = verify_stage_acceptance(workspace, plan, stage, &checkpoint) {
+    if let Err(error) = verify_stage_acceptance_controlled(workspace, plan, stage, &checkpoint, budget) {
         reasons.push(CompatibilityReason::new(
             CompatibilityReasonCode::ValidationChanged,
             error.message(),
         )?);
     }
+    if let Some(budget) = budget { budget.check()?; }
     if reasons.is_empty() {
         Ok(Ok(ReusableCheckpoint {
             checkpoint,
@@ -3084,6 +3119,18 @@ fn compare_dependency_evidence(
     current: &BTreeMap<String, StageCheckpoint>,
     reasons: &mut Vec<CompatibilityReason>,
 ) -> Result<()> {
+    compare_dependency_evidence_controlled(workspace, stage, checkpoint, current, reasons, None)
+}
+
+fn compare_dependency_evidence_controlled(
+    workspace: &PipelineV3Workspace,
+    stage: &ResolvedPipelineStage,
+    checkpoint: &StageCheckpoint,
+    current: &BTreeMap<String, StageCheckpoint>,
+    reasons: &mut Vec<CompatibilityReason>,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
+) -> Result<()> {
+    if let Some(budget) = budget { budget.check()?; }
     let recorded_ids = checkpoint
         .payload
         .dependencies
@@ -3113,7 +3160,10 @@ fn compare_dependency_evidence(
             )?);
             continue;
         };
-        let recorded_checkpoint = match load_stage_checkpoint(workspace, reference) {
+        if budget.is_some() {
+            validate_existing_confined_parent(workspace.root(), &workspace.root().join(&reference.relative_path))?;
+        }
+        let recorded_checkpoint = match crate::state_v3::load_stage_checkpoint_controlled(workspace, reference, budget) {
             Ok(checkpoint) => checkpoint,
             Err(_) => {
                 reasons.push(CompatibilityReason::new(
@@ -3150,6 +3200,19 @@ fn validate_execution_report_evidence(
     checkpoint: &StageCheckpoint,
     reasons: &mut Vec<CompatibilityReason>,
 ) -> Result<()> {
+    validate_execution_report_evidence_controlled(workspace, stage, execution_bounds, current_invocation, checkpoint, reasons, None)
+}
+
+fn validate_execution_report_evidence_controlled(
+    workspace: &PipelineV3Workspace,
+    stage: &ResolvedPipelineStage,
+    execution_bounds: ProviderExecutionBounds,
+    current_invocation: &str,
+    checkpoint: &StageCheckpoint,
+    reasons: &mut Vec<CompatibilityReason>,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
+) -> Result<()> {
+    if let Some(budget) = budget { budget.check()?; }
     let reference = &checkpoint.payload.execution_report;
     let expected_relative_path =
         execution_report_relative_path(&stage.id, current_invocation, &reference.sha256)?;
@@ -3159,7 +3222,7 @@ fn validate_execution_report_evidence(
             "execution report locator is not bound to this exact stage invocation",
         )?);
     }
-    let bytes = match read_regular_workspace_evidence(workspace, reference) {
+    let bytes = match read_regular_workspace_evidence_controlled(workspace, reference, budget) {
         Ok(bytes) => bytes,
         Err(_) => {
             reasons.push(CompatibilityReason::new(
@@ -3239,6 +3302,18 @@ fn validate_validation_evidence(
     outputs: &[ArtifactEvidence],
     reasons: &mut Vec<CompatibilityReason>,
 ) -> Result<()> {
+    validate_validation_evidence_controlled(workspace, stage, checkpoint, outputs, reasons, None)
+}
+
+fn validate_validation_evidence_controlled(
+    workspace: &PipelineV3Workspace,
+    stage: &ResolvedPipelineStage,
+    checkpoint: &StageCheckpoint,
+    outputs: &[ArtifactEvidence],
+    reasons: &mut Vec<CompatibilityReason>,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
+) -> Result<()> {
+    if let Some(budget) = budget { budget.check()?; }
     if checkpoint.payload.validations.len() != stage.validations.len() {
         reasons.push(CompatibilityReason::new(
             CompatibilityReasonCode::ValidationMissing,
@@ -3280,7 +3355,7 @@ fn validate_validation_evidence(
             )?);
             continue;
         }
-        let bytes = match read_regular_workspace_evidence(workspace, &validation.evidence) {
+        let bytes = match read_regular_workspace_evidence_controlled(workspace, &validation.evidence, budget) {
             Ok(bytes) => bytes,
             Err(_) => {
                 reasons.push(CompatibilityReason::new(
@@ -3291,8 +3366,8 @@ fn validate_validation_evidence(
             }
         };
         if expected.validator.is_some() {
-            if let Err(error) = verify_provider_validation(
-                workspace, stage, checkpoint, expected, validation, &bytes,
+            if let Err(error) = verify_provider_validation_controlled(
+                workspace, stage, checkpoint, expected, validation, &bytes, budget,
             ) {
                 reasons.push(CompatibilityReason::new(
                     CompatibilityReasonCode::ValidationChanged,
@@ -3333,6 +3408,15 @@ fn read_regular_workspace_evidence(
     workspace: &PipelineV3Workspace,
     reference: &EvidenceReference,
 ) -> Result<Vec<u8>> {
+    read_regular_workspace_evidence_controlled(workspace, reference, None)
+}
+
+fn read_regular_workspace_evidence_controlled(
+    workspace: &PipelineV3Workspace,
+    reference: &EvidenceReference,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
+) -> Result<Vec<u8>> {
+    if let Some(budget) = budget { budget.check()?; }
     reference.validate()?;
     let path = workspace.root().join(&reference.relative_path);
     validate_existing_confined_parent(workspace.root(), &path)?;
@@ -3348,6 +3432,7 @@ fn read_regular_workspace_evidence(
             "workspace evidence must be a regular file",
         ));
     }
+    if let Some(budget) = budget { return budget.read_evidence(&path); }
     fs::read(&path).map_err(|error| {
         Error::new(
             ErrorCategory::State,

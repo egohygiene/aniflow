@@ -1041,3 +1041,112 @@ fn failed_frame_private_candidate_survives_outer_cleanup_without_acceptance() {
         "generic candidate cleanup must still deny unaccepted outputs"
     );
 }
+
+fn remaining_declaration(fixture: &Fixture) -> upscayl_recovery::storage_preflight::Request {
+    use upscayl_recovery::storage_preflight as declared;
+    let prerequisites=["ffmpeg","ffprobe","upscayl","model","runtime"]
+        .map(|role|json!({"role":role,"state":"unverified"}));
+    declared::Request::from_json_slice(&serde_json::to_vec(&json!({
+        "schema":declared::REQUEST_SCHEMA,
+        "source":{"width":1,"height":1,"frame_count":fixture.index.frames.len(),"frame_rate_numerator":24,"frame_rate_denominator":1},
+        "native_scale":4,"output_scale":2,"frames_per_checkpoint":1,"selected_component_bytes":0,
+        "placement":{"extracted":"work","upscaled":"work","assembly":"work","components":"work"},
+        "filesystems":[{"id":"work","available_bytes":null,"reserve_bytes":0,"other_existing_bytes":0}],
+        "existing_frame_claims":{"extracted_frames":0,"extracted_bytes":0,"upscaled_frames":0,"upscaled_bytes":0},
+        "additional_allowances":{"source_copy_bytes":0,"master_bytes":0,"delivery_bytes":0,"mux_and_faststart_bytes":0,"future_retained_failure_bytes":0},
+        "prerequisites":prerequisites
+    })).unwrap()).unwrap()
+}
+
+#[test]
+fn remaining_credit_reobserves_owner_acceptance_without_launches_or_writes() {
+    use upscayl_recovery::remaining;
+    let fixture=make_fixture(2);
+    let outcome=fixture.run(); // Fake provider fixture establishes retained acceptance.
+    let before=snapshot(&fixture.root);
+    let launches=fixture.launch_count();
+    let credit=remaining::observe(&outcome.run_directory,&fixture.request(),
+        remaining::Limits::default(),&CancellationToken::default()).unwrap();
+    assert_eq!(credit.summary().verified_accepted_pngs,2);
+    assert_eq!(credit.summary().verified_checkpoint_units,2);
+    let report=credit.remaining_estimate(&remaining_declaration(&fixture)).unwrap();
+    let actual=(0..2).map(|ordinal|fs::metadata(outcome.run_directory.join(
+        format!("artifacts/upscayl/{ordinal:06}/frame.png"))).unwrap().len()).sum::<u64>();
+    assert_eq!(report.verified.verified_accepted_png_bytes,actual);
+    assert_eq!(report.verified_single_copy_credit_bytes,actual);
+    assert_eq!(fixture.launch_count(),launches);
+    assert_eq!(snapshot(&fixture.root),before);
+}
+
+#[test]
+fn changed_output_is_uncredited_and_retained_originals_are_never_repaired() {
+    use upscayl_recovery::remaining;
+    let fixture=make_fixture(2);
+    let outcome=fixture.run();
+    fs::write(outcome.run_directory.join("artifacts/upscayl/000000/frame.png"),b"tampered").unwrap();
+    let before=snapshot(&fixture.root);
+    let launches=fixture.launch_count();
+    let credit=remaining::observe(&outcome.run_directory,&fixture.request(),
+        remaining::Limits::default(),&CancellationToken::default()).unwrap();
+    assert_eq!(credit.summary().verified_accepted_pngs,1);
+    assert_eq!(fixture.launch_count(),launches);
+    assert_eq!(snapshot(&fixture.root),before);
+}
+
+#[test]
+fn source_model_settings_drift_and_read_exhaustion_never_return_partial_credit() {
+    use upscayl_recovery::remaining;
+    let fixture=make_fixture(2);
+    let outcome=fixture.run();
+    let before=snapshot(&fixture.root);
+    let launches=fixture.launch_count();
+    let mut changed=fixture.request();
+    changed.configuration.tile_size=64;
+    assert!(remaining::observe(&outcome.run_directory,&changed,remaining::Limits::default(),&CancellationToken::default()).is_err());
+    let mut limits=remaining::Limits::default();
+    limits.maximum_read_bytes=1;
+    let error=remaining::observe(&outcome.run_directory,&fixture.request(),limits,&CancellationToken::default()).err().unwrap();
+    assert_eq!(error.category(),aniflow::ErrorCategory::Execution);
+    let token=CancellationToken::default();token.cancel();
+    assert_eq!(remaining::observe(&outcome.run_directory,&fixture.request(),remaining::Limits::default(),&token).err().unwrap().category(),
+        aniflow::ErrorCategory::Execution);
+    assert_eq!(fixture.launch_count(),launches);
+    assert_eq!(snapshot(&fixture.root),before);
+    fs::write(&fixture.settings.model.weights.path,b"changed model private-canary").unwrap();
+    let before=snapshot(&fixture.root);
+    let error=remaining::observe(&outcome.run_directory,&fixture.request(),remaining::Limits::default(),&CancellationToken::default()).err().unwrap();
+    assert!(!error.message().contains("private-canary"));
+    assert_eq!(snapshot(&fixture.root),before);
+    assert_eq!(fixture.launch_count(),launches);
+}
+
+#[test]
+fn missing_layered_acceptance_is_not_complete_count_credit_and_observation_never_repairs_it() {
+    use upscayl_recovery::remaining;
+    let fixture=make_fixture(1);
+    let outcome=fixture.run();
+    let manifest=aniflow::status_v3(&outcome.run_directory).unwrap();
+    let reference=manifest.payload.stages[0].checkpoint.as_ref().unwrap();
+    let cp:aniflow::StageCheckpoint=serde_json::from_slice(&fs::read(outcome.run_directory.join(&reference.relative_path)).unwrap()).unwrap();
+    let acceptance=cp.payload.acceptance.as_ref().unwrap();
+    fs::write(outcome.run_directory.join(&acceptance.relative_path),b"invalid retained acceptance").unwrap();
+    let before=snapshot(&fixture.root);
+    let launches=fixture.launch_count();
+    let credit=remaining::observe(&outcome.run_directory,&fixture.request(),remaining::Limits::default(),&CancellationToken::default()).unwrap();
+    assert_eq!(credit.summary().verified_accepted_pngs,0);
+    assert_eq!(snapshot(&fixture.root),before);
+    assert_eq!(fixture.launch_count(),launches);
+}
+#[test]
+fn changed_source_refuses_without_mutating_existing_accepted_run() {
+    use upscayl_recovery::remaining;
+    let fixture=make_fixture(1);
+    let outcome=fixture.run();
+    fs::write(&fixture.source,b"changed source private-canary").unwrap();
+    let before=snapshot(&fixture.root);
+    let launches=fixture.launch_count();
+    let error=remaining::observe(&outcome.run_directory,&fixture.request(),remaining::Limits::default(),&CancellationToken::default()).err().unwrap();
+    assert!(!error.message().contains("private-canary"));
+    assert_eq!(snapshot(&fixture.root),before);
+    assert_eq!(fixture.launch_count(),launches);
+}

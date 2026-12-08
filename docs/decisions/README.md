@@ -8,6 +8,7 @@
 | ADR-0029 | Observed filesystem capacity without admission authority | proposed | 2026-12-07 | [Record](ADR-0029-filesystem-storage-observation.md) |
 | ADR-0030 | Operator source/storage preflight | proposed | 2026-12-07 | [Record](ADR-0030-operator-storage-preflight.md) |
 | ADR-0031 | Managed source storage preflight | proposed | 2026-12-07 | [Record](ADR-0031-managed-source-storage-preflight.md) |
+| ADR-0032 | Owner-validated remaining storage | proposed | 2026-12-08 | [Record](ADR-0032-validated-remaining-storage.md) |
 
 This index starts with the new canonical-format proposal. The existing
 [historical decision collection](../architecture/governance/DECISIONS.md)
