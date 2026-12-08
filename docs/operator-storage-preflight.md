@@ -1,7 +1,7 @@
 # Observe a source and estimate Upscayl storage
 
 This explicit command composes the existing source observer, filesystem observer
-and declared planner before extraction or acquisition. It creates no Aniflow
+and declared planner before extraction or acquisition. It creates no aniflow
 snapshot, PNG, run state, log, workspace directory or encoded output.
 
 ## Prepare and run
