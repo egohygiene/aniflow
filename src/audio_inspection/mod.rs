@@ -556,6 +556,9 @@ pub fn execute_provider_invocation(path: impl AsRef<Path>) -> crate::Result<()> 
         crate::destination::video::PROVIDER_ID => {
             crate::destination::video::execute_invocation(&request)
         }
+        crate::destination::video::share::PROVIDER_ID => {
+            crate::destination::video::share::execute_invocation(&request)
+        }
         crate::frame_repair::FRAME_REPAIR_PROVIDER_ID => {
             crate::frame_repair::execute_invocation(&request)
         }

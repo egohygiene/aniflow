@@ -1,4 +1,5 @@
 //! Selected destination-video intent over current accepted native video.
+pub mod share;
 mod intent;
 pub use intent::*;
 mod native;
