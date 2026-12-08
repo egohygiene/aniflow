@@ -8,6 +8,8 @@ use crate::Result;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod filesystem;
+
 pub const REQUEST_SCHEMA: &str = "aniflow.upscayl-storage-preflight-request/v1";
 pub const REPORT_SCHEMA: &str = "aniflow.upscayl-storage-preflight-report/v1";
 pub const MAXIMUM_REQUEST_BYTES: usize = 65_536;
