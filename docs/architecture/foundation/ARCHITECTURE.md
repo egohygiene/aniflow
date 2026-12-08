@@ -1385,3 +1385,15 @@ snapshot, extraction, recovery and assembly owners retain those responsibilities
 The old no-tool plan is unchanged. Typed dependency unavailability remains
 distinct from declaration, drift, media and cancellation failures. See
 [scope](../../read-only-source-inspection.md) and proposed ADR-0028.
+
+## Explicit operator source/storage preflight (#249)
+
+`upscayl_recovery::operator_preflight` composes the existing bounded source,
+descriptor-bound filesystem and declared planning owners. One explicit JSON
+entry leaves legacy no-tool plans and runtime owners unchanged. Compact volatile
+source facts, actual grouped capacity and logical future allowances remain
+separate; only the opaque observation compares physical groups. Missing tool
+availability does not swallow declaration/drift/media/cancellation errors.
+There is no acquisition, snapshot, PNG/run/state/log creation, global all-fits
+or processing/reuse authority. See [scope](../../operator-storage-preflight.md)
+and proposed [ADR-0030](../../decisions/ADR-0030-operator-storage-preflight.md).
