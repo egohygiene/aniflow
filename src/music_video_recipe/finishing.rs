@@ -2,6 +2,7 @@
 //! optional metadata remux. Native children retain all media acceptance.
 pub mod next_action;
 pub mod variants;
+pub mod coordinator;
 use super::{
     manual::{ManualReview, ReviewDecision},
     state, workspace,

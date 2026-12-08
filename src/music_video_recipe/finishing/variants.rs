@@ -556,15 +556,13 @@ fn inspect_output_root(request: &VariantProjectRequest) -> Result<()> {
     Ok(())
 }
 
-/// Genuinely read-only: reobserve existing acceptance and pinned components.
-/// No source probe, acquisition, sample render, child run, lock or directory write.
-pub fn plan(request: &VariantProjectRequest, token: &CancellationToken) -> Result<VariantProjectPlan> {
-    if token.is_cancelled() {
-        return Err(state("variant planning cancelled"));
-    }
+/// Reobserve current native parent/components without granting output replacement.
+/// Coordinator resume separately verifies every retained mapped output.
+pub(crate) fn observe_plan(request: &VariantProjectRequest, token: &CancellationToken) -> Result<VariantProjectPlan> {
+    if token.is_cancelled() { return Err(state("variant planning cancelled")); }
     request.validate()?;
     workspace::require_existing_canonical(&request.video_run_directory)?;
-    inspect_output_root(request)?;
+    inspect_directory_ancestor(&request.output_directory)?;
     let completion = final_video::observe(&request.video_run_directory)?;
     let master = completion.artifacts.iter()
         .find(|artifact| artifact.artifact_id == request.master_artifact_id)
@@ -574,11 +572,16 @@ pub fn plan(request: &VariantProjectRequest, token: &CancellationToken) -> Resul
     let result = resolve(request, &completion, components.clone(), captions.clone())?;
     if final_video::observe(&request.video_run_directory)? != completion
         || observed_components(request)? != components
-        || caption_binding(request, master)? != captions
-        || token.is_cancelled()
-    {
+        || caption_binding(request, master)? != captions || token.is_cancelled() {
         return Err(state("variant source, components or reviewed lyrics changed during planning"));
     }
+    Ok(result)
+}
+
+/// Genuinely read-only creation plan; occupied outputs still refuse.
+pub fn plan(request: &VariantProjectRequest, token: &CancellationToken) -> Result<VariantProjectPlan> {
+    inspect_output_root(request)?;
+    let result = observe_plan(request, token)?;
     inspect_output_root(request)?;
     Ok(result)
 }
