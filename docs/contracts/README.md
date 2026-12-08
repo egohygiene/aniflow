@@ -1630,3 +1630,15 @@ optional creator text is applied identically in both passes directly from the
 clean master. Full decode, clock/audio/metadata and final-size acceptance stay
 with the existing native/runtime owners. See [usage and limits](../share-video.md).
 Source/registration is not compiler, schema-engine, native or release proof.
+
+## Finite native finishing coordination (#251)
+
+The closed [request](finishing-coordinator-request-v1.schema.json),
+[plan](finishing-coordinator-plan-v1.schema.json) and
+[private status](finishing-coordinator-status-v1.schema.json) coordinate only
+explicit text/share descendants from a current accepted clean master.
+Per-binding native children retain acceptance/reuse authority; saved phase
+labels never grant it. Exact mapped copies use no-replace publication and
+current owner/byte reobservation. The opaque accepted selection has no public
+constructor/deserializer. See [commands and limits](../finishing-coordinator.md).
+Compiler, tests, schema engines and native/platform qualification are NOT RUN.
