@@ -170,7 +170,7 @@
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "aniflow.upscayl-storage-remaining-request/v1",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/upscayl-storage-remaining-request-v1.schema.json",
   "description": "Explicit current pinned recovery configuration and finite checkpoint-observation limits. Existing declared owner validation applies; all caller reuse claims must be zero. Configuration file is an existing UpscaylRecoveryConfiguration document, not a managed acquisition request. No processing or state writes.",
   "$defs": {
     "declaredRequest": {
