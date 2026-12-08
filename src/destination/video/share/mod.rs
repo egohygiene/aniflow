@@ -40,7 +40,7 @@ impl ShareOperation {
             || p.watermark.is_some()!=p.request.configuration.watermark.is_some()
         {
             return Err(invalid(
-                "destination native operation differs from its exact source/configuration/geometry intent",
+                "share native operation differs from its exact source/configuration/geometry intent",
             ));
         }
         intent::check_source(&p.artifact, &p.request.configuration)?;
@@ -52,7 +52,7 @@ impl ShareOperation {
             }
         }
         if canonical_json_bytes(self)?.len() > 262_144 {
-            return Err(invalid("destination operation exceeds 256 KiB"));
+            return Err(invalid("share operation exceeds 256 KiB"));
         }
         Ok(())
     }
@@ -68,7 +68,7 @@ impl ShareOperation {
     pub(crate) fn configuration(&self) -> Result<crate::ProviderConfiguration> {
         self.validate()?;
         let v = serde_json::to_value(self)
-            .map_err(|_| invalid("cannot serialize destination operation"))?;
+            .map_err(|_| invalid("cannot serialize share operation"))?;
         crate::ProviderConfiguration::new(
             crate::ProviderReference {
                 id: PROVIDER_ID.into(),

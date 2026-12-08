@@ -128,8 +128,12 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
     )?;
     let observed = crate::video_assembly::observe_components(settings)?;
     let token = CancellationToken::default();
-    let work_parent=crate::frame_io::retained_provider_work_parent(parent,&[
-        source,settings.ffmpeg.executable.as_path(),settings.ffprobe.executable.as_path()])?;
+    let work_parent=crate::frame_io::provider_work_parent(parent)?;
+    for input in [source,settings.ffmpeg.executable.as_path(),settings.ffprobe.executable.as_path()] {
+        if work_parent.starts_with(input)||input.starts_with(&work_parent) {
+            return Err(invalid("share retained work overlaps source or tools"));
+        }
+    }
     crate::video_assembly::require_storage(&work_parent,operation.working_bytes()?,settings.minimum_free_bytes)?;
     let scratch = tempfile::Builder::new()
         .prefix(".share-video-")

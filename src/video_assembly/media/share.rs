@@ -100,6 +100,7 @@ fn encode_pass(op:&ShareOperation,settings:&AssemblyConfiguration,source:&Path,c
         inspect_attempt(root,op,false,token)?;
         Ok(())
     };
+    guard.check()?;
     check()?;
     let remaining=op.intent.payload.request.configuration.policy.overall_timeout_milliseconds
         .saturating_sub(u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX));
@@ -108,6 +109,7 @@ fn encode_pass(op:&ShareOperation,settings:&AssemblyConfiguration,source:&Path,c
         &settings.tool_limits(),token,GroupPolicy::Inherit,Some(root),
         settings.timeout_milliseconds.min(remaining),settings.maximum_capture_bytes as u64,&check)
         .map_err(|e|e.map_tool(|d|refused(format!("share FFmpeg failed ({:?}): {}",d.code,d.message))))?;
+    guard.check()?;
     check()?;
     if !capture.stderr.is_empty() || !capture.stdout.is_empty() {
         return Err(refused("share pass emitted an unexpected diagnostic or null-muxer payload"));
