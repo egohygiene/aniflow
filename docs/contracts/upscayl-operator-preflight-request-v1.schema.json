@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/upscayl-operator-preflight-request-v1.schema.json",
+  "title": "Explicit source and storage operator preflight request v1",
+  "description": "Explicit read-only observations over existing owners; this request never acquires tools/models, extracts PNGs or grants processing/resume authority.",
+  "$comment": "Rust additionally checks source-limit/deadline relationships, selection intent, byte/component path bounds, exact pins and checked per-role allowances. FFprobe must be an explicit object or null; omitted nullable pins are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source_video",
+    "ffprobe",
+    "stream_selection",
+    "source_limits",
+    "maximum_elapsed_milliseconds",
+    "native_scale",
+    "output_scale",
+    "frames_per_checkpoint",
+    "selected_component_bytes",
+    "workspaces",
+    "reserves",
+    "additional_allowances"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.upscayl-operator-preflight-request/v1"
+    },
+    "source_video": {
+      "$ref": "#/$defs/path"
+    },
+    "ffprobe": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/toolPin"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stream_selection": {
+      "$ref": "#/$defs/selection"
+    },
+    "source_limits": {
+      "$ref": "#/$defs/limits"
+    },
+    "maximum_elapsed_milliseconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 21600000
+    },
+    "native_scale": {
+      "const": 4
+    },
+    "output_scale": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 4
+    },
+    "frames_per_checkpoint": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 256
+    },
+    "selected_component_bytes": {
+      "$ref": "#/$defs/u64"
+    },
+    "workspaces": {
+      "$ref": "#/$defs/workspaces"
+    },
+    "reserves": {
+      "$ref": "#/$defs/reserves"
+    },
+    "additional_allowances": {
+      "$ref": "#/$defs/allowances"
+    }
+  },
+  "$defs": {
+    "u64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "u32": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "not": {
+        "pattern": "[\\u0000-\\u001F\\u007F-\\u009F]"
+      },
+      "$comment": "Rust additionally requires an absolute normalized UTF-8 path, at most 4096 UTF-8 bytes and 256 components, without raw dot components. JSON Schema maxLength is a permissive codepoint bound; no path existence or write is implied."
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maximum_source_bytes",
+        "timeout_milliseconds",
+        "maximum_capture_bytes",
+        "maximum_video_frames",
+        "maximum_observations",
+        "maximum_source_pixels"
+      ],
+      "properties": {
+        "maximum_source_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 68719476736
+        },
+        "timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 21600000
+        },
+        "maximum_capture_bytes": {
+          "type": "integer",
+          "minimum": 8192,
+          "maximum": 268435456
+        },
+        "maximum_video_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "maximum_observations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "maximum_source_pixels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 134217728
+        }
+      }
+    },
+    "toolPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "executable": {
+          "$ref": "#/$defs/path"
+        },
+        "version": {
+          "const": "8.0.1"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "no_audio",
+        "discard_streams"
+      ],
+      "properties": {
+        "video_stream": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/u32"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "audio_stream": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/u32"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "no_audio": {
+          "type": "boolean"
+        },
+        "discard_streams": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/u32"
+          }
+        },
+        "audio_extent": {
+          "anyOf": [
+            {
+              "const": "preserve_exact"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "workspaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extracted",
+        "upscaled",
+        "assembly",
+        "components"
+      ],
+      "properties": {
+        "extracted": {
+          "$ref": "#/$defs/path"
+        },
+        "upscaled": {
+          "$ref": "#/$defs/path"
+        },
+        "assembly": {
+          "$ref": "#/$defs/path"
+        },
+        "components": {
+          "$ref": "#/$defs/path"
+        }
+      }
+    },
+    "reserves": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extracted",
+        "upscaled",
+        "assembly",
+        "components"
+      ],
+      "properties": {
+        "extracted": {
+          "$ref": "#/$defs/u64"
+        },
+        "upscaled": {
+          "$ref": "#/$defs/u64"
+        },
+        "assembly": {
+          "$ref": "#/$defs/u64"
+        },
+        "components": {
+          "$ref": "#/$defs/u64"
+        }
+      }
+    },
+    "allowances": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_copy_bytes",
+        "master_bytes",
+        "delivery_bytes",
+        "mux_and_faststart_bytes",
+        "future_retained_failure_bytes"
+      ],
+      "properties": {
+        "source_copy_bytes": {
+          "$ref": "#/$defs/u64"
+        },
+        "master_bytes": {
+          "$ref": "#/$defs/u64"
+        },
+        "delivery_bytes": {
+          "$ref": "#/$defs/u64"
+        },
+        "mux_and_faststart_bytes": {
+          "$ref": "#/$defs/u64"
+        },
+        "future_retained_failure_bytes": {
+          "$ref": "#/$defs/u64"
+        }
+      }
+    }
+  }
+}

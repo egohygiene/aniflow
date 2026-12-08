@@ -1572,3 +1572,12 @@ without paths/raw captures. Matching before/after identities are volatile;
 the report grants no snapshot, processing, output reuse or native acceptance.
 Its `$defs/limits` owns the explicit source-observer limits. See
 [scope](../read-only-source-inspection.md). Authored/unvalidated.
+
+## Explicit operator source/storage preflight
+
+The closed [request](upscayl-operator-preflight-request-v1.schema.json) and
+[outer report](upscayl-operator-preflight-report-v1.schema.json) compose the
+existing source/filesystem owners and declared planner. Actual observations,
+volatile source summary and declared allowances remain separate. No acquisition,
+processing, checkpoint or native authority is granted. See
+[operator scope](../operator-storage-preflight.md).

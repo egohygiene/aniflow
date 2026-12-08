@@ -147,3 +147,5 @@ review triggers, and lineage.
   remains proposed. Fixed selected output intent reuses current original/master
   acceptance while native owners retain execution, reuse and final evidence.
   Review before adding runtime coordination or shared physical encodes.
+
+- [ADR-0030: Operator source/storage preflight](../../decisions/ADR-0030-operator-storage-preflight.md) — proposed, 2026-12-07; no approval or native acceptance.

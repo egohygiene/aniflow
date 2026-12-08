@@ -1,0 +1,43 @@
+{
+  "schema": "aniflow.upscayl-operator-preflight-request/v1",
+  "source_video": "/replace/with/source.mp4",
+  "ffprobe": null,
+  "stream_selection": {
+    "video_stream": null,
+    "audio_stream": null,
+    "no_audio": false,
+    "discard_streams": []
+  },
+  "source_limits": {
+    "maximum_source_bytes": 1073741824,
+    "timeout_milliseconds": 120000,
+    "maximum_capture_bytes": 67108864,
+    "maximum_video_frames": 100000,
+    "maximum_observations": 1000000,
+    "maximum_source_pixels": 134217728
+  },
+  "maximum_elapsed_milliseconds": 180000,
+  "native_scale": 4,
+  "output_scale": 2,
+  "frames_per_checkpoint": 32,
+  "selected_component_bytes": 1073741824,
+  "workspaces": {
+    "extracted": "/replace/with/workspace/frames",
+    "upscaled": "/replace/with/workspace/upscaled",
+    "assembly": "/replace/with/workspace/assembly",
+    "components": "/replace/with/workspace/components"
+  },
+  "reserves": {
+    "extracted": 2147483648,
+    "upscaled": 2147483648,
+    "assembly": 2147483648,
+    "components": 2147483648
+  },
+  "additional_allowances": {
+    "source_copy_bytes": 1073741824,
+    "master_bytes": 8589934592,
+    "delivery_bytes": 524288000,
+    "mux_and_faststart_bytes": 1073741824,
+    "future_retained_failure_bytes": 1073741824
+  }
+}
