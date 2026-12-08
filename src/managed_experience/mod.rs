@@ -3,6 +3,7 @@
 //! Execution acquires only selected missing managed roles, then freezes their
 //! bytes in the ordinary source recipe and native stage configurations.
 mod builders;
+pub mod preflight;
 mod resolve;
 mod types;
 pub use builders::{
