@@ -81,6 +81,7 @@ mod rife_movie;
 mod spatial_carrier;
 mod video_export;
 mod share;
+mod variants;
 mod video_lyrics;
 
 #[derive(Debug, Parser)]
@@ -149,6 +150,11 @@ enum TemporalCommands {
 
 #[derive(Debug, Subcommand)]
 enum VideoCommands {
+    /// Coordinate only the explicitly selected native finishing descendants.
+    Variants {
+        #[command(subcommand)]
+        command: variants::VariantsCommands,
+    },
     /// Encode a separate complete sharing copy below an exclusive decimal byte cap.
     Share {
         #[command(subcommand)]
@@ -1421,6 +1427,7 @@ impl Commands {
                 VideoCommands::FrameReview { command } => command.name(),
                 VideoCommands::Rife { command } => command.name(),
                 VideoCommands::Share { command } => command.name(),
+                VideoCommands::Variants { command } => command.name(),
             },
             Self::Toolchain { command } => match command {
                 ToolchainCommands::Managed(_) => CommandName::ToolchainManaged,
@@ -2615,6 +2622,7 @@ fn dispatch_video(command: VideoCommands, presentation: Presentation) -> Command
         VideoCommands::FrameReview { command } => frame_review::dispatch(command, presentation),
         VideoCommands::Rife { command } => rife::dispatch(command, presentation),
         VideoCommands::Share { command } => share::dispatch(command,presentation),
+        VideoCommands::Variants { command } => variants::dispatch(command,presentation),
         VideoCommands::Completion {
             run_directory,
             public_summary,

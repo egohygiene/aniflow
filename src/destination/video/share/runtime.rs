@@ -134,6 +134,35 @@ pub fn run<F: FnMut(&PipelineV3RunProgress)>(
     recheck(&p.operation.intent, token)?;
     Ok(result)
 }
+pub(crate) fn run_at<F: FnMut(&PipelineV3RunProgress)>(
+    request: ShareRequest,
+    root: &Path,
+    expected: &PipelineV3Plan,
+    token: &CancellationToken,
+    progress: F,
+) -> Result<PipelineV3RunOutcome> {
+    let parent = crate::run_v3::exact_run_parent(root)?;
+    disjoint(root, &request)?;
+    let p = prepare(&request, token)?;
+    if p.plan != *expected { return Err(invalid("share child intent changed before initialization")); }
+    crate::video_assembly::require_storage(
+        &parent,
+        p.operation.working_bytes()?,
+        request.configuration.tools.minimum_free_bytes,
+    )?;
+    crate::video_assembly::require_validator_storage(&validator_tools(&p.operation))?;
+    let limits = bounds(&p.operation);
+    let result = crate::run_v3::run_v3_at_with_progress_and_cancellation(
+        crate::PipelineV3RunRequest::new(p.plan, p.bindings, p.registry)
+            .with_output_directory(parent)
+            .with_execution_limits(limits),
+        root,
+        token,
+        progress,
+    )?;
+    recheck(&p.operation.intent, token)?;
+    Ok(result)
+}
 pub fn resume<F: FnMut(&PipelineV3RunProgress)>(
     request: ShareRequest,
     root: &Path,

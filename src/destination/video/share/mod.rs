@@ -11,6 +11,7 @@ pub use intent::{intent,recheck};
 pub use native::execute_invocation;
 pub use runtime::{observe,plan,resume,run,status,ShareStatus};
 pub(crate) use runtime::accepted as accepted_export;
+pub(crate) use runtime::run_at;
 use crate::destination::{invalid,local};
 use crate::provider::{canonical_json_bytes,canonical_sha256};
 use crate::{CancellationToken,Result};

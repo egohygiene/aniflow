@@ -236,7 +236,11 @@
         "video_share_plan",
         "video_share_run",
         "video_share_resume",
-        "video_share_status"
+        "video_share_status",
+        "video_variants_plan",
+        "video_variants_run",
+        "video_variants_resume",
+        "video_variants_status"
       ]
     },
     "status": {
