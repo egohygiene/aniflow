@@ -620,13 +620,23 @@ pub fn publish_stage_checkpoint(
 
 /// Load and validate a referenced stage checkpoint without repairing state.
 pub fn load_stage_checkpoint(
+    workspace: &PipelineV3Workspace, reference: &StageCheckpointReference,
+) -> Result<StageCheckpoint> {
+    load_stage_checkpoint_controlled(workspace, reference, None)
+}
+
+pub(crate) fn load_stage_checkpoint_controlled(
     workspace: &PipelineV3Workspace,
     reference: &StageCheckpointReference,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
 ) -> Result<StageCheckpoint> {
     reference.validate()?;
     let path = workspace.root().join(&reference.relative_path);
     require_regular_file(&path, "stage checkpoint")?;
-    let checkpoint: StageCheckpoint = read_json(&path, "stage checkpoint")?;
+    let checkpoint: StageCheckpoint = match budget {
+        Some(budget) => decode_normalized_json(&budget.read_evidence(&path)?, "stage checkpoint")?,
+        None => read_json(&path, "stage checkpoint")?,
+    };
     checkpoint.validate()?;
     if checkpoint.payload.stage_id != reference.stage_id
         || checkpoint.checkpoint_sha256 != reference.checkpoint_sha256
@@ -847,6 +857,21 @@ fn validate_nonempty_output(output: &ArtifactEvidence) -> Result<()> {
 fn load_optional_run_manifest_chain(
     workspace: &PipelineV3Workspace,
 ) -> Result<Vec<PipelineV3RunManifest>> {
+    load_optional_run_manifest_chain_controlled(workspace, None)
+}
+
+pub(crate) fn load_latest_run_manifest_controlled(
+    workspace: &PipelineV3Workspace,
+    budget: &crate::read_only_budget::Budget<'_>,
+) -> Result<PipelineV3RunManifest> {
+    load_optional_run_manifest_chain_controlled(workspace, Some(budget))?.pop()
+        .ok_or_else(|| state_error("Pipeline v3 run contains no manifest revisions"))
+}
+
+fn load_optional_run_manifest_chain_controlled(
+    workspace: &PipelineV3Workspace,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
+) -> Result<Vec<PipelineV3RunManifest>> {
     let mut revisions = Vec::new();
     let entries = fs::read_dir(workspace.manifests()).map_err(|error| {
         state_error(format!(
@@ -855,6 +880,7 @@ fn load_optional_run_manifest_chain(
         ))
     })?;
     for entry in entries {
+        if let Some(budget) = budget { budget.entry()?; }
         let entry = entry.map_err(|error| {
             state_error(format!("failed to inspect Pipeline v3 manifests: {error}"))
         })?;
@@ -878,7 +904,10 @@ fn load_optional_run_manifest_chain(
                 "run-manifest chain is not contiguous; expected revision {expected_revision}, found {revision}"
             )));
         }
-        let manifest: PipelineV3RunManifest = read_json(&path, "run manifest")?;
+        let manifest: PipelineV3RunManifest = match budget {
+            Some(budget) => decode_normalized_json(&budget.read_evidence(&path)?, "run manifest")?,
+            None => read_json(&path, "run manifest")?,
+        };
         manifest.validate()?;
         validate_workspace_run_id(workspace, &manifest)?;
         if manifest.payload.revision != revision {

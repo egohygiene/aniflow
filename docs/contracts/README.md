@@ -1591,3 +1591,15 @@ no extra request JSON, acquisition, run output or processing authority is introd
 Cache acquisition costs remain separate from workspace capacity. See
 [usage and limits](../managed-source-storage-preflight.md). Authored; execution
 and schema engines remain NOT RUN.
+
+## Owner-validated remaining storage (#250)
+
+The separate closed [request](upscayl-storage-remaining-request-v1.schema.json)
+and [report](upscayl-storage-remaining-report-v1.schema.json) use current pinned
+recovery configuration and existing runtime accepted-checkpoint evidence.
+Opaque owner-derived PNG credit is capped at one accepted copy. Fresh declarations
+stay intact; actual accepted logical bytes, capped credit and additional demand
+are distinct. Filesystem assignment remains conditional declared role placement,
+not an observed output-device mapping. No processing/reuse/native authority is
+granted. See [usage and limits](../upscayl-remaining-storage.md). All controls and
+schema-engine qualification are NOT RUN.

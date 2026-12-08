@@ -53,6 +53,7 @@ mod pipeline_v3;
 mod processor_runtime;
 mod provider;
 mod provider_runtime;
+mod read_only_budget;
 mod run;
 mod run_v3;
 mod segmentation;

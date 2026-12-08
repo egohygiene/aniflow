@@ -279,13 +279,14 @@ fn decode_closed_report<T: serde::de::DeserializeOwned + Serialize>(
     Ok(value)
 }
 
-pub(super) fn verify_provider_validation(
+pub(super) fn verify_provider_validation_controlled(
     workspace: &PipelineV3Workspace,
     stage: &ResolvedPipelineStage,
     checkpoint: &StageCheckpoint,
     requirement: &ArtifactValidation,
     evidence: &ValidationEvidence,
     bytes: &[u8],
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
 ) -> Result<()> {
     let report: ProviderValidationReport = decode_closed_report(bytes, &requirement.id)?;
     report.validate()?;
@@ -327,10 +328,10 @@ pub(super) fn verify_provider_validation(
                 "validator lock missing",
             )
         })?;
-    let bytes = read_regular_workspace_evidence(workspace, &report.execution_report)?;
+    let bytes = read_regular_workspace_evidence_controlled(workspace, &report.execution_report, budget)?;
     let execution = ProviderExecutionReport::from_json_slice(&bytes)?;
     let producer_bytes =
-        read_regular_workspace_evidence(workspace, &checkpoint.payload.execution_report)?;
+        read_regular_workspace_evidence_controlled(workspace, &checkpoint.payload.execution_report, budget)?;
     let producer_execution = ProviderExecutionReport::from_json_slice(&producer_bytes)?;
     if execution.schema != expected_execution_report_schema(&gate.stage)
         || producer_execution.schema != expected_execution_report_schema(stage)
@@ -497,6 +498,15 @@ fn verify_record(
     expected: &AcceptanceRecord,
     reference: &EvidenceReference,
 ) -> Result<()> {
+    verify_record_controlled(workspace, expected, reference, None)
+}
+
+fn verify_record_controlled(
+    workspace: &PipelineV3Workspace,
+    expected: &AcceptanceRecord,
+    reference: &EvidenceReference,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
+) -> Result<()> {
     if reference != &reference_for(expected)? {
         return Err(refusal(
             ValidationFailureCode::StaleEvidence,
@@ -504,7 +514,7 @@ fn verify_record(
             "acceptance reference differs from expected boundary",
         ));
     }
-    let bytes = read_regular_workspace_evidence(workspace, reference)?;
+    let bytes = read_regular_workspace_evidence_controlled(workspace, reference, budget)?;
     let observed: AcceptanceRecord = decode_closed_report(&bytes, &expected.scope_id)?;
     observed.validate()?;
     if observed != *expected {
@@ -586,6 +596,16 @@ pub(super) fn verify_stage_acceptance(
     stage: &ResolvedPipelineStage,
     checkpoint: &StageCheckpoint,
 ) -> Result<()> {
+    verify_stage_acceptance_controlled(workspace, plan, stage, checkpoint, None)
+}
+
+pub(super) fn verify_stage_acceptance_controlled(
+    workspace: &PipelineV3Workspace,
+    plan: &PipelineV3Plan,
+    stage: &ResolvedPipelineStage,
+    checkpoint: &StageCheckpoint,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
+) -> Result<()> {
     let reference = checkpoint.payload.acceptance.as_ref().ok_or_else(|| {
         refusal(
             ValidationFailureCode::MissingEvidence,
@@ -602,9 +622,9 @@ pub(super) fn verify_stage_acceptance(
         &checkpoint.payload.validations,
     )?;
     for component in &components {
-        verify_record(workspace, component, &reference_for(component)?)?;
+        verify_record_controlled(workspace, component, &reference_for(component)?, budget)?;
     }
-    verify_record(workspace, &stage_record, reference)
+    verify_record_controlled(workspace, &stage_record, reference, budget)
 }
 
 pub(super) fn verify_all_checkpoints(

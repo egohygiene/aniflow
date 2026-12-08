@@ -71,6 +71,7 @@ mod recovered_recipe_v2;
 mod recovered_rife;
 mod recovery;
 mod storage_preflight;
+mod storage_remaining;
 mod operator_preflight;
 mod release_stages;
 mod rife;
@@ -148,6 +149,8 @@ enum TemporalCommands {
 enum VideoCommands {
     /// Calculate a declared storage allowance without media, models or state writes.
     UpscaleStorageEstimate(storage_preflight::StorageEstimateArguments),
+    /// Estimate remaining storage from current same-run layered acceptance.
+    UpscaleStorageRemaining(storage_remaining::RemainingArguments),
     /// Explicit bounded source/storage observations before extraction or acquisition.
     UpscaleStoragePreflight(operator_preflight::StoragePreflightArguments),
     /// Reobserve exact recorded frame/chunk state and conditional measured work.
@@ -1393,6 +1396,7 @@ impl Commands {
                 VideoCommands::Finishing { command } => command.name(),
                 VideoCommands::HistoricalImport { command } => command.name(),
                 VideoCommands::UpscaleStorageEstimate(_) => CommandName::VideoUpscaleStorageEstimate,
+                VideoCommands::UpscaleStorageRemaining(_) => CommandName::VideoUpscaleStorageRemaining,
                 VideoCommands::UpscaleStoragePreflight(_) => CommandName::VideoUpscaleStoragePreflight,
                 VideoCommands::UpscaleRecovery { command } => command.name(),
                 VideoCommands::SpatialCarrier { command } => command.name(),
@@ -2576,6 +2580,7 @@ fn music_video_entry_arguments(
 fn dispatch_video(command: VideoCommands, presentation: Presentation) -> CommandResult<()> {
     match command {
         VideoCommands::UpscaleStorageEstimate(arguments) => storage_preflight::dispatch(arguments, presentation),
+        VideoCommands::UpscaleStorageRemaining(arguments) => storage_remaining::dispatch(arguments, presentation),
         VideoCommands::UpscaleStoragePreflight(arguments) => operator_preflight::dispatch(arguments, presentation),
         VideoCommands::Lyrics { command } => video_lyrics::dispatch(command, presentation),
         VideoCommands::Captions { command } => captions::dispatch(command, presentation),

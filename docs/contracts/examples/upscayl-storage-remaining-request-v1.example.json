@@ -1,0 +1,95 @@
+{
+  "schema": "aniflow.upscayl-storage-remaining-request/v1",
+  "run_directory": "/absolute/existing/run",
+  "source_video": "/absolute/source.mp4",
+  "frames_directory": "/absolute/frames",
+  "frame_index": "/absolute/frame-index.json",
+  "configuration_file": "/absolute/upscayl-recovery.json",
+  "provider_executable": "/absolute/aniflow",
+  "execution_bounds": {
+    "timeout_milliseconds": 21600000,
+    "termination_grace_milliseconds": 2000,
+    "maximum_stdout_bytes": 1048576,
+    "maximum_stderr_bytes": 1048576,
+    "maximum_artifact_files": 100003,
+    "maximum_artifact_bytes": 274877906944
+  },
+  "estimate": {
+    "schema": "aniflow.upscayl-storage-preflight-request/v1",
+    "source": {
+      "width": 1280,
+      "height": 720,
+      "frame_count": 5400,
+      "frame_rate_numerator": 30000,
+      "frame_rate_denominator": 1001
+    },
+    "native_scale": 4,
+    "output_scale": 2,
+    "frames_per_checkpoint": 64,
+    "selected_component_bytes": 268435456,
+    "placement": {
+      "extracted": "workspace",
+      "upscaled": "workspace",
+      "assembly": "delivery",
+      "components": "workspace"
+    },
+    "filesystems": [
+      {
+        "id": "workspace",
+        "available_bytes": 536870912000,
+        "reserve_bytes": 10737418240,
+        "other_existing_bytes": 0
+      },
+      {
+        "id": "delivery",
+        "available_bytes": null,
+        "reserve_bytes": 1073741824,
+        "other_existing_bytes": 0
+      }
+    ],
+    "existing_frame_claims": {
+      "extracted_frames": 0,
+      "extracted_bytes": 0,
+      "upscaled_frames": 0,
+      "upscaled_bytes": 0
+    },
+    "additional_allowances": {
+      "source_copy_bytes": 0,
+      "master_bytes": 21474836480,
+      "delivery_bytes": 524288000,
+      "mux_and_faststart_bytes": 524288000,
+      "future_retained_failure_bytes": 0
+    },
+    "prerequisites": [
+      {
+        "role": "ffmpeg",
+        "state": "unverified"
+      },
+      {
+        "role": "ffprobe",
+        "state": "unverified"
+      },
+      {
+        "role": "upscayl",
+        "state": "unverified"
+      },
+      {
+        "role": "model",
+        "state": "unverified"
+      },
+      {
+        "role": "runtime",
+        "state": "unverified"
+      }
+    ]
+  },
+  "checkpoint_observation_limits": {
+    "maximum_read_bytes": 1099511627776,
+    "maximum_files": 400000,
+    "maximum_entries": 800000,
+    "maximum_evidence_bytes": 1073741824,
+    "maximum_single_evidence_bytes": 67108864,
+    "maximum_file_bytes": 68719476736,
+    "maximum_elapsed_milliseconds": 600000
+  }
+}

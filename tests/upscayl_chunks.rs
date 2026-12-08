@@ -1218,3 +1218,25 @@ fn managed_install_output_guard_refuses_before_creating_the_requested_parent() {
     assert_eq!(snapshot(&cache), before);
     assert_eq!(fixture.launch_count(), 0);
 }
+
+#[test]
+fn validated_remaining_credit_counts_each_chunk_once_and_not_collector_copies() {
+    use upscayl_recovery::remaining;
+    let fixture=make_fixture(5);
+    let outcome=fixture.run();
+    let before=snapshot(&fixture.root);
+    let launches=fixture.launch_count();
+    let credit=remaining::observe(&outcome.run_directory,&fixture.request(),remaining::Limits::default(),&CancellationToken::default()).unwrap();
+    assert_eq!(credit.summary().verified_checkpoint_units,3);
+    assert_eq!(credit.summary().verified_accepted_pngs,5);
+    let manifest=aniflow::status_v3(&outcome.run_directory).unwrap();
+    let mut bytes=0;
+    for record in manifest.payload.stages.iter().filter(|record|record.stage_id!="collect_upscaled_chunks") {
+        let reference=record.checkpoint.as_ref().unwrap();
+        let cp:aniflow::StageCheckpoint=serde_json::from_slice(&fs::read(outcome.run_directory.join(&reference.relative_path)).unwrap()).unwrap();
+        bytes+=cp.payload.outputs.iter().filter(|output|output.port=="frames").map(|output|output.byte_count).sum::<u64>();
+    }
+    assert_eq!(credit.summary().verified_accepted_png_bytes,bytes);
+    assert_eq!(fixture.launch_count(),launches);
+    assert_eq!(snapshot(&fixture.root),before);
+}

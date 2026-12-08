@@ -1,0 +1,425 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_directory",
+    "source_video",
+    "frames_directory",
+    "frame_index",
+    "configuration_file",
+    "provider_executable",
+    "execution_bounds",
+    "estimate",
+    "checkpoint_observation_limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.upscayl-storage-remaining-request/v1"
+    },
+    "run_directory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+      "not": {
+        "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "source_video": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+      "not": {
+        "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "frames_directory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+      "not": {
+        "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "frame_index": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+      "not": {
+        "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "configuration_file": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+      "not": {
+        "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "provider_executable": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+      "not": {
+        "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "execution_bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timeout_milliseconds",
+        "termination_grace_milliseconds",
+        "maximum_stdout_bytes",
+        "maximum_stderr_bytes",
+        "maximum_artifact_files",
+        "maximum_artifact_bytes"
+      ],
+      "properties": {
+        "timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "termination_grace_milliseconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "maximum_stdout_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "maximum_stderr_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "maximum_artifact_files": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "maximum_artifact_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        }
+      }
+    },
+    "estimate": {
+      "$ref": "#/$defs/declaredRequest"
+    },
+    "checkpoint_observation_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maximum_read_bytes",
+        "maximum_files",
+        "maximum_entries",
+        "maximum_evidence_bytes",
+        "maximum_single_evidence_bytes",
+        "maximum_file_bytes",
+        "maximum_elapsed_milliseconds"
+      ],
+      "properties": {
+        "maximum_read_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 140737488355328
+        },
+        "maximum_files": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000000
+        },
+        "maximum_entries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4000000
+        },
+        "maximum_evidence_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967296
+        },
+        "maximum_single_evidence_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 67108864
+        },
+        "maximum_file_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776
+        },
+        "maximum_elapsed_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 21600000
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/upscayl-storage-remaining-request-v1.schema.json",
+  "description": "Explicit current pinned recovery configuration and finite checkpoint-observation limits. Existing declared owner validation applies; all caller reuse claims must be zero. Configuration file is an existing UpscaylRecoveryConfiguration document, not a managed acquisition request. No processing or state writes.",
+  "$defs": {
+    "declaredRequest": {
+      "title": "Declared-input Upscayl storage preflight request v1",
+      "description": "No media, checkpoint, dependency or filesystem observation occurs. Reuse claims affect only an unverified conditional scenario; actual existing owners retain all admission authority.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "source",
+        "native_scale",
+        "output_scale",
+        "frames_per_checkpoint",
+        "selected_component_bytes",
+        "placement",
+        "filesystems",
+        "existing_frame_claims",
+        "additional_allowances",
+        "prerequisites"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.upscayl-storage-preflight-request/v1"
+        },
+        "source": {
+          "$ref": "#/$defs/declaredRequest/$defs/geometry"
+        },
+        "native_scale": {
+          "const": 4
+        },
+        "output_scale": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4
+        },
+        "frames_per_checkpoint": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "selected_component_bytes": {
+          "$ref": "#/$defs/declaredRequest/$defs/u64"
+        },
+        "placement": {
+          "$ref": "#/$defs/declaredRequest/$defs/placement"
+        },
+        "filesystems": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/declaredRequest/$defs/filesystem"
+          }
+        },
+        "existing_frame_claims": {
+          "$ref": "#/$defs/declaredRequest/$defs/existing"
+        },
+        "additional_allowances": {
+          "$ref": "#/$defs/declaredRequest/$defs/allowances"
+        },
+        "prerequisites": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/declaredRequest/$defs/prerequisite"
+          }
+        }
+      },
+      "$defs": {
+        "u64": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "not": {
+            "pattern": "[^A-Za-z0-9._-]"
+          }
+        },
+        "geometry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height",
+            "frame_count",
+            "frame_rate_numerator",
+            "frame_rate_denominator"
+          ],
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "frame_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "frame_rate_numerator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000000
+            },
+            "frame_rate_denominator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000000
+            }
+          }
+        },
+        "filesystem": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "available_bytes",
+            "reserve_bytes",
+            "other_existing_bytes"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/declaredRequest/$defs/token"
+            },
+            "available_bytes": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/declaredRequest/$defs/u64"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reserve_bytes": {
+              "$ref": "#/$defs/declaredRequest/$defs/u64"
+            },
+            "other_existing_bytes": {
+              "$ref": "#/$defs/declaredRequest/$defs/u64"
+            }
+          }
+        },
+        "placement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "extracted",
+            "upscaled",
+            "assembly",
+            "components"
+          ],
+          "properties": {
+            "extracted": {
+              "$ref": "#/$defs/declaredRequest/$defs/token"
+            },
+            "upscaled": {
+              "$ref": "#/$defs/declaredRequest/$defs/token"
+            },
+            "assembly": {
+              "$ref": "#/$defs/declaredRequest/$defs/token"
+            },
+            "components": {
+              "$ref": "#/$defs/declaredRequest/$defs/token"
+            }
+          }
+        },
+        "existing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "extracted_frames",
+            "extracted_bytes",
+            "upscaled_frames",
+            "upscaled_bytes"
+          ],
+          "properties": {
+            "extracted_frames": {
+              "const": 0
+            },
+            "extracted_bytes": {
+              "const": 0
+            },
+            "upscaled_frames": {
+              "const": 0
+            },
+            "upscaled_bytes": {
+              "const": 0
+            }
+          }
+        },
+        "allowances": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_copy_bytes",
+            "master_bytes",
+            "delivery_bytes",
+            "mux_and_faststart_bytes",
+            "future_retained_failure_bytes"
+          ],
+          "properties": {
+            "source_copy_bytes": {
+              "$ref": "#/$defs/declaredRequest/$defs/u64"
+            },
+            "master_bytes": {
+              "$ref": "#/$defs/declaredRequest/$defs/u64"
+            },
+            "delivery_bytes": {
+              "$ref": "#/$defs/declaredRequest/$defs/u64"
+            },
+            "mux_and_faststart_bytes": {
+              "$ref": "#/$defs/declaredRequest/$defs/u64"
+            },
+            "future_retained_failure_bytes": {
+              "$ref": "#/$defs/declaredRequest/$defs/u64"
+            }
+          }
+        },
+        "prerequisite": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "state"
+          ],
+          "properties": {
+            "role": {
+              "$ref": "#/$defs/declaredRequest/$defs/token"
+            },
+            "state": {
+              "enum": [
+                "unverified",
+                "declared_available",
+                "declared_unavailable"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

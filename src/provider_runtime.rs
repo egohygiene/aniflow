@@ -2895,12 +2895,37 @@ pub(crate) fn observe_existing_artifact_cancellable(
 }
 
 fn observe_artifact_content(
+    path: &Path, kind: ArtifactKind, label: &str, cancellation: Option<&CancellationToken>,
+    semantics: ProviderExecutionSemantics,
+) -> std::result::Result<ArtifactContentObservation, ProviderExecutionFailure> {
+    observe_artifact_content_with_budget(path, kind, label, cancellation, semantics, None)
+}
+pub(crate) fn observe_existing_artifact_budgeted(
+    path: &Path, kind: ArtifactKind, cancellation: &CancellationToken,
+    budget: &crate::read_only_budget::Budget<'_>,
+) -> std::result::Result<ArtifactContentObservation, ProviderExecutionFailure> {
+    observe_artifact_content_with_budget(path, kind, "artifact", Some(cancellation),
+        ProviderExecutionSemantics::PipelineV3, Some(budget))
+}
+fn budget_map<T>(value: crate::Result<T>) -> std::result::Result<T, ProviderExecutionFailure> {
+    value.map_err(|_| execution_failure(ProviderExecutionFailureCode::Cancelled,
+        "read-only observation cancelled or exhausted its finite read policy"))
+}
+fn budget_check(budget: Option<&crate::read_only_budget::Budget<'_>>)
+    -> std::result::Result<(), ProviderExecutionFailure> {
+    if let Some(budget) = budget { budget_map(budget.check())?; }
+    Ok(())
+}
+
+fn observe_artifact_content_with_budget(
     path: &Path,
     kind: ArtifactKind,
     label: &str,
     cancellation: Option<&CancellationToken>,
     semantics: ProviderExecutionSemantics,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
 ) -> std::result::Result<ArtifactContentObservation, ProviderExecutionFailure> {
+    budget_check(budget)?;
     ensure_output_validation_not_cancelled(cancellation)?;
     let metadata = fs::symlink_metadata(path).map_err(|error| {
         if error.kind() == io::ErrorKind::NotFound {
@@ -2941,12 +2966,20 @@ fn observe_artifact_content(
                     format!("{label} is empty"),
                 ));
             }
-            let sha256 = hash_artifact_file(path, label, cancellation)?;
+            let sha256 = hash_artifact_file_with_budget(path, label, cancellation, budget)?;
             (1, byte_count, sha256)
         }
-        ArtifactKind::Directory => hash_directory(path, label, cancellation, semantics)?,
+        ArtifactKind::Directory => hash_directory_with_budget(path, label, cancellation, semantics, budget)?,
     };
     ensure_output_validation_not_cancelled(cancellation)?;
+    if budget.is_some() {
+        let after = fs::symlink_metadata(path).map_err(|_| execution_failure(
+            ProviderExecutionFailureCode::OutputReadFailed, "observed artifact binding changed"))?;
+        if !crate::read_only_budget::same_metadata(&metadata, &after) {
+            return Err(execution_failure(ProviderExecutionFailureCode::OutputReadFailed,
+                "observed artifact changed during bounded observation"));
+        }
+    }
     Ok(ArtifactContentObservation {
         kind,
         file_count,
@@ -3135,22 +3168,32 @@ fn validate_outputs(
 }
 
 fn hash_directory(
+    root: &Path, label: &str, cancellation: Option<&CancellationToken>,
+    semantics: ProviderExecutionSemantics,
+) -> std::result::Result<(u64, u64, String), ProviderExecutionFailure> {
+    hash_directory_with_budget(root, label, cancellation, semantics, None)
+}
+
+fn hash_directory_with_budget(
     root: &Path,
     label: &str,
     cancellation: Option<&CancellationToken>,
     semantics: ProviderExecutionSemantics,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
 ) -> std::result::Result<(u64, u64, String), ProviderExecutionFailure> {
     let mut entries = Vec::new();
     let mut portable_paths = BTreeSet::new();
     let mut file_count = 0_u64;
     let mut byte_count = 0_u64;
     let walker = WalkDir::new(root).min_depth(1);
-    let walker = if semantics.uses_portable_output_identity() {
+    let walker = if semantics.uses_portable_output_identity() && budget.is_none() {
         walker.sort_by_file_name()
     } else {
         walker
     };
     for entry in walker {
+        if let Some(budget) = budget { budget_map(budget.entry())?; }
+        budget_check(budget)?;
         ensure_output_validation_not_cancelled(cancellation)?;
         let entry = entry.map_err(|_| {
             execution_failure(
@@ -3158,6 +3201,9 @@ fn hash_directory(
                 format!("{label} could not be traversed"),
             )
         })?;
+        if let Some(budget) = budget {
+            if entry.depth() > 256 { budget_map(budget.exceeded())?; }
+        }
         let metadata = fs::symlink_metadata(entry.path()).map_err(|_| {
             execution_failure(
                 ProviderExecutionFailureCode::OutputReadFailed,
@@ -3187,7 +3233,15 @@ fn hash_directory(
         }
         if metadata.is_file() {
             let size = metadata.len();
-            let digest = hash_artifact_file(entry.path(), label, cancellation)?;
+            let digest = hash_artifact_file_with_budget(entry.path(), label, cancellation, budget)?;
+            if budget.is_some() {
+                let after = fs::symlink_metadata(entry.path()).map_err(|_| execution_failure(
+                    ProviderExecutionFailureCode::OutputReadFailed, "directory member binding changed"))?;
+                if !crate::read_only_budget::same_metadata(&metadata, &after) {
+                    return Err(execution_failure(ProviderExecutionFailureCode::OutputReadFailed,
+                        "directory member changed during bounded observation"));
+                }
+            }
             file_count = file_count.saturating_add(1);
             byte_count = byte_count.saturating_add(size);
             entries.push(DirectoryDigestEntry {
@@ -3227,22 +3281,42 @@ fn hash_directory(
     Ok((file_count, byte_count, digest))
 }
 
-fn hash_artifact_file(
+fn hash_artifact_file_with_budget(
     path: &Path,
     label: &str,
     cancellation: Option<&CancellationToken>,
+    budget: Option<&crate::read_only_budget::Budget<'_>>,
 ) -> std::result::Result<String, ProviderExecutionFailure> {
-    let mut source = File::open(path).map_err(|_| {
+    budget_check(budget)?;
+    if let Some(budget) = budget { budget_map(budget.file())?; }
+    let opened = if budget.is_some() {
+        crate::audio_inspection::process::open_regular(path)
+    } else { File::open(path) };
+    let mut source = opened.map_err(|_| {
         execution_failure(
             ProviderExecutionFailureCode::OutputReadFailed,
             format!("{label} contains an unreadable file"),
         )
     })?;
+    let before = if let Some(budget) = budget {
+        let metadata = source.metadata().map_err(|_| execution_failure(
+            ProviderExecutionFailureCode::OutputReadFailed, "bounded file metadata unavailable"))?;
+        if metadata.len() > budget.file_limit() { budget_map(budget.exceeded())?; }
+        Some(metadata)
+    } else { None };
+    let mut total = 0_u64;
     let mut hasher = Sha256::new();
     let mut buffer = [0_u8; 64 * 1024];
     loop {
+        budget_check(budget)?;
         ensure_output_validation_not_cancelled(cancellation)?;
-        let read = source.read(&mut buffer).map_err(|_| {
+        let cap = if let (Some(budget), Some(before)) = (budget, before.as_ref()) {
+            let remaining = before.len().saturating_sub(total);
+            if remaining == 0 { break; }
+            budget_map(budget.read_capacity(buffer.len()))?
+                .min(usize::try_from(remaining).unwrap_or(usize::MAX))
+        } else { buffer.len() };
+        let read = source.read(&mut buffer[..cap]).map_err(|_| {
             execution_failure(
                 ProviderExecutionFailureCode::OutputReadFailed,
                 format!("{label} contains an unreadable file"),
@@ -3251,9 +3325,28 @@ fn hash_artifact_file(
         if read == 0 {
             break;
         }
+        if let Some(budget) = budget {
+            total = total.checked_add(read as u64).ok_or_else(|| execution_failure(
+                ProviderExecutionFailureCode::OutputReadFailed, "bounded file count overflow"))?;
+            budget_map(budget.bytes(read as u64))?;
+            if total > budget.file_limit() { budget_map(budget.exceeded())?; }
+        }
         hasher.update(&buffer[..read]);
     }
     ensure_output_validation_not_cancelled(cancellation)?;
+    budget_check(budget)?;
+    if let Some(before) = before {
+        let after = source.metadata().map_err(|_| execution_failure(
+            ProviderExecutionFailureCode::OutputReadFailed, "bounded file metadata unavailable"))?;
+        let bound = fs::symlink_metadata(path).map_err(|_| execution_failure(
+            ProviderExecutionFailureCode::OutputReadFailed, "bounded file binding unavailable"))?;
+        if !crate::read_only_budget::same_metadata(&before, &after)
+            || !crate::read_only_budget::same_metadata(&after, &bound)
+            || bound.file_type().is_symlink() || total != after.len() {
+            return Err(execution_failure(ProviderExecutionFailureCode::OutputReadFailed,
+                "bounded file changed while hashing"));
+        }
+    }
     Ok(format!("{:x}", hasher.finalize()))
 }
 
