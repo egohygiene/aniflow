@@ -16,7 +16,7 @@ use sha2::{Digest, Sha256};
 use super::{AssemblyConfiguration, AssemblyStageKind};
 use crate::audio_inspection::AudioToolPin;
 use crate::audio_inspection::process::{
-    GroupPolicy, hash_regular, open_regular, run_tool_isolated_with_limits,
+    GroupPolicy, hash_regular, open_regular, run_tool_isolated_with_limits_guarded,
 };
 use crate::provider::require_sha256;
 use crate::temporal::{RationalTime, StreamSelection, TemporalInspection};
@@ -590,7 +590,8 @@ fn run_with_group(
         GroupPolicy::Own => GroupPolicy::Own,
         GroupPolicy::Inherit => GroupPolicy::Inherit,
     };
-    let capture = run_tool_isolated_with_limits(
+    let guard = crate::cache_v3::storage_guard::StorageGuard::new(scratch, settings.minimum_free_bytes)?;
+    let capture = run_tool_isolated_with_limits_guarded(
         tool,
         id,
         args,
@@ -600,13 +601,14 @@ fn run_with_group(
         Some(scratch),
         settings.timeout_milliseconds,
         settings.maximum_capture_bytes as u64,
+        &|| guard.poll(),
     )
-    .map_err(|error| {
+    .map_err(|failure| failure.map_tool(|error| {
         refused(format!(
             "assembly {id} failed ({:?}): {}",
             error.code, error.message
         ))
-    })?;
+    }))?;
     if !capture.stderr.is_empty() {
         return Err(refused(format!(
             "assembly {id} emitted an error diagnostic"

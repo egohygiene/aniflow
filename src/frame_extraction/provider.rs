@@ -9,7 +9,7 @@ use std::path::Path;
 use super::*;
 use crate::audio_inspection::AudioToolObservation;
 use crate::frame_io::{
-    copy_pinned, ensure_parent, identity, inspect_png, inventory, require_absent,
+    copy_pinned_with_reserve, ensure_parent, identity, inspect_png, inventory, require_absent,
 };
 use crate::provider::{canonical_json_bytes, canonical_sha256};
 use crate::{
@@ -214,14 +214,19 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
     let initial = checked_working_bytes(settings, source_identity.1, tool_bytes)?;
     let parent = output_parent(request, settings)?;
     require_storage(parent, initial, settings.minimum_free_bytes)?;
+    let private_parent = crate::frame_io::provider_work_parent(parent)?;
+    require_storage(&private_parent, initial, settings.minimum_free_bytes)?;
     let private = tempfile::Builder::new()
         .prefix(".frame-extraction-")
-        .tempdir_in(parent)
+        .tempdir_in(&private_parent)
         .map_err(|_| io_failure("cannot reserve private extraction work"))?;
     let root = private
         .path()
         .canonicalize()
         .map_err(|_| refused("cannot resolve private extraction work"))?;
+    // Keep native work outside disposable candidate cleanup, including when
+    // the outer runtime later refuses otherwise successful outputs.
+    let retained = private.keep();
     let result = execute_private(
         request,
         &operation,
@@ -231,7 +236,6 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
         &CancellationToken::default(),
     );
     if let Err(error) = &result {
-        let retained = private.keep();
         let failure = serde_json::json!({"schema":"aniflow.frame-extraction-private-failure/v1",
             "stage":"extract_frames","category":error.category(),"message":error.message(),"accepted":false,"cause":"unproven"});
         if let Ok(bytes) = canonical_json_bytes(&failure) {
@@ -268,12 +272,13 @@ fn execute_private(
             &components[1],
         ),
     ] {
-        copy_pinned(
+        copy_pinned_with_reserve(
             original,
             copy,
             observed,
             FRAME_EXTRACTION_MAXIMUM_TOOL_BYTES,
             cancellation,
+            settings.minimum_free_bytes,
         )?;
         #[cfg(unix)]
         {
@@ -282,12 +287,13 @@ fn execute_private(
                 .map_err(|_| io_failure("cannot make a private extraction tool executable"))?;
         }
     }
-    copy_pinned(
+    copy_pinned_with_reserve(
         source,
         &source_copy,
         source_identity,
         settings.maximum_source_bytes,
         cancellation,
+            settings.minimum_free_bytes,
     )?;
     let (index, media) = media::execute(
         &private_settings,
@@ -423,12 +429,13 @@ fn execute_private(
     std::fs::create_dir(output_frames)
         .map_err(|_| io_failure("cannot exclusively create extracted frame output"))?;
     for (frame, observed) in index.frames.iter().zip(&observations) {
-        copy_pinned(
+        copy_pinned_with_reserve(
             &private_frames.join(&frame.filename),
             &output_frames.join(&frame.filename),
             observed,
             settings.maximum_frame_bytes,
             cancellation,
+            settings.minimum_free_bytes,
         )?;
     }
     inventory(output_frames, &names)?;

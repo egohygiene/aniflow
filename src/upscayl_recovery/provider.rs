@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use super::*;
-use crate::audio_inspection::process::{GroupPolicy, open_regular, run_tool_isolated, verify_pin};
+use crate::audio_inspection::process::{GroupPolicy, open_regular, run_tool_isolated_guarded, verify_pin};
 use crate::frame_io::{
-    copy_pinned, ensure_parent, identity, inspect_png, inventory, require_absent,
+    copy_pinned_with_reserve, ensure_parent, identity, inspect_png, inventory, require_absent,
 };
 use crate::provider::{canonical_json_bytes, canonical_sha256, require_sha256};
 use crate::video_interpolation::{RIFE_MAXIMUM_INDEX_BYTES, RifeFrame};
@@ -184,26 +184,7 @@ pub(super) fn private_work_parent(
     parent: &Path,
     config: &UpscaylRecoveryConfiguration,
 ) -> Result<PathBuf> {
-    let working = std::env::current_dir()
-        .map_err(|_| io_failure("cannot inspect the current provider work directory"))?;
-    let selected = if working
-        .file_name()
-        .is_some_and(|name| name == "provider-work")
-    {
-        let candidate = working.parent().map(|attempt| attempt.join("candidate"));
-        match candidate {
-            Some(candidate)
-                if parent.starts_with(&candidate)
-                    && candidate.canonicalize().ok().as_deref() == Some(candidate.as_path()) =>
-            {
-                working
-            }
-            _ => parent.to_path_buf(),
-        }
-    } else {
-        parent.to_path_buf()
-    };
-    crate::frame_io::ensure_canonical_directory(&selected)?;
+    let selected = crate::frame_io::provider_work_parent(parent)?;
     runtime::require_output_disjoint(config, &selected)?;
     Ok(selected)
 }
@@ -526,19 +507,20 @@ fn execute_private_frame(
             MAXIMUM_MODEL_BYTES,
         ),
     ] {
-        copy_pinned(original, copy, observed, maximum, cancellation)?;
+        copy_pinned_with_reserve(original, copy, observed, maximum, cancellation, config.minimum_free_bytes)?;
     }
     if let Some(runtime) = &config.managed_runtime {
-        runtime.stage(root, cancellation)?;
+        runtime.stage_with_reserve(root, cancellation, config.minimum_free_bytes)?;
     }
     make_executable(&processor.executable)?;
     make_executable(&decoder.executable)?;
-    copy_pinned(
+    copy_pinned_with_reserve(
         &input.path,
         &snapshot,
         source,
         config.import.maximum_frame_bytes,
         cancellation,
+            config.minimum_free_bytes,
     )?;
     let limits = config.import.tool_limits();
     crate::frame_decode::verify_version(&decoder, &limits, cancellation, root)?;
@@ -584,13 +566,14 @@ fn execute_private_frame(
         arguments.push("-x".into());
     }
     let started = Instant::now();
-    run_tool_isolated(&processor, "upscayl", &arguments, &limits, cancellation, GroupPolicy::Inherit, Some(root))
-        .map_err(|diagnostic| {
+    let guard = crate::cache_v3::storage_guard::StorageGuard::new(root, config.minimum_free_bytes)?;
+    run_tool_isolated_guarded(&processor, "upscayl", &arguments, &limits, cancellation, GroupPolicy::Inherit, Some(root), &|| guard.poll())
+        .map_err(|failure| failure.map_tool(|diagnostic| {
             let detail = serde_json::json!({"schema":"aniflow.upscayl-private-failure/v1", "ordinal":frame.ordinal,
                 "phase":"processor", "diagnostic":diagnostic, "cause":"unproven", "accepted":false});
             if let Ok(bytes) = canonical_json_bytes(&detail) { let _ = write_new(&root.join("failure.json"), &bytes); }
             Error::new(ErrorCategory::Execution, format!("upscayl frame {} process failed ({:?}): {}; inspect retained evidence before explicitly resuming", frame.ordinal, diagnostic.code, diagnostic.message))
-        })?;
+        }))?;
     let elapsed = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
     verify_private_membership(root, &param_name, &weights_name, config)?;
     if identity(&snapshot, config.import.maximum_frame_bytes)? != *source {
@@ -633,12 +616,13 @@ fn execute_private_frame(
             ));
         }
     }
-    copy_pinned(
+    copy_pinned_with_reserve(
         &candidate,
         &output.path,
         &observed,
         config.maximum_output_frame_bytes,
         cancellation,
+            config.minimum_free_bytes,
     )?;
     let report = UpscaylFrameReport {
         schema: (if operation.schema == UPSCAYL_SELECTED_FRAME_OPERATION_SCHEMA_V2 {
@@ -843,9 +827,12 @@ pub fn execute_collect_invocation(request: &ProviderInvocationRequest) -> Result
         .and_then(|value| value.checked_add(UPSCAYL_MAXIMUM_REPORT_BYTES * 2))
         .ok_or_else(|| refused("collection storage estimate overflow"))?;
     storage(parent, config, required)?;
+    let private_parent = private_work_parent(parent, config)?;
+    storage(&private_parent, config, required)?;
     std::fs::create_dir(&frames_output.path)
         .map_err(|_| io_failure("cannot exclusively create complete upscayl frame view"))?;
     let cancellation = CancellationToken::default();
+    let result = (|| {
     let mut output_index = UpscaylOutputIndex {
         schema: UPSCAYL_OUTPUT_INDEX_SCHEMA_V1.to_owned(),
         source_index: source_index.clone(),
@@ -894,12 +881,13 @@ pub fn execute_collect_invocation(request: &ProviderInvocationRequest) -> Result
                 "accepted frame bytes differ from their decoded frame observations",
             ));
         }
-        copy_pinned(
+        copy_pinned_with_reserve(
             &image.path,
             &frames_output.path.join(&frame.filename),
             &observed,
             config.maximum_output_frame_bytes,
             &cancellation,
+            config.minimum_free_bytes,
         )?;
         dependencies.push((
             image.path.clone(),
@@ -965,4 +953,6 @@ pub fn execute_collect_invocation(request: &ProviderInvocationRequest) -> Result
     }
     write_new(&index_output.path, &index_bytes)?;
     write_new(&evidence_output.path, &report_bytes)
+    })();
+    result.map_err(|error| crate::frame_io::collection_failure(error, &frames_output.path, &private_parent))
 }
