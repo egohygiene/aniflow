@@ -1397,3 +1397,16 @@ availability does not swallow declaration/drift/media/cancellation errors.
 There is no acquisition, snapshot, PNG/run/state/log creation, global all-fits
 or processing/reuse authority. See [scope](../../operator-storage-preflight.md)
 and proposed [ADR-0030](../../decisions/ADR-0030-operator-storage-preflight.md).
+
+## Normal managed source storage preflight (#249)
+
+`managed_experience::preflight` adapts existing managed selection and catalog-only
+planning to the existing operator source/filesystem observer. The exclusive
+`video music-video --storage-preflight` entry uses normal effective settings,
+requires a prospective parent and never prepares/acquires/retains dependencies.
+Unsupported selected profiles are refused. Its path-free result keeps local role
+byte observations, catalog/manual-profile/copy allowances and separate cache costs
+distinct; selected processing compatibility and authority remain unestablished.
+Legacy plan, runtime, configuration and resume owners are unchanged. See
+[scope](../../managed-source-storage-preflight.md) and proposed
+[ADR-0031](../../decisions/ADR-0031-managed-source-storage-preflight.md).

@@ -7,6 +7,7 @@
 | ADR-0028 | Read-only source observation | proposed | 2026-12-07 | [Record](ADR-0028-read-only-source-observation.md) |
 | ADR-0029 | Observed filesystem capacity without admission authority | proposed | 2026-12-07 | [Record](ADR-0029-filesystem-storage-observation.md) |
 | ADR-0030 | Operator source/storage preflight | proposed | 2026-12-07 | [Record](ADR-0030-operator-storage-preflight.md) |
+| ADR-0031 | Managed source storage preflight | proposed | 2026-12-07 | [Record](ADR-0031-managed-source-storage-preflight.md) |
 
 This index starts with the new canonical-format proposal. The existing
 [historical decision collection](../architecture/governance/DECISIONS.md)
