@@ -253,14 +253,16 @@ fn caption_v2_closed_wire_preserves_original_enum_and_object_refusal() {
 fn declared_caption_review_or_loose_media_never_grants_an_accepted_variant_handle() {
     let temporary = tempfile::tempdir().unwrap();
     let root = temporary.path().canonicalize().unwrap();
-    std::fs::write(root.join("loose.mp4"), b"synthetic unaccepted media").unwrap();
+    let source = root.join("source");
+    std::fs::create_dir(&source).unwrap();
+    std::fs::write(source.join("loose.mp4"), b"synthetic unaccepted media").unwrap();
     let mut selected = caption_request();
-    selected.project.video_run_directory = root.clone();
+    selected.project.video_run_directory = source.clone();
     let outputs = temporary.path().join("outputs");
     std::fs::create_dir(&outputs).unwrap();
     selected.project.output_directory = outputs.clone();
     assert!(plan(&selected, &CancellationToken::default()).is_err());
-    assert!(accepted(&root, "captioned", &CancellationToken::default()).is_err());
+    assert!(accepted(&source, "captioned", &CancellationToken::default()).is_err());
     assert_eq!(std::fs::read_dir(&outputs).unwrap().count(), 0);
-    assert_eq!(std::fs::read(root.join("loose.mp4")).unwrap(), b"synthetic unaccepted media");
+    assert_eq!(std::fs::read(source.join("loose.mp4")).unwrap(), b"synthetic unaccepted media");
 }
