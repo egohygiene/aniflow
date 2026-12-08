@@ -62,6 +62,7 @@ mod frame_review;
 mod gain_video;
 mod historical_import;
 mod managed;
+mod managed_preflight;
 mod managed_commands;
 mod metadata_remux;
 mod publishing;
@@ -255,6 +256,15 @@ enum VideoCommands {
         /// Resume this exact recipe using its existing child runs.
         #[arg(long, conflicts_with = "plan")]
         resume_run_directory: Option<PathBuf>,
+        /// Observe source/storage before acquisition or processing; needs --output-directory.
+        #[arg(long, requires = "output_directory", conflicts_with_all = ["plan", "resume_run_directory", "frames_directory", "frame_index", "prior_upscale_run_directory"])]
+        storage_preflight: bool,
+        /// Cooperative whole source/storage observation deadline; default 120000 ms.
+        #[arg(long, requires = "storage_preflight")]
+        preflight_timeout_milliseconds: Option<u64>,
+        /// Aggregate source-observer stdout/stderr budget; default 67108864 bytes.
+        #[arg(long, requires = "storage_preflight")]
+        preflight_capture_bytes: Option<u64>,
         /// Preview selected steps and explicit deferred plans without launching tools.
         #[arg(long)]
         plan: bool,
@@ -2689,6 +2699,9 @@ fn dispatch_video(command: VideoCommands, presentation: Presentation) -> Command
             managed,
             output_directory,
             resume_run_directory,
+            storage_preflight,
+            preflight_timeout_milliseconds,
+            preflight_capture_bytes,
             plan,
         } => {
             let cancellation = cli_cancellation_token()?;
@@ -2724,14 +2737,35 @@ fn dispatch_video(command: VideoCommands, presentation: Presentation) -> Command
                 {
                     return Err(Error::new(ErrorCategory::Configuration,"managed music-video configuration selects source extraction; omit indexed/prior-output arguments").into());
                 }
-                if !source_video.is_file() {
+                if !storage_preflight && !source_video.is_file() {
                     return Err(Error::new(
                         ErrorCategory::Input,
                         "source video is unavailable; no managed acquisition started",
                     )
                     .into());
                 }
-                let settings = managed.apply(managed::read_managed_source(&bytes)?)?;
+                let settings = if storage_preflight {
+                    managed.apply(managed::read_managed_source(&bytes).map_err(|_| Error::new(
+                        ErrorCategory::Configuration, "managed preflight configuration is malformed",
+                    ))?).map_err(|_| Error::new(
+                        ErrorCategory::Configuration, "managed preflight overrides or user configuration are invalid or unavailable",
+                    ))?
+                } else {
+                    managed.apply(managed::read_managed_source(&bytes)?)?
+                };
+                if storage_preflight {
+                    let defaults = aniflow::managed_experience::preflight::ScanOptions::default();
+                    return managed_preflight::dispatch(
+                        source_video, output_directory, settings,
+                        aniflow::managed_experience::preflight::ScanOptions {
+                            maximum_elapsed_milliseconds: preflight_timeout_milliseconds
+                                .unwrap_or(defaults.maximum_elapsed_milliseconds),
+                            maximum_capture_bytes: preflight_capture_bytes
+                                .unwrap_or(defaults.maximum_capture_bytes),
+                        },
+                        &cancellation, presentation,
+                    );
+                }
                 let mut guarded = vec![source_video.clone()];
                 guarded.extend(configuration_path.clone());
                 guarded.extend(output_directory.clone());
@@ -2756,6 +2790,12 @@ fn dispatch_video(command: VideoCommands, presentation: Presentation) -> Command
                     None => return Ok(()),
                 }
             } else {
+                if storage_preflight {
+                    return Err(Error::new(
+                        ErrorCategory::Configuration,
+                        "storage preflight supports only omitted or managed-source configuration; indexed/native custom profiles require their explicit existing operator contract",
+                    ).into());
+                }
                 if managed.resume_overrides_present() {
                     return Err(Error::new(ErrorCategory::Configuration,"managed dependency/settings flags require the managed configuration schema or omitted --configuration; explicit legacy pins remain unchanged").into());
                 }

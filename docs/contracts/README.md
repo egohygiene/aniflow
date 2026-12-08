@@ -1581,3 +1581,13 @@ existing source/filesystem owners and declared planner. Actual observations,
 volatile source summary and declared allowances remain separate. No acquisition,
 processing, checkpoint or native authority is granted. See
 [operator scope](../operator-storage-preflight.md).
+
+## Managed source storage preflight (#249)
+
+The closed [result](managed-source-storage-preflight-v1.schema.json) adds path-free
+managed selection, unchanged effective-policy digest and explicit future allowances
+over the existing operator report. Normal managed recipe flags select the input;
+no extra request JSON, acquisition, run output or processing authority is introduced.
+Cache acquisition costs remain separate from workspace capacity. See
+[usage and limits](../managed-source-storage-preflight.md). Authored; execution
+and schema engines remain NOT RUN.

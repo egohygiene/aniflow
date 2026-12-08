@@ -149,3 +149,7 @@ review triggers, and lineage.
   Review before adding runtime coordination or shared physical encodes.
 
 - [ADR-0030: Operator source/storage preflight](../../decisions/ADR-0030-operator-storage-preflight.md) — proposed, 2026-12-07; no approval or native acceptance.
+
+- [ADR-0031 — Managed source storage preflight](../../decisions/ADR-0031-managed-source-storage-preflight.md)
+  remains proposed. Normal recipe flags compose existing read-only owners without
+  acquisition, processing compatibility or authority. Source inclusion is not ratification.
