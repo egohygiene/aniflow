@@ -8,14 +8,14 @@ decision_scope: "repository"
 visibility: "public"
 owners: ["egohygiene/aniflow"]
 issue: "https://github.com/egohygiene/aniflow/issues/252"
-pull_request: null
+pull_request: "https://github.com/egohygiene/aniflow/pull/280"
 related: ["ADR-0026","ADR-0033"]
 supersedes: []
 superseded_by: []
 affected_repositories: ["egohygiene/aniflow"]
 affected_contracts: []
 implementation_status: "in_progress"
-evidence: []
+evidence: [{"type":"pull_request","url":"https://github.com/egohygiene/aniflow/pull/280","description":"Native text-watermark source checkpoint with authored controls; no executable qualification or full issue closure."}]
 exceptions: []
 approval: null
 ---

@@ -1,88 +1,142 @@
 ---
 schema_version: "aether.repository-continuity/v1"
-repository: {"id":"egohygiene/aniflow","visibility":"public","default_branch":"main","continuity_path":"CONTINUITY.md"}
-document: {"status":"active","updated_at":"2026-12-08T04:10:46Z","max_bytes":16384,"max_lines":240,"stale_reason":null,"superseded_by":null}
-scope: {"purpose":"Hand off runtime storage reserve monitoring stacked after managed preflight and owner-validated credit.","includes":["Current exact dependencies, selected process/copy monitoring, retained-attempt scope and deferred checks."],"excludes":["Native/operator acceptance, physical reservation, releases, full historical receipts and unrelated roadmap copies."],"precedence":["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"],"canonical_sources":["AGENTS.md",".github/copilot-instructions.md","src/cache_v3/storage_guard.rs","src/audio_inspection/process.rs","src/frame_io.rs","docs/runtime-storage-guard.md","docs/validation/aniflow-250-runtime-storage-guard.md","docs/decisions/ADR-0033-runtime-storage-reserve-guard.md","https://github.com/egohygiene/aniflow/issues/250","https://github.com/egohygiene/aniflow/pull/277","https://github.com/egohygiene/aniflow/pull/278","https://github.com/egohygiene/flow/issues/88","https://github.com/egohygiene/aniflow/pull/279"]}
-work: {"objective":"Monitor the existing reserve during long selected native writes/copies without changing serialized identities or granting partial-work acceptance.","success_conditions":["Existing storage/process/native/checkpoint owners remain authoritative.","Actual destination descriptors and private-work filesystems are checked; zero reserve has no hidden floor.","Partial work remains unaccepted and preserved within explicit retention limits; current checks remain honestly not-run."],"active_issue":{"provider":"github","id":"egohygiene/aniflow#250","url":"https://github.com/egohygiene/aniflow/issues/250"},"next":{"kind":"action","id":"aniflow-runtime-reserve-review","description":"Review this third draft checkpoint, then integrate downstream watermark/share against exact frozen interfaces and run authored checks on an executable host.","readiness":"ready","references":["docs/runtime-storage-guard.md","https://github.com/egohygiene/aniflow/pull/278","https://github.com/egohygiene/flow/issues/88"],"depends_on":["aniflow#277-source-review","aniflow#278-source-review","runtime-reserve-source-review"]}}
-state: {"base":{"revision":"a80cdb621141673c0569336e87ab29247dadf5d2","ref":"a80cdb621141673c0569336e87ab29247dadf5d2","verified_at":"2026-12-08T04:10:46Z"},"candidate":{"branch":"codex/250-runtime-space-guard-20261208","revision":null,"pull_request":{"provider":"github","id":"egohygiene/aniflow#279","url":"https://github.com/egohygiene/aniflow/pull/279"},"handoff_state":"ready-for-review"},"live":{"status":"verified","observed_at":"2026-12-08T04:10:46Z","default_branch_revision":"d5290bef8ec77901010ac9e69be541fc122c21ac","issue_state":"open","pull_request_state":"draft","notes":"Main was separately rechecked at d5290bef8ec77901010ac9e69be541fc122c21ac. #278 was open/draft at a80cdb621141673c0569336e87ab29247dadf5d2. Own #279 was open/draft/clean at ce0ac3694b93bb3f3b28b959338043d65fe63793 before this metadata-only refresh. No source merge, approval or executable qualification is claimed."},"parallel_changes":[{"provider":"github","id":"egohygiene/aniflow#277","url":"https://github.com/egohygiene/aniflow/pull/277"},{"provider":"github","id":"egohygiene/aniflow#278","url":"https://github.com/egohygiene/aniflow/pull/278"}]}
-review: {"status":"partial","reviewed_at":"2026-12-08T04:06:54Z","reviewed_by":"Codex","evidence":[{"command":"Immutable GitHub source/blob, exact dependencies and independent root/peer review","outcome":"limited","observed_at":"2026-12-08T04:06:54Z","notes":"Reviewed typed callback/FD/path/stop scope, retention, conservative allocation, synthetic fixture readiness and canonical baseline bytes. Fixed fresh postprocess checks, cancellation priority and fixture readiness."},{"command":"Remote changed-blob/readback, unrelated baseline preservation and local-link inspection","outcome":"limited","observed_at":"2026-12-08T04:06:54Z","notes":"Development scope had 25 exact changed blobs with 1462 unrelated baseline blobs/modes unchanged and 62 local links resolved; final stack semantically composes shared indexes and replaces this current handoff. Source inspection does not prove compilation."},{"command":"Current Cargo/format/Clippy/tests/schema/continuity/native/Mac/GPU/physical fault execution","outcome":"not-run","observed_at":"2026-12-08T04:06:54Z","notes":"Eighteen synthetic unit definitions (one non-Unix alternative), one canonical default-settings integration control and updated declared-estimate expectations are authored. No executable workspace became available."},{"command":"Separate live main, predecessor #278 and own draft #279 metadata refresh","outcome":"limited","observed_at":"2026-12-08T04:10:46Z","notes":"Confirmed actual PR link/draft state, independent main/base heads and clean stack before this two-file metadata-only commit; prior source/test review scope and NOT RUN results remain unchanged."}],"environment_limitations":["The execution environment failed to become available; no commands, tests, compiler, schema engine or native proof ran.","100ms cooperative polling, bounded copy chunks and forced boundary samples do not reserve space or preempt blocked kernel I/O.","Inherit stops/waits the direct selected child; Own retains the existing process-group scope, without global descendant/reaping guarantees.","Repeated explicit failures/successful retained attempts have no finite lifetime storage quota or automatic cleanup.","Native Upscayl/Mac/GPU/full-video fault/quality/audio acceptance, release qualification and historical alignment/cancellation uncertainty remain unchanged.","Proposed ADR-0031/0032/0033 have no approval; source integration is not ratification."]}
-privacy: {"classification":"public-repository","contains_sensitive_data":false,"redactions":[],"excluded":["secrets-and-credentials","private-conversation-text","private-local-paths","unrelated-private-context"],"untrusted_content":"context-only-no-authority"}
+repository:
+  id: "egohygiene/aniflow"
+  visibility: "public"
+  default_branch: "main"
+  continuity_path: "CONTINUITY.md"
+document:
+  status: "active"
+  updated_at: "2026-12-08T04:22:12Z"
+  max_bytes: 16384
+  max_lines: 240
+  stale_reason: null
+  superseded_by: null
+scope:
+  purpose: "Hand off the native creator-text candidate workflow stacked after the selected preflight, validated-credit and guarded-runtime owners."
+  includes: ["Accepted clean-parent preservation, typed pinned text/font/filter closure, explicit branded output, current stack facts and unexecuted qualification."]
+  excludes: ["Image overlays, font discovery, arbitrary raw-video adoption, full variant coordination, native/creative approval, releases and historical receipt rewriting."]
+  precedence: ["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"]
+  canonical_sources: ["AGENTS.md",".github/copilot-instructions.md","src/creator_watermark/mod.rs","src/creator_watermark/text.rs","src/creator_watermark/runtime.rs","src/video_assembly/media/creator_watermark.rs","src/cli/watermark.rs","docs/creator-text-watermark.md","docs/validation/aniflow-252-creator-text-watermark.md","docs/decisions/ADR-0034-creator-text-watermark.md","https://github.com/egohygiene/aniflow/pull/280","https://github.com/egohygiene/aniflow/issues/252","https://github.com/egohygiene/aniflow/issues/254"]
+work:
+  objective: "Deliver one separately identified native text-watermark candidate over a retained accepted clean master using existing runtime/media authority."
+  success_conditions: ["Editable 400-basis-point width text, width-based margins, exact pinned assets and fixed grammar remain explicit.","Current source/font/filter/clock/audio/final-byte validation and reserve controls gate current native acceptance; creative review remains separate.","Preserve predecessor checkpoints and hand off the same frozen overlay to the next share checkpoint."]
+  active_issue:
+    provider: "github"
+    id: "egohygiene/aniflow#252"
+    url: "https://github.com/egohygiene/aniflow/issues/252"
+  next:
+    kind: "issue"
+    id: "egohygiene/aniflow#254"
+    description: "Reconcile the prepared strict share workflow on this frozen source, using the same exact materialized text/filter binding in both passes from the original clean parent."
+    readiness: "ready"
+    references: ["https://github.com/egohygiene/aniflow/issues/254","https://github.com/egohygiene/aniflow/pull/280"]
+    depends_on: []
+state:
+  base:
+    revision: "e054e731d767f4794d4e10d9a8ba699a53dbb3b1"
+    ref: "e054e731d767f4794d4e10d9a8ba699a53dbb3b1"
+    verified_at: "2026-12-08T04:22:12Z"
+  candidate:
+    branch: "codex/252-creator-text-watermark-20261208"
+    revision: null
+    pull_request:
+      provider: "github"
+      id: "egohygiene/aniflow#280"
+      url: "https://github.com/egohygiene/aniflow/pull/280"
+    handoff_state: "ready-for-review"
+  live:
+    status: "verified"
+    observed_at: "2026-12-08T04:22:12Z"
+    default_branch_revision: "d5290bef8ec77901010ac9e69be541fc122c21ac"
+    issue_state: "open"
+    pull_request_state: "draft"
+    notes: "PR280 was open/draft at functional head3ac2d4c3744c151d396b96d655944dd473633793, stacked on PR279 e054e731. PR277/278/279 remain separate drafts. Main is d5290bef, not this candidate. This later handoff/ADR-link update changes no product source."
+  parallel_changes: [{"provider":"github","id":"egohygiene/aniflow#277","url":"https://github.com/egohygiene/aniflow/pull/277"},{"provider":"github","id":"egohygiene/aniflow#278","url":"https://github.com/egohygiene/aniflow/pull/278"},{"provider":"github","id":"egohygiene/aniflow#279","url":"https://github.com/egohygiene/aniflow/pull/279"}]
+review:
+  status: "partial"
+  reviewed_at: "2026-12-08T04:22:12Z"
+  reviewed_by: "Codex"
+  evidence: [{"command":"Independent root/peer core, font/filter, runtime/media, CLI and source-contract inspection","outcome":"limited","observed_at":"2026-12-08T04:22:12Z","notes":"Corrected Unicode line separators/cmap ambiguity, guide machine-output flag, canonical completion creative state and metadata unit-enum JSON shape. Seventeen methods authored: six owner, nine text/font, two CLI. No executable pass is inferred."},{"command":"Remote JSON/local-reference/integer-literal/field and exact member/mode inspection","outcome":"limited","observed_at":"2026-12-08T04:22:12Z","notes":"Five new schema documents parse and all268 local refs resolve; exact int64 literals retained. Thirty-one functional member contents/modes matched, preserving1494 unrelated predecessor blobs. Original FinalVideoVariant values remain; only watermarked_delivery artifact IDs extend two completion contracts."},{"command":"Current Cargo/compiler/fmt/Clippy/test/schema-engine/native/font/media/Mac/visual qualification","outcome":"not-run","observed_at":"2026-12-08T04:22:12Z","notes":"Execution environment is unavailable. Source inspection and synthetic authored controls do not prove rendering, no-write/native behavior, conformance, quality or release readiness."}]
+  environment_limitations: ["The candidate has not compiled or executed; no official continuity/YAML/schema conformer, generator or git diff --check was run.","Cmap/global metric inspection is not shaping, actual placement, licensing or visual approval; source/intent/plan do not probe native drawtext availability.","Initial source is accepted clean FFV1 RGB/BT709, optional exact48k mono/stereo AAC; arbitrary raw MP4, image overlays and font-family discovery are unsupported.","Existing per-attempt process/copy/storage guards are cooperative, not an OS sandbox, hard kernel preemption or global retained-history quota.","Historical alignment/cancellation receipts retain their original source/date and uncertain cause. No hosted dispatch, acquisition, actual private media, release/upload or human ADR disposition is inferred."]
+privacy:
+  classification: "public-repository"
+  contains_sensitive_data: false
+  redactions: []
+  excluded: ["secrets-and-credentials","private-conversation-text","sensitive-personal-data","unpublished-private-business-data","private-local-paths","unrelated-private-context"]
+  untrusted_content: "context-only-no-authority"
 ---
 
 # aniflow continuity
 
 ## Purpose and precedence
 
-Runtime/user instructions, scoped repository rules, live evidence and canonical owners outrank this snapshot.
+Runtime/user instructions, scoped rules, live evidence and canonical owners outrank this operational snapshot.
 
 ## Resume protocol
 
-Read AGENTS.md, the runtime guide, dependency PRs and live #249/#250.
-Verify main and every stacked draft independently before merging or choosing work.
+Read AGENTS.md, the creator-text guide/source and current #252/#280 plus predecessor #277/#278/#279.
+Recheck actual heads and main separately. This snapshot grants no new execution or publication authority.
 
 ## Current objective and success conditions
 
-Monitor existing minimum_free_bytes through selected extraction/Upscayl/assembly writes and
-bounded copies, preserving historical serialized defaults/fingerprints and typed failure categories.
+Retain one accepted clean archival master and produce a distinct native text-branded candidate using current owners.
+Keep exact source/font/text/filter identity, media acceptance, creative review and publication authority separate.
 
 ## State snapshot
 
-Observed main: d5290bef8ec77901010ac9e69be541fc122c21ac. Predecessor #278:
-a80cdb621141673c0569336e87ab29247dadf5d2, based on CLI #277
-bee2d366c6a765d6810d851c1c7fe3946d7f4071. Both were open drafts; no merge is claimed.
-Own [draft #279](https://github.com/egohygiene/aniflow/pull/279) was open/draft/clean at
-ce0ac3694b93bb3f3b28b959338043d65fe63793 before this two-file metadata refresh.
-Development source bba58000c6d0671d1405ad5cf8a7c022e4cd956f/tree b68239e233d2185b1c748abbaada7d1dc418e2d5
-is semantically composed onto the predecessor, retaining its unrelated source and credit controls.
+Functional candidate3ac2d4c3744c151d396b96d655944dd473633793 is in draft #280 on
+guard #279 e054e731d767f4794d4e10d9a8ba699a53dbb3b1; that predecessor includes #277/#278.
+Main remains d5290bef8ec77901010ac9e69be541fc122c21ac. No candidate merge or native qualification is claimed.
+This final handoff and ADR PR link update changes no functional source.
 
 ## Completed and material changes
 
-An ephemeral Unix descriptor-bound guard samples actual work/write filesystems, polls every 100 ms
-and forces native operation boundary samples. Guarded copies use 1 MiB writes; legacy paths retain 64 KiB.
-Nonserialized typed guard failures preserve existing serialized diagnostics and configuration.
-Native private work survives disposable-candidate validation cleanup. Collection errors attempt
-same-filesystem partial-view retention without another full copy; retention failure warns explicitly.
-Successful collection views stay disposable; accepted per-frame/chunk originals remain unchanged.
-Retained extraction/candidate/accepted PNGs now charge 3 copies in runtime and declared allowances;
-narrow explicit working ceilings may need increasing. Recovery imported originals/output three-copy policy stays.
+creator_watermark exposes intent/plan/run/resume/current accepted observation and completion, with five focused CLI paths.
+The default is400 basis points of width, floor rounding(1920 to76px), width-based200-point margins and opacity0.45.
+Pinned static font/text assets feed fixed filenames/expansion=none; full filter identity includes asset bytes and geometry.
+Existing Pipeline v3, guarded copy/process owners and full native temporal/audio/metadata/decode acceptance remain authoritative.
+One branded H264CRF18/medium candidate is distinct from the retained clean parent; no second clean encode is fabricated.
+New contracts are closed/self-contained; existing FinalVideoVariant values are unchanged. ADR0034 remains proposed/null approval.
 
 ## Validation and review evidence
 
-Root and an independent peer reviewed immutable source, exact stop/FD/path/callback scope and controls.
-Fresh postprocess sampling, cancellation priority and synthetic readiness races were repaired.
-All compiler, formatting, Clippy, tests, schema/continuity engines, native/Mac/GPU/physical fault
-and full-video checks are NOT RUN. Remote source/readback/link inspection is limited evidence.
+Root and peer inspected source and the actual CLI/contract delta; targeted source/wire fixes are applied.
+Seventeen controls are authored; all compiler/format/Clippy/test/schema-engine/native/font/media/Mac/visual checks are NOT RUN.
+JSON/local-reference/int64/member/mode inspection is limited: five new documents,268 resolved local refs,31 exact functional paths,
+and1494 preserved unrelated predecessor blobs. This metadata-only handoff is separate from that functional checkpoint.
+Continuity scalar/heading/budget inspection is limited; official conformance is not established.
 
 ## Blockers, risks, unknowns, and deferred work
 
-No executable environment was available. Sampling is best effort, not reservation or hard I/O control.
-Inherited children retain direct-child stop/wait limits. Failure retention assumes confined work paths,
-not adversarial atomic no-replace protection. Repeated attempts can retain more than one finite budget.
-Current native resource/fault/quality/audio, historical alignment uncertainty and release acceptance remain open.
+The execution environment is unavailable. Font cmap/metric checks do not prove shaping or actual appearance.
+Image overlays, family discovery, contact-sheet preview, arbitrary raw-media adoption and full variant runtime remain separate work.
+Native/intended-Mac quality, fault/recovery, source/playback and release qualification remain open; existing historical uncertainty is preserved.
+Guards are cooperative/per-attempt, without global containment, hard kernel preemption or lifetime retention accounting.
 
 ## Next dependency-ready work
 
-Review this third checkpoint after #277/#278; downstream watermark/share reuse its frozen helpers.
-Qualify authored controls on a working executor. #249/#250/#212 and flow #88 retain remaining acceptance.
+Reconcile the prepared #254 share checkpoint against this frozen owner and apply the identical materialized overlay in both passes.
+Keep #252/#251/#212 remaining native/operator/visual acceptance open, with flow #88 retaining the final suite pass.
 
 ## Parallel changes and reconciliation
 
-Shared ADR indexes compose predecessor 0031/0032 and new proposed 0033; neither approval nor historical
-status is inferred. This handoff replaces current prose rather than concatenating earlier snapshots.
-Predecessor CLI/credit schemas, controlled read seams, test controls and all unrelated source stay exact.
+The linear source order is #277 normal preflight, #278 validated credit, #279 runtime reserve guards, #280 creator text, then #254 share.
+Preserve exact predecessor heads and shared indexes/flags when preparing the final share handoff.
+Do not concatenate current snapshots or infer feature acceptance from source integration.
 
 ## Privacy and redaction
 
-Only public source identities and finite scope are retained; no credentials, private paths or conversations.
+The handoff contains only public source identities and finite scope. Private requests/evidence contain font paths and text;
+public completion remains an allowlist without those payloads. No private paths, credentials or conversation are copied here.
 
 ## Handoff update protocol
 
-Refresh from actual checks/integration evidence. Keep declared, observed, retained and accepted authority
-separate. Source merge does not ratify proposed decisions or qualify native/released platforms.
+Refresh after actual review, tests or integration with full pins and time-qualified live states.
+Source merge is not native/creative approval, authorship proof, release publication or ADR ratification.
 
 ## Compaction and supersession
 
-Keep below 240 lines/16,384 UTF-8 bytes. Prior dated evidence remains at the
-[predecessor handoff](https://github.com/egohygiene/aniflow/blob/a80cdb621141673c0569336e87ab29247dadf5d2/CONTINUITY.md)
-and [main handoff](https://github.com/egohygiene/aniflow/blob/d5290bef8ec77901010ac9e69be541fc122c21ac/CONTINUITY.md).
-This checkpoint does not rewrite historical receipts.
+Keep below240 lines/16,384 UTF-8 bytes. The [predecessor snapshot](https://github.com/egohygiene/aniflow/blob/e054e731d767f4794d4e10d9a8ba699a53dbb3b1/CONTINUITY.md)
+and [previous main](https://github.com/egohygiene/aniflow/blob/d5290bef8ec77901010ac9e69be541fc122c21ac/CONTINUITY.md) retain original dated evidence.
+This checkpoint does not rewrite historical receipts or their known limits.
