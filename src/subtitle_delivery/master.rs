@@ -118,3 +118,19 @@ pub(crate) fn request_shape(value: &serde_json::Value) -> Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests;
+
+pub(crate) fn validate_configuration_paths(configuration: &CaptionConfiguration) -> Result<()> {
+    for path in [&configuration.font.file, &configuration.settings.ffmpeg.executable,
+        &configuration.settings.ffprobe.executable] {
+        let value = path.to_str().ok_or_else(|| invalid("caption v2 configuration paths require UTF-8"))?;
+        if !path.is_absolute() || value.len() > 4096 || value.chars().any(char::is_control)
+            || value.split(['/', '\\']).any(|part| matches!(part, "." | ".."))
+        {
+            return Err(invalid("caption v2 configuration requires finite normalized absolute paths"));
+        }
+    }
+    Ok(())
+}

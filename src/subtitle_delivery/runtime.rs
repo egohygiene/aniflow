@@ -120,6 +120,7 @@ fn preview_operation(
     request: &CaptionRunRequest,
     token: &CancellationToken,
 ) -> Result<CaptionOperation> {
+    if request.request.is_archival_master_profile() { cancelled(token)?; }
     capture(
         &request.request,
         &identity(

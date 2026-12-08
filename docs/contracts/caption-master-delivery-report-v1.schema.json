@@ -1,0 +1,2216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/caption-master-delivery-report-v1.schema.json",
+  "$comment": "Private current native master-caption report. Preview declaration is not full creative approval; no schema-engine/native qualification claimed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "delivery",
+    "metadata"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.caption-master-delivery-report/v1"
+    },
+    "delivery": {
+      "$ref": "#/$defs/r_caption_delivery_report_v2_schema_json__d044c9faa7ba1be"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt",
+        "container"
+      ],
+      "properties": {
+        "receipt": {
+          "$ref": "#/$defs/r_elivery_metadata_receipt_v1_schema_json__ee6afdbf5c885450"
+        },
+        "container": {
+          "$ref": "#/$defs/r_mp4_mdta_observation_v1_schema_json__13d05c592a8194fa"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "r_absolutePath_bba4f973d388dc97": {
+      "$ref": "#/$defs/r_absolutePath_dc789fe59d7489a8"
+    },
+    "r_absolutePath_dc789fe59d7489a8": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?:/|[A-Za-z]:[\\\\/]|\\\\\\\\)[^\\u0000-\\u001F\\u007F-\\u009F]*$",
+      "not": {
+        "pattern": "(?:^|[\\\\/])\\.{1,2}(?:[\\\\/]|$)"
+      }
+    },
+    "r_artifactReference_10e07069424545b": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sha256",
+        "byte_size"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/r_localId_b8ffa84756a4c4e2"
+        },
+        "sha256": {
+          "$ref": "#/$defs/r_sha256_a466d4ab32630ddb"
+        },
+        "byte_size": {
+          "$ref": "#/$defs/r_safeInteger_b0cac09db8e31821"
+        }
+      }
+    },
+    "r_artifact_2e7de68b9adba750": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "variant",
+        "locator",
+        "sha256",
+        "byte_count",
+        "width",
+        "height",
+        "frame_count",
+        "frame_rate",
+        "video_interval",
+        "video_duration",
+        "video_codec",
+        "pixel_format",
+        "color_primaries",
+        "color_transfer",
+        "color_matrix",
+        "color_range",
+        "sample_aspect_ratio",
+        "orientation_degrees",
+        "audio",
+        "metadata",
+        "producer_lock_sha256",
+        "stage_invocation_sha256",
+        "stage_checkpoint_sha256",
+        "private_report_sha256"
+      ],
+      "properties": {
+        "artifact_id": {
+          "enum": [
+            "lossless_master",
+            "h264_delivery",
+            "metadata_delivery",
+            "captioned_delivery",
+            "watermarked_delivery",
+            "share_video"
+          ]
+        },
+        "variant": {
+          "enum": [
+            "clean_archival_master",
+            "destination_copy",
+            "subtitle_muxed_candidate"
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/r_absolutePath_bba4f973d388dc97"
+        },
+        "sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "frame_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "frame_rate": {
+          "$ref": "#/$defs/r_rational_4303de46f9767a26"
+        },
+        "video_interval": {
+          "$ref": "#/$defs/r_range_acc282f72f572b01"
+        },
+        "video_duration": {
+          "$ref": "#/$defs/r_rational_4303de46f9767a26"
+        },
+        "video_codec": {
+          "enum": [
+            "ffv1",
+            "h264"
+          ]
+        },
+        "pixel_format": {
+          "enum": [
+            "bgr0",
+            "yuv420p",
+            "rgb24",
+            "bgr24",
+            "0rgb",
+            "gbrp",
+            "yuv422p",
+            "yuv444p"
+          ]
+        },
+        "color_primaries": {
+          "const": "bt709"
+        },
+        "color_transfer": {
+          "const": "bt709"
+        },
+        "color_matrix": {
+          "enum": [
+            "rgb",
+            "gbr",
+            "bt709"
+          ]
+        },
+        "color_range": {
+          "enum": [
+            "pc",
+            "tv"
+          ]
+        },
+        "sample_aspect_ratio": {
+          "const": "1/1"
+        },
+        "orientation_degrees": {
+          "const": 0
+        },
+        "audio": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/r_audio_e9f0764a9d759fe4"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/r_elivery_metadata_summary_v1_schema_json__e91bac619d344e64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "producer_lock_sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        },
+        "stage_invocation_sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        },
+        "stage_checkpoint_sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        },
+        "private_report_sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        }
+      }
+    },
+    "r_audioSource_c245d808ff0f91f3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact",
+        "stream_index",
+        "sample_rate_hz",
+        "channels",
+        "frame_count",
+        "origin"
+      ],
+      "properties": {
+        "artifact": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/r_artifactReference_10e07069424545b"
+            },
+            {
+              "properties": {
+                "byte_size": {
+                  "minimum": 1
+                }
+              }
+            }
+          ]
+        },
+        "stream_index": {
+          "const": 0
+        },
+        "sample_rate_hz": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 768000
+        },
+        "channels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "frame_count": {
+          "$ref": "#/$defs/r_positiveSafeInteger_9369ecf2612effdc"
+        },
+        "origin": {
+          "$ref": "#/$defs/r_sourceOrigin_1f034bfa4a343a13"
+        },
+        "stem": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/r_stemIdentity_16ac1d649a4e4853"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "Bounded v1 profile: one zero-origin selected audio stream, index 0. Generalized container/stream mappings are deferred."
+    },
+    "r_audio_e9f0764a9d759fe4": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "codec",
+        "profile",
+        "sample_rate_hz",
+        "channels",
+        "channel_layout",
+        "interval",
+        "packet_configuration_timing_sha256"
+      ],
+      "properties": {
+        "codec": {
+          "const": "aac"
+        },
+        "profile": {
+          "const": "LC"
+        },
+        "sample_rate_hz": {
+          "type": "integer",
+          "minimum": 8000,
+          "maximum": 192000
+        },
+        "channels": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channel_layout": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "interval": {
+          "$ref": "#/$defs/r_range_acc282f72f572b01"
+        },
+        "packet_configuration_timing_sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        }
+      }
+    },
+    "r_caption_configuration_v2_schema_json__ebf149ff4bdf852d": {
+      "$comment": "Explicit archival-master caption profile; legacy v1 contracts remain unchanged. Rust reobserves exact current owner evidence and cross-field identity. Compiler, schema-engine and native qualification are NOT RUN.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "mode",
+        "settings",
+        "font",
+        "style",
+        "preview_cue_indices"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.caption-configuration/v2"
+        },
+        "mode": {
+          "const": "burn_in"
+        },
+        "settings": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/r_configuration_schema_json__e2af56eb51de23af"
+            },
+            {
+              "required": [
+                "delivery_metadata"
+              ],
+              "properties": {
+                "delivery_metadata": {
+                  "$ref": "#/$defs/r_delivery_metadata_policy_v1_schema_json__f931b5a86b97b63a"
+                }
+              }
+            }
+          ]
+        },
+        "font": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "sha256"
+          ],
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^/",
+              "not": {
+                "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+              }
+            },
+            "sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[a-f0-9]{64}$",
+              "not": {
+                "pattern": "[^a-f0-9]"
+              }
+            }
+          }
+        },
+        "style": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "font_size",
+            "bottom_margin",
+            "foreground",
+            "box_color",
+            "box_opacity"
+          ],
+          "properties": {
+            "font_size": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 128
+            },
+            "bottom_margin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "foreground": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{6}$",
+              "minLength": 6,
+              "maxLength": 6,
+              "not": {
+                "pattern": "[^a-fA-F0-9]"
+              }
+            },
+            "box_color": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{6}$",
+              "minLength": 6,
+              "maxLength": 6,
+              "not": {
+                "pattern": "[^a-fA-F0-9]"
+              }
+            },
+            "box_opacity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          }
+        },
+        "preview_cue_indices": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          }
+        }
+      }
+    },
+    "r_caption_delivery_report_v2_schema_json__d044c9faa7ba1be": {
+      "$comment": "Explicit archival-master caption profile; legacy v1 contracts remain unchanged. Rust reobserves exact current owner evidence and cross-field identity. Compiler, schema-engine and native qualification are NOT RUN.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "operation",
+        "provider_lock_sha256",
+        "media",
+        "review_scope",
+        "lyrics_video_audio_binding",
+        "native_qualified",
+        "creative_approval",
+        "publication_authority"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.caption-delivery-report/v2"
+        },
+        "operation": {
+          "$ref": "#/$defs/r_caption_operation_v2_schema_json__1231cac9d82d6aaa"
+        },
+        "provider_lock_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "media": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_sha256",
+            "output_sha256",
+            "output_byte_count",
+            "width",
+            "height",
+            "frame_count",
+            "frame_rate",
+            "video_interval",
+            "playback",
+            "video_packets_preserved",
+            "pixel_policy",
+            "authored_subtitle_track",
+            "full_decode_observed"
+          ],
+          "properties": {
+            "source_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "output_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "output_byte_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1099511627776
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65536
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65536
+            },
+            "frame_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "frame_rate": {
+              "$ref": "#/$defs/r_rational_4303de46f9767a26"
+            },
+            "video_interval": {
+              "$ref": "#/$defs/r_range_acc282f72f572b01"
+            },
+            "playback": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "video_codec",
+                "pixel_format",
+                "color_primaries",
+                "color_transfer",
+                "color_matrix",
+                "color_range",
+                "sample_aspect_ratio",
+                "orientation_degrees",
+                "faststart",
+                "audio"
+              ],
+              "properties": {
+                "video_codec": {
+                  "const": "h264"
+                },
+                "pixel_format": {
+                  "const": "yuv420p"
+                },
+                "color_primaries": {
+                  "const": "bt709"
+                },
+                "color_transfer": {
+                  "const": "bt709"
+                },
+                "color_matrix": {
+                  "const": "bt709"
+                },
+                "color_range": {
+                  "const": "tv"
+                },
+                "sample_aspect_ratio": {
+                  "const": "1:1"
+                },
+                "orientation_degrees": {
+                  "const": 0
+                },
+                "faststart": {
+                  "const": true
+                },
+                "audio": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/r_audio_e9f0764a9d759fe4"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "video_packets_preserved": {
+              "const": false
+            },
+            "pixel_policy": {
+              "const": "direct_archival_master_drawtext_burn_in_and_single_H264_encode; original_frame_identity_not_asserted"
+            },
+            "authored_subtitle_track": {
+              "const": false
+            },
+            "full_decode_observed": {
+              "const": true
+            }
+          }
+        },
+        "review_scope": {
+          "const": "supplied_preview_declaration_authorizes_candidate_generation_only; full_delivery_creative_review_not_performed"
+        },
+        "lyrics_video_audio_binding": {
+          "const": "operator_declared; not established_by_PCM_to_compressed_audio_analysis"
+        },
+        "native_qualified": {
+          "const": false
+        },
+        "creative_approval": {
+          "const": "not_performed"
+        },
+        "publication_authority": {
+          "const": "none"
+        }
+      }
+    },
+    "r_caption_operation_v2_schema_json__1231cac9d82d6aaa": {
+      "$comment": "Explicit archival-master caption profile; legacy v1 contracts remain unchanged. Rust reobserves exact current owner evidence and cross-field identity. Compiler, schema-engine and native qualification are NOT RUN.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "work",
+        "renderer_sha256",
+        "request",
+        "source",
+        "lyrics",
+        "font_byte_count",
+        "cues",
+        "preview_ordinals",
+        "preview",
+        "declaration"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.caption-operation/v2"
+        },
+        "work": {
+          "enum": [
+            "preview",
+            "deliver"
+          ]
+        },
+        "renderer_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "request": {
+          "$ref": "#/$defs/r_caption_request_v2_schema_json__6bf62bd9deae2152"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "completion_id",
+            "plan_sha256",
+            "run_manifest_sha256",
+            "artifact"
+          ],
+          "properties": {
+            "completion_id": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "plan_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "run_manifest_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "artifact": {
+              "$ref": "#/$defs/r_artifact_2e7de68b9adba750"
+            }
+          }
+        },
+        "lyrics": {
+          "$ref": "#/$defs/r_eviewed_lyrics_rendering_v1_schema_json__8cc4f8379407197a"
+        },
+        "font_byte_count": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 16777216
+        },
+        "cues": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "text",
+              "first_frame",
+              "end_frame"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "first_frame": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99999
+              },
+              "end_frame": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              }
+            }
+          }
+        },
+        "preview_ordinals": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999
+          }
+        },
+        "preview": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "run_directory",
+                "report_sha256",
+                "context_sha256",
+                "subject_sha256"
+              ],
+              "properties": {
+                "run_directory": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "report_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "context_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "subject_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "declaration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/r_review_5b095bca735dbea0"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "work": {
+                "const": "preview"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "preview": {
+                "type": "null"
+              },
+              "declaration": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "preview": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "run_directory",
+                  "report_sha256",
+                  "context_sha256",
+                  "subject_sha256"
+                ],
+                "properties": {
+                  "run_directory": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "report_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "context_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "subject_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              },
+              "declaration": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/r_review_5b095bca735dbea0"
+                  },
+                  {
+                    "properties": {
+                      "decision": {
+                        "const": "approve"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "r_caption_request_v2_schema_json__6bf62bd9deae2152": {
+      "$comment": "Explicit archival-master caption profile; legacy v1 contracts remain unchanged. Rust reobserves exact current owner evidence and cross-field identity. Compiler, schema-engine and native qualification are NOT RUN.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "video_run_directory",
+        "artifact_id",
+        "lyrics_run_directory",
+        "lyrics_delivery_directory",
+        "configuration"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.caption-request/v2"
+        },
+        "video_run_directory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "lyrics_run_directory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        "lyrics_delivery_directory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        "configuration": {
+          "$ref": "#/$defs/r_caption_configuration_v2_schema_json__ebf149ff4bdf852d"
+        }
+      }
+    },
+    "r_configuration_schema_json__e2af56eb51de23af": {
+      "title": "aniflow verified video assembly configuration v1",
+      "description": "Closed local FFmpeg/ffprobe 8.0.1 interface for two ordered Pipeline v3 stages: an RGB FFV1 MP4 master and a lossy H264 MP4 delivery, preserving selected AAC audio without reencoding. Exact tool paths must be distinct. Resource bounds are admission policy, not an OS sandbox or a storage reservation. Rust validates relationships between bounds; planning does not qualify native support.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "ffmpeg",
+        "ffprobe"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.video-assembly-configuration/v1"
+        },
+        "ffmpeg": {
+          "$ref": "#/$defs/r_tool_a05e6e4b13e24bef"
+        },
+        "ffprobe": {
+          "$ref": "#/$defs/r_tool_a05e6e4b13e24bef"
+        },
+        "timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 21600000,
+          "default": 21600000
+        },
+        "maximum_capture_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 67108864,
+          "default": 67108864
+        },
+        "maximum_source_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776,
+          "default": 68719476736
+        },
+        "maximum_output_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1099511627776,
+          "default": 137438953472
+        },
+        "maximum_frame_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 268435456,
+          "default": 268435456
+        },
+        "maximum_total_frame_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1099511627776,
+          "default": 274877906944
+        },
+        "maximum_pixels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 134217728,
+          "default": 134217728
+        },
+        "maximum_working_bytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 17592186044416,
+          "default": 2199023255552
+        },
+        "minimum_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1099511627776,
+          "default": 67108864
+        },
+        "delivery_metadata": {
+          "$ref": "#/$defs/r_delivery_metadata_policy_v1_schema_json__f931b5a86b97b63a"
+        },
+        "delivery_crf": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 51,
+          "default": 18
+        },
+        "preset": {
+          "type": "string",
+          "enum": [
+            "ultrafast",
+            "superfast",
+            "veryfast",
+            "faster",
+            "fast",
+            "medium",
+            "slow",
+            "slower",
+            "veryslow"
+          ],
+          "default": "slow"
+        }
+      }
+    },
+    "r_cueId_48dd4bdcf8a47682": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])"
+    },
+    "r_cueText_2adef1d32e64f758": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536,
+      "not": {
+        "pattern": "[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f-\\u009f]"
+      }
+    },
+    "r_cue_e4f05650b1b080ef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text",
+        "timing"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/r_cueId_48dd4bdcf8a47682"
+        },
+        "source_label": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/r_shortText_a7fedc2bae501abd"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "$ref": "#/$defs/r_cueText_2adef1d32e64f758"
+        },
+        "timing": {
+          "$ref": "#/$defs/r_timing_d1f65dd5934703e"
+        },
+        "speaker": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/r_shortText_a7fedc2bae501abd"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "r_delivery_8bf947744266d2cd": {
+      "type": "object",
+      "description": "Existing ManualLyricsDelivery projection. Rust rechecks its request/reviews, exact exports, digests, losses and carrier omissions; no mux or render approval is inferred.",
+      "required": [
+        "schema",
+        "request_sha256",
+        "input_sha256",
+        "audio",
+        "timeline_sha256",
+        "offset",
+        "delivery_extent",
+        "words_review_sha256",
+        "timing_review_sha256",
+        "exports",
+        "render_review",
+        "runtime_qualified"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.manual-lyrics-delivery/v1"
+        },
+        "runtime_qualified": {
+          "const": false
+        },
+        "exports": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6
+        }
+      }
+    },
+    "r_delivery_metadata_policy_v1_schema_json__f931b5a86b97b63a": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "mode",
+        "approved"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.delivery-metadata-policy/v1"
+        },
+        "mode": {
+          "enum": [
+            "preserve",
+            "minimal",
+            "clear_inherited_then_apply_allowlist"
+          ]
+        },
+        "approved": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "creator": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "copyright": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "credits": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "project_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "release_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "public_url": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "preserve",
+                  "minimal"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "approved": {
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "r_elivery_metadata_receipt_v1_schema_json__ee6afdbf5c885450": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "PRIVATE production evidence. Inherited names/values remain private; only public_summary is suitable for a shareable handoff.",
+      "required": [
+        "schema",
+        "source_sha256",
+        "candidate_sha256",
+        "effective_policy",
+        "before",
+        "after",
+        "public_summary"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.delivery-metadata-receipt/v1"
+        },
+        "source_sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        },
+        "candidate_sha256": {
+          "$ref": "#/$defs/r_sha256_7f39e45e72ae66a6"
+        },
+        "effective_policy": {
+          "$ref": "#/$defs/r_delivery_metadata_policy_v1_schema_json__f931b5a86b97b63a"
+        },
+        "before": {
+          "$ref": "#/$defs/r_inventory_5430d9b79f92ff08"
+        },
+        "after": {
+          "$ref": "#/$defs/r_inventory_5430d9b79f92ff08"
+        },
+        "public_summary": {
+          "$ref": "#/$defs/r_elivery_metadata_summary_v1_schema_json__e91bac619d344e64"
+        }
+      }
+    },
+    "r_elivery_metadata_summary_v1_schema_json__e91bac619d344e64": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Public-safe counts/scope only. Contains no inherited tag names or values and conveys no publication approval. Unsupported opaque/signature/signal scopes remain explicit.",
+      "required": [
+        "schema",
+        "mode",
+        "status",
+        "before_fields",
+        "after_fields",
+        "residual_fields",
+        "regenerated_fields",
+        "inspected_scope",
+        "unsupported_scope",
+        "source_credentials",
+        "signal_marks"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.delivery-metadata-summary/v1"
+        },
+        "mode": {
+          "enum": [
+            "preserve",
+            "minimal",
+            "clear_inherited_then_apply_allowlist"
+          ]
+        },
+        "status": {
+          "enum": [
+            "unsupported",
+            "clean_within_scope",
+            "residual_fields",
+            "failed"
+          ]
+        },
+        "before_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "after_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "residual_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "regenerated_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inspected_scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "unsupported_scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "source_credentials": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "signal_marks": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "r_eviewed_lyrics_rendering_v1_schema_json__8cc4f8379407197a": {
+      "$comment": "Authored, uncompiled and unvalidated. Rust rechecks current exact source/reviews/inputs/implementation and native v3 acceptance. No implicit creative approval or publication authority.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "delivery",
+        "document",
+        "srt_file",
+        "srt_sha256",
+        "srt_byte_count"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.reviewed-lyrics-rendering/v1"
+        },
+        "delivery": {
+          "$ref": "#/$defs/r_delivery_8bf947744266d2cd"
+        },
+        "document": {
+          "$ref": "#/$defs/r_timed_text_v1_schema_json__8f7e4701f6649808"
+        },
+        "srt_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "srt_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "srt_byte_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2097152
+        }
+      }
+    },
+    "r_inventory_5430d9b79f92ff08": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "global",
+        "streams",
+        "chapters",
+        "programs"
+      ],
+      "properties": {
+        "global": {
+          "type": "object",
+          "maxProperties": 256,
+          "propertyNames": {
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 8192
+          }
+        },
+        "streams": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "pattern": "^[0-9]+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "maxProperties": 256,
+            "propertyNames": {
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 8192
+            }
+          }
+        },
+        "chapters": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "maxProperties": 256,
+            "propertyNames": {
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 8192
+            }
+          }
+        },
+        "programs": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "maxProperties": 256,
+            "propertyNames": {
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 8192
+            }
+          }
+        }
+      }
+    },
+    "r_language_14a02c6177a1fd4e": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63,
+      "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*(?![\\s\\S])"
+    },
+    "r_localId_b8ffa84756a4c4e2": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]*$",
+      "maxLength": 256,
+      "not": {
+        "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+      }
+    },
+    "r_metadataKey_b3975b6f750c6f18": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_.-]*(?![\\s\\S])"
+    },
+    "r_metadata_197a0e6115e299d1": {
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": {
+        "$ref": "#/$defs/r_metadataKey_b3975b6f750c6f18"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 4096,
+        "not": {
+          "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]"
+        }
+      }
+    },
+    "r_mp4_mdta_observation_v1_schema_json__13d05c592a8194fa": {
+      "description": "PRIVATE bounded header/mdta observation; structural leaf payloads, sample entries, coded signal and credentials remain excluded. A wire document alone grants no acceptance.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "source_sha256",
+        "box_count",
+        "mdta",
+        "unsupported_boxes",
+        "inspected_scope",
+        "excluded_scope"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.mp4-mdta-observation/v1"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "box_count": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 8192
+        },
+        "mdta": {
+          "type": "object",
+          "maxProperties": 256,
+          "propertyNames": {
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 8192
+          }
+        },
+        "unsupported_boxes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8192
+        },
+        "inspected_scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "excluded_scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "r_positiveSafeInteger_9369ecf2612effdc": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "r_provenance_5508ecf6e5b91817": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "unreviewed"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "producer"
+          ],
+          "properties": {
+            "kind": {
+              "const": "observed_transcript"
+            },
+            "producer": {
+              "$ref": "#/$defs/r_shortText_a7fedc2bae501abd"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "authority",
+            "evidence",
+            "source_sha256"
+          ],
+          "properties": {
+            "kind": {
+              "const": "reviewed_lyrics"
+            },
+            "authority": {
+              "$ref": "#/$defs/r_reviewAuthority_ecbd98b0ff80b53d"
+            },
+            "evidence": {
+              "$ref": "#/$defs/r_reviewEvidence_3051e402a59ac1bd"
+            },
+            "source_sha256": {
+              "$ref": "#/$defs/r_sha256_a466d4ab32630ddb"
+            }
+          }
+        }
+      ]
+    },
+    "r_range_acc282f72f572b01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/r_rational_4303de46f9767a26"
+        },
+        "end": {
+          "$ref": "#/$defs/r_rational_4303de46f9767a26"
+        }
+      }
+    },
+    "r_rational_4303de46f9767a26": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      }
+    },
+    "r_reviewAuthority_ecbd98b0ff80b53d": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supplied_by",
+        "provenance_artifact_id"
+      ],
+      "properties": {
+        "supplied_by": {
+          "$ref": "#/$defs/r_shortText_a7fedc2bae501abd"
+        },
+        "provenance_artifact_id": {
+          "$ref": "#/$defs/r_cueId_48dd4bdcf8a47682"
+        }
+      }
+    },
+    "r_reviewEvidence_3051e402a59ac1bd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sha256",
+        "byte_size"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/r_cueId_48dd4bdcf8a47682",
+          "not": {
+            "const": "source_text"
+          }
+        },
+        "sha256": {
+          "$ref": "#/$defs/r_sha256_a466d4ab32630ddb"
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8388608
+        }
+      }
+    },
+    "r_review_5b095bca735dbea0": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "context_sha256",
+        "subject_sha256",
+        "decision",
+        "reviewer",
+        "notes"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.manual-review/v1"
+        },
+        "context_sha256": {
+          "$ref": "#/$defs/r_sha256_18a938d7e0ac4303"
+        },
+        "subject_sha256": {
+          "$ref": "#/$defs/r_sha256_18a938d7e0ac4303"
+        },
+        "decision": {
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      }
+    },
+    "r_safeInteger_b0cac09db8e31821": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "r_sha256_18a938d7e0ac4303": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "r_sha256_6d48907d9b94ae22": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "not": {
+        "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+      }
+    },
+    "r_sha256_7f39e45e72ae66a6": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "r_sha256_a466d4ab32630ddb": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "not": {
+        "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+      }
+    },
+    "r_shortText_a7fedc2bae501abd": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "not": {
+        "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]"
+      }
+    },
+    "r_sourceOrigin_1f034bfa4a343a13": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "const": 0
+        },
+        "denominator": {
+          "const": 1
+        }
+      }
+    },
+    "r_sourceText_ac35ccae710d12d2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sha256",
+        "byte_size"
+      ],
+      "properties": {
+        "id": {
+          "const": "source_text"
+        },
+        "sha256": {
+          "$ref": "#/$defs/r_sha256_a466d4ab32630ddb"
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        }
+      }
+    },
+    "r_stemIdentity_16ac1d649a4e4853": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "original_mix",
+        "relationship_evidence_id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/r_localId_b8ffa84756a4c4e2"
+        },
+        "original_mix": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/r_artifactReference_10e07069424545b"
+            },
+            {
+              "properties": {
+                "byte_size": {
+                  "minimum": 1
+                }
+              }
+            }
+          ]
+        },
+        "relationship_evidence_id": {
+          "$ref": "#/$defs/r_localId_b8ffa84756a4c4e2"
+        }
+      }
+    },
+    "r_time_97fc596b60e16ea5": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        },
+        "denominator": {
+          "enum": [
+            1,
+            2,
+            4,
+            5,
+            8,
+            10,
+            20,
+            25,
+            40,
+            50,
+            100,
+            125,
+            200,
+            250,
+            500,
+            1000
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 86400
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 2
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 172800
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 4
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 345600
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 5
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 432000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 8
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 691200
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 10
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 864000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 20
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 1728000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 25
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 2160000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 40
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 3456000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 50
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 4320000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 100
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 8640000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 125
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 10800000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 200
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 17280000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 250
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 21600000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 500
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 43200000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 1000
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "maximum": 86400000
+              }
+            }
+          }
+        }
+      ]
+    },
+    "r_timed_text_v1_schema_json__8f7e4701f6649808": {
+      "title": "normalized timed-text document v1",
+      "description": "Closed timed-text v1 shape. UTF-8 byte lengths, reduced rationals, source-time bounds, overlap/identity consistency, reviewed source binding and loss authorization are additionally validated by Rust.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "source",
+        "provenance",
+        "overlap_policy",
+        "metadata",
+        "cues"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.timed-text/v1"
+        },
+        "source": {
+          "$ref": "#/$defs/r_sourceText_ac35ccae710d12d2"
+        },
+        "provenance": {
+          "$ref": "#/$defs/r_provenance_5508ecf6e5b91817"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/r_language_14a02c6177a1fd4e"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "audio_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/r_audioSource_c245d808ff0f91f3"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "overlap_policy": {
+          "enum": [
+            "reject",
+            "allow"
+          ]
+        },
+        "metadata": {
+          "$ref": "#/$defs/r_metadata_197a0e6115e299d1"
+        },
+        "cues": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10000,
+          "items": {
+            "$ref": "#/$defs/r_cue_e4f05650b1b080ef"
+          }
+        }
+      }
+    },
+    "r_timing_d1f65dd5934703e": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "untimed"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "at"
+          ],
+          "properties": {
+            "kind": {
+              "const": "point"
+            },
+            "at": {
+              "$ref": "#/$defs/r_time_97fc596b60e16ea5"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "properties": {
+            "kind": {
+              "const": "interval"
+            },
+            "start": {
+              "$ref": "#/$defs/r_time_97fc596b60e16ea5"
+            },
+            "end": {
+              "$ref": "#/$defs/r_time_97fc596b60e16ea5"
+            }
+          }
+        }
+      ]
+    },
+    "r_tool_a05e6e4b13e24bef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "executable": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+          "allOf": [
+            {
+              "not": {
+                "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+              }
+            },
+            {
+              "not": {
+                "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+              }
+            }
+          ]
+        },
+        "version": {
+          "const": "8.0.1"
+        },
+        "sha256": {
+          "$ref": "#/$defs/r_sha256_6d48907d9b94ae22"
+        }
+      }
+    }
+  }
+}

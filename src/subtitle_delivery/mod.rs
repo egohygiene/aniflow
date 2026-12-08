@@ -36,6 +36,7 @@ fn hex(value: &str) -> bool {
 impl CaptionConfiguration {
     pub fn validate(&self) -> Result<()> {
         self.settings.validate()?;
+        if self.schema == MASTER_CONFIGURATION_SCHEMA { master::validate_configuration_paths(self)?; }
         crate::provider::require_sha256(&self.font.sha256, "caption font")?;
         if !matches!(self.schema.as_str(), "aniflow.caption-configuration/v1" | MASTER_CONFIGURATION_SCHEMA)
             || (self.schema == "aniflow.caption-configuration/v1" && self.settings.delivery_metadata.is_some())
@@ -46,6 +47,7 @@ impl CaptionConfiguration {
             || !hex(&self.style.foreground)
             || !hex(&self.style.box_color)
             || self.preview_cue_indices.len() > 8
+            || (self.schema == MASTER_CONFIGURATION_SCHEMA && self.preview_cue_indices.iter().any(|index| *index > 63))
             || self
                 .preview_cue_indices
                 .iter()

@@ -710,3 +710,25 @@ fn empty_executable_files_cannot_be_emitted_as_positive_component_evidence() {
     assert!(error.to_string().contains("nonempty executable"));
     assert_eq!(std::fs::read_dir(root).unwrap().count(), 2);
 }
+
+#[test]
+fn explicit_master_caption_project_v2_does_not_widen_legacy_project_schema() {
+    let mut selected = fixture_request(&[VariantRole::Captioned]);
+    let captions = selected.captions.as_mut().unwrap();
+    captions.configuration.schema = crate::subtitle_delivery::MASTER_CONFIGURATION_SCHEMA.into();
+    captions.configuration.settings.delivery_metadata = Some(crate::delivery_metadata::DeliveryMetadataPolicy {
+        schema: crate::delivery_metadata::DELIVERY_METADATA_POLICY_V1.into(),
+        mode: crate::delivery_metadata::MetadataMode::Preserve, approved: Default::default(),
+    });
+    captions.configuration.validate().unwrap();
+    assert!(selected.validate().is_err());
+    selected.schema = REQUEST_SCHEMA_V2.into();
+    selected.validate().unwrap();
+    let planned = project(&selected, &synthetic_handoff_for_private_projection());
+    assert_eq!(planned.schema, PLAN_SCHEMA_V2);
+    assert!(!planned.payload.execution_available);
+    for role in [VariantRole::CaptionedShare, VariantRole::WatermarkedCaptioned, VariantRole::WatermarkedCaptionedShare] {
+        let mut changed = selected.clone(); changed.variants[0].role = role;
+        assert!(changed.validate().is_err());
+    }
+}

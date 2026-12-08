@@ -196,10 +196,16 @@ pub(crate) fn preview(
 pub(crate) fn selected_filter(operation: &CaptionOperation) -> Result<String> {
     let captions = filter(operation);
     if !operation.is_archival_master_profile() { return Ok(captions); }
-    let source = &operation.source.artifact;
+    master_filter_parameters(&operation.source.artifact, &operation.cues, &operation.request.configuration.style)
+}
+pub(crate) fn master_filter_parameters(
+    source: &crate::final_video::FinalVideoArtifact,
+    cues: &[crate::subtitle_delivery::CaptionCue],
+    style: &crate::subtitle_delivery::CaptionStyle,
+) -> Result<String> {
     let geometry = crate::destination::video::resolve_geometry(source.width, source.height,
         &crate::destination::video::GeometryRule::ExactAspect { width: source.width, height: source.height }, false)?;
-    Ok(format!("{},{}", geometry.filter(&source.color_range)?, captions))
+    Ok(format!("{},{}", geometry.filter(&source.color_range)?, filter_parameters(cues, style)))
 }
 fn master_frames(operation: &CaptionOperation, before: &Observation) -> Result<FrameSet> {
     let timeline = before.temporal.video_timeline().map_err(media_error)?;
