@@ -66,9 +66,11 @@ impl Request {
     /// Declaration checks only; no filesystem, tool or source observation.
     pub fn validate(&self) -> Result<()> {
         self.limits.validate()?;
-        require_sha256(&self.ffprobe.sha256, "read-only FFprobe digest")?;
+        validate_selection_intent(&self.selection)?;
+        require_sha256(&self.ffprobe.sha256, "read-only FFprobe digest")
+            .map_err(|_| Error::new(ErrorCategory::Configuration, "FFprobe requires a lowercase SHA-256 declaration"))?;
         if self.ffprobe.version != "8.0.1" {
-            return Err(Error::new(ErrorCategory::Dependency, "read-only source observation requires exact FFprobe 8.0.1"));
+            return Err(Error::new(ErrorCategory::Configuration, "read-only source observation requires exact FFprobe 8.0.1"));
         }
         for path in [&self.source_video, &self.ffprobe.executable] {
             if !path.is_absolute() || path.components()
@@ -82,6 +84,21 @@ impl Request {
         }
         Ok(())
     }
+}
+
+/// Reject contradictory declarations without source, inventory or probe I/O.
+/// Stream membership/kind and automatic selection still require observations.
+pub fn validate_selection_intent(selection: &StreamSelection) -> Result<()> {
+    let unique = selection.discard_streams.iter().copied().collect::<std::collections::BTreeSet<_>>();
+    if selection.discard_streams.len() > 64 || unique.len() != selection.discard_streams.len()
+        || (selection.no_audio && selection.audio_stream.is_some())
+        || (selection.video_stream.is_some() && selection.video_stream == selection.audio_stream)
+        || selection.video_stream.is_some_and(|index| unique.contains(&index))
+        || selection.audio_stream.is_some_and(|index| unique.contains(&index))
+    {
+        return Err(input("contradictory or over-limit source stream selection"));
+    }
+    Ok(())
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -172,9 +189,11 @@ impl Budget {
         self.check(token)?;
         let captured = capture.map_err(|diagnostic| {
             match diagnostic.code {
-                ToolCode::MissingTool | ToolCode::InvalidTool | ToolCode::ToolDigestMismatch
-                | ToolCode::ToolVersionMismatch | ToolCode::UnsupportedPlatform => {
-                    Error::new(ErrorCategory::Dependency, "selected FFprobe is unavailable, unsupported or changed")
+                ToolCode::MissingTool | ToolCode::UnsupportedPlatform => {
+                    Error::new(ErrorCategory::Dependency, "selected FFprobe is unavailable on this host")
+                }
+                ToolCode::InvalidTool | ToolCode::ToolDigestMismatch | ToolCode::ToolVersionMismatch => {
+                    Error::new(ErrorCategory::State, "selected FFprobe changed or no longer matches its pinned invocation")
                 }
                 ToolCode::Cancelled | ToolCode::ToolTimeout => execution("read-only source probe stopped"),
                 ToolCode::ToolOutputLimit => media("read-only source probe exceeded its aggregate capture allowance"),
@@ -231,8 +250,33 @@ fn probe_arguments(source: &Path, stream: Option<u32>, options: &[&str], maximum
 fn canonical_file(path: &Path) -> bool {
     path.is_absolute()
         && !path.components().any(|part| matches!(part, Component::CurDir | Component::ParentDir))
-        && path.canonicalize().ok().as_deref() == Some(path)
+        && path.canonicalize().ok().is_some_and(|resolved| resolved.as_os_str() == path.as_os_str())
         && std::fs::symlink_metadata(path).is_ok_and(|m| m.is_file())
+}
+fn require_probe_file(path: &Path) -> Result<()> {
+    let missing = || Error::new(ErrorCategory::Dependency, "selected FFprobe is missing or unavailable");
+    let metadata = std::fs::symlink_metadata(path).map_err(|error| match error.kind() {
+        std::io::ErrorKind::NotFound | std::io::ErrorKind::PermissionDenied => missing(),
+        _ => Error::new(ErrorCategory::Io, "selected FFprobe metadata cannot be observed"),
+    })?;
+    if !metadata.is_file() || metadata.len() > 536_870_912 {
+        return Err(Error::new(ErrorCategory::Configuration, "selected FFprobe must be a bounded nonsymlink regular executable"));
+    }
+    let resolved = path.canonicalize().map_err(|error| match error.kind() {
+        std::io::ErrorKind::NotFound | std::io::ErrorKind::PermissionDenied => missing(),
+        _ => Error::new(ErrorCategory::Io, "selected FFprobe path cannot be resolved"),
+    })?;
+    if resolved.as_os_str() != path.as_os_str() {
+        return Err(Error::new(ErrorCategory::Configuration, "selected FFprobe path must be canonical"));
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt as _;
+        if metadata.permissions().mode() & 0o111 == 0 {
+            return Err(missing());
+        }
+    }
+    Ok(())
 }
 fn rows<'a>(document: &'a Value, name: &str, limit: usize) -> Result<&'a Vec<Value>> {
     document.get(name).and_then(Value::as_array).filter(|rows| rows.len() <= limit)
@@ -252,9 +296,7 @@ pub fn inspect(request: &Request, token: &CancellationToken) -> Result<Report> {
         captured_bytes: 0, invocations: 0,
     };
     budget.check(token)?;
-    if !canonical_file(&request.ffprobe.executable) {
-        return Err(Error::new(ErrorCategory::Dependency, "FFprobe requires an available canonical nonsymlink executable"));
-    }
+    require_probe_file(&request.ffprobe.executable)?;
     budget.check(token)?;
     if !canonical_file(&request.source_video) {
         return Err(input("source inspection requires a canonical nonsymlink regular source"));
@@ -269,7 +311,7 @@ pub fn inspect(request: &Request, token: &CancellationToken) -> Result<Report> {
     if text.lines().next().unwrap_or_default().split_whitespace().take(3).collect::<Vec<_>>()
         != ["ffprobe", "version", "8.0.1"]
     {
-        return Err(Error::new(ErrorCategory::Dependency, "FFprobe banner differs from exact 8.0.1"));
+        return Err(Error::new(ErrorCategory::State, "FFprobe banner differs from exact pinned 8.0.1"));
     }
     let inventory = budget.document(request, None, &["-show_streams", "-show_format"], token)?;
     rows(&inventory, "streams", 64)?;
@@ -280,13 +322,13 @@ pub fn inspect(request: &Request, token: &CancellationToken) -> Result<Report> {
     }
     let initial = super::from_probe_documents(
         &before.0, before.1, &request.selection, &inventory, &[],
-    )?;
+    ).map_err(|_| media("source inventory or stream selection is malformed"))?;
     budget.check(token)?;
     let selected = initial.selected.as_ref().ok_or_else(|| media("source stream selection is ambiguous or unsupported"))?;
     let video = selected.video.ok_or_else(|| media("source inspection requires moving video"))?;
     crate::video_assembly::media::validate_read_only_source_inventory(
         &initial, &inventory, request.limits.maximum_source_pixels,
-    )?;
+    ).map_err(|_| media("source inventory is outside the existing bounded extraction profile"))?;
     budget.check(token)?;
     let mut observations = Vec::new();
     let mut observed_rows = 0_usize;
@@ -312,13 +354,13 @@ pub fn inspect(request: &Request, token: &CancellationToken) -> Result<Report> {
     }
     let temporal = super::from_probe_documents(
         &before.0, before.1, &request.selection, &inventory, &observations,
-    )?;
+    ).map_err(|_| media("source temporal observations are malformed or inconsistent"))?;
     budget.check(token)?;
     let frames = observations.iter().find(|(index, _, _)| *index == video)
         .ok_or_else(|| media("source inspection lacks selected video frames"))?;
     let (width, height) = crate::video_assembly::media::validate_read_only_source_profile(
         &temporal, &inventory, &frames.1, request.limits.maximum_source_pixels,
-    )?;
+    ).map_err(|_| media("source is outside the existing bounded extraction profile"))?;
     budget.check(token)?;
     let timeline = temporal.video_timeline().map_err(|_| media("source video clock is unavailable"))?;
     let period = timeline.frame_period.ok_or_else(|| media("source video clock is not constant"))?;
