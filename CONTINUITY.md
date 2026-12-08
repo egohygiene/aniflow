@@ -7,7 +7,7 @@ repository:
   continuity_path: "CONTINUITY.md"
 document:
   status: "active"
-  updated_at: "2026-12-08T00:49:28Z"
+  updated_at: "2026-12-08T00:51:10Z"
   max_bytes: 16384
   max_lines: 240
   stale_reason: null
@@ -24,15 +24,15 @@ work:
   active_issue: {"provider":"github","id":"egohygiene/aniflow#249","url":"https://github.com/egohygiene/aniflow/issues/249"}
   next: {"kind":"action","id":"aniflow-operator-preflight-qualification","description":"Review the three-checkpoint stack and run the authored source/filesystem/operator controls on an executable host before claiming actual behavior.","readiness":"blocked","references":["https://github.com/egohygiene/aniflow/issues/249","https://github.com/egohygiene/aniflow/pull/274","https://github.com/egohygiene/aniflow/pull/275","https://github.com/egohygiene/flow/issues/88"],"depends_on":["aniflow#274-source-review","aniflow#275-source-review","operator-wrapper-review","working-executor"]}
 state:
-  base: {"revision":"93cba3ccab2d673e74c1df8f89840c38d64cb400","ref":"93cba3ccab2d673e74c1df8f89840c38d64cb400","verified_at":"2026-12-08T00:49:28Z"}
-  candidate: {"branch":"codex/249-operator-storage-preflight-20261208","revision":null,"pull_request":null,"handoff_state":"ready-for-review"}
-  live: {"status":"verified","observed_at":"2026-12-08T00:49:28Z","default_branch_revision":"4da91b89cd158d656606da58853a3a4ea2c7fbcd","issue_state":"open","pull_request_state":"not-applicable","notes":"Disk #274 and source #275 were open/draft; wrapper had no PR yet at this checkpoint. Source275 head93cba3cc includes disk #274 head 7c210d5. Main remains separately observed at4da91b89; candidate integration is not claimed."}
+  base: {"revision":"93cba3ccab2d673e74c1df8f89840c38d64cb400","ref":"93cba3ccab2d673e74c1df8f89840c38d64cb400","verified_at":"2026-12-08T00:51:10Z"}
+  candidate: {"branch":"codex/249-operator-storage-preflight-20261208","revision":null,"pull_request":{"provider":"github","id":"egohygiene/aniflow#276","url":"https://github.com/egohygiene/aniflow/pull/276"},"handoff_state":"ready-for-review"}
+  live: {"status":"verified","observed_at":"2026-12-08T00:51:10Z","default_branch_revision":"4da91b89cd158d656606da58853a3a4ea2c7fbcd","issue_state":"open","pull_request_state":"draft","notes":"Wrapper #276 was open/draft; disk #274 and source #275 were open/draft. Source275 head93cba3cc includes disk #274 head 7c210d5. Main remains separately observed at4da91b89. None is claimed merged or qualified."}
   parallel_changes: [{"provider":"github","id":"egohygiene/aniflow#274","url":"https://github.com/egohygiene/aniflow/pull/274"},{"provider":"github","id":"egohygiene/aniflow#275","url":"https://github.com/egohygiene/aniflow/pull/275"}]
 review:
   status: "partial"
-  reviewed_at: "2026-12-08T00:49:28Z"
+  reviewed_at: "2026-12-08T00:51:10Z"
   reviewed_by: "Codex"
-  evidence: [{"command":"GitHub immutable source/blob, live ref/PR/issue and independent root/two-peer wrapper review","outcome":"limited","observed_at":"2026-12-08T00:49:28Z","notes":"Checked owner interfaces, source/declared separation, typed failures, path-free summaries, fixed parse diagnostics and MSRV1.85 source usage. Source inspection is not a compiler or runtime result."},{"command":"Remote JSON field/local-reference/integer-literal and exact content readback inspection","outcome":"limited","observed_at":"2026-12-08T00:49:28Z","notes":"Strict request shapes and nullable keys match the new schema; imported definitions retain local refs and exact u64 maxima. This does not execute a JSON Schema engine or repository generator."},{"command":"Current Cargo/format/Clippy/unit/parser/console/schema/native/media/no-write execution","outcome":"not-run","observed_at":"2026-12-08T00:49:28Z","notes":"Thirteen library, one parser and seven integration/console controls are authored. No executable workspace or official continuity conformer was available; git diff --check and project execution were not run."}]
+  evidence: [{"command":"GitHub immutable source/blob, live ref/PR/issue and independent root/two-peer wrapper review","outcome":"limited","observed_at":"2026-12-08T00:51:10Z","notes":"Checked owner interfaces, source/declared separation, typed failures, path-free summaries, fixed parse diagnostics and MSRV1.85 source usage. Source inspection is not a compiler or runtime result."},{"command":"Remote JSON field/local-reference/integer-literal and exact content readback inspection","outcome":"limited","observed_at":"2026-12-08T00:51:10Z","notes":"Strict request shapes and nullable keys match the new schema; imported definitions retain local refs and exact u64 maxima. This does not execute a JSON Schema engine or repository generator."},{"command":"Current Cargo/format/Clippy/unit/parser/console/schema/native/media/no-write execution","outcome":"not-run","observed_at":"2026-12-08T00:51:10Z","notes":"Thirteen library, one parser and seven integration/console controls are authored. No executable workspace or official continuity conformer was available; git diff --check and project execution were not run."}]
   environment_limitations: ["Source hashes and filesystem samples are sequential volatile observations, not immutable snapshots, reservations or native acceptance.","Future PNG/encoder/component/failure bytes are declared allowances; actual existing allocation and accepted checkpoints are not inventoried or credited.","Kernel I/O/parser/serialization cannot be hard-preempted by cooperative stage checks; a trusted tool is not an OS sandbox.","Current compiler/tests/schema engines/native/Mac/GPU/human acceptance and releases remain unqualified.","Historical alignment/cancellation receipts and their uncertain cause retain their immutable source/date; no new result replaces them.","Proposed ADR0028/0029/0030 remain unaccepted; no hosted/paid dispatch, acquisition, private media, publication or release was performed."]
 privacy:
   classification: "public-repository"
