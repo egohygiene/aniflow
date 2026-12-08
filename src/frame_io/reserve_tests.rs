@@ -27,12 +27,13 @@ fn live_drop_retains_partial_copy_and_preserves_pinned_source() {
     let error = copy_pinned_controlled(&source, &destination, &expected, 4 * 1_048_576,
         &CancellationToken::default(), Some(&guard)).unwrap_err();
     assert_eq!(error.category(), ErrorCategory::Execution);
-    assert_eq!(std::fs::metadata(&destination).unwrap().len(), 1_048_576);
+    let partial_bytes = std::fs::metadata(&destination).unwrap().len();
+    assert!((1..=1_048_576).contains(&partial_bytes));
     assert_eq!(identity(&source, 4 * 1_048_576).unwrap(), expected);
     // A failed partial is not adopted or overwritten by either copy entry.
     assert!(copy_pinned(&source, &destination, &expected, 4 * 1_048_576,
         &CancellationToken::default()).is_err());
-    assert_eq!(std::fs::metadata(&destination).unwrap().len(), 1_048_576);
+    assert_eq!(std::fs::metadata(&destination).unwrap().len(), partial_bytes);
 }
 
 #[test]

@@ -12,7 +12,7 @@ fn sampled_capacity(_: &File) -> crate::Result<u64> {
 fn fixture() -> (tempfile::TempDir, PathBuf, AudioToolPin, AudioInspectionConfiguration) {
     let temp = tempfile::tempdir().unwrap(); let root = temp.path().canonicalize().unwrap();
     let executable = root.join("synthetic-tool");
-    let script = b"#!/bin/sh\nprintf '%s' partial > \"$1\"\nprintf '%s' \"$$\" > \"$2\"\nwhile :; do :; done\n";
+    let script = b"#!/bin/sh\nprintf '%s' partial > \"$1\"\nprintf '%s' \"$$\" > \"$2\"\nif [ -n \"$3\" ]; then : > \"$3\"; fi\nwhile :; do :; done\n";
     std::fs::write(&executable, script).unwrap();
     std::fs::set_permissions(&executable, std::fs::Permissions::from_mode(0o755)).unwrap();
     let pin = AudioToolPin { executable, version: "1.0.0".into(), sha256: format!("{:x}", Sha256::digest(script)) };
@@ -26,9 +26,10 @@ fn fixture() -> (tempfile::TempDir, PathBuf, AudioToolPin, AudioInspectionConfig
 fn drop_control(policy: GroupPolicy) {
     let (_temp, root, pin, config) = fixture();
     let partial = root.join("partial"); let pid_file = root.join("pid");
-    MARKER.with(|value| *value.borrow_mut() = Some(partial.clone()));
+    let ready = root.join("ready-after-complete-partial-and-pid");
+    MARKER.with(|value| *value.borrow_mut() = Some(ready.clone()));
     let guard = StorageGuard::with_test_sampler(&root, 1, sampled_capacity).unwrap();
-    let arguments = vec![partial.clone().into_os_string(), pid_file.clone().into_os_string()];
+    let arguments = vec![partial.clone().into_os_string(), pid_file.clone().into_os_string(), ready.into_os_string()];
     let result = run_tool_isolated_with_limits_guarded(&pin, "synthetic", &arguments,
         &config, &CancellationToken::default(), policy, Some(&root), 5_000, 1024,
         &|| guard.poll());
