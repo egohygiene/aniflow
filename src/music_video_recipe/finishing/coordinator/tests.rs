@@ -26,7 +26,7 @@ fn request() -> Request {
             watermark_owner_configuration_sha256:Some(canonical_sha256(&creator).unwrap()),
             share:Some(variants::ShareSelection {owner_configuration_sha256:canonical_sha256(&share).unwrap(),
                 exclusive_maximum_bytes:share.policy.exclusive_maximum_bytes}),variants,
-        },creator_text:Some(creator),share:Some(share),caption_review:None}
+        },creator_text:Some(creator),share:Some(share),caption_review:None,clean_delivery:None}
 }
 #[test]
 fn only_explicit_native_roles_are_supported_and_no_clean_encode_is_invented() {
@@ -265,4 +265,149 @@ fn declared_caption_review_or_loose_media_never_grants_an_accepted_variant_handl
     assert!(accepted(&source, "captioned", &CancellationToken::default()).is_err());
     assert_eq!(std::fs::read_dir(&outputs).unwrap().count(), 0);
     assert_eq!(std::fs::read(source.join("loose.mp4")).unwrap(), b"synthetic unaccepted media");
+}
+
+fn clean_request(with_caption: bool) -> Request {
+    let mut selected = if with_caption { caption_request() } else { request() };
+    selected.schema = REQUEST_SCHEMA_V3.into();
+    let mut config = crate::destination::video::tests::operation().intent.payload.request.configuration;
+    config.tools = selected.project.delivery.clone();
+    selected.clean_delivery = Some(config);
+    selected.project.variants.push(VariantSelection {
+        id: "clean".into(), role: VariantRole::Clean, required: true,
+        output_path: "clean.mp4".into(), destinations: vec![],
+        audio: variants::VariantAudioPolicy::PreserveExact,
+    });
+    selected
+}
+#[test]
+fn legacy_v1_v2_wire_and_hash_inputs_exclude_clean_extension_even_when_null() {
+    for legacy in [request(), caption_request()] {
+        let wire = serde_json::to_value(&legacy).unwrap();
+        assert!(wire.get("clean_delivery").is_none());
+        let decoded = Request::from_json_slice(&serde_json::to_vec(&wire).unwrap()).unwrap();
+        assert_eq!(canonical_json_bytes(&decoded).unwrap(), canonical_json_bytes(&legacy).unwrap());
+        assert_eq!(captions::plan_schema(&legacy), if legacy.schema == REQUEST_SCHEMA { PLAN_SCHEMA } else { PLAN_SCHEMA_V2 });
+        let mut extension = wire;
+        extension["clean_delivery"] = json!(null);
+        assert!(Request::from_json_slice(&serde_json::to_vec(&extension).unwrap()).is_err());
+        let mut typed = legacy;
+        typed.clean_delivery = clean_request(false).clean_delivery;
+        assert!(typed.validate().is_err());
+    }
+}
+#[test]
+fn clean_delivery_selects_same_master_through_existing_native_export_owner() {
+    let selected = clean_request(false); selected.validate().unwrap();
+    let clean = selected.project.variants.last().unwrap();
+    let OwnerRequest::CleanDelivery { request: child } = owner(&selected, clean).unwrap() else { panic!("clean export owner"); };
+    assert_eq!(child.schema, "aniflow.destination-video-request/v1");
+    assert_eq!(child.source_run_directory, selected.project.video_run_directory);
+    assert_eq!(child.artifact_id, selected.project.master_artifact_id);
+    assert_eq!(child.configuration, *selected.clean_delivery.as_ref().unwrap());
+    assert_eq!(child.provider_executable, selected.provider_executable);
+    assert_eq!(captions::plan_schema(&selected), PLAN_SCHEMA_V3);
+    assert_eq!(captions::status_schema(&selected), STATUS_SCHEMA_V3);
+}
+#[test]
+fn clean_profile_edits_leave_text_share_and_caption_native_requests_exact() {
+    let selected = clean_request(true); selected.validate().unwrap();
+    let before = selected.project.variants.iter().map(|v| owner(&selected, v).unwrap()).collect::<Vec<_>>();
+    let mut changed = selected.clone();
+    changed.clean_delivery.as_mut().unwrap().profile.revision = "2".into();
+    changed.validate().unwrap();
+    for (index, variant) in changed.project.variants.iter().enumerate() {
+        assert_eq!(owner(&changed, variant).unwrap() == before[index], variant.role != VariantRole::Clean);
+    }
+    let mut changed = selected.clone();
+    changed.project.captions.as_mut().unwrap().configuration.style.font_size += 1;
+    changed.caption_review.as_mut().unwrap().declaration.subject_sha256 = "b".repeat(64);
+    changed.validate().unwrap();
+    assert_eq!(owner(&changed, changed.project.variants.last().unwrap()).unwrap(), *before.last().unwrap());
+}
+#[test]
+fn clean_role_requires_v3_policy_exact_tools_and_nonresizing_geometry() {
+    for case in 0..8 {
+        let mut selected = clean_request(false);
+        match case {
+            0 => selected.schema = REQUEST_SCHEMA.into(),
+            1 => selected.clean_delivery = None,
+            2 => selected.project.variants.pop().map(|_| ()).unwrap(),
+            3 => selected.clean_delivery.as_mut().unwrap().tools.delivery_crf += 1,
+            4 => selected.clean_delivery.as_mut().unwrap().allow_upscale = true,
+            5 => selected.clean_delivery.as_mut().unwrap().geometry =
+                crate::destination::video::GeometryRule::FitWithin { maximum_width: 2, maximum_height: 2 },
+            6 => selected.clean_delivery.as_mut().unwrap().profile.evidence.valid_through =
+                chrono::NaiveDate::from_ymd_opt(2026, 11, 8).unwrap(),
+            _ => selected.project.variants.last_mut().unwrap().destinations.push(crate::destination::Destination::Tiktok),
+        }
+        assert!(selected.validate().is_err(), "case {case}");
+    }
+}
+#[test]
+fn clean_geometry_and_lossless_master_gate_refuse_resize_or_lossy_parent() {
+    let selected = clean_request(false);
+    let mut master = crate::destination::video::tests::operation().intent.payload.artifact;
+    master.variant = crate::final_video::FinalVideoVariant::CleanArchivalMaster;
+    master.video_codec = "ffv1".into(); master.pixel_format = "bgr0".into();
+    clean::master(&selected, &master).unwrap();
+    for case in 0..4 {
+        let mut changed = master.clone();
+        match case {
+            0 => changed.width = 4,
+            1 => changed.height = 4,
+            2 => changed.variant = crate::final_video::FinalVideoVariant::DestinationCopy,
+            _ => changed.video_codec = "h264".into(),
+        }
+        assert!(clean::master(&selected, &changed).is_err());
+    }
+}
+#[test]
+fn clean_v3_closed_wire_refuses_positional_records_object_enums_and_null_policy() {
+    for selected in [clean_request(false), clean_request(true)] {
+        let wire = serde_json::to_value(&selected).unwrap();
+        assert_eq!(Request::from_json_slice(&serde_json::to_vec(&wire).unwrap()).unwrap(), selected);
+        for path in ["/clean_delivery", "/clean_delivery/tools", "/clean_delivery/geometry",
+            "/clean_delivery/profile", "/clean_delivery/profile/evidence", "/clean_delivery/profile/requirements",
+            "/clean_delivery/profile/maximum_duration", "/clean_delivery/profile/requirements/minimum_frame_rate"] {
+            let mut changed = wire.clone(); *changed.pointer_mut(path).unwrap() = json!([]);
+            assert!(Request::from_json_slice(&serde_json::to_vec(&changed).unwrap()).is_err(), "{path}");
+        }
+        for path in ["/clean_delivery/geometry/mode", "/clean_delivery/profile/destination",
+            "/clean_delivery/profile/route", "/clean_delivery/profile/requirements/kind",
+            "/clean_delivery/tools/delivery_metadata/mode"] {
+            let mut changed = wire.clone(); *changed.pointer_mut(path).unwrap() = json!({"video": null});
+            assert!(Request::from_json_slice(&serde_json::to_vec(&changed).unwrap()).is_err(), "{path}");
+        }
+        let mut changed = wire; changed["clean_delivery"] = json!(null);
+        assert!(Request::from_json_slice(&serde_json::to_vec(&changed).unwrap()).is_err());
+    }
+}
+#[test]
+fn clean_output_mapping_is_independent_from_native_processing_and_old_children() {
+    let selected = clean_request(false);
+    let mut mapped = selected.clone();
+    let clean = mapped.project.variants.last_mut().unwrap();
+    clean.id = "alternate-clean".into(); clean.output_path = "alternate-clean.mp4".into();
+    assert_eq!(owner(&selected, selected.project.variants.last().unwrap()).unwrap(),
+        owner(&mapped, mapped.project.variants.last().unwrap()).unwrap());
+    let legacy = request();
+    for (index, variant) in legacy.project.variants.iter().enumerate() {
+        assert_eq!(owner(&selected, &selected.project.variants[index]).unwrap(), owner(&legacy, variant).unwrap());
+    }
+}
+#[test]
+fn clean_declarations_loose_media_and_cancel_do_not_mint_acceptance_or_outputs() {
+    let temporary = tempfile::tempdir().unwrap(); let root = temporary.path().canonicalize().unwrap();
+    let source = root.join("source"); let outputs = root.join("outputs");
+    std::fs::create_dir(&source).unwrap(); std::fs::create_dir(&outputs).unwrap();
+    let loose = source.join("loose.mkv"); std::fs::write(&loose, b"synthetic unaccepted FFV1-looking bytes").unwrap();
+    let mut selected = clean_request(false);
+    selected.project.video_run_directory = source.clone(); selected.project.output_directory = outputs.clone();
+    let token = CancellationToken::default(); token.cancel();
+    assert_eq!(plan(&selected, &token).unwrap_err().category(), crate::ErrorCategory::Execution);
+    assert!(plan(&selected, &CancellationToken::default()).is_err());
+    assert!(accepted(&source, "clean", &CancellationToken::default()).is_err());
+    assert_eq!(std::fs::read_dir(&outputs).unwrap().count(), 0);
+    assert_eq!(std::fs::read(&loose).unwrap(), b"synthetic unaccepted FFV1-looking bytes");
 }

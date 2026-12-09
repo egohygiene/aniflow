@@ -170,3 +170,8 @@ review triggers, and lineage.
   remains proposed with null approval. Opaque current native acceptance supplies
   only the explicit copied subset; public relative hashes and optional current
   final-audio observations grant no destination, creative or publication approval.
+
+- [ADR-0039 — Explicit clean-delivery coordination](../../decisions/ADR-0039-clean-delivery-coordinator.md)
+  remains proposed with null approval. Versioned clean H264 selection delegates
+  to existing native destination acceptance, preserving archival originals and
+  legacy child identities without granting creative or publication authority.

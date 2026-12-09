@@ -7,7 +7,7 @@ The `music_video_recipe::finishing::coordinator` library and
 The original video and accepted clean archival master stay unchanged.
 Keeping that master does not generate another clean H.264 copy.
 
-## Initial supported selections
+## Version 1 text/share selections
 
 Select 1..16 explicit stable IDs and distinct portable relative `.mp4` paths.
 Supported roles are `watermarked`, `clean_share` and `watermarked_share`.
@@ -18,8 +18,17 @@ output IDs and mappings remain independent verified copies.
 
 Caption combinations, a newly generated ordinary clean H.264 output, image
 overlays, arbitrary raw video adoption and destination posting remain
-unsupported in this version. The original read-only
+unsupported in v1. The original read-only
 `video finishing plan-variants` contract is unchanged.
+
+## Later explicit profiles
+
+Version2 adds [independent reviewed master captions](master-caption-composition.md).
+Version3 adds an explicitly selected [clean H264 delivery](clean-delivery-coordinator.md)
+through the existing destination-video owner, directly from that same accepted
+clean archival master. The original master remains a separate retained artifact.
+Both profiles reuse these commands and preserve existing v1 request bytes and
+native text/share child bindings. Select the matching version deliberately.
 
 ## Request and commands
 

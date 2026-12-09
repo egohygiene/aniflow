@@ -36,7 +36,8 @@ fn absolute(path: &Path) -> bool {
 }
 pub(super) fn validate(request: &Request) -> Result<()> {
     let selected = request.project.variants.iter().any(|v| v.role == VariantRole::Captioned);
-    let new = request.schema == REQUEST_SCHEMA_V2;
+    let new = request.schema == REQUEST_SCHEMA_V2
+        || (request.schema == REQUEST_SCHEMA_V3 && selected);
     if new {
         if !selected || request.project.schema != variants::REQUEST_SCHEMA_V2 {
             return Err(invalid("caption coordinator v2 requires an explicit captioned role and finite-project v2"));
@@ -54,7 +55,7 @@ pub(super) fn validate(request: &Request) -> Result<()> {
         if review.declaration.decision != ReviewDecision::Approve {
             return Err(invalid("caption coordinator never converts a rejected/revise preview into approval"));
         }
-    } else if request.schema != REQUEST_SCHEMA || selected || request.caption_review.is_some()
+    } else if !matches!(request.schema.as_str(), REQUEST_SCHEMA | REQUEST_SCHEMA_V3) || selected || request.caption_review.is_some()
         || request.project.captions.is_some() || request.project.schema != variants::REQUEST_SCHEMA
     {
         return Err(invalid("legacy coordinator excludes caption selection; use the explicit reviewed v2 profile"));
@@ -80,7 +81,10 @@ pub(super) fn owner(request: &Request) -> Result<CaptionOwnerRequest> {
     })
 }
 pub(super) fn shape(value: &serde_json::Value) -> Result<()> {
-    if value.get("schema").and_then(serde_json::Value::as_str) != Some(REQUEST_SCHEMA_V2) {
+    let version = value.get("schema").and_then(serde_json::Value::as_str);
+    let reviewed = version == Some(REQUEST_SCHEMA_V2)
+        || (version == Some(REQUEST_SCHEMA_V3) && !value["project"]["captions"].is_null());
+    if !reviewed {
         if value.get("caption_review").is_some() {
             return Err(invalid("legacy coordinator JSON cannot contain the v2 caption field"));
         }
@@ -113,8 +117,16 @@ pub(super) fn protected(request: &Request) -> Vec<&Path> {
     paths
 }
 pub(super) fn plan_schema(request: &Request) -> &'static str {
-    if request.schema == REQUEST_SCHEMA_V2 { PLAN_SCHEMA_V2 } else { PLAN_SCHEMA }
+    match request.schema.as_str() {
+        REQUEST_SCHEMA_V3 => PLAN_SCHEMA_V3,
+        REQUEST_SCHEMA_V2 => PLAN_SCHEMA_V2,
+        _ => PLAN_SCHEMA,
+    }
 }
 pub(super) fn status_schema(request: &Request) -> &'static str {
-    if request.schema == REQUEST_SCHEMA_V2 { STATUS_SCHEMA_V2 } else { STATUS_SCHEMA }
+    match request.schema.as_str() {
+        REQUEST_SCHEMA_V3 => STATUS_SCHEMA_V3,
+        REQUEST_SCHEMA_V2 => STATUS_SCHEMA_V2,
+        _ => STATUS_SCHEMA,
+    }
 }

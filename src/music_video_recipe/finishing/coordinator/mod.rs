@@ -2,6 +2,8 @@
 mod runtime;
 mod storage;
 mod captions;
+mod clean;
+pub use clean::{PLAN_SCHEMA_V3, REQUEST_SCHEMA_V3, STATUS_SCHEMA_V3};
 pub use captions::{CaptionOwnerRequest, CaptionReviewSelection, PLAN_SCHEMA_V2, REQUEST_SCHEMA_V2, STATUS_SCHEMA_V2};
 pub use runtime::{accepted, resume, run, status, AcceptedVariant};
 use super::variants::{self, VariantProjectPlan, VariantProjectRequest, VariantRole, VariantSelection};
@@ -35,6 +37,9 @@ pub struct Request {
     pub provider_executable: PathBuf,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub caption_review: Option<CaptionReviewSelection>,
+    /// Explicit v3 clean-delivery policy; absent in every legacy serialized request.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clean_delivery: Option<crate::destination::video::VideoExportConfiguration>,
 }
 impl Request {
     pub fn from_json_slice(bytes: &[u8]) -> Result<Self> {
@@ -55,6 +60,7 @@ impl Request {
                 !v.is_object() || !v["role"].is_string() || !v["audio"].is_string()
             }))
         { return Err(invalid("coordinator requires object records, string roles and explicit nullable settings")); }
+        clean::shape(&shape)?;
         captions::shape(&shape)?;
         let value: Self = decode_json(bytes, "finishing coordinator request")
             .map_err(|_| invalid("coordinator request differs from the closed contract"))?;
@@ -80,6 +86,7 @@ impl Request {
     }
     pub fn validate(&self) -> Result<()> {
         self.project.validate()?;
+        clean::validate(self)?;
         captions::validate(self)?;
         let text = self.provider_executable.to_str().ok_or_else(|| invalid("provider path requires UTF-8"))?;
         if !self.provider_executable.is_absolute()
@@ -87,7 +94,7 @@ impl Request {
             || text.split('/').any(|part| matches!(part, "." | ".."))
         { return Err(invalid("initial coordinator requires normalized provider paths and no caption selection")); }
         for variant in &self.project.variants {
-            if !matches!(variant.role, VariantRole::Watermarked | VariantRole::CleanShare | VariantRole::WatermarkedShare | VariantRole::Captioned)
+            if !matches!(variant.role, VariantRole::Watermarked | VariantRole::CleanShare | VariantRole::WatermarkedShare | VariantRole::Captioned | VariantRole::Clean)
                 || !variant.destinations.is_empty()
             { return Err(invalid("initial coordinator supports independent text/share derivatives without destination publication")); }
         }
@@ -118,6 +125,7 @@ pub enum OwnerRequest {
     CreatorText { request: creator_watermark::Request },
     Share { request: share::ShareRequest },
     Caption { request: CaptionOwnerRequest },
+    CleanDelivery { request: crate::destination::video::VideoExportRequest },
 }
 impl OwnerRequest {
     fn plan(&self, token: &CancellationToken) -> Result<PipelineV3Plan> {
@@ -125,6 +133,7 @@ impl OwnerRequest {
             Self::CreatorText { request } => creator_watermark::plan(request, token),
             Self::Share { request } => share::plan(request, token),
             Self::Caption { request } => crate::subtitle_delivery::delivery_plan(&request.native(), token),
+            Self::CleanDelivery { request } => crate::destination::video::plan(request, token),
         }
     }
     fn minimum_free_bytes(&self) -> u64 {
@@ -132,6 +141,7 @@ impl OwnerRequest {
             Self::CreatorText { request } => request.configuration.tools.minimum_free_bytes,
             Self::Share { request } => request.configuration.tools.minimum_free_bytes,
             Self::Caption { request } => request.request.configuration.settings.minimum_free_bytes,
+            Self::CleanDelivery { request } => request.configuration.tools.minimum_free_bytes,
         }
     }
 }
@@ -160,6 +170,7 @@ pub struct Plan {
 }
 fn owner(request: &Request, selection: &VariantSelection) -> Result<OwnerRequest> {
     match selection.role {
+        VariantRole::Clean => Ok(OwnerRequest::CleanDelivery { request: clean::owner(request)? }),
         VariantRole::Captioned => Ok(OwnerRequest::Caption { request: captions::owner(request)? }),
         VariantRole::Watermarked => Ok(OwnerRequest::CreatorText { request: creator_watermark::Request {
             schema: creator_watermark::REQUEST_SCHEMA.into(),
@@ -188,6 +199,7 @@ fn binding(owner: &OwnerRequest, native: &PipelineV3Plan) -> Result<String> {
     canonical_sha256(&("aniflow.finishing-child/v1", owner, native))
 }
 fn assemble(request: &Request, declared: VariantProjectPlan, token: &CancellationToken) -> Result<Plan> {
+    clean::master(request, &declared.payload.archival_master)?;
     let parent = canonical_sha256(&("aniflow.finishing-parent/v1",
         &declared.payload.accepted_completion_id, &declared.payload.original_source, &declared.payload.archival_master))?;
     let mut variants = Vec::new();
