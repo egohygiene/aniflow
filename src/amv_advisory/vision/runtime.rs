@@ -168,7 +168,7 @@ pub fn run(request:&Request,config:&Configuration,root:&Path,host:HostResources,
     if outcome.telemetry.state==State::Succeeded {
         let accepted=(||->Result<Advisory>{
             let raw:serde_json::Value=local::read_bounded(&root.join("outputs/notes.json"),131_072)?;
-            if !raw.is_object()||!raw["candidate"].is_object()||raw["images_sent"].as_array().is_none_or(|a|a.iter().any(|i|!i.is_object())){
+            if !raw.is_object()||raw.get("input_tokens").is_none()||raw.get("output_tokens").is_none()||!raw["candidate"].is_object()||raw["images_sent"].as_array().is_none_or(|a|a.iter().any(|i|!i.is_object())){
                 return Err(invalid("vision result requires named result/image records"));}
             super::types::candidate_shape(&raw["candidate"])?;
             let native:NativeResult=serde_json::from_value(raw).map_err(|_|invalid("vision result differs from closed contract"))?;

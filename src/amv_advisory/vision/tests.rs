@@ -125,6 +125,14 @@ fn closed_object_shapes_refuse_positional_notes_and_clock_records(){
     let p=packet();let c=configuration();
     let mut value=serde_json::to_value(candidate(&p,&c)).unwrap();value["suggestions"][0]["citations"][0]["final_pts"]=serde_json::json!([0,1]);
     assert!(Candidate::from_json_slice(&serde_json::to_vec(&value).unwrap()).is_err());
+    for key in ["fact_id","image_id","final_frame_ordinal","final_pts"] {
+        let mut value=serde_json::to_value(candidate(&p,&c)).unwrap();
+        let cite=&mut value["suggestions"][0]["citations"][0];
+        cite["fact_id"]="video_geometry".into();cite["image_id"]=serde_json::Value::Null;
+        cite["final_frame_ordinal"]=serde_json::Value::Null;cite["final_pts"]=serde_json::Value::Null;
+        cite.as_object_mut().unwrap().remove(key);
+        assert!(Candidate::from_json_slice(&serde_json::to_vec(&value).unwrap()).is_err());
+    }
     let mut value=serde_json::to_value(&p).unwrap();value["images"][0]["source_interval"]["start"]=serde_json::json!([0,1]);
     assert!(Packet::from_json_slice(&serde_json::to_vec(&value).unwrap()).is_err());
     assert!(Request::from_json_slice(br#"["aniflow.amv-vision-request/v1",false,null,null]"#).is_err());

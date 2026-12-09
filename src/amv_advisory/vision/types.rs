@@ -182,7 +182,8 @@ pub(super) fn candidate_shape(v:&serde_json::Value)->Result<()> {
         for note in values {
             if !note.is_object(){return Err(invalid("vision notes require records"));}
             for c in note["citations"].as_array().ok_or_else(||invalid("vision citations require arrays"))? {
-                if !c.is_object()||c.get("final_pts").is_none_or(|p|!p.is_null()&&!rational_shape(p)){
+                if !c.is_object()||["fact_id","image_id","final_frame_ordinal","final_pts"].iter().any(|key|c.get(*key).is_none())
+                    ||c.get("final_pts").is_none_or(|p|!p.is_null()&&!rational_shape(p)){
                     return Err(invalid("vision citations require named rational records"));}
             }
         }
