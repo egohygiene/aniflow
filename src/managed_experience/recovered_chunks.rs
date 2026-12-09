@@ -31,6 +31,30 @@ fn normalized(path: &Path) -> bool {
 impl Request {
     pub fn from_json_slice(bytes: &[u8]) -> Result<Self> {
         if bytes.len() > 65_536 { return Err(invalid("managed recovered RIFE request exceeds 64 KiB")); }
+        // Serde structs can accept positional sequences and unit enums can
+        // accept maps. Admit only the published object/string wire shapes.
+        let shape: serde_json::Value = decode_json(bytes, "managed recovered RIFE chunks shape")?;
+        let root = shape.as_object().ok_or_else(|| invalid("managed recovered RIFE request must be an object"))?;
+        let object = |value: Option<&serde_json::Value>| value.is_some_and(serde_json::Value::is_object);
+        if !object(root.get("source")) || !object(root.get("configuration")) {
+            return Err(invalid("managed recovered RIFE source/configuration must be objects"));
+        }
+        let configuration = &shape["configuration"];
+        if !object(configuration.get("host"))
+            || configuration.get("tools").is_some_and(|value| !value.is_object())
+            || configuration.get("preset").is_some_and(|value| !value.is_string())
+            || configuration["host"].get("operating_system").is_some_and(|value| !value.is_string())
+            || configuration["host"].get("architecture").is_some_and(|value| !value.is_string())
+        {
+            return Err(invalid("managed recovered RIFE configuration requires object records and string enums"));
+        }
+        if let Some(tools) = configuration.get("tools") {
+            if ["rife", "upscayl"].iter().any(|role|
+                tools.get(*role).is_some_and(|value| !value.is_object()))
+            {
+                return Err(invalid("managed recovered RIFE role options must be objects"));
+            }
+        }
         let value: Self = decode_json(bytes, "managed recovered RIFE chunks request")?;
         value.validate()?;
         Ok(value)

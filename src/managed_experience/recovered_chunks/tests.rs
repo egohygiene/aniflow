@@ -140,3 +140,36 @@ fn unavailable_source_plan_and_occupied_run_never_create_cache_or_replace_existi
     assert_eq!(transport.0.load(Ordering::SeqCst),0);
     assert!(!cache.exists());
 }
+
+#[test]
+fn published_object_and_enum_shapes_refuse_serde_sequence_or_map_coercions() {
+    let original = serde_json::to_value(request()).unwrap();
+    let root_sequence = serde_json::json!([
+        original["schema"], original["source"], original["configuration"],
+        original["provider_executable"], original["output_frames_per_chunk"]
+    ]);
+    assert!(Request::from_json_slice(&serde_json::to_vec(&root_sequence).unwrap()).is_err());
+    for mutation in 0..9 {
+        let mut value = original.clone();
+        match mutation {
+            0 => value["source"] = serde_json::json!([
+                original["source"]["carrier_directory"], original["source"]["carrier_sha256"]
+            ]),
+            1 => value["configuration"] = serde_json::json!([
+                original["configuration"]["schema"], original["configuration"]["tools"],
+                original["configuration"]["host"], original["configuration"]["device_id"],
+                original["configuration"]["preset"]
+            ]),
+            2 => value["configuration"]["tools"] = serde_json::json!([]),
+            3 => value["configuration"]["host"] = serde_json::json!([
+                std::env::consts::OS, std::env::consts::ARCH, 16384, 8192
+            ]),
+            4 => value["configuration"]["tools"]["rife"] = serde_json::json!([]),
+            5 => value["configuration"]["tools"]["upscayl"] = serde_json::json!([]),
+            6 => value["configuration"]["preset"] = serde_json::json!({"conservative": null}),
+            7 => value["configuration"]["host"]["operating_system"] = serde_json::json!({"linux": null}),
+            _ => value["configuration"]["host"]["architecture"] = serde_json::json!(["aarch64"]),
+        }
+        assert!(Request::from_json_slice(&serde_json::to_vec(&value).unwrap()).is_err());
+    }
+}
