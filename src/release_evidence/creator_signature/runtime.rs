@@ -41,8 +41,8 @@ impl Operation {
     }
 }
 struct Prepared{operation:Operation,plan:PipelineV3Plan,registry:crate::ProviderRegistry,bindings:Vec<crate::PipelineInputBinding>}
-fn prepare_native(request:&Request,token:&CancellationToken)->Result<Prepared>{
-    let operation=binding::capture(request,token)?;
+fn prepare_native(request:&Request,control:&WorkControl<'_>)->Result<Prepared>{
+    let operation=binding::capture_controlled(request,control)?;
     let inputs=operation.inputs.iter().map(|v|json!({"id":v.id,"artifact_type":"application/octet-stream","artifact_role":"intermediate","stream_role":"attachment"})).collect::<Vec<_>>();
     let stage_inputs=operation.inputs.iter().map(|v|json!({"port":v.id,"artifacts":[v.id]})).collect::<Vec<_>>();
     let stage_outputs=OUTPUTS.iter().map(|(id,path)|json!({"port":id,"artifacts":[{"id":id,"relative_path":path,"kind":"file"}]})).collect::<Vec<_>>();
@@ -56,7 +56,10 @@ fn prepare_native(request:&Request,token:&CancellationToken)->Result<Prepared>{
     registry.register(crate::ProviderRegistration::new("creator_signature_verify",operation.manifest()?,operation.configuration()?,
         request.provider_executable.clone(),"aniflow-creator-signature-verification-v1",operation.inventory())?)?;
     let bindings=operation.source_paths().iter().map(|(id,path)|crate::PipelineInputBinding::new(*id,*path)).collect::<Vec<_>>();
-    let plan=crate::resolve_pipeline_v3(&pipeline,&bindings,&registry,&crate::audio_inspection::context()).map_err(|e|invalid(&e.message))?;
+    control.check()?;
+    let planned=crate::pipeline_v3::resolve_pipeline_v3_controlled_files(&pipeline,&bindings,&registry,&crate::audio_inspection::context(),&||control.check().is_err());
+    control.check()?;
+    let plan=planned.map_err(|e|invalid(&e.message))?;
     if plan.payload.inputs.len()!=operation.inputs.len(){return Err(invalid("signature native plan input membership differs"));}
     for expected in &operation.inputs{
         let values=plan.payload.inputs.iter().filter(|p|p.id==expected.id).collect::<Vec<_>>();
@@ -64,16 +67,17 @@ fn prepare_native(request:&Request,token:&CancellationToken)->Result<Prepared>{
             return Err(invalid("signature native plan does not bind actual exact public input bytes"));
         }
     }
-    binding::recheck(&operation,token)?;
+    binding::recheck_controlled(&operation,control)?;
     Ok(Prepared{operation,plan,registry,bindings})
 }
 fn bounds(operation:&Operation)->crate::ProviderExecutionLimits{
-    crate::ProviderExecutionLimits{timeout:std::time::Duration::from_millis(operation.request.limits.overall_timeout_milliseconds.saturating_add(10_000)),
+    crate::ProviderExecutionLimits{timeout:std::time::Duration::from_millis(operation.request.limits.overall_timeout_milliseconds),
         termination_grace_period:std::time::Duration::from_millis(2_000),maximum_stdout_bytes:65_536,maximum_stderr_bytes:65_536,
         maximum_artifact_files:4,maximum_artifact_bytes:REPORT_BYTES+DOCUMENT_BYTES*3}
 }
-fn disjoint(root:&Path,operation:&Operation)->Result<()>{
+pub(super) fn disjoint(root:&Path,operation:&Operation)->Result<()>{
     protect(root,&protected_roots(&operation.request)?)?;
+    if root.starts_with(&operation.request.verification_work_directory){return Err(invalid("native signature output/run root must not be inside the independent verification work directory"));}
     for (_,input) in operation.source_paths(){
         if root.starts_with(input)||input.starts_with(root){return Err(invalid("signature run root overlaps selected public inputs"));}
     }
@@ -82,19 +86,20 @@ fn disjoint(root:&Path,operation:&Operation)->Result<()>{
     }
     Ok(())
 }
-pub fn plan(request:&Request,token:&CancellationToken)->Result<PipelineV3Plan>{Ok(prepare_native(request,token)?.plan)}
+pub fn plan(request:&Request,token:&CancellationToken)->Result<PipelineV3Plan>{let control=WorkControl::new(request,token);Ok(prepare_native(request,&control)?.plan)}
 pub fn run<F:FnMut(&PipelineV3RunProgress)>(request:Request,parent:&Path,token:&CancellationToken,progress:F)->Result<PipelineV3RunOutcome>{
-    ensure_canonical_directory(parent)?;
-    let p=prepare_native(&request,token)?;disjoint(parent,&p.operation)?;
+    let control=WorkControl::new(&request,token);control.check()?;ensure_canonical_directory(parent)?;
+    let p=prepare_native(&request,&control)?;disjoint(parent,&p.operation)?;
     crate::video_assembly::require_storage(parent,p.operation.working_bytes()?,request.limits.minimum_free_bytes)?;
-    let limits=bounds(&p.operation);
+    control.check()?;let limits=bounds(&p.operation);
     let result=crate::run_v3_with_progress_and_cancellation(crate::PipelineV3RunRequest::new(p.plan,p.bindings,p.registry)
         .with_output_directory(parent).with_execution_limits(limits),token,progress)?;
-    binding::recheck(&p.operation,token)?;Ok(result)
+    binding::recheck_controlled(&p.operation,&control)?;control.check()?;Ok(result)
 }
 pub fn resume<F:FnMut(&PipelineV3RunProgress)>(request:Request,root:&Path,token:&CancellationToken,progress:F)->Result<PipelineV3RunOutcome>{
-    ensure_canonical_directory(root)?;
-    let p=prepare_native(&request,token)?;disjoint(root,&p.operation)?;
+    let control=WorkControl::new(&request,token);control.check()?;ensure_canonical_directory(root)?;
+    let p=prepare_native(&request,&control)?;disjoint(root,&p.operation)?;
+    protect(root,&[request.verification_work_directory.clone()])?;
     let workspace=crate::PipelineV3Workspace::open_read_only(root)?;
     let saved:serde_json::Value=local::read_bounded(&workspace.plan(),67_108_864)?;
     if PipelineV3Plan::from_json_slice(&canonical_json_bytes(&saved)?).map_err(|e|invalid(&e.message))?!=p.plan{
@@ -104,12 +109,12 @@ pub fn resume<F:FnMut(&PipelineV3RunProgress)>(request:Request,root:&Path,token:
     let limits=bounds(&p.operation);
     let result=crate::resume_v3_with_progress_and_cancellation(crate::PipelineV3ResumeRequest::new(root,p.bindings,p.registry)
         .with_execution_limits(limits),token,progress)?;
-    binding::recheck(&p.operation,token)?;Ok(result)
+    binding::recheck_controlled(&p.operation,&control)?;control.check()?;Ok(result)
 }
 /// Current observation rehashes promoted workspace outputs and independently
 /// reexecutes OpenSSL; an integrity checkpoint or old report alone never verifies.
 pub fn status(root:&Path,token:&CancellationToken)->Result<Status>{
-    cancelled(token)?;ensure_canonical_directory(root)?;
+    let started=std::time::Instant::now();cancelled(token)?;ensure_canonical_directory(root)?;
     let workspace=crate::PipelineV3Workspace::open_read_only(root)?;
     let saved:serde_json::Value=local::read_bounded(&workspace.plan(),67_108_864)?;
     let plan=PipelineV3Plan::from_json_slice(&canonical_json_bytes(&saved)?).map_err(|e|invalid(&e.message))?;
@@ -119,7 +124,7 @@ pub fn status(root:&Path,token:&CancellationToken)->Result<Status>{
         ||plan.payload.stages[0].provider_lock.payload.provider.id!=PROVIDER_ID||before.payload.plan_sha256!=plan.plan_sha256{
         return Err(invalid("signature status needs one current exact native verifier plan"));
     }
-    let mut outputs=Vec::new();let mut current=None;
+    let mut outputs=Vec::new();let mut current=None;let mut final_budget=None;
     if before.payload.state==crate::PipelineV3RunState::Complete{
         if before.payload.delivery.is_none(){return Err(invalid("signature completion lacks current delivery marker"));}
         for (id,path) in OUTPUTS{
@@ -133,7 +138,8 @@ pub fn status(root:&Path,token:&CancellationToken)->Result<Status>{
         }
         let report:Report=local::read_bounded(&outputs[3].file,REPORT_BYTES)?;
         binding::verify_report(&report)?;
-        let prepared=prepare_native(&report.operation.request,token)?;
+        let control=WorkControl::at(started,&report.operation.request,token);control.check()?;
+        let prepared=prepare_native(&report.operation.request,&control)?;
         let stage=&plan.payload.stages[0];
         if prepared.plan!=plan||prepared.operation!=report.operation||report.provider_lock_sha256!=stage.provider_lock.lock_sha256
             ||report.operation.configuration()?.effective_configuration_sha256!=stage.provider_lock.payload.effective_configuration_sha256{
@@ -155,11 +161,15 @@ pub fn status(root:&Path,token:&CancellationToken)->Result<Status>{
         }
         let parent=&report.operation.request.verification_work_directory;
         protect(parent,&protected_roots(&report.operation.request)?)?;ensure_canonical_directory(parent)?;
-        current=Some(crypto::verify_bound(&report.operation,&actual,parent,GroupPolicy::Own,token)?);
-        binding::recheck(&report.operation,token)?;
+        current=Some(crypto::verify_bound(&report.operation,&actual,parent,GroupPolicy::Own,&control)?);
+        binding::recheck_controlled(&report.operation,&control)?;control.check()?;final_budget=Some(control);
     }
     if crate::status_v3(root)?!=before{return Err(invalid("signature native authority changed during current verification"));}
-    for a in &outputs{if identity(&a.file,REPORT_BYTES)?!=(a.sha256.clone(),a.byte_count){return Err(invalid("signature current output changed"));}}
+    for a in &outputs{
+        let observed=if let Some(control)=&final_budget{binding::identity_controlled(&a.file,REPORT_BYTES,control)?}else{identity(&a.file,REPORT_BYTES)?};
+        if observed!=(a.sha256.clone(),a.byte_count){return Err(invalid("signature current output changed"));}
+    }
+    if let Some(control)=&final_budget{control.check()?;}
     Ok(Status{schema:"aniflow.creator-signature-status/v1".into(),plan_sha256:plan.plan_sha256,run_sha256:before.manifest_sha256,
         state:if before.payload.state==crate::PipelineV3RunState::Complete{"complete"}else{"incomplete"}.into(),current,outputs,
         private_signing:"unavailable; public verification only".into(),publication_authority:"none".into()})

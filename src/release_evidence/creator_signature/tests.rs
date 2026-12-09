@@ -149,3 +149,42 @@ fn invalid_date_and_unpinned_legacy_tool_families_are_refused(){
     let (_temp,mut r)=fixture();r.openssl.version="1.1.1".into();r.openssl_version_line="OpenSSL 1.1.1 example".into();assert!(r.validate().is_err());
     let (_temp,mut r)=fixture();r.openssl_version_line="LibreSSL 3.3.6".into();assert!(r.validate().is_err());
 }
+
+#[test]
+fn public_request_raw_shapes_reject_positional_structs_and_map_unit_enums(){
+    let (_temp,r)=fixture();let raw=serde_json::to_value(&r).unwrap();
+    assert!(Request::from_json_slice(&canonical_json_bytes(&raw).unwrap()).is_ok());
+    let positional=serde_json::Value::Array(raw.as_object().unwrap().values().cloned().collect());
+    assert!(Request::from_json_slice(&canonical_json_bytes(&positional).unwrap()).is_err());
+    for key in ["openssl","limits"]{
+        let mut v=raw.clone();v[key]=serde_json::Value::Array(v[key].as_object().unwrap().values().cloned().collect());
+        assert!(Request::from_json_slice(&canonical_json_bytes(&v).unwrap()).is_err());
+    }
+    let mut v=raw.clone();v["validity"]=serde_json::json!({"require_current":null});
+    assert!(Request::from_json_slice(&canonical_json_bytes(&v).unwrap()).is_err());
+    let mut v=raw.clone();v["subjects"][0]=serde_json::json!(["video",r.subjects[0].file]);
+    assert!(Request::from_json_slice(&canonical_json_bytes(&v).unwrap()).is_err());
+    let prepare=PrepareRequest{schema:"aniflow.creator-signature-prepare-request/v1".into(),bundle_directory:PathBuf::from("/archive"),
+        manifest_sha256:digest('a'),subject_ids:vec!["video".into()],certificate_sha256:digest('b'),spki_sha256:digest('c'),creator_label:"Example".into()};
+    let v=serde_json::to_value(&prepare).unwrap();let positional=serde_json::Value::Array(v.as_object().unwrap().values().cloned().collect());
+    assert!(PrepareRequest::from_json_slice(&canonical_json_bytes(&positional).unwrap()).is_err());
+}
+#[test]
+fn one_expired_budget_refuses_initial_and_final_hashing_without_new_phase_allowance(){
+    let (_temp,r)=fixture();
+    let start=std::time::Instant::now().checked_sub(std::time::Duration::from_secs(20)).unwrap();
+    let token=CancellationToken::default();let expired=WorkControl::at(start,&r,&token);
+    assert!(expired.check().is_err());assert!(binding::capture_controlled(&r,&expired).is_err());
+    let op=binding::capture(&r,&token).unwrap();
+    assert!(binding::recheck_controlled(&op,&expired).is_err());
+    assert!(binding::identity_controlled(&r.subjects[0].file,1024,&expired).is_err());
+    assert_eq!(std::fs::read_dir(&r.verification_work_directory).unwrap().count(),0);
+}
+#[test]
+fn native_output_parent_cannot_enter_independent_work_tree_and_missing_work_refuses_capture(){
+    let (_temp,r)=fixture();let op=binding::capture(&r,&CancellationToken::default()).unwrap();
+    assert!(runtime::disjoint(&r.verification_work_directory,&op).is_err());
+    let child=r.verification_work_directory.join("new-run");assert!(runtime::disjoint(&child,&op).is_err());assert!(!child.exists());
+    let mut r=r;r.verification_work_directory=r.verification_work_directory.join("missing");
+    assert!(binding::capture(&r,&CancellationToken::default()).is_err());assert!(!r.verification_work_directory.exists());
+}

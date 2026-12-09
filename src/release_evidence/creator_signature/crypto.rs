@@ -4,7 +4,6 @@ use crate::audio_inspection::process::{GroupPolicy,run_openssl_isolated_guarded}
 use crate::frame_io::{copy_pinned_with_reserve,ensure_canonical_directory};
 use chrono::{DateTime,NaiveDateTime,Utc};
 use std::ffi::OsString;
-use std::time::{Duration,Instant};
 
 fn args(values:&[&str])->Vec<OsString>{values.iter().map(OsString::from).collect()}
 /// A fixed profile, not caller-provided OpenSSL argv or a crypto implementation.
@@ -48,12 +47,12 @@ pub(crate) fn check_policy(operation:&Operation,denylist:Option<&Denylist>,at:Da
         _=>Err(invalid("signature revocation policy input membership differs")),
     }
 }
-fn pin_inputs(operation:&Operation,inputs:&[(String,PathBuf)],token:&CancellationToken)->Result<()>{
-    operation.validate()?;
+fn pin_inputs(operation:&Operation,inputs:&[(String,PathBuf)],control:&WorkControl<'_>)->Result<()>{
+    control.check()?;operation.validate()?;
     if inputs.len()!=operation.inputs.len(){return Err(invalid("signature verifier input count differs"));}
     for (expected,(id,path)) in operation.inputs.iter().zip(inputs){
-        cancelled(token)?;
-        if id!=&expected.id||identity(path,expected.byte_count)?!=(expected.sha256.clone(),expected.byte_count){
+        control.check()?;
+        if id!=&expected.id||binding::identity_controlled(path,expected.byte_count,control)?!=(expected.sha256.clone(),expected.byte_count){
             return Err(invalid("signature verifier actual input bytes differ from closed input identity"));
         }
     }
@@ -67,35 +66,35 @@ fn find<'a>(inputs:&'a [(String,PathBuf)],id:&str)->Result<&'a Path>{
 /// This same fixed compositor-free verification program is used by public API,
 /// native v3 provider, and current status re-verification over promoted outputs.
 pub(crate) fn verify_bound(
-    operation:&Operation,inputs:&[(String,PathBuf)],parent:&Path,policy:GroupPolicy,token:&CancellationToken,
+    operation:&Operation,inputs:&[(String,PathBuf)],parent:&Path,policy:GroupPolicy,control:&WorkControl<'_>,
 )->Result<Verification>{
-    pin_inputs(operation,inputs,token)?;
+    let token=control.token;control.check()?;pin_inputs(operation,inputs,control)?;
     let mut protected=protected_roots(&operation.request)?;
     protected.extend(inputs.iter().filter_map(|(_,p)|p.parent().map(Path::to_owned)));
-    check_roots(&protected)?;protect(parent,&protected)?;ensure_canonical_directory(parent)?;
+    check_roots(&protected)?;protect(parent,&protected)?;ensure_canonical_directory(parent)?;control.check()?;
     let r=&operation.request;
     crate::video_assembly::require_storage(parent,operation.working_bytes()?,r.limits.minimum_free_bytes)?;
+    control.check()?;
     let scratch=tempfile::Builder::new().prefix(".creator-signature-").tempdir_in(parent)
         .map_err(|_|invalid("cannot reserve private public-verification scratch"))?;
     let root=scratch.path().canonicalize().map_err(|_|invalid("cannot resolve signature verification scratch"))?;
-    local::directory(&root.join(".openssl-modules"))?;
+    control.check()?;local::directory(&root.join(".openssl-modules"))?;control.check()?;
     let names=[("statement","statement.json"),("certificate","certificate.der"),("signature","signature.bin")];
     let mut copied=Vec::new();
     for (id,name) in names{
         let pin=operation.input(id)?;
         copy_pinned_with_reserve(find(inputs,id)?,&root.join(name),&(pin.sha256.clone(),pin.byte_count),
             DOCUMENT_BYTES,token,r.limits.minimum_free_bytes)?;
-        copied.push((name.to_owned(),pin.sha256.clone(),pin.byte_count));
+        control.check()?;copied.push((name.to_owned(),pin.sha256.clone(),pin.byte_count));
     }
     let denylist=match &r.revocation{
         RevocationPolicy::NotChecked=>None,
         RevocationPolicy::PinnedLocalDenylist{sha256,..}=>{
-            let raw=binding::bytes(find(inputs,"denylist")?,DOCUMENT_BYTES)?;
+            let raw=binding::bytes_controlled(find(inputs,"denylist")?,DOCUMENT_BYTES,control)?;
             if local::hash(&raw)!=*sha256{return Err(invalid("actual local denylist pin differs"));}
             Some(Denylist::from_json_slice(&raw)?)
         }
     };
-    let started=Instant::now();
     let observed_at=Utc::now();
     let config=AudioInspectionConfiguration{schema:crate::audio_inspection::AUDIO_INSPECTION_CONFIGURATION_SCHEMA_V1.into(),
         ffmpeg:r.openssl.clone(),ffprobe:r.openssl.clone(),tool_timeout_milliseconds:r.limits.tool_timeout_milliseconds,
@@ -103,21 +102,20 @@ pub(crate) fn verify_bound(
     config.validate()?;
     let materialized=std::cell::RefCell::new(copied);
     let guard=||->Result<()>{
-        cancelled(token)?;
-        if started.elapsed()>=Duration::from_millis(r.limits.overall_timeout_milliseconds){return Err(invalid("overall signature verification deadline exceeded"));}
+        control.check()?;
         ensure_canonical_directory(&root)?;
         let pinned=materialized.borrow();
         let files=pinned.iter().map(|(n,_,_)|n.as_str()).collect::<Vec<_>>();
         local::entries(&root,&files,&[".openssl-modules"],false)?;
         for (name,sha,count) in pinned.iter(){
-            if identity(&root.join(name),DOCUMENT_BYTES)?!=(sha.clone(),*count){return Err(invalid("private verification input/public key changed"));}
+            if binding::identity_controlled(&root.join(name),DOCUMENT_BYTES,control)?!=(sha.clone(),*count){return Err(invalid("private verification input/public key changed"));}
         }
         Ok(())
     };
     let call=|arguments:Vec<OsString>|->Result<Vec<u8>>{
         let grouping=match policy{GroupPolicy::Own=>GroupPolicy::Own,GroupPolicy::Inherit=>GroupPolicy::Inherit};
         let value=run_openssl_isolated_guarded(&r.openssl,"openssl-creator-signature",&arguments,&config,token,
-            grouping,&root,r.limits.tool_timeout_milliseconds,DOCUMENT_BYTES,&guard)
+            grouping,&root,r.limits.tool_timeout_milliseconds.min(control.remaining_milliseconds()?),DOCUMENT_BYTES,&guard)
             .map_err(|error|error.map_tool(|_|invalid("fixed OpenSSL public verification command failed; no signature acceptance")))?;
         if !value.stderr.is_empty(){return Err(invalid("OpenSSL profile emitted unsupported diagnostics; no signature acceptance"));}
         Ok(value.stdout)
@@ -127,7 +125,7 @@ pub(crate) fn verify_bound(
         return Err(invalid("actual OpenSSL version line differs from exact selected supported version"));
     }
     // DER round-trip rejects PEM, trailing certificates/data and noncanonical input.
-    if call(args(&["x509","-inform","DER","-in","certificate.der","-outform","DER"]))?!=binding::bytes(&root.join("certificate.der"),DOCUMENT_BYTES)?{
+    if call(args(&["x509","-inform","DER","-in","certificate.der","-outform","DER"]))?!=binding::bytes_controlled(&root.join("certificate.der"),DOCUMENT_BYTES,control)?{
         return Err(invalid("selected certificate is not one exact canonical DER X509 value"));
     }
     let public=call(args(&["x509","-inform","DER","-in","certificate.der","-pubkey","-noout"]))?;
@@ -135,7 +133,7 @@ pub(crate) fn verify_bound(
     if !public_text.starts_with("-----BEGIN PUBLIC KEY-----\n")||!public_text.ends_with("-----END PUBLIC KEY-----\n")||public.len()>8192 {
         return Err(invalid("certificate did not produce one bounded public SPKI PEM"));
     }
-    local::write(&root.join("public.pem"),&public)?;
+    control.check()?;local::write(&root.join("public.pem"),&public)?;control.check()?;
     materialized.borrow_mut().push(("public.pem".into(),local::hash(&public),public.len() as u64));
     let spki=call(args(&["pkey","-pubin","-in","public.pem","-pubout","-outform","DER"]))?;
     if spki.is_empty()||spki.len()>8192||local::hash(&spki)!=r.spki_sha256{
@@ -157,7 +155,7 @@ pub(crate) fn verify_bound(
     if output_text(&call(signature_arguments())?)? != "Verified OK\n"{
         return Err(invalid("exact statement RSA-PSS signature verification did not return fixed success"));
     }
-    guard()?;pin_inputs(operation,inputs,token)?;
+    guard()?;pin_inputs(operation,inputs,control)?;
     let finish=Utc::now();
     if r.validity==ValidityPolicy::RequireCurrent&&certificate_time(not_before,not_after,finish)!=CertificateTime::Current{
         return Err(invalid("certificate ceased being current during verification"));
@@ -174,16 +172,17 @@ pub(crate) fn verify_bound(
         signing_time:"not_established; certificate_validity_is_checked_at_observation_only".into(),byte_scope:BYTE_SCOPE.into(),
         tool:crate::ComponentIdentity{id:"openssl".into(),version:r.openssl.version.clone(),sha256:r.openssl.sha256.clone()},
         tool_version_line:r.openssl_version_line.clone(),runtime_trust:RUNTIME_TRUST.into(),native_qualified:false,publication_authority:"none".into()};
-    Ok(result)
+    control.check()?;Ok(result)
 }
 /// Independently reexecute cryptographic verification over actual selected
 /// bytes. A prior report/run/receipt is neither required nor accepted as proof.
 pub fn verify(request:&Request,token:&CancellationToken)->Result<Verification>{
-    let operation=binding::capture(request,token)?;
+    let control=WorkControl::new(request,token);control.check()?;
+    let operation=binding::capture_controlled(request,&control)?;
     let inputs=operation.source_paths().iter().map(|(id,path)|((*id).to_owned(),(*path).to_owned())).collect::<Vec<_>>();
     let parent=&request.verification_work_directory;
     protect(parent,&protected_roots(request)?)?;ensure_canonical_directory(parent)?;
-    let result=verify_bound(&operation,&inputs,parent,GroupPolicy::Own,token)?;
-    binding::recheck(&operation,token)?;
+    let result=verify_bound(&operation,&inputs,parent,GroupPolicy::Own,&control)?;
+    binding::recheck_controlled(&operation,&control)?;control.check()?;
     Ok(result)
 }

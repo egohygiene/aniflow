@@ -12,7 +12,7 @@ pub(crate) fn input_port<'a>(values:&'a [ProviderInvocationArtifactBinding],id:&
     Ok(v[0])
 }
 pub fn execute_invocation(request:&ProviderInvocationRequest)->Result<()>{
-    request.validate()?;
+    let started=std::time::Instant::now();request.validate()?;
     if !cfg!(unix){return Err(invalid("creator-signature provider requires Unix process-group runtime"));}
     let operation:Operation=serde_json::from_value(serde_json::to_value(&request.configuration.values)
         .map_err(|_|invalid("invalid signature provider configuration"))?)
@@ -22,15 +22,16 @@ pub fn execute_invocation(request:&ProviderInvocationRequest)->Result<()>{
         ||request.outputs.len()!=OUTPUTS.len()||request.stage_id!="creator_signature_verify"{
         return Err(invalid("signature native operation/stage/input/output set differs from locked intent"));
     }
-    let token=CancellationToken::default();
+    let token=CancellationToken::default();let control=WorkControl::at(started,&operation.request,&token);control.check()?;
     let inputs=operation.inputs.iter().map(|input|{
         let bound=input_port(&request.inputs,&input.id)?;
-        if identity(&bound.path,input.byte_count)?!=(input.sha256.clone(),input.byte_count){
+        if binding::identity_controlled(&bound.path,input.byte_count,&control)?!=(input.sha256.clone(),input.byte_count){
             return Err(invalid("signature invocation actual input differs from pinned operation"));
         }
         Ok((input.id.clone(),bound.path.clone()))
     }).collect::<Result<Vec<_>>>()?;
     let mut protected=protected_roots(&operation.request)?;
+    protected.push(operation.request.verification_work_directory.clone());
     protected.extend(inputs.iter().filter_map(|(_,p)|p.parent().map(Path::to_owned)));
     check_roots(&protected)?;
     let mut outputs:Vec<PathBuf>=Vec::new();
@@ -54,19 +55,21 @@ pub fn execute_invocation(request:&ProviderInvocationRequest)->Result<()>{
         outputs.push(path);
     }
     // Validate the complete port set and all original roots before any mkdir.
-    for path in &outputs{ensure_parent(path.parent().ok_or_else(||invalid("signature output has no parent"))?)?;}
+    control.check()?;
+    for path in &outputs{control.check()?;ensure_parent(path.parent().ok_or_else(||invalid("signature output has no parent"))?)?;control.check()?;}
     let parent=outputs[0].parent().ok_or_else(||invalid("signature output parent missing"))?;
     let work=provider_work_parent(parent)?;
     protect(&work,&protected)?;
     for (_,input) in &inputs{
         if work.starts_with(input)||input.starts_with(&work){return Err(invalid("signature retained work overlaps an input"));}
     }
-    let verified=crypto::verify_bound(&operation,&inputs,&work,GroupPolicy::Inherit,&token)?;
+    let verified=crypto::verify_bound(&operation,&inputs,&work,GroupPolicy::Inherit,&control)?;
     let expected=binding::expected_outputs(&operation)?;
     for (index,input) in ["statement","certificate","signature"].iter().enumerate(){
         let source=inputs.iter().find(|(id,_)|id==input).ok_or_else(||invalid("signature input disappeared"))?;
+        control.check()?;
         copy_pinned_with_reserve(&source.1,&outputs[index],&(expected[index].sha256.clone(),expected[index].byte_count),
-            DOCUMENT_BYTES,&token,operation.request.limits.minimum_free_bytes)?;
+            DOCUMENT_BYTES,&token,operation.request.limits.minimum_free_bytes)?;control.check()?;
     }
     // Output paths in the report are logical final workspace paths. Invocation
     // candidate paths above are deliberately absent from serialized authority.
@@ -75,11 +78,11 @@ pub fn execute_invocation(request:&ProviderInvocationRequest)->Result<()>{
     binding::verify_report(&report)?;
     let encoded=canonical_json_bytes(&report)?;
     if encoded.len() as u64>REPORT_BYTES{return Err(invalid("signature native report exceeds 2 MiB"));}
-    local::write(&outputs[3],&encoded)?;
+    control.check()?;local::write(&outputs[3],&encoded)?;control.check()?;
     for (index,out) in outputs[..3].iter().enumerate(){
-        if identity(out,DOCUMENT_BYTES)?!=(report.outputs[index].sha256.clone(),report.outputs[index].byte_count){
+        if binding::identity_controlled(out,DOCUMENT_BYTES,&control)?!=(report.outputs[index].sha256.clone(),report.outputs[index].byte_count){
             return Err(invalid("signature promoted candidate bytes changed before native completion"));
         }
     }
-    Ok(())
+    control.check()?;Ok(())
 }

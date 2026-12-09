@@ -48,8 +48,47 @@ fn parse<T:serde::de::DeserializeOwned>(bytes:&[u8],what:&str)->Result<T> {
     if bytes.len() as u64>DOCUMENT_BYTES{return Err(invalid("creator-signature document exceeds 64 KiB"));}
     decode_json(bytes,what)
 }
+pub(crate) struct WorkControl<'a>{
+    pub token:&'a CancellationToken,
+    started:std::time::Instant,
+    timeout:std::time::Duration,
+}
+impl<'a> WorkControl<'a>{
+    pub(crate) fn new(request:&Request,token:&'a CancellationToken)->Self{Self::at(std::time::Instant::now(),request,token)}
+    pub(crate) fn at(started:std::time::Instant,request:&Request,token:&'a CancellationToken)->Self{
+        Self{token,started,timeout:std::time::Duration::from_millis(request.limits.overall_timeout_milliseconds)}
+    }
+    pub(crate) fn check(&self)->Result<()>{
+        cancelled(self.token)?;
+        if self.started.elapsed()>=self.timeout{return Err(invalid("overall public signature operation deadline exceeded"));}
+        Ok(())
+    }
+    pub(crate) fn remaining_milliseconds(&self)->Result<u64>{
+        self.check()?;Ok(self.timeout.saturating_sub(self.started.elapsed()).as_millis().max(1).min(u128::from(u64::MAX)) as u64)
+    }
+}
+fn raw_object(value:&serde_json::Value)->Result<&serde_json::Map<String,serde_json::Value>>{
+    value.as_object().ok_or_else(||invalid("creator signature records require object JSON forms"))
+}
+fn raw_request_shape(bytes:&[u8],prepare:bool)->Result<()>{
+    let value:serde_json::Value=parse(bytes,"creator signature raw shape")?;let root=raw_object(&value)?;
+    if prepare {
+        if !root.get("subject_ids").is_some_and(|v|v.as_array().is_some_and(|a|a.iter().all(serde_json::Value::is_string))){
+            return Err(invalid("signature subject_ids require an array of strings"));
+        }
+    }else{
+        for name in ["openssl","limits","revocation"]{raw_object(root.get(name).ok_or_else(||invalid("signature request object missing"))?)?;}
+        if !root.get("validity").is_some_and(serde_json::Value::is_string)
+            ||!root["revocation"].get("kind").is_some_and(serde_json::Value::is_string){
+            return Err(invalid("signature validity/revocation kinds require string JSON enum forms"));
+        }
+        let subjects=root.get("subjects").and_then(serde_json::Value::as_array).ok_or_else(||invalid("signature subjects need array JSON form"))?;
+        for subject in subjects{let v=raw_object(subject)?;if !v.get("id").is_some_and(serde_json::Value::is_string)||!v.get("file").is_some_and(serde_json::Value::is_string){return Err(invalid("signature subject records require string ID/file fields"));}}
+    }
+    Ok(())
+}
 impl PrepareRequest {
-    pub fn from_json_slice(bytes:&[u8])->Result<Self> {let v:Self=parse(bytes,"signature preparation request")?;v.validate()?;Ok(v)}
+    pub fn from_json_slice(bytes:&[u8])->Result<Self> {raw_request_shape(bytes,true)?;let v:Self=parse(bytes,"signature preparation request")?;v.validate()?;Ok(v)}
     pub fn validate(&self)->Result<()> {
         if self.schema!="aniflow.creator-signature-prepare-request/v1"||!normalized(&self.bundle_directory)
             ||self.subject_ids.is_empty()||self.subject_ids.len()>64||!label(&self.creator_label)
@@ -100,7 +139,7 @@ impl Denylist {
     }
 }
 impl Request {
-    pub fn from_json_slice(bytes:&[u8])->Result<Self>{let v:Self=parse(bytes,"creator signature verification request")?;v.validate()?;Ok(v)}
+    pub fn from_json_slice(bytes:&[u8])->Result<Self>{raw_request_shape(bytes,false)?;let v:Self=parse(bytes,"creator signature verification request")?;v.validate()?;Ok(v)}
     pub fn validate(&self)->Result<()> {
         if self.schema!=REQUEST_SCHEMA||!cfg!(unix)||self.subjects.is_empty()||self.subjects.len()>64
             ||!normalized(&self.provider_executable)||!normalized(&self.openssl.executable)||!normalized(&self.verification_work_directory) {

@@ -1625,6 +1625,29 @@ pub fn resolve_pipeline_v3(
     registry: &ProviderRegistry,
     context: &PipelinePlanningContext,
 ) -> std::result::Result<PipelineV3Plan, PipelinePlanningFailure> {
+    resolve_pipeline_v3_inner(configuration,input_bindings,registry,context,None)
+}
+
+/// The same resolver with controlled regular-file hashing for a finite owner.
+/// No supplied identities/cache are accepted; historical callers keep their
+/// original file/directory observation and byte interpretation.
+pub(crate) fn resolve_pipeline_v3_controlled_files(
+    configuration:&PipelineV3Configuration,
+    input_bindings:&[PipelineInputBinding],
+    registry:&ProviderRegistry,
+    context:&PipelinePlanningContext,
+    stop:&dyn Fn()->bool,
+)->std::result::Result<PipelineV3Plan,PipelinePlanningFailure>{
+    resolve_pipeline_v3_inner(configuration,input_bindings,registry,context,Some(stop))
+}
+fn resolve_pipeline_v3_inner(
+    configuration:&PipelineV3Configuration,
+    input_bindings:&[PipelineInputBinding],
+    registry:&ProviderRegistry,
+    context:&PipelinePlanningContext,
+    stop:Option<&dyn Fn()->bool>,
+)->std::result::Result<PipelineV3Plan,PipelinePlanningFailure>{
+    if stop.is_some_and(|f|f()){return Err(input_failure(PipelinePlanningDiagnosticCode::InputUnavailable,"controlled input planning stopped","inputs"));}
     configuration.validate()?;
     let policy = normalize_policy(context)?;
 
@@ -1702,7 +1725,8 @@ pub fn resolve_pipeline_v3(
         });
     }
 
-    let input_identities = resolve_input_identities(configuration, input_bindings)?;
+    let input_identities = resolve_input_identities(configuration, input_bindings,stop)?;
+    if stop.is_some_and(|f|f()){return Err(input_failure(PipelinePlanningDiagnosticCode::InputUnavailable,"controlled input planning stopped","inputs"));}
 
     PipelineV3Plan::new(PipelineV3PlanPayload {
         pipeline_schema: PIPELINE_V3_SCHEMA.to_owned(),
@@ -2079,6 +2103,7 @@ fn normalize_policy(
 fn resolve_input_identities(
     configuration: &PipelineV3Configuration,
     bindings: &[PipelineInputBinding],
+    stop:Option<&dyn Fn()->bool>,
 ) -> std::result::Result<Vec<PipelineInputIdentity>, PipelinePlanningFailure> {
     let declared = configuration
         .inputs
@@ -2133,7 +2158,16 @@ fn resolve_input_identities(
                 Some(&format!("inputs[{index}]")),
             )
         })?;
-        identities.push(hash_pipeline_input(input, path)?);
+        if let Some(stop)=stop {
+            // This opt-in owner accepts only finite regular files. Reuse the
+            // existing safe/chunk-controlled hasher, never synthesize an input.
+            let (digest,byte_count)=crate::audio_inspection::process::hash_regular_controlled(path,1_099_511_627_776,stop)
+                .map_err(|_|input_failure(PipelinePlanningDiagnosticCode::InputUnavailable,"controlled regular-file input changed, exceeded its bound or stopped",&input.id))?;
+            identities.push(PipelineInputIdentity{id:input.id.clone(),artifact_type:input.artifact_type.clone(),
+                artifact_role:input.artifact_role,stream_role:input.stream_role,kind:PipelineInputKind::File,file_count:1,byte_count,content_sha256:digest});
+        }else{
+            identities.push(hash_pipeline_input(input, path)?);
+        }
     }
     Ok(identities)
 }

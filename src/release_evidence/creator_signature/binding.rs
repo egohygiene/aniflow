@@ -54,9 +54,33 @@ pub fn write_statement(request:&PrepareRequest,file:&Path,token:&CancellationTok
     }
     Ok(planned)
 }
+pub(crate) fn identity_controlled(path:&Path,maximum:u64,control:&WorkControl<'_>)->Result<(String,u64)>{
+    control.check()?;
+    let value=crate::audio_inspection::process::hash_regular_controlled(path,maximum,&||control.check().is_err());
+    control.check()?;
+    value.map_err(|_|invalid("bounded current signature input cannot be read or changed"))
+}
+pub(crate) fn bytes_controlled(path:&Path,maximum:u64,control:&WorkControl<'_>)->Result<Vec<u8>>{
+    let before=identity_controlled(path,maximum,control)?;
+    let mut file=crate::audio_inspection::process::open_regular(path).map_err(|_|invalid("cannot open controlled public signature input"))?;
+    let mut value=Vec::new();let mut buffer=[0_u8;65_536];
+    loop{
+        control.check()?;
+        let count=file.read(&mut buffer).map_err(|_|invalid("cannot read controlled public signature input"))?;
+        control.check()?;
+        if count==0{break;}
+        if (value.len() as u64).checked_add(count as u64).is_none_or(|n|n>maximum){return Err(invalid("controlled signature input exceeded byte limit"));}
+        value.extend_from_slice(&buffer[..count]);
+    }
+    if (local::hash(&value),value.len() as u64)!=before||identity_controlled(path,maximum,control)?!=before{return Err(invalid("controlled signature input changed"));}
+    control.check()?;Ok(value)
+}
 pub(crate) fn capture(request:&Request,token:&CancellationToken)->Result<Operation>{
-    request.validate()?;cancelled(token)?;check_roots(&protected_roots(request)?)?;
-    let raw=bytes(&request.statement_file,DOCUMENT_BYTES)?;
+    let control=WorkControl::new(request,token);capture_controlled(request,&control)
+}
+pub(crate) fn capture_controlled(request:&Request,control:&WorkControl<'_>)->Result<Operation>{
+    let token=control.token;control.check()?;request.validate()?;check_roots(&protected_roots(request)?)?;ensure_canonical_directory(&request.verification_work_directory)?;control.check()?;
+    let raw=bytes_controlled(&request.statement_file,DOCUMENT_BYTES,control)?;
     if local::hash(&raw)!=request.statement_sha256{return Err(invalid("statement differs from external exact-byte pin"));}
     let statement=Statement::from_json_slice(&raw)?;
     let mut inputs=vec![InputIdentity{id:"statement".into(),sha256:request.statement_sha256.clone(),byte_count:raw.len() as u64}];
@@ -65,31 +89,34 @@ pub(crate) fn capture(request:&Request,token:&CancellationToken)->Result<Operati
         ("signature",&request.signature_file,&request.signature_sha256,384),
     ]{
         cancelled(token)?;
-        let observed=identity(path,maximum)?;
+        let observed=identity_controlled(path,maximum,control)?;
         if &observed.0!=pin{return Err(invalid("certificate/signature differs from externally selected pin"));}
         inputs.push(InputIdentity{id:id.into(),sha256:observed.0,byte_count:observed.1});
     }
     for (i,(s,f)) in statement.subjects.iter().zip(&request.subjects).enumerate(){
         cancelled(token)?;
-        let observed=identity(&f.file,request.limits.maximum_subject_bytes)?;
+        let observed=identity_controlled(&f.file,request.limits.maximum_subject_bytes,control)?;
         if observed!=(s.sha256.clone(),s.byte_count){return Err(invalid("current public media/sidecar bytes differ from signed statement"));}
         inputs.push(InputIdentity{id:format!("subject_{i:04}"),sha256:observed.0,byte_count:observed.1});
     }
     if let RevocationPolicy::PinnedLocalDenylist{file,sha256}=&request.revocation{
-        let raw=bytes(file,DOCUMENT_BYTES)?;
+        let raw=bytes_controlled(file,DOCUMENT_BYTES,control)?;
         if local::hash(&raw)!=*sha256{return Err(invalid("operator local denylist differs from external pin"));}
         Denylist::from_json_slice(&raw)?;
         inputs.push(InputIdentity{id:"denylist".into(),sha256:sha256.clone(),byte_count:raw.len() as u64});
     }
-    let tool=identity(&request.openssl.executable,TOOL_BYTES)?;
+    let tool=identity_controlled(&request.openssl.executable,TOOL_BYTES,control)?;
     if tool.0!=request.openssl.sha256{return Err(invalid("configured OpenSSL executable differs from its pin"));}
     let operation=Operation{schema:OPERATION_SCHEMA.into(),request:request.clone(),statement,inputs,tool_byte_count:tool.1};
-    operation.validate()?;cancelled(token)?;Ok(operation)
+    operation.validate()?;control.check()?;Ok(operation)
 }
 pub(crate) fn recheck(operation:&Operation,token:&CancellationToken)->Result<()>{
-    operation.validate()?;
-    if capture(&operation.request,token)?!=*operation{return Err(invalid("signature statement/key/tool/policy/public subject bytes changed; no stale reuse"));}
-    Ok(())
+    let control=WorkControl::new(&operation.request,token);recheck_controlled(operation,&control)
+}
+pub(crate) fn recheck_controlled(operation:&Operation,control:&WorkControl<'_>)->Result<()>{
+    control.check()?;operation.validate()?;
+    if capture_controlled(&operation.request,control)?!=*operation{return Err(invalid("signature statement/key/tool/policy/public subject bytes changed; no stale reuse"));}
+    control.check()?;Ok(())
 }
 pub(crate) fn expected_outputs(operation:&Operation)->Result<Vec<OutputIdentity>>{
     Ok(OUTPUTS[..3].iter().zip(["statement","certificate","signature"]).map(|((id,path),input)|{
