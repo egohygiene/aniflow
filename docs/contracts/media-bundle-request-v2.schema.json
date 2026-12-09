@@ -1,0 +1,191 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "coordinator_run_directory",
+    "selected_variant_ids",
+    "include_archival_master",
+    "reviewed_srt",
+    "public_metadata",
+    "final_audio_qc",
+    "maximum_bundle_bytes",
+    "minimum_free_bytes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.media-bundle-request/v2"
+    },
+    "coordinator_run_directory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+      "not": {
+        "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "selected_variant_ids": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      }
+    },
+    "public_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "creator",
+        "release_id",
+        "version",
+        "credits",
+        "artwork_references"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "creator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "release_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+        },
+        "credits": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 8192
+        },
+        "artwork_references": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^https://"
+          }
+        },
+        "provenance_reference": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048,
+          "pattern": "^https://"
+        }
+      }
+    },
+    "final_audio_qc": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variant_id",
+          "directory",
+          "receipt_sha256"
+        ],
+        "properties": {
+          "variant_id": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "directory": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+            "not": {
+              "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+            }
+          },
+          "receipt_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "maximum_bundle_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1099511627776
+    },
+    "minimum_free_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1099511627776
+    },
+    "include_archival_master": {
+      "type": "boolean"
+    },
+    "reviewed_srt": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "recipe_run_directory"
+          ],
+          "properties": {
+            "recipe_run_directory": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+              "not": {
+                "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/media-bundle-request-v2.schema.json",
+  "description": "Private explicit archive/sidecar/variant selection. v2 permits zero derivative IDs but requires archival-master or reviewed-SRT selection. Existing native coordinator and recipe/manual owners reobserve current exact authority; shape is not acceptance. No caller file locator/accepted flag is admitted. 64 KiB bound.",
+  "anyOf": [
+    {
+      "properties": {
+        "include_archival_master": {
+          "const": true
+        }
+      }
+    },
+    {
+      "properties": {
+        "reviewed_srt": {
+          "type": "object"
+        }
+      }
+    }
+  ]
+}

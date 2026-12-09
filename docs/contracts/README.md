@@ -1662,3 +1662,19 @@ creative review and publication. The manifest is an atomic completion marker
 after exact copy/membership/current-owner checks. No caller accepted flag,
 measurement, proof adoption or upload is added. See
 [operator guide](../media-bundle.md). Authored; runtime/schema engines NOT RUN.
+
+## Explicit accepted archive and reviewed SRT bundle v2 (#255)
+
+The closed [request](media-bundle-request-v2.schema.json),
+[plan](media-bundle-plan-v2.schema.json),
+[manifest](media-bundle-manifest-v2.schema.json) and
+[status](media-bundle-status-v2.schema.json) add explicitly selected current
+clean FFV1 master and reviewed recipe-SRT membership. Zero derivative IDs are
+allowed only under this v2 profile with an archive or SRT selection; no invalid
+empty v1 record is embedded. Opaque current coordinator parent and exact
+recipe/audio/assembly/review/export joins remain authority. Private locators and
+native records stay local; selected SRT words intentionally enter public/.
+The [guide](../archive-media-bundle.md) describes the additive archive CLI and
+fixed members. All four v1 schema blobs and legacy commands remain unchanged.
+Integrity, metadata scope, genuine review and publication stay separate.
+Authored controls and all executable/schema-engine/native checks are NOT RUN.
