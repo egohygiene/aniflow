@@ -1,0 +1,25 @@
+{
+  "schema": "aniflow.managed-recovered-rife-chunks-request/v1",
+  "source": {
+    "carrier_directory": "/absolute/private/accepted-carrier",
+    "carrier_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "configuration": {
+    "schema": "aniflow.managed-rife/v1",
+    "tools": {
+      "cache_directory": "/absolute/private/aniflow-managed",
+      "offline": false,
+      "no_download": false
+    },
+    "host": {
+      "operating_system": "macos",
+      "architecture": "aarch64",
+      "total_memory_mib": 16384,
+      "available_memory_mib": 8192
+    },
+    "device_id": -1,
+    "preset": "conservative"
+  },
+  "provider_executable": "/absolute/private/bin/aniflow",
+  "output_frames_per_chunk": 128
+}

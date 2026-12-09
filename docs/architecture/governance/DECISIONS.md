@@ -190,3 +190,8 @@ review triggers, and lineage.
   remains proposed/null. Exact retained subject/operation/Merkle/header/hash
   joins verify only against selected bytes; chain, UTC, identity and ownership
   authority remain unestablished. No process/network/clock owner is added.
+
+- [ADR-0045 — Managed recovered RIFE chunks](../../decisions/ADR-0045-managed-recovered-rife-chunks.md)
+  remains proposed with null approval. Read-only managed selection never installs;
+  selected run freezes native v2 pins and current native owners retain acceptance.
+  Old v1 identities, exact clocks and separate native/release qualification remain.

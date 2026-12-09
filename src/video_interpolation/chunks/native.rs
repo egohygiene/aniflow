@@ -72,6 +72,11 @@ pub(crate) fn execute_invocation(inv: &crate::ProviderInvocationRequest) -> Resu
     )
     .map_err(|_| invalid("closed RIFE chunk operation required"))?;
     op.validate()?;
+    if let Some(runtime) = &op.request.base.configuration.settings.managed_runtime {
+        for output in &inv.outputs {
+            runtime.require_output_disjoint(&output.path)?;
+        }
+    }
     if inv.configuration != op.configuration()? || !cfg!(unix) {
         return Err(invalid("chunk native configuration/platform differs"));
     }
@@ -147,7 +152,7 @@ pub(crate) fn execute_invocation(inv: &crate::ProviderInvocationRequest) -> Resu
             Some((first_output, end_output)),
             |output| {
                 canonical_json_bytes(&ChunkReport {
-                    schema: "aniflow.rife-chunk-report/v1".into(),
+                    schema: op.request.report_schema().into(),
                     operation: op.clone(),
                     provider_lock_sha256: inv.provider_lock_sha256.clone(),
                     output: output.clone(),
@@ -271,20 +276,14 @@ pub(crate) fn execute_invocation(inv: &crate::ProviderInvocationRequest) -> Resu
             let report_pin = identity(record, RIFE_MAXIMUM_INDEX_BYTES)?;
             let report: ChunkReport = local::read_bounded(record, RIFE_MAXIMUM_INDEX_BYTES)?;
             let expected = Operation {
-                schema: "aniflow.rife-chunk-operation/v1".into(),
+                schema: op.request.operation_schema().into(),
                 request: op.request.clone(),
                 role: Role::Chunk {
                     first_output: first,
                     end_output: end,
                 },
             };
-            if report.schema != "aniflow.rife-chunk-report/v1" || report.operation != expected {
-                return Err(invalid(
-                    "chunk report belongs to a different selected range/source/settings",
-                ));
-            }
-            require_sha256(&report.provider_lock_sha256, "chunk producer lock")?;
-            chunk_output(&expected, &input, &report.output)?;
+            report.validate_for(&expected, &input)?;
             // Native v3 preflight fixes the dependency topology/locks. These
             // records supplement that actual authority, never replace it.
             inventory(

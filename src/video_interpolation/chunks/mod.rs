@@ -20,6 +20,8 @@ const CHUNK_CAP: &str = "aniflow/recovered-rife-chunk";
 const COLLECT_CAP: &str = "aniflow/recovered-rife-chunk-collection";
 const CHUNK_TYPE: &str = "application/vnd.aniflow.rife-chunk+json";
 const CHUNK_SCHEMA: &str = "aniflow.rife-chunk-output/v1";
+pub const REQUEST_SCHEMA_V1: &str = "aniflow.chunked-recovered-rife-request/v1";
+pub const REQUEST_SCHEMA_V2: &str = "aniflow.chunked-recovered-rife-request/v2";
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Request {
@@ -32,13 +34,30 @@ impl Request {
         if bytes.len() > 65_536 {
             return Err(invalid("chunked RIFE request exceeds 64 KiB"));
         }
+        let shape: serde_json::Value = serde_json::from_slice(bytes)
+            .map_err(|_| invalid("chunked RIFE request requires closed JSON"))?;
+        let settings = shape.as_object()
+            .and_then(|request| request.get("base"))
+            .and_then(serde_json::Value::as_object)
+            .and_then(|base| base.get("configuration"))
+            .and_then(serde_json::Value::as_object)
+            .and_then(|configuration| configuration.get("settings"))
+            .and_then(serde_json::Value::as_object)
+            .ok_or_else(|| invalid("chunked RIFE request requires object records"))?;
+        if settings.get("managed_runtime").is_some_and(|value| !value.is_object())
+            || (shape.get("schema").and_then(serde_json::Value::as_str) == Some(REQUEST_SCHEMA_V1)
+                && settings.contains_key("managed_runtime"))
+        {
+            return Err(invalid("managed RIFE runtime requires an explicit v2 object"));
+        }
         let r: Self = decode_json(bytes, "chunked recovered RIFE request")?;
         r.validate()?;
         Ok(r)
     }
     pub fn validate(&self) -> Result<()> {
         self.base.validate()?;
-        if self.schema != "aniflow.chunked-recovered-rife-request/v1"
+        if !matches!(self.schema.as_str(), REQUEST_SCHEMA_V1 | REQUEST_SCHEMA_V2)
+            || (!self.is_v2() && self.base.configuration.settings.managed_runtime.is_some())
             || !(2..=256).contains(&self.output_frames_per_chunk)
             || self.output_frames_per_chunk % 2 != 0
         {
@@ -46,7 +65,30 @@ impl Request {
                 "explicit even 2..256 output-frame chunk bound required",
             ));
         }
+        if self.is_v2() && canonical_json_bytes(self)?.len() > 65_536 {
+            return Err(invalid("chunked RIFE v2 request exceeds 64 KiB"));
+        }
         Ok(())
+    }
+    #[must_use]
+    pub fn is_v2(&self) -> bool {
+        self.schema == REQUEST_SCHEMA_V2
+    }
+    fn operation_schema(&self) -> &'static str {
+        if self.is_v2() { "aniflow.rife-chunk-operation/v2" }
+        else { "aniflow.rife-chunk-operation/v1" }
+    }
+    fn report_schema(&self) -> &'static str {
+        if self.is_v2() { "aniflow.rife-chunk-report/v2" }
+        else { "aniflow.rife-chunk-report/v1" }
+    }
+    fn intent_schema(&self) -> &'static str {
+        if self.is_v2() { "aniflow.chunked-recovered-rife-intent/v2" }
+        else { "aniflow.chunked-recovered-rife-intent/v1" }
+    }
+    fn status_schema(&self) -> &'static str {
+        if self.is_v2() { "aniflow.chunked-recovered-rife-status/v2" }
+        else { "aniflow.chunked-recovered-rife-status/v1" }
     }
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -70,7 +112,7 @@ pub struct ChunkReport {
     pub provider_lock_sha256: String,
     pub output: RifeOutputIndex,
 }
-fn ranges(count: u64, limit: u64) -> Result<Vec<(u64, u64)>> {
+pub(crate) fn ranges(count: u64, limit: u64) -> Result<Vec<(u64, u64)>> {
     if count == 0 || !(2..=256).contains(&limit) || limit % 2 != 0 || count.div_ceil(limit) > 128 {
         return Err(invalid(
             "chunked RIFE requires a nonempty complete set of at most 128 bounded chunks",
@@ -94,7 +136,7 @@ impl Operation {
     }
     fn validate(&self) -> Result<()> {
         self.request.validate()?;
-        if self.schema != "aniflow.rife-chunk-operation/v1" {
+        if self.schema != self.request.operation_schema() {
             return Err(invalid("chunk operation version differs"));
         }
         if let Role::Chunk {
@@ -111,7 +153,16 @@ impl Operation {
         }
         Ok(())
     }
-    fn schema_ref() -> crate::ConfigurationSchemaReference {
+    fn schema_ref(&self) -> crate::ConfigurationSchemaReference {
+        if self.request.is_v2() {
+            return crate::ConfigurationSchemaReference {
+                id: "aniflow.rife-chunk-operation/v2".into(),
+                version: "2.0.0".into(),
+                sha256: local::hash(include_bytes!(
+                    "../../../docs/contracts/rife-chunk-operation-v2.schema.json"
+                )),
+            };
+        }
         crate::ConfigurationSchemaReference {
             id: "aniflow.rife-chunk-operation/v1".into(),
             version: "1.0.0".into(),
@@ -132,7 +183,7 @@ impl Operation {
                 id: self.capability().into(),
                 version: "1.0.0".into(),
             },
-            Self::schema_ref(),
+            self.schema_ref(),
             v.as_object()
                 .unwrap()
                 .iter()
@@ -149,10 +200,10 @@ impl Operation {
         let mut v = serde_json::to_value(wrapper.manifest()?)
             .map_err(|_| invalid("chunk manifest serialization"))?;
         v["provider"]["id"] = serde_json::json!(PROVIDER);
-        v["configuration_schemas"] = serde_json::json!([Self::schema_ref()]);
+        v["configuration_schemas"] = serde_json::json!([self.schema_ref()]);
         let cap = &mut v["capabilities"][0];
         cap["id"] = serde_json::json!(self.capability());
-        cap["configuration_schema"] = serde_json::json!(Self::schema_ref());
+        cap["configuration_schema"] = serde_json::json!(self.schema_ref());
         if self.role == Role::Collect {
             cap["kind"] = serde_json::json!("assembler_encoder");
             cap["inputs"][0]["cardinality"] = serde_json::json!("one_or_more");
@@ -167,6 +218,18 @@ impl Operation {
             cap["outputs"][1]["artifact_type"] = serde_json::json!(CHUNK_TYPE);
         }
         crate::ProviderManifest::from_json_slice(&canonical_json_bytes(&v)?)
+    }
+}
+impl ChunkReport {
+    fn validate_for(&self, expected: &Operation, input: &RecoveredInput) -> Result<()> {
+        expected.validate()?;
+        if self.schema != expected.request.report_schema() || self.operation != *expected {
+            return Err(invalid(
+                "chunk report belongs to a different selected range/source/settings",
+            ));
+        }
+        require_sha256(&self.provider_lock_sha256, "chunk producer lock")?;
+        chunk_output(expected, input, &self.output)
     }
 }
 fn chunk_output(op: &Operation, input: &RecoveredInput, index: &RifeOutputIndex) -> Result<()> {
