@@ -885,6 +885,108 @@ pub fn execute_invocation(request: &crate::ProviderInvocationRequest) -> Result<
     result
 }
 
+
+/// Current native reference view; neither a manifest nor a supplied review can
+/// construct one. No decoder, provider, new extraction or model is run here.
+#[derive(Debug,Clone,PartialEq,Eq)]
+pub struct AcceptedReferences {
+    root:PathBuf,
+    frames:PathBuf,
+    manifest:ReferenceManifest,
+    manifest_sha256:String,
+    plan_sha256:String,
+    run_manifest_sha256:String,
+    checkpoint_sha256:String,
+}
+impl AcceptedReferences {
+    pub fn root(&self)->&Path{&self.root}
+    pub fn frames(&self)->&Path{&self.frames}
+    pub fn manifest(&self)->&ReferenceManifest{&self.manifest}
+    pub fn manifest_sha256(&self)->&str{&self.manifest_sha256}
+    pub fn plan_sha256(&self)->&str{&self.plan_sha256}
+    pub fn run_manifest_sha256(&self)->&str{&self.run_manifest_sha256}
+    pub fn checkpoint_sha256(&self)->&str{&self.checkpoint_sha256}
+    pub fn recheck(&self,request:&ReferenceRequest,token:&CancellationToken)->Result<()>{
+        if observe(request,&self.root,token)?!=*self{return Err(invalid("accepted reference source, tools, plan or images changed"));}
+        Ok(())
+    }
+}
+/// Read current exact source/tools/native plan/checkpoint/validation/artifacts.
+/// This is an existing-owner freshness projection, never new media acceptance.
+pub fn observe(request:&ReferenceRequest,root:&Path,token:&CancellationToken)->Result<AcceptedReferences>{
+    if token.is_cancelled(){return Err(invalid("reference observation cancelled"));}
+    ensure_canonical_directory(root)?;
+    let ready=prepare(request,token)?;
+    let workspace=crate::PipelineV3Workspace::open_read_only(root)?;
+    let plan_pin=identity(&workspace.plan(),DOCUMENT_BYTES)?;
+    let mut plan_bytes=Vec::new();
+    super::open_regular(&workspace.plan()).map_err(|_|invalid("retained reference plan unavailable"))?
+        .take(DOCUMENT_BYTES+1).read_to_end(&mut plan_bytes).map_err(|_|invalid("cannot read bounded reference plan"))?;
+    if plan_bytes.len() as u64>DOCUMENT_BYTES
+        ||identity(&workspace.plan(),DOCUMENT_BYTES)?!=plan_pin
+        ||crate::PipelineV3Plan::from_json_slice(&plan_bytes).map_err(|_|invalid("invalid retained reference plan"))?!=ready.plan
+    {return Err(invalid("reference source/policy/tools differ from the exact retained native plan"));}
+    let before=crate::status_v3(root)?;
+    if before.payload.state!=crate::PipelineV3RunState::Complete||before.payload.plan_sha256!=ready.plan.plan_sha256 {
+        return Err(invalid("reference run has no current complete native acceptance"));
+    }
+    let evidence=|id:&str,relative:&str,kind:crate::ArtifactKind|->Result<&crate::ArtifactEvidence>{
+        let matches=before.payload.outputs.iter().filter(|a|a.id==id).collect::<Vec<_>>();
+        if matches.len()!=1||matches[0].kind!=kind||matches[0].relative_path.as_deref()!=Some(relative){
+            return Err(invalid("native reference output identity/path differs"));}
+        matches[0].validate()?;Ok(matches[0])
+    };
+    let frame_evidence=evidence("reference_frames","artifacts/references/frames",crate::ArtifactKind::Directory)?;
+    let manifest_evidence=evidence("reference_manifest","artifacts/references/manifest.json",crate::ArtifactKind::File)?;
+    let review_evidence=evidence("reference_review","artifacts/references/README.md",crate::ArtifactKind::File)?;
+    let frame_root=root.join("artifacts/references/frames");ensure_canonical_directory(&frame_root)?;
+    let path=root.join("artifacts/references/manifest.json");
+    let pin=identity(&path,DOCUMENT_BYTES)?;
+    if pin!=(manifest_evidence.sha256.clone(),manifest_evidence.byte_count){return Err(invalid("reference manifest differs from native artifact acceptance"));}
+    let mut bytes=Vec::new();super::open_regular(&path).map_err(|_|invalid("reference manifest unavailable"))?
+        .take(DOCUMENT_BYTES+1).read_to_end(&mut bytes).map_err(|_|invalid("cannot read bounded reference manifest"))?;
+    if bytes.len()as u64>DOCUMENT_BYTES||identity(&path,DOCUMENT_BYTES)?!=pin
+        ||(format!("{:x}",Sha256::digest(&bytes)),bytes.len()as u64)!=pin
+    {return Err(invalid("reference manifest changed during observation"));}
+    let manifest:ReferenceManifest=crate::provider::decode_json(&bytes,"current reference manifest")?;
+    manifest.validate()?;
+    let operation=&ready.operation;
+    if manifest.source_sha256!=operation.source_sha256||manifest.source_byte_count!=operation.source_byte_count
+        ||manifest.policy!=operation.policy||manifest.ffmpeg.sha256!=operation.settings.ffmpeg.sha256
+        ||manifest.ffprobe.sha256!=operation.settings.ffprobe.sha256
+        ||frame_evidence.file_count!=manifest.images.len()as u64
+    {return Err(invalid("reference manifest differs from exact source, sampling or native tool identity"));}
+    inventory(&frame_root,&manifest.images.iter().map(|i|OsString::from(&i.filename)).collect::<Vec<_>>())?;
+    let mut total=0_u64;
+    for image in &manifest.images {
+        if token.is_cancelled(){return Err(invalid("reference observation cancelled"));}
+        let observed=inspect_png(&frame_root.join(&image.filename),manifest.width,manifest.height,operation.settings.maximum_frame_bytes)?;
+        if observed!=(image.sha256.clone(),image.byte_count){return Err(invalid("accepted reference PNG bytes changed"));}
+        total=total.checked_add(image.byte_count).filter(|n|*n<=operation.settings.maximum_total_frame_bytes)
+            .ok_or_else(||invalid("reference current image bytes exceed the native aggregate bound"))?;
+    }
+    if total!=frame_evidence.byte_count{return Err(invalid("reference aggregate bytes differ from native directory evidence"));}
+    let record=before.payload.stages.iter().find(|s|s.stage_id=="reference_frames")
+        .and_then(|s|s.checkpoint.as_ref()).ok_or_else(||invalid("accepted reference checkpoint is missing"))?;
+    let checkpoint=crate::load_stage_checkpoint(&workspace,record)?;
+    for output in [frame_evidence,manifest_evidence,review_evidence] {
+        if !checkpoint.payload.validations.iter().any(|v|v.id==format!("{}_integrity",output.id)
+            &&v.contract==crate::ARTIFACT_INTEGRITY_VALIDATION_CONTRACT_V1&&v.artifact_id==output.id
+            &&v.artifact_sha256==output.sha256&&v.accepted)
+        {return Err(invalid("native reference output lost its exact required validation"));}
+    }
+    if checkpoint.payload.outputs.iter().find(|a|a.id=="reference_frames")!=Some(frame_evidence)
+        ||checkpoint.payload.outputs.iter().find(|a|a.id=="reference_manifest")!=Some(manifest_evidence)
+    {return Err(invalid("reference checkpoint and current artifact authority differ"));}
+    if crate::status_v3(root)?!=before||prepare(request,token)?.plan!=ready.plan
+        ||identity(&workspace.plan(),DOCUMENT_BYTES)?!=plan_pin||identity(&path,DOCUMENT_BYTES)?!=pin
+        ||token.is_cancelled()
+    {return Err(invalid("native reference source, tools or acceptance changed during observation"));}
+    Ok(AcceptedReferences {root:root.into(),frames:frame_root,manifest,manifest_sha256:pin.0,
+        plan_sha256:ready.plan.plan_sha256,run_manifest_sha256:before.manifest_sha256,
+        checkpoint_sha256:record.checkpoint_sha256.clone()})
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

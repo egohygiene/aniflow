@@ -1,8 +1,15 @@
 use super::*;
-use aniflow::amv_advisory::{self as advisory, Candidate, Packet, Request, runtime};
+use aniflow::amv_advisory::{self as advisory, Candidate, Packet, Request, runtime, vision};
+mod sampled_vision;
 
 #[derive(Debug, Subcommand)]
 pub(super) enum AdvisoryCommands {
+    /// Current reviewed sparse PNG selection; read-only preparation.
+    PrepareVision { #[arg(long)] request:PathBuf, #[arg(long)] configuration:PathBuf },
+    /// Validate supplied sampled-pixel notes against current exact source/review.
+    NotesVision { #[arg(long)] request:PathBuf, #[arg(long)] configuration:PathBuf, #[arg(long)] packet:PathBuf, #[arg(long)] candidate:PathBuf },
+    /// Explicit bounded one-shot image-capable local model invocation.
+    RunVisionLocal { #[arg(long)] request:PathBuf, #[arg(long)] configuration:PathBuf, #[arg(long)] host:PathBuf, #[arg(long)] output_directory:PathBuf },
     Prepare {
         #[arg(long)]
         request: PathBuf,
@@ -30,6 +37,9 @@ pub(super) enum AdvisoryCommands {
 impl AdvisoryCommands {
     pub(super) fn name(&self) -> CommandName {
         match self {
+            Self::PrepareVision{..}=>CommandName::VideoAdvisoryPrepareVision,
+            Self::NotesVision{..}=>CommandName::VideoAdvisoryNotesVision,
+            Self::RunVisionLocal{..}=>CommandName::VideoAdvisoryRunVisionLocal,
             Self::Prepare { .. } => CommandName::VideoAdvisoryPrepare,
             Self::Notes { .. } => CommandName::VideoAdvisoryNotes,
             Self::RunLocal { .. } => CommandName::VideoAdvisoryRunLocal,
@@ -47,6 +57,7 @@ pub(super) fn dispatch(command: AdvisoryCommands, presentation: Presentation) ->
     let name = command.name();
     let token = cli_cancellation_token()?;
     match command {
+        c @ (AdvisoryCommands::PrepareVision{..}|AdvisoryCommands::NotesVision{..}|AdvisoryCommands::RunVisionLocal{..})=>sampled_vision::dispatch(c,presentation),
         AdvisoryCommands::Prepare { request } => {
             let value = advisory::prepare(&read(&request)?, &token)?;
             print_result(name, presentation, &value, || {

@@ -1,5 +1,27 @@
 # aniflow public contracts
 
+## Reviewed sampled vision (#257)
+
+Explicit selected native PNG advice composes current reference/final-video
+authority, supplied exact-image/deployment sharing declarations, bounded local
+vision-capable model inputs and exact citations. Existing record-only v1
+packets/templates/provider behavior remain unchanged. Ten new closed contracts:
+[amv-vision-request-v1.schema.json](amv-vision-request-v1.schema.json),
+[amv-vision-runtime-v1.schema.json](amv-vision-runtime-v1.schema.json),
+[amv-vision-packet-v1.schema.json](amv-vision-packet-v1.schema.json),
+[amv-vision-preparation-v1.schema.json](amv-vision-preparation-v1.schema.json),
+[amv-vision-candidate-v1.schema.json](amv-vision-candidate-v1.schema.json),
+[amv-vision-v1.schema.json](amv-vision-v1.schema.json),
+[amv-vision-telemetry-v1.schema.json](amv-vision-telemetry-v1.schema.json),
+[amv-vision-result-v1.schema.json](amv-vision-result-v1.schema.json),
+[amv-vision-provider-v1.schema.json](amv-vision-provider-v1.schema.json),
+[amv-ollama-vision-result-v1.schema.json](amv-ollama-vision-result-v1.schema.json).
+Disabled [request](examples/amv-vision-request-v1.example.json) and
+[runtime](examples/amv-vision-runtime-v1.example.json) templates grant no review
+or model qualification. [Guide](../sampled-vision-advisory.md) and
+[validation limits](../validation/aniflow-257-reviewed-sampled-vision.md);
+all executable checks and model/service calls NOT RUN.
+
 ## Offline checker scope
 
 `task contracts:check` runs the checker regressions and the existing public

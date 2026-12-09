@@ -26,6 +26,7 @@
 | ADR-0047 | Explicit pinned PNG finishing coordination | proposed | 2026-12-08 | [Record](ADR-0047-png-finishing-coordination.md) |
 | ADR-0048 | Bounded explicit OTS calendar candidates | proposed | 2026-12-08 | [Record](ADR-0048-selected-ots-calendar-lifecycle.md) |
 | ADR-0050 | Explicit full-master restoration and numeric color candidate | proposed | 2026-12-08 | [Record](ADR-0050-full-master-restoration-color.md) |
+| ADR-0051 | Explicit reviewed sparse PNG advice through the existing local runtime | proposed | 2026-12-08 | [Record](ADR-0051-reviewed-sampled-vision.md) |
 
 This index starts with the new canonical-format proposal. The existing
 [historical decision collection](../architecture/governance/DECISIONS.md)

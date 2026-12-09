@@ -229,3 +229,8 @@ review triggers, and lineage.
   remains proposed/null. Exact copied subject/proof, bounded explicit client argv
   and existing v3 checkpoints retain pending/attested candidates only; no trusted
   chain/time/identity/ownership or publication state follows from client exits.
+
+- [ADR-0051 — Reviewed sampled-image advisory](../../decisions/ADR-0051-reviewed-sampled-vision.md)
+  remains proposed/null. Exact current native reference samples and supplied
+  review select bounded image advice through the existing local runtime;
+  sparse model notes establish no full-media, privacy or creative qualification.
