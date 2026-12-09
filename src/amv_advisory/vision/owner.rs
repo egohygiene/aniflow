@@ -10,7 +10,7 @@ pub(super) struct Prepared {
 }
 pub(super) fn omissions()->Vec<String>{[
     "only_explicit_reviewed_sparse_png_samples_and_normalized_records",
-    "no_audio_lyrics_or_raw_metadata_shared",
+    "no_separate_audio_lyrics_or_raw_metadata_carriers_shared",
     "no_whole_movie_or_original_frame_mapping_review",
     "no_verified_model_weights_network_sandbox_or_usefulness",
     "no_technical_creative_human_or_publication_approval",

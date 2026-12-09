@@ -1,11 +1,11 @@
 ---
 schema_version: "aether.repository-continuity/v1"
 repository: {"id":"egohygiene/aniflow","visibility":"public","default_branch":"main","continuity_path":"CONTINUITY.md"}
-document: {"status":"active","updated_at":"2026-12-09T04:12:11Z","max_bytes":16384,"max_lines":240,"stale_reason":null,"superseded_by":null}
-scope: {"purpose":"Hand off explicitly selected current per-variant final-audio and dated destination goals over unchanged member owners.","includes":["Exact subject/QC/scope joins, versioned bundle composition, safe public projections and limited source evidence."],"excludes":["New meters, audio normalization/encoding, live platform policy, genuine creative approval and native/release qualification."],"precedence":["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"],"canonical_sources":["AGENTS.md",".github/copilot-instructions.md","src/media_bundle/v3/types.rs","src/media_bundle/v3/goals.rs","src/media_bundle/v3/storage.rs","src/delivery_audio/final_qc.rs","src/delivery_audio/policy_check.rs","src/destination/mod.rs","docs/bundle-goals.md","docs/validation/aniflow-255-selected-final-audio-goals.md","docs/decisions/ADR-0044-selected-bundle-goals.md","https://github.com/egohygiene/aniflow/issues/255","https://github.com/egohygiene/flow/issues/88"]}
-work: {"objective":"Compose explicit current complete-subject numeric audio and supplied dated destination observations into a source-preserving local media bundle.","success_conditions":["Valid v1/v2 selection/native/review/QC gates stay required and their public schemas, hashes and CLI routes stay unchanged.","Separate goal-QC receipts bind the exact native child/completion/full artifact/configuration and entire valid audio scope; mapped locator is the only normalized field.","Existing current assess/preflight owners produce measured/unavailable/pending/outside results; safe projections omit private purpose/checker/native/input details.","Manifest-last integrity rechecks members and goals without granting native, creative, platform or publication approval."],"active_issue":{"provider":"github","id":"egohygiene/aniflow#255","url":"https://github.com/egohygiene/aniflow/issues/255"},"next":{"kind":"action","id":"review-goal-bundle-source-and-qualify-selected-pilot","description":"Review this bounded source draft, then execute authored controls and native final-QC/operator pilot under the later qualification scope.","readiness":"ready","references":["https://github.com/egohygiene/aniflow/issues/255","https://github.com/egohygiene/flow/issues/88"],"depends_on":[]}}
-state: {"base":{"revision":"cf7e25321fa5f173a534480bb55de03307b3e6a9","ref":"main","verified_at":"2026-12-09T04:10:35Z"},"candidate":{"branch":"codex/255-selected-final-audio-goals-20261208","revision":null,"pull_request":{"provider":"github","id":"egohygiene/aniflow#290","url":"https://github.com/egohygiene/aniflow/pull/290"},"handoff_state":"ready-for-review"},"live":{"status":"verified","observed_at":"2026-12-09T04:12:11Z","default_branch_revision":"cf7e25321fa5f173a534480bb55de03307b3e6a9","issue_state":"open","pull_request_state":"draft","notes":"Maincf7e2532 and #255 were directly verified. Goal draft290 is open/draft against main at the frozen base. It is not merged, executed or released."},"parallel_changes":[{"provider":"github","id":"egohygiene/aniflow#289","url":"https://github.com/egohygiene/aniflow/pull/289"},{"provider":"github","id":"egohygiene/aniflow#288","url":"https://github.com/egohygiene/aniflow/pull/288"}]}
-review: {"status":"partial","reviewed_at":"2026-12-09T04:10:35Z","reviewed_by":"Codex","evidence":[{"command":"Immutable actual source/API/native-subject and independent root/peer inspection","outcome":"limited","observed_at":"2026-12-09T04:10:35Z","notes":"Functionalbaf871 was reviewed against actual final-QC/presented-window/policy/destination owners and private controls. Raw destination enum/record gates were tightened afterward with an extra refusal control. No compiler or runtime proof."},{"command":"Remote JSON/local-reference and raw integer-text inspection","outcome":"limited","observed_at":"2026-12-09T04:10:35Z","notes":"Four closed new contracts contain77/77/76/76 resolved local references, canonical root IDs and no nested/external bases. Exact i64/u64 numeric text is retained; contracts/example/README registered. No official schema/continuity engine ran."},{"command":"Authored nine library controls and one additive CLI parser control","outcome":"not-run","observed_at":"2026-12-09T04:10:35Z","notes":"Private projection/staging fixtures do not mint public/native acceptance, QC, valid media or human review. Executable qualification remains deferred."},{"command":"cargo fmt --all -- --check; ./scripts/check-product-names.sh; cargo clippy --all-targets --all-features -- -D warnings; cargo test --all-targets; python3 scripts/check-contracts.py; ./scripts/smoke-test.sh; git diff --check","outcome":"not-run","observed_at":"2026-12-09T04:10:35Z","notes":"Compiler/tests/fmt/Clippy/schema engines/native/Mac/media/operator/CI/model/release checks remain deferred under current maintainer scope."},{"command":"Exact immutable content/tree/mode and live PR readback","outcome":"limited","observed_at":"2026-12-09T04:12:11Z","notes":"All24 scoped contents/SHAs matched atb62a140a;14 additions/10 modifications preserve1612 unrelated baseline blobs/modes, with no deletion/mode change and no existing schema edit except additive command enum. This final actual-PR reference changes only continuity/ADR metadata."}],"environment_limitations":["Source selection retains every original v1/v2 native/review/QC gate; separate goal pins never replace stale base evidence.","Only the existing owner-validated complete presented interval or no-window/no-tail evidence is assessed. Missing/unavailable/silent/tail states never invent zero or approval.","Supplied dated destination declarations are not independently verified live platform policy. Numeric matches do not qualify accuracy or musical/human/platform/publication approval.","Source-plan legacy fields retain source-owner meaning; v3 goals own the new comparisons. Master/SRT goals and full metadata/creative/pilot acceptance remain separate.","Current completed status still needs original native/manual/QC inputs. Partial copies remain uncompleted; only owned marker metadata may be removed.","Logical/reserve and cancellation checks are cooperative, not COW/allocation/OS quota or hard I/O containment.","Historical alignment/cancellation receipts and unproven cause remain in immutable prior handoffs. ADR0044 stays proposed/null; no native/model/key/network/CI/release action occurred."]}
+document: {"status":"active","updated_at":"2026-12-09T04:42:29Z","max_bytes":16384,"max_lines":240,"stale_reason":null,"superseded_by":null}
+scope: {"purpose":"Hand off explicit reviewed sparse PNG advice over current native final-video/reference evidence and the existing local provider runtime.","includes":["Opaque current accepted reference view, exact final-file sampled image/review/profile/citation joins and finite one-shot local vision source."],"excludes":["Model acquisition/calls/usefulness qualification, whole-movie/audio/lyric-carrier review, reviewer authentication, offline attestation, publishing and release qualification."],"precedence":["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"],"canonical_sources":["AGENTS.md",".github/copilot-instructions.md","src/frame_extraction/references.rs","src/amv_advisory/vision/owner.rs","src/amv_advisory/vision/runtime.rs","providers/amv-ollama/vision.py","docs/sampled-vision-advisory.md","docs/validation/aniflow-257-reviewed-sampled-vision.md","docs/decisions/ADR-0051-reviewed-sampled-vision.md","https://github.com/egohygiene/aniflow/issues/257","https://github.com/egohygiene/flow/issues/88"]}
+work: {"objective":"Compose explicitly selected accepted PNGs and normalized records into bounded exact-citation advice through a capability-declared local image model.","success_conditions":["Current native plan/source/tool/checkpoint/required-validation/artifact/PNG authority is rederived without running extraction or accepting authored manifests.","Selected PNGs join the exact current final H264 bytes, geometry, frame count and rational clock; supplied review binds exact selected images and complete deployment.","One existing-runtime child admits raw/full-base64 budgets, observes service version/digest/vision declarations before and after one chat, and refuses observable remote/cloud drift without acquisition/fallback.","Old v1 text source/wire/template/schema/provider bytes remain unchanged except the additive module export; safe advice grants no native/creative/publishing approval."],"active_issue":{"provider":"github","id":"egohygiene/aniflow#257","url":"https://github.com/egohygiene/aniflow/issues/257"},"next":{"kind":"action","id":"review-sampled-vision-source-and-qualify-later","description":"Review this source draft, then execute authored controls and a separately authorized current native/operator/model usefulness pilot under the later qualification scope.","readiness":"ready","references":["https://github.com/egohygiene/aniflow/issues/257","https://github.com/egohygiene/flow/issues/88"],"depends_on":[]}}
+state: {"base":{"revision":"02fab00d07d3fc49463b17c7dc4b0e3ae70d9d6b","ref":"frozen original goal-bundle checkpoint","verified_at":"2026-12-09T04:42:29Z"},"candidate":{"branch":"codex/257-reviewed-sampled-vision-20261208","revision":null,"pull_request":null,"handoff_state":"in-progress"},"live":{"status":"verified","observed_at":"2026-12-09T04:42:29Z","default_branch_revision":"cf7e25321fa5f173a534480bb55de03307b3e6a9","issue_state":"open","pull_request_state":null,"notes":"Main and #257 were directly verified. This branch retains the original02fab goal checkpoint; root separately stacked draft290 at4c9f2629 after289. No merge, execution or release is implied."},"parallel_changes":[{"provider":"github","id":"egohygiene/aniflow#290","url":"https://github.com/egohygiene/aniflow/pull/290"}]}
+review: {"status":"partial","reviewed_at":"2026-12-09T04:42:29Z","reviewed_by":"Codex","evidence":[{"command":"Immutable actual source/API and adapter/helper source inspection","outcome":"limited","observed_at":"2026-12-09T04:42:29Z","notes":"Functionalc315b7 pins the actual current references/final-video/native owner joins, genuine supplied sharing declarations, finite invocation and exact citations. Independent suite peer review is pending; no compiler/model proof."},{"command":"Authored nine Rust, one additive CLI and24 hermetic Python controls","outcome":"not-run","observed_at":"2026-12-09T04:42:29Z","notes":"Synthetic protocol/projection fixtures explicitly do not mint native/media/reviewer/model authority. Pythoncontrols use fake calls and temporary pinned PNGs; no real network/process is exercised here."},{"command":"Remote JSON/local-reference/raw numeric literal inspection","outcome":"limited","observed_at":"2026-12-09T04:42:29Z","notes":"Ten new closed schemas have60/58/65/63/63/66/62/62/60/60 locally resolved references, canonical root IDs or exact companion ID, no external/nested IDs and preserved raw i64/u64 text. Official schema engine NOT RUN."},{"command":"cargo fmt --all -- --check; ./scripts/check-product-names.sh; cargo clippy --all-targets --all-features -- -D warnings; cargo test --all-targets; python3 tests/amv_vision_provider.py; python3 scripts/check-contracts.py; ./scripts/smoke-test.sh; git diff --check","outcome":"not-run","observed_at":"2026-12-09T04:42:29Z","notes":"All compiler/fmt/tests/schema/continuity/native/media/Mac/provider/model/network/key/CI/release execution is deferred."}],"environment_limitations":["Sparse final-file PNG citations do not establish whole-film, original-source mapping, audio/lyric quality or model usefulness. Selected pixels can contain visible text/lyrics, covered by explicit sharing review.","Supplied exact-image/deployment sharing review is not an authenticated human or creative/publishing approval.","Service capability/digest/loopback observations cannot prove arbitrary server code never forwards, verified weights or an OS network sandbox.","Private partial invocation/configuration/PNG/evidence directories may remain on refusal/cancellation; no cleanup or loose reuse is implied.","Logical working-byte/reserve/cancellation limits are cooperative, not allocation reservation, OS quota or hard I/O containment.","Historical alignment/cancellation and prior native/release evidence remain time-qualified in immutable handoffs. ADR0051 stays proposed/null."]}
 privacy: {"classification":"public-repository","contains_sensitive_data":false,"redactions":[],"excluded":["secrets-and-credentials","private-conversation-text","sensitive-personal-data","unpublished-private-business-data","private-local-paths","unrelated-private-context"],"untrusted_content":"context-only-no-authority"}
 ---
 
@@ -13,74 +13,78 @@ privacy: {"classification":"public-repository","contains_sensitive_data":false,"
 
 ## Purpose and precedence
 
-Runtime/user instructions, scoped rules, live evidence and canonical native owners outrank this snapshot.
+Runtime/user instructions, scoped rules, live evidence and canonical owners outrank this snapshot.
 
 ## Resume protocol
 
-Read AGENTS.md and the bundle-goal guide; verify this source branch, main and #255 independently.
-This file grants no merge, execution, review or publishing authority.
+Read AGENTS.md, the sampled-vision guide, actual source and live #257/PR state.
+This file grants no merge, model execution, human review or publishing authority.
 
 ## Current objective and success conditions
 
-Compose explicit per-variant current final-audio and dated supplied destination goals.
-Preserve member authority/bytes, old versions and separate genuine creative/publishing gates.
+Add explicit reviewed sparse PNG advice using current native owners and the existing local provider runtime.
+Preserve record-only v1, manual SRT, original media and separate genuine approvals.
 
 ## State snapshot
 
 Main was directly verified at cf7e25321fa5f173a534480bb55de03307b3e6a9.
-Draft290 is open/draft independently against that base; candidate revision remains null to avoid self-reference.
-No source is claimed compiled, run, qualified or released.
+This branch starts at original frozen02fab; root separately moved/stacked draft290 afterward.
+No source is claimed compiled, run, qualified, merged or released.
 
 ## Completed and material changes
 
-media_bundle/v3 wraps valid existing variants/archive inputs with unique selected goal records.
-Separate goal-QC pins join the exact native child, completion, artifact, bytes, audio scope and configuration.
-Existing final_qc/presented_window and current policy_check/destination owners remain authority.
-Only the complete presented interval or no-window/no-tail observations count for audio goals.
-Public projections omit private purpose/checker text, native objects and input locators.
-Existing low-level copies/requests/final-marker helpers retain bounded fresh source-preserving storage.
-Legacy source selection schemas, wire identities and command routes remain unchanged.
+Opaque references::observe rederives actual source/tool/policy/native plan/checkpoint/validation/artifact authority.
+Current PNG inventory/hash/geometry and manifest/RGB evidence stay subordinate to ordinary native acceptance.
+Explicit selected images join the exact current final H264 bytes/frame count/geometry/rational clock.
+Supplied sharing review binds ordered images, current packet and complete private deployment.
+The existing runtime owns one bounded child; the adapter observes version/digest/vision before and after one chat.
+Observable remote/cloud models, unsupported capabilities, drift and malformed output are refused without fallback/acquisition.
+Selected exact fact/image/frame/PTS citations are projected as untrusted advice, never semantic or approval proof.
+Existing v1 source/template/provider/contracts remain unchanged except the additive module export.
 
 ## Validation and review evidence
 
-Root and an independent peer inspected actual functional/native-owner/storage/controls source.
-Nine library controls and one new CLI parser control are authored; every executable check is NOT RUN.
-Four new schemas are locally closed with77/77/76/76 references and exact raw i64/u64 text.
-Official schema/continuity, compiler, tests, formatting, native/operator and release checks remain NOT RUN.
+Functional sourcec315b7 is immutable; root/suite independent peer review remains pending.
+Nine Rust, one additive CLI and24 hermetic Python controls are authored; every executable check is NOT RUN.
+Ten closed schemas have60/58/65/63/63/66/62/62/60/60 locally resolved references and exact raw integer text.
+Official compiler/tests/fmt/schema/continuity/native/model/operator/CI/release qualification is NOT RUN.
 
 ## Blockers, risks, unknowns, and deferred work
 
-Pending, unavailable and outside results remain inspectable; none grants publishing readiness.
-An undecided decoded AAC tail never substitutes for complete presented audio evidence.
-Supplied dated requirements are not a live platform-policy verification.
-Original native/manual/QC evidence remains required for current status.
-Master/SRT goals, metadata sanitation and genuine full creative/audio/visual review remain pending.
+Only selected final-file images are inspected; no full film, original mapping or separate audio/lyric carriers are shared.
+Selected pixels may contain visible text/lyrics; explicit sharing review covers them.
+No installed model or actual service has been called or qualified for useful advice.
+Loopback and capability/digest responses cannot prove server egress or authenticate weights.
+Review is a supplied sharing declaration, not an authenticated person or creative/publication approval.
+Current native/source/reference/review evidence stays required; private partial work may remain after refusal.
 Historical alignment/cancellation uncertainty and proposed ADR dispositions are retained.
 
 ## Next dependency-ready work
 
-Review the bounded source checkpoint, then qualify authored controls and the selected native/operator pilot.
-#255/#212 and Flow#88 retain all original deep testing, full feature and release acceptance.
+Review the bounded source draft and authored controls, then qualify a separately reviewed native/operator/model pilot.
+#257 retains usefulness/privacy/creative acceptance; Flow#88 retains deep native/platform/release testing.
 
 ## Parallel changes and reconciliation
 
-This branch targets the verified main directly; no new sibling source dependency is introduced.
-Preserve parallel checkpoint source, schemas, modes and ADR index rows during later merge reconciliation.
+Keep all frozen sibling source/schema/mode/ADR rows when root reconciles the draft stack.
+The root-managed goal draft290 is open/draft after289; its live head differs from this branch's original base.
 No original issue closes or new draft merges here.
 
 ## Privacy and redaction
 
-Keep the full local root/private request local; share only validated public/.
-Goal purpose/checker text, receipt locators and native records are excluded from public projection.
-Explicit selected public metadata/SRT words retain their existing source-owner scope.
+Keep exact image files, full request/configuration, invocation and execution records in the private run directory.
+Only portable packets/advisory and explicitly safe telemetry are candidates for review/sharing.
+The run result contains its private directory locator; redact it before sharing.
+Review untrusted generated note text before downstream use.
 
 ## Handoff update protocol
 
-Refresh exact source/base/main/issue/PR readbacks before handing off.
-Source merge does not ratify a proposal, qualify a meter or grant human/platform approval.
+Refresh immutable source/base/main/issue/PR readbacks before handing off.
+Source merge does not qualify a model, attest offline use, authenticate review or ratify ADR0051.
 
 ## Compaction and supersession
 
 Stay below240lines/16,384UTF-8bytes.
-The [merged v1/v2 snapshot](https://github.com/egohygiene/aniflow/blob/cf7e25321fa5f173a534480bb55de03307b3e6a9/CONTINUITY.md)
-retains prior dated native/release/alignment/cancellation evidence; it is not rewritten.
+The [prior original goal checkpoint](https://github.com/egohygiene/aniflow/blob/02fab00d07d3fc49463b17c7dc4b0e3ae70d9d6b/CONTINUITY.md)
+and [merged base handoff](https://github.com/egohygiene/aniflow/blob/cf7e25321fa5f173a534480bb55de03307b3e6a9/CONTINUITY.md)
+retain earlier bounded goal/native/release/alignment/cancellation evidence; they are not rewritten.
