@@ -16,6 +16,10 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "media-bundle-request-v3.schema.json": "aniflow.media-bundle-request/v3",
+    "media-bundle-plan-v3.schema.json": "aniflow.media-bundle-plan/v3",
+    "media-bundle-manifest-v3.schema.json": "aniflow.media-bundle-manifest/v3",
+    "media-bundle-status-v3.schema.json": "aniflow.media-bundle-status/v3",
     "managed-recovered-rife-chunks-request-v1.schema.json": "aniflow.managed-recovered-rife-chunks-request/v1",
     "managed-recovered-rife-chunks-plan-v1.schema.json": "aniflow.managed-recovered-rife-chunks-plan/v1",
     "chunked-recovered-rife-request-v2.schema.json": "aniflow.chunked-recovered-rife-request/v2",
@@ -161,6 +165,7 @@ PUBLIC_COMPANION_CONTRACTS = {
 }
 
 PUBLIC_EXAMPLES = {
+    "media-bundle-request-v3.example.json": "aniflow.media-bundle-request/v3",
     "managed-recovered-rife-chunks-request-v1.example.json": "aniflow.managed-recovered-rife-chunks-request/v1",
     "ots-selected-header-request-v1.example.json": "aniflow.ots-selected-header-request/v1",
     "caption-request-v3.example.json": "aniflow.caption-request/v3",
