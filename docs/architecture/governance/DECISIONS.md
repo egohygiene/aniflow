@@ -218,3 +218,9 @@ review triggers, and lineage.
   existing native media/checkpoint owners and explicit 8-bit scope; originals stay
   the bypass. Candidate/native acceptance does not grant creative or publication
   approval or silently widen old clean-parent handoff contracts.
+
+- [ADR-0047 — Explicit pinned PNG finishing coordination](../../decisions/ADR-0047-png-finishing-coordination.md)
+  remains proposed with null approval. Versioned image selection composes the
+  existing exact native creator owner, independent clean/share siblings and
+  generic selected-member bundle consumption without widening old contracts
+  or granting native, creative, authorship or publication approval.
