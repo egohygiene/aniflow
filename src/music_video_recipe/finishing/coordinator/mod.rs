@@ -2,6 +2,8 @@
 mod runtime;
 mod storage;
 mod captions;
+mod parent;
+pub use parent::{accepted_parent, AcceptedParent};
 pub use captions::{CaptionOwnerRequest, CaptionReviewSelection, PLAN_SCHEMA_V2, REQUEST_SCHEMA_V2, STATUS_SCHEMA_V2};
 pub use runtime::{accepted, resume, run, status, AcceptedVariant};
 use super::variants::{self, VariantProjectPlan, VariantProjectRequest, VariantRole, VariantSelection};

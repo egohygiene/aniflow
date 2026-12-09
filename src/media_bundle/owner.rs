@@ -54,7 +54,7 @@ fn measured_qc(selection:Option<&AudioQcSelection>,view:&AcceptedVariant,token:&
         observation_scope:"current complete final-file audio; no selected subwindow or new measurement execution".into(),
         goal_evaluation:"not evaluated; measurements are not destination goal matches or musical approval".into()})
 }
-fn media(a:&FinalVideoArtifact)->Media {
+pub(super) fn media(a:&FinalVideoArtifact)->Media {
     Media {width:a.width,height:a.height,frame_count:a.frame_count,frame_rate:a.frame_rate,
         video_interval:a.video_interval,video_duration:a.video_duration,video_codec:a.video_codec.clone(),
         pixel_format:a.pixel_format.clone(),color_primaries:a.color_primaries.clone(),color_transfer:a.color_transfer.clone(),

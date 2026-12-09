@@ -52,18 +52,22 @@ fn members(root:&Path,prepared:&owner::Prepared,complete:bool,writer:bool,token:
     check(token)
 }
 fn write_request(root:&Path,request:&Request,token:&CancellationToken)->Result<()> {
+    write_request_bytes(root,&local::bytes(request)?,request.minimum_free_bytes,token)
+}
+pub(super) fn write_request_bytes(root:&Path,bytes:&[u8],minimum_free_bytes:u64,token:&CancellationToken)->Result<()> {
     let directory=root.join("private");
-    let guard=StorageGuard::new(&directory,request.minimum_free_bytes)?;
+    let guard=StorageGuard::new(&directory,minimum_free_bytes)?;
     check(token)?;guard.check()?;
-    let bytes=local::bytes(request)?;
-    crate::video_assembly::require_storage(&directory,bytes.len() as u64,request.minimum_free_bytes)?;
-    local::write(&directory.join("request.json"),&bytes)?;
+    crate::video_assembly::require_storage(&directory,bytes.len() as u64,minimum_free_bytes)?;
+    local::write(&directory.join("request.json"),bytes)?;
     check(token)?;guard.check()
 }
 fn publish_manifest(root:&Path,value:&Manifest,minimum_free_bytes:u64,token:&CancellationToken)->Result<()> {
+    publish_manifest_bytes(root,&local::bytes(value)?,minimum_free_bytes,token)
+}
+pub(super) fn publish_manifest_bytes(root:&Path,bytes:&[u8],minimum_free_bytes:u64,token:&CancellationToken)->Result<()> {
     let directory=root.join("public");
     let guard=StorageGuard::new(&directory,minimum_free_bytes)?;
-    let bytes=local::bytes(value)?;
     check(token)?;guard.check()?;
     let mut temporary=tempfile::Builder::new().prefix(".bundle-manifest-").tempfile_in(&directory)
         .map_err(|_|invalid("cannot reserve private completion manifest"))?;
@@ -80,6 +84,24 @@ fn publish_manifest(root:&Path,value:&Manifest,minimum_free_bytes:u64,token:&Can
     local::sync(&directory)?;
     local::sync(root)
 }
+pub(super) fn copy_files(root:&Path,files:&[(std::path::PathBuf,String,(String,u64))],
+    maximum_bytes:u64,minimum_free_bytes:u64,token:&CancellationToken)->Result<()> {
+    let guard=StorageGuard::new(root,minimum_free_bytes)?;
+    for (source,relative,pin) in files {
+        check(token)?;guard.check()?;
+        let copy=root.join("public").join(relative);
+        copy_pinned_with_reserve(source,&copy,pin,maximum_bytes,token,minimum_free_bytes)?;
+        #[cfg(unix)] {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&copy,fs::Permissions::from_mode(0o600))
+                .map_err(|_|invalid("cannot retain private media copy mode"))?;
+            crate::audio_inspection::process::open_regular(&copy)
+                .and_then(|file|file.sync_all()).map_err(|_|invalid("cannot sync private media copy mode"))?;
+        }
+        guard.check()?;
+    }
+    Ok(())
+}
 pub(crate) fn create_prepared<F>(
     request:&Request,root:&Path,prepared:owner::Prepared,token:&CancellationToken,mut current:F,
 )->Result<Manifest> where F:FnMut()->Result<owner::Prepared> {
@@ -93,19 +115,7 @@ pub(crate) fn create_prepared<F>(
     for relative in ["private","public","public/variants"] {local::directory(&root.join(relative))?;}
     let guard=StorageGuard::new(root,request.minimum_free_bytes)?;
     write_request(root,request,token)?;
-    for (source,relative,pin) in &prepared.files {
-        check(token)?;guard.check()?;
-        let copy=root.join("public").join(relative);
-        copy_pinned_with_reserve(source,&copy,pin,request.maximum_bundle_bytes,token,request.minimum_free_bytes)?;
-        #[cfg(unix)] {
-            use std::os::unix::fs::PermissionsExt;
-            fs::set_permissions(&copy,fs::Permissions::from_mode(0o600))
-                .map_err(|_|invalid("cannot retain private media copy mode"))?;
-            crate::audio_inspection::process::open_regular(&copy)
-                .and_then(|file|file.sync_all()).map_err(|_|invalid("cannot sync private media copy mode"))?;
-        }
-        guard.check()?;
-    }
+    copy_files(root,&prepared.files,request.maximum_bundle_bytes,request.minimum_free_bytes,token)?;
     same(&prepared,&current()?)?;
     if Request::load(root.join("private/request.json"))?!=*request {
         return Err(invalid("private bundle selection changed during creation"));

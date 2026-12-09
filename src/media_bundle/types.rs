@@ -23,7 +23,7 @@ pub struct Request {
     pub maximum_bundle_bytes:u64,
     pub minimum_free_bytes:u64,
 }
-fn absolute(path:&Path)->bool {
+pub(super) fn absolute(path:&Path)->bool {
     path.is_absolute() && path.to_str().is_some_and(|s|s.len()<=4096 && s.starts_with('/')
         && !s.chars().any(char::is_control) && !s.split('/').any(|v|matches!(v,"."|"..")))
         && !path.components().any(|c|matches!(c,Component::CurDir|Component::ParentDir))

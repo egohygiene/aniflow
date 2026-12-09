@@ -1,5 +1,6 @@
 //! Selected accepted local media copies. Integrity completion is not publication approval.
 mod types;
+pub mod v2;
 mod owner;
 mod storage;
 pub use types::*;
