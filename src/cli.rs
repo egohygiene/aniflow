@@ -55,6 +55,7 @@ mod audio_publishing;
 mod captions;
 mod deflicker;
 mod delivery;
+mod creator_signature;
 mod final_audio_qc;
 mod final_lossless_qc;
 mod finishing;

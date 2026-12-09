@@ -475,6 +475,7 @@ pub(crate) fn run_openssl_isolated_guarded(
     timeout_milliseconds: u64,
     maximum_tool_output_bytes: u64,
     guard: &dyn Fn() -> crate::Result<()>,
+    stop: &dyn Fn() -> bool,
 ) -> GuardedToolResult<ToolCapture> {
     config.validate().map_err(|_| failure(Code::InvalidTool, id, "invalid isolated OpenSSL capture configuration"))?;
     if !(1..=21_600_000).contains(&timeout_milliseconds)
@@ -494,7 +495,7 @@ pub(crate) fn run_openssl_isolated_guarded(
     };
     let result = run_tool_configured(
         pin, id, arguments, cancellation, policy, Some(directory), true,
-        timeout_milliseconds, maximum_tool_output_bytes, None, Some(&adapter), None, true,
+        timeout_milliseconds, maximum_tool_output_bytes, Some(stop), Some(&adapter), None, true,
     );
     if let Some(error) = refused.borrow_mut().take() { return Err(GuardedToolFailure::Guard(error)); }
     result.map_err(GuardedToolFailure::Tool)

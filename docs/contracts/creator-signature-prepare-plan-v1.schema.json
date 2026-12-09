@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/creator-signature-prepare-plan-v1.schema.json",
+  "description": "Public-only exact creator signature profile. Rust additionally checks canonical byte equality, UTF8 byte limits, normalized canonical/disjoint roots before mutations, exact semantic identities, acyclic public subjects, current actual file/tool pins, fixed native argv, certificate UTC validity/local revocation policy and current independent cryptographic re-verification. Structural validity never establishes signature acceptance, identity/chain trust, signing time, private signing, native qualification or publication authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "aniflow.creator-signature-prepare-plan/v1"
+    },
+    "statement": {
+      "$ref": "#/$defs/Statement"
+    },
+    "statement_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "statement_byte_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65536
+    }
+  },
+  "required": [
+    "schema",
+    "statement",
+    "statement_sha256",
+    "statement_byte_count"
+  ],
+  "$defs": {
+    "SignedSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        },
+        "role": {
+          "$ref": "#/$defs/SubjectRole"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776
+        },
+        "parents": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+          },
+          "minItems": 0,
+          "maxItems": 8,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "sha256",
+        "byte_count",
+        "parents"
+      ]
+    },
+    "Statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "aniflow.creator-signature-statement/v1"
+        },
+        "release_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        },
+        "creator_id": {
+          "type": "string",
+          "pattern": "^spki-sha256:[a-f0-9]{64}$"
+        },
+        "creator_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "certificate_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "spki_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "algorithm": {
+          "const": "rsa3072-pss-sha256-mgf1sha256-salt32"
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SignedSubject"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "identity_scope": {
+          "const": "self_declared; key_fingerprint_is_authoritative_not_display_label"
+        }
+      },
+      "required": [
+        "schema",
+        "release_id",
+        "version",
+        "creator_id",
+        "creator_label",
+        "certificate_sha256",
+        "spki_sha256",
+        "algorithm",
+        "subjects",
+        "identity_scope"
+      ]
+    },
+    "SubjectRole": {
+      "enum": [
+        "original",
+        "milestone",
+        "final_delivery",
+        "sidecar",
+        "production_evidence"
+      ]
+    }
+  }
+}
