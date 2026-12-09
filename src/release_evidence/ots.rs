@@ -1,6 +1,7 @@
 //! Bounded OTS v1 format/commitment inspection, without calendars or chain trust.
 //! Protocol reference: python-opentimestamps 8c3dc6fbdf6fcba054e78643e9df5eccd8c9fce4.
 mod parser;
+pub mod header;
 use crate::{CancellationToken, Error, ErrorCategory, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
