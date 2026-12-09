@@ -39,12 +39,18 @@ fn prepare(
         "temporal":{"source_artifact":"caption_source","source_selection":selection,"artifact_selection":selection,"allow_authored_subtitles":operation.request.configuration.mode==CaptionMode::SoftMux}}));
         required.push("caption_temporal");
     }
-    let value = serde_json::json!({"schema":"aniflow.pipeline/v3","name":work.stage(),"inputs":[{"id":"caption_source","artifact_type":"video/mp4","artifact_role":"temporal_source","stream_role":"video"},{"id":"caption_srt","artifact_type":"application/x-subrip","artifact_role":"temporal_component","stream_role":"subtitle"},{"id":"caption_font","artifact_type":"application/octet-stream","artifact_role":"intermediate","stream_role":"attachment"}],
+    let mut value = serde_json::json!({"schema":"aniflow.pipeline/v3","name":work.stage(),"inputs":[{"id":"caption_source","artifact_type":"video/mp4","artifact_role":"temporal_source","stream_role":"video"},{"id":"caption_srt","artifact_type":"application/x-subrip","artifact_role":"temporal_component","stream_role":"subtitle"},{"id":"caption_font","artifact_type":"application/octet-stream","artifact_role":"intermediate","stream_role":"attachment"}],
         "stages":[{"id":work.stage(),"depends_on":[],"capability":{"id":work.capability(),"version_requirement":"=1.0.0"},"provider":{"primary":{"registration_id":"caption_renderer"},"fallbacks":[]},
             "inputs":[{"port":"source","artifacts":["caption_source"]},{"port":"srt","artifacts":["caption_srt"]},{"port":"font","artifacts":["caption_font"]}],
             "outputs":[{"port":"media","artifacts":[{"id":work.artifact(),"relative_path":if work==CaptionWork::Preview {"artifacts/captions/frames"}else{"artifacts/captions/captioned.mp4"},"kind":if work==CaptionWork::Preview {"directory"}else{"file"}}]},
                 {"port":"evidence","artifacts":[{"id":work.evidence(),"relative_path":"artifacts/captions/private.json","kind":"file"}]}],"validations":validations}],
         "outputs":[{"id":work.artifact(),"artifact":work.artifact(),"required_validations":required},{"id":work.evidence(),"artifact":work.evidence(),"required_validations":["caption_report_integrity"]}]});
+    if operation.creator_text.is_some() {
+        value["inputs"].as_array_mut().ok_or_else(|| invalid("caption inputs missing"))?.push(serde_json::json!({
+            "id":"caption_creator_font","artifact_type":"application/octet-stream","artifact_role":"intermediate","stream_role":"attachment"}));
+        value["stages"][0]["inputs"].as_array_mut().ok_or_else(|| invalid("caption stage inputs missing"))?.push(serde_json::json!({
+            "port":"creator_font","artifacts":["caption_creator_font"]}));
+    }
     let configuration =
         crate::PipelineV3Configuration::from_yaml_slice(&canonical_json_bytes(&value)?)
             .map_err(|e| invalid(&e.message))?;
@@ -67,7 +73,7 @@ fn prepare(
             "video/mp4",
         )?)?;
     }
-    let bindings = vec![
+    let mut bindings = vec![
         crate::PipelineInputBinding::new("caption_source", &operation.source.artifact.locator),
         crate::PipelineInputBinding::new("caption_srt", &operation.lyrics.srt_file),
         crate::PipelineInputBinding::new(
@@ -75,6 +81,9 @@ fn prepare(
             &operation.request.configuration.font.file,
         ),
     ];
+    if let Some(binding) = &operation.creator_text {
+        bindings.push(crate::PipelineInputBinding::new("caption_creator_font", &binding.creator.payload.settings.font.file));
+    }
     let plan = crate::resolve_pipeline_v3(
         &configuration,
         &bindings,
@@ -108,6 +117,7 @@ fn prepare(
             return Err(invalid("caption inputs changed during planning"));
         }
     }
+    input_bindings(&plan, &operation)?;
     cancelled(token)?;
     Ok(Ready {
         operation,
@@ -234,6 +244,10 @@ fn run_ready<F: FnMut(&crate::PipelineV3RunProgress)>(
                 ));
             }
         }
+        if op.creator_text.as_ref().is_some_and(|binding| {
+            let font = &binding.creator.payload.settings.font.file;
+            target.starts_with(font) || font.starts_with(target)
+        }) { return Err(invalid("caption run location overlaps selected creator font")); }
         if op.preview.as_ref().is_some_and(|p| {
             target.starts_with(&p.run_directory) || p.run_directory.starts_with(target)
         }) {
@@ -575,14 +589,22 @@ fn input_bindings(plan: &crate::PipelineV3Plan, operation: &CaptionOperation) ->
             ));
         }
     }
+    if let Some(binding) = &operation.creator_text {
+        let matches: Vec<_> = plan.payload.inputs.iter().filter(|input| input.id == "caption_creator_font").collect();
+        if matches.len() != 1 || matches[0].content_sha256 != binding.creator.payload.settings.font.sha256
+            || matches[0].byte_count != binding.creator.font_byte_count()
+        { return Err(invalid("combined creator font differs from exact accepted native input")); }
+    } else if plan.payload.inputs.iter().any(|input| input.id == "caption_creator_font") {
+        return Err(invalid("legacy caption plans exclude combined creator inputs"));
+    }
     Ok(())
 }
 pub fn preview_status(root: &Path, token: &CancellationToken) -> Result<CaptionPreviewCompletion> {
     cancelled(token)?;
     let (plan, before, path, frames, report_sha256) = accepted(root, CaptionWork::Preview)?;
-    let report: CaptionPreviewReport = local::read(&path)?;
+    let report: CaptionPreviewReport = branded::read_report(&path)?;
     report.operation.validate()?;
-    if report.schema != if report.operation.is_archival_master_profile() { "aniflow.caption-preview-report/v2" } else { "aniflow.caption-preview-report/v1" }
+    if report.schema != branded::preview_schema(&report.operation)
         || report.operation.work != CaptionWork::Preview
         || report
             .operation
@@ -663,7 +685,7 @@ pub fn preview_status(root: &Path, token: &CancellationToken) -> Result<CaptionP
         return Err(invalid("caption preview changed during observation"));
     }
     Ok(CaptionPreviewCompletion {
-        schema: if report.operation.is_archival_master_profile() { "aniflow.caption-preview-completion/v2" } else { "aniflow.caption-preview-completion/v1" }.into(),
+        schema: branded::preview_completion_schema(&report.operation).into(),
         binding: PreviewBinding {
             run_directory: root.to_path_buf(),
             report_sha256,
@@ -674,26 +696,27 @@ pub fn preview_status(root: &Path, token: &CancellationToken) -> Result<CaptionP
         report,
     })
 }
-fn delivery_observation(root: &Path, token: &CancellationToken, master: bool) -> Result<CaptionDeliveryObservation> {
+fn delivery_observation(root: &Path, token: &CancellationToken, master: bool, combined: bool) -> Result<CaptionDeliveryObservation> {
     cancelled(token)?;
     let (plan, before, path, media, sha) = accepted(root, CaptionWork::Deliver)?;
     let master_report: Option<MasterCaptionDeliveryReport> = if master {
-        Some(local::read(&path)?)
+        Some(branded::read_report(&path)?)
     } else { None };
     let report: CaptionDeliveryReport = match &master_report {
         Some(value) => value.delivery.clone(),
-        None => local::read(&path)?,
+        None => branded::read_report(&path)?,
     };
     report.operation.validate()?;
     input_bindings(&plan, &report.operation)?;
     let expected = &report.operation.source.artifact;
     let playback = &report.media.playback;
-    let pixels = if master { master::MASTER_PIXEL_POLICY } else if report.operation.request.configuration.mode == CaptionMode::SoftMux {
+    let pixels = if combined { branded::PIXEL_POLICY } else if master { master::MASTER_PIXEL_POLICY } else if report.operation.request.configuration.mode == CaptionMode::SoftMux {
         "encoded_video_packets_verified; no_video_reencode"
     } else {
         "explicit_drawtext_burn_in_and_H264_reencode; original_frame_identity_not_asserted"
     };
-    if report.schema != if master { MASTER_DELIVERY_SCHEMA } else { "aniflow.caption-delivery-report/v1" }
+    if report.schema != branded::delivery_schema(&report.operation)
+        || (report.operation.request.schema == branded::REQUEST_SCHEMA) != combined
         || report.operation.is_archival_master_profile() != master
         || report.operation.work != CaptionWork::Deliver
         || report
@@ -752,7 +775,7 @@ fn delivery_observation(root: &Path, token: &CancellationToken, master: bool) ->
     }
     if let Some(value) = &master_report {
         let metadata = &value.metadata;
-        if value.schema != MASTER_REPORT_SCHEMA
+        if value.schema != branded::wrapper_schema(&report.operation)
             || metadata.receipt.source_sha256 != expected.sha256
             || metadata.receipt.candidate_sha256 != report.media.output_sha256
             || metadata.receipt.effective_policy != report.operation.request.configuration.settings.delivery_metadata
@@ -768,6 +791,7 @@ fn delivery_observation(root: &Path, token: &CancellationToken, master: bool) ->
         return Err(invalid("caption delivery changed during observation"));
     }
     Ok(match master_report {
+        Some(value) if combined => CaptionDeliveryObservation::Branded(value),
         Some(value) => CaptionDeliveryObservation::Master(value),
         None => CaptionDeliveryObservation::Legacy(report),
     })
@@ -775,15 +799,22 @@ fn delivery_observation(root: &Path, token: &CancellationToken, master: bool) ->
 
 /// Legacy report type and wire identifier remain unchanged.
 pub fn delivery_report(root: &Path, token: &CancellationToken) -> Result<CaptionDeliveryReport> {
-    match delivery_observation(root, token, false)? {
+    match delivery_observation(root, token, false, false)? {
         CaptionDeliveryObservation::Legacy(value) => Ok(value),
         _ => Err(invalid("legacy caption observation cannot project a master profile")),
     }
 }
 pub fn master_delivery_report(root: &Path, token: &CancellationToken) -> Result<MasterCaptionDeliveryReport> {
-    match delivery_observation(root, token, true)? {
+    match delivery_observation(root, token, true, false)? {
         CaptionDeliveryObservation::Master(value) => Ok(value),
         _ => Err(invalid("master caption observation cannot project a legacy profile")),
+    }
+}
+/// The combined report retains its explicit wrapper identifier.
+pub fn branded_delivery_report(root: &Path, token: &CancellationToken) -> Result<MasterCaptionDeliveryReport> {
+    match delivery_observation(root, token, true, true)? {
+        CaptionDeliveryObservation::Branded(value) => Ok(value),
+        _ => Err(invalid("combined caption observation cannot project a different profile")),
     }
 }
 /// Select a report family only; each owner still reconstructs current acceptance.
@@ -792,6 +823,7 @@ pub fn observe_delivery(root: &Path, token: &CancellationToken) -> Result<Captio
     let (_, _, path, _, _) = accepted(root, CaptionWork::Deliver)?;
     let value: serde_json::Value = local::read(&path)?;
     match value.get("schema").and_then(serde_json::Value::as_str) {
+        Some(branded::REPORT_SCHEMA) => Ok(CaptionDeliveryObservation::Branded(branded_delivery_report(root, token)?)),
         Some(MASTER_REPORT_SCHEMA) => Ok(CaptionDeliveryObservation::Master(master_delivery_report(root, token)?)),
         Some("aniflow.caption-delivery-report/v1") => Ok(CaptionDeliveryObservation::Legacy(delivery_report(root, token)?)),
         _ => Err(invalid("caption report family is unsupported; retained bytes are not upgraded")),

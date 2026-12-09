@@ -17,6 +17,8 @@ pub const REQUEST_SCHEMA: &str = "aniflow.finishing-variants-request/v1";
 pub const PLAN_SCHEMA: &str = "aniflow.finishing-variants-plan/v1";
 pub const REQUEST_SCHEMA_V2: &str = "aniflow.finishing-variants-request/v2";
 pub const PLAN_SCHEMA_V2: &str = "aniflow.finishing-variants-plan/v2";
+pub const REQUEST_SCHEMA_V3: &str = "aniflow.finishing-variants-request/v3";
+pub const PLAN_SCHEMA_V3: &str = "aniflow.finishing-variants-plan/v3";
 const MAXIMUM_VARIANTS: usize = 16;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -159,7 +161,7 @@ impl VariantProjectRequest {
             return Err(state("variant project request exceeds 256 KiB"));
         }
         if let Ok(shape) = serde_json::from_slice::<serde_json::Value>(bytes) {
-            if shape.get("schema").and_then(serde_json::Value::as_str) == Some(REQUEST_SCHEMA_V2) {
+            if matches!(shape.get("schema").and_then(serde_json::Value::as_str), Some(REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3)) {
                 if !shape.is_object() || !shape["captions"].is_object() || !shape["delivery"].is_object()
                     || !shape["variants"].is_array()
                     || shape["variants"].as_array().is_some_and(|rows| rows.iter().any(|row|
@@ -183,7 +185,7 @@ impl VariantProjectRequest {
 
     pub fn validate(&self) -> Result<()> {
         self.delivery.validate()?;
-        if !matches!(self.schema.as_str(), REQUEST_SCHEMA | REQUEST_SCHEMA_V2)
+        if !matches!(self.schema.as_str(), REQUEST_SCHEMA | REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3)
             || !absolute(&self.video_run_directory)
             || !absolute(&self.output_directory)
             || !absolute(&self.delivery.ffmpeg.executable)
@@ -253,8 +255,12 @@ impl VariantProjectRequest {
             || !self.variants.iter().any(|variant| variant.role == VariantRole::Captioned)
             || self.variants.iter().any(|variant| variant.role.captions() && variant.role != VariantRole::Captioned))
         { return Err(state("caption project v2 selects only independent direct-master captioned derivatives")); }
+        if self.schema == REQUEST_SCHEMA_V3 && (self.captions.is_none()
+            || !self.variants.iter().any(|variant| variant.role == VariantRole::WatermarkedCaptioned)
+            || self.variants.iter().any(|variant| variant.role.captions() && variant.role != VariantRole::WatermarkedCaptioned))
+        { return Err(state("combined project v3 selects one caption family: direct-master branded captions; plain and share captions need separate current reviews")); }
         if let Some(captions) = &self.captions {
-            let expected = if self.schema == REQUEST_SCHEMA_V2 { crate::subtitle_delivery::MASTER_CONFIGURATION_SCHEMA }
+            let expected = if matches!(self.schema.as_str(), REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3) { crate::subtitle_delivery::MASTER_CONFIGURATION_SCHEMA }
                 else { "aniflow.caption-configuration/v1" };
             if captions.configuration.schema != expected {
                 return Err(state("caption configuration version must match the explicit finite project profile"));
@@ -474,8 +480,10 @@ fn resolve(
                 step(VariantPhase::Branding, selection.role.watermark(), pending,
                     "#252 must admit typed settings, fonts and the exact native overlay"),
                 step(VariantPhase::Captions, selection.role.captions(),
-                    if request.schema == REQUEST_SCHEMA_V2 { VariantReadiness::PendingNativePlan } else { pending },
-                    if request.schema == REQUEST_SCHEMA_V2 {
+                    if matches!(request.schema.as_str(), REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3) { VariantReadiness::PendingNativePlan } else { pending },
+                    if request.schema == REQUEST_SCHEMA_V3 {
+                        "explicit combined master-caption v3 owner requires a genuine current combined preview and separate final creative review"
+                    } else if request.schema == REQUEST_SCHEMA_V2 {
                         "explicit master-caption v2 owner requires current supplied preview/review and a separately accepted native child"
                     } else { "existing caption preview/review remains required; fused clean-master encoding is not implemented" }),
                 step(VariantPhase::Color, false, pending, ""),
@@ -508,7 +516,7 @@ fn resolve(
         execution_available: false,
         acceptance_scope: "read_only_intent_only; groups_are_not_native_reuse; no_output_review_or_publication_acceptance".into(),
     };
-    let schema = if request.schema == REQUEST_SCHEMA_V2 { PLAN_SCHEMA_V2 } else { PLAN_SCHEMA };
+    let schema = match request.schema.as_str() { REQUEST_SCHEMA_V3 => PLAN_SCHEMA_V3, REQUEST_SCHEMA_V2 => PLAN_SCHEMA_V2, _ => PLAN_SCHEMA };
     Ok(VariantProjectPlan {
         schema: schema.into(),
         project_sha256: canonical_sha256(&(schema, &payload))?,

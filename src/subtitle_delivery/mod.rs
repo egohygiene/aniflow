@@ -3,6 +3,10 @@ mod provider;
 mod runtime;
 mod types;
 pub(crate) mod master;
+pub(crate) mod branded;
+pub use branded::{BrandedCaptionBinding, REQUEST_SCHEMA as BRANDED_REQUEST_SCHEMA,
+    OPERATION_SCHEMA as BRANDED_OPERATION_SCHEMA, DELIVERY_SCHEMA as BRANDED_DELIVERY_SCHEMA,
+    REPORT_SCHEMA as BRANDED_REPORT_SCHEMA};
 pub use master::{CaptionDeliveryObservation, MasterCaptionDeliveryReport, MasterCaptionMetadata,
     MASTER_CONFIGURATION_SCHEMA, MASTER_DELIVERY_SCHEMA, MASTER_OPERATION_SCHEMA, MASTER_REPORT_SCHEMA, MASTER_REQUEST_SCHEMA};
 use crate::destination::{cancelled, invalid, local};
@@ -17,7 +21,7 @@ use crate::{CancellationToken, Result};
 pub(crate) use provider::execute_invocation;
 pub use runtime::{
     delivery_plan, delivery_report, delivery_resume, delivery_run, preview_plan, preview_resume,
-    preview_run, preview_status, master_delivery_report, observe_delivery,
+    preview_run, preview_status, master_delivery_report, branded_delivery_report, observe_delivery,
 };
 pub(crate) use runtime::{delivery_run_at, preview_run_at};
 use std::path::Path;
@@ -67,7 +71,8 @@ impl CaptionRequest {
             return Err(invalid("caption request exceeds 64 KiB"));
         }
         if let Ok(header) = serde_json::from_slice::<serde_json::Value>(bytes) {
-            if header.get("schema").and_then(serde_json::Value::as_str) == Some(MASTER_REQUEST_SCHEMA) {
+            branded::request_shape(&header)?;
+            if matches!(header.get("schema").and_then(serde_json::Value::as_str), Some(MASTER_REQUEST_SCHEMA | branded::REQUEST_SCHEMA)) {
                 master::request_shape(&header)?;
                 let request: Self = crate::provider::decode_json(bytes, "caption v2 request")
                     .map_err(|_| invalid("caption v2 request does not match its closed fields"))?;
@@ -81,8 +86,9 @@ impl CaptionRequest {
     }
     pub fn validate(&self) -> Result<()> {
         self.configuration.validate()?;
+        branded::validate_request(self)?;
         if self.is_archival_master_profile() { master::validate_request_paths(self)?; }
-        if !matches!(self.schema.as_str(), "aniflow.caption-request/v1" | MASTER_REQUEST_SCHEMA)
+        if !matches!(self.schema.as_str(), "aniflow.caption-request/v1" | MASTER_REQUEST_SCHEMA | branded::REQUEST_SCHEMA)
             || (self.is_archival_master_profile() != (self.configuration.schema == MASTER_CONFIGURATION_SCHEMA))
             || self.artifact_id.is_empty()
             || self.artifact_id.len() > 64
@@ -232,8 +238,10 @@ fn capture(
     let preview_ordinals = selection(&request.configuration, &cues)?;
     let font = observe_font(&request.configuration.font)?;
     crate::video_assembly::observe_components(&request.configuration.settings)?;
+    let creator_text = branded::capture(request, &source, &cues, token)?;
     let result = CaptionOperation {
-        schema: if request.is_archival_master_profile() { MASTER_OPERATION_SCHEMA.into() } else { SCHEMA.into() },
+        schema: if request.schema == branded::REQUEST_SCHEMA { branded::OPERATION_SCHEMA }
+            else if request.is_archival_master_profile() { MASTER_OPERATION_SCHEMA } else { SCHEMA }.into(),
         work: CaptionWork::Preview,
         renderer_sha256: renderer_sha256.into(),
         request: request.clone(),
@@ -249,6 +257,7 @@ fn capture(
         preview_ordinals,
         preview: None,
         declaration: None,
+        creator_text,
     };
     result.validate()?;
     cancelled(token)?;
@@ -279,6 +288,11 @@ pub(crate) fn observe_font(font: &CaptionFont) -> Result<(String, u64)> {
 }
 impl CaptionOperation {
     fn context(&self) -> Result<String> {
+        if self.request.schema == branded::REQUEST_SCHEMA {
+            return canonical_sha256(&("aniflow.caption-preview-context/v2", &self.renderer_sha256,
+                &self.request, &self.source, &self.lyrics, self.font_byte_count, &self.cues,
+                &self.preview_ordinals, &self.creator_text, branded::LAYOUT_POLICY));
+        }
         canonical_sha256(&(
             "aniflow.caption-preview-context/v1",
             &self.renderer_sha256,
@@ -293,8 +307,10 @@ impl CaptionOperation {
     }
     fn validate(&self) -> Result<()> {
         self.request.validate()?;
+        branded::validate_operation(self)?;
         crate::provider::require_sha256(&self.renderer_sha256, "caption renderer implementation")?;
-        if self.schema != if self.is_archival_master_profile() { MASTER_OPERATION_SCHEMA } else { SCHEMA }
+        if self.schema != if self.request.schema == branded::REQUEST_SCHEMA { branded::OPERATION_SCHEMA }
+            else if self.is_archival_master_profile() { MASTER_OPERATION_SCHEMA } else { SCHEMA }
             || self.cues != cues(&self.lyrics, &self.source.artifact)?
             || self.preview_ordinals != selection(&self.request.configuration, &self.cues)?
             || self.font_byte_count > FONT_BYTES
@@ -327,7 +343,12 @@ impl CaptionOperation {
         Ok(())
     }
     fn schema_reference(&self) -> crate::ConfigurationSchemaReference {
-        if self.is_archival_master_profile() {
+        if self.request.schema == branded::REQUEST_SCHEMA {
+            crate::ConfigurationSchemaReference {
+                id: branded::OPERATION_SCHEMA.into(), version: "3.0.0".into(),
+                sha256: local::hash(include_bytes!("../../docs/contracts/caption-operation-v3.schema.json")),
+            }
+        } else if self.is_archival_master_profile() {
             crate::ConfigurationSchemaReference {
                 id: MASTER_OPERATION_SCHEMA.into(), version: "2.0.0".into(),
                 sha256: local::hash(include_bytes!("../../docs/contracts/caption-operation-v2.schema.json")),
@@ -363,13 +384,17 @@ impl CaptionOperation {
     }
     fn manifest(&self) -> Result<crate::ProviderManifest> {
         let port = |name: &str, kind: &str, role: &str, stream: &str| serde_json::json!({"name":name,"artifact_type":kind,"artifact_role":role,"stream_role":stream,"cardinality":"one","immutable":true});
-        let value = serde_json::json!({"schema":"aniflow.provider-manifest/v1","provider":{"id":PROVIDER_ID,"version":"1.0.0","display_name":"aniflow selected caption preview/delivery"},"configuration_schemas":[self.schema_reference()],"capabilities":[{
+        let mut value = serde_json::json!({"schema":"aniflow.provider-manifest/v1","provider":{"id":PROVIDER_ID,"version":"1.0.0","display_name":"aniflow selected caption preview/delivery"},"configuration_schemas":[self.schema_reference()],"capabilities":[{
             "id":self.work.capability(),"version":"1.0.0","kind":"assembler_encoder","configuration_schema":self.schema_reference(),
             "inputs":[port("source","video/mp4","temporal_source","video"),port("srt","application/x-subrip","temporal_component","subtitle"),port("font","application/octet-stream","intermediate","attachment")],
             "outputs":[port("media",self.work.media_type(),if self.work==CaptionWork::Preview {"intermediate"}else{"candidate_master"},"video"),port("evidence","application/vnd.aniflow.caption-report+json","validation_evidence","timed_metadata")],
             "batching":"whole_artifact","max_concurrency":1,"requirements":{"tools":crate::video_assembly::component_inventory(&self.request.configuration.settings).tools.iter().map(|t|serde_json::json!({"id":t.id,"version_requirement":format!("={}",t.version),"sha256":t.sha256})).collect::<Vec<_>>(),"codecs":[],"models":[],"compute":{"minimum_cpu_threads":1,"minimum_memory_mib":0,"minimum_storage_mib":0,"gpu":"forbidden","network":"forbidden"}},
             "behavior":{"determinism":"environment_dependent","fidelity":if self.work==CaptionWork::Deliver&&self.request.configuration.mode==CaptionMode::SoftMux {"lossless"}else{"lossy"},"cacheable":false,"content_changes":self.work==CaptionWork::Preview||self.request.configuration.mode==CaptionMode::BurnIn,"side_effects":["filesystem_read","filesystem_write","environment_read","subprocess"]},"lifecycle":{"progress":"none","cancellation":"process_signal"}}],
             "provenance":{"required":["input_digests","output_digests","pipeline_configuration","effective_configuration","provider_identity","capability_identity","tool_versions","codec_versions","model_identities","validation_evidence"]}});
+        if self.creator_text.is_some() {
+            value["capabilities"][0]["inputs"].as_array_mut().ok_or_else(|| invalid("caption ports missing"))?
+                .push(port("creator_font","application/octet-stream","intermediate","attachment"));
+        }
         crate::ProviderManifest::from_json_slice(&canonical_json_bytes(&value)?)
     }
     fn working_bytes(&self) -> Result<u64> {
@@ -391,6 +416,9 @@ impl CaptionOperation {
             .and_then(|n| n.checked_add((tools[0].1 + tools[1].1).checked_mul(2)?))
             .and_then(|n| n.checked_add(self.font_byte_count * 2 + 268_435_456))
             .ok_or_else(|| invalid("caption storage bound overflow"))?;
+        let total = total.checked_add(self.creator_text.as_ref().map_or(0, |binding|
+            binding.creator.font_byte_count() * 3 + binding.creator.text_byte_count() * 3))
+            .ok_or_else(|| invalid("combined caption font/text storage bound overflow"))?;
         if total > settings.maximum_working_bytes {
             return Err(invalid(
                 "caption source/tools/preview/native evidence exceed selected working-byte admission",

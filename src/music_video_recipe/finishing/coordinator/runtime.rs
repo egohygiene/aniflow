@@ -67,8 +67,9 @@ fn completion(root: &Path, selected: &VariantPlan, token: &CancellationToken) ->
             "share_video"
         }
         OwnerRequest::Caption { request } => {
-            let report = crate::subtitle_delivery::master_delivery_report(root, token)?;
-            let operation = &report.delivery.operation;
+            let report = crate::subtitle_delivery::observe_delivery(root, token)?;
+            if report.metadata().is_none() { return Err(invalid("finishing caption child requires explicit metadata-bearing master profile")); }
+            let operation = &report.delivery().operation;
             if operation.request != request.request
                 || operation.preview.as_ref().map(|value| &value.run_directory) != Some(&request.preview_run_directory)
                 || operation.declaration.as_ref() != Some(&request.declaration)

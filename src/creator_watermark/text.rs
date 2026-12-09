@@ -308,5 +308,11 @@ pub fn verify_materialized(binding: &TextBinding, root: &Path, token: &Cancellat
     cancelled(token)
 }
 
+/// Existing bounded static SFNT inspection shared with the explicit combined
+/// caption profile. Codepoint/global metrics are not shaping or appearance proof.
+pub(crate) fn inspect_font_bytes(data: &[u8], text: &str) -> Result<FontFacts> {
+    font::inspect(data, text)
+}
+
 #[cfg(test)]
 mod tests;
