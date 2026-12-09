@@ -466,6 +466,7 @@ pub(crate) fn run_openssl_isolated_guarded(
     arguments: &[OsString],
     config: &AudioInspectionConfiguration,
     cancellation: &CancellationToken,
+    policy: GroupPolicy,
     directory: &Path,
     timeout_milliseconds: u64,
     maximum_tool_output_bytes: u64,
@@ -488,7 +489,7 @@ pub(crate) fn run_openssl_isolated_guarded(
         })
     };
     let result = run_tool_configured(
-        pin, id, arguments, cancellation, GroupPolicy::Inherit, Some(directory), true,
+        pin, id, arguments, cancellation, policy, Some(directory), true,
         timeout_milliseconds, maximum_tool_output_bytes, None, Some(&adapter), None, true,
     );
     if let Some(error) = refused.borrow_mut().take() { return Err(GuardedToolFailure::Guard(error)); }
