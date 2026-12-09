@@ -1,0 +1,897 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/rife-chunk-report-v2.schema.json",
+  "$comment": "Explicit v2 native recovered chunks. Bundled immutable v1 media/clock shapes with exact numeric literals; current Rust/native acceptance and no-qualification boundaries remain authoritative. Historical v1 schema bytes are unchanged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "operation",
+    "provider_lock_sha256",
+    "output"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.rife-chunk-report/v2"
+    },
+    "operation": {
+      "$ref": "#/$defs/docs_contracts_rife_chunk_operation_v1_schema_json"
+    },
+    "provider_lock_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "output": {
+      "$ref": "#/$defs/docs_contracts_rife_chunk_output_v1_schema_json"
+    }
+  },
+  "$defs": {
+    "docs_contracts_chunked_recovered_rife_request_v1_schema_json": {
+      "$comment": "Authored/unvalidated. Exact current native producers, PNGs, clocks, pins, admission and complete-set acceptance remain Rust owner checks. No native or creative qualification.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "base",
+        "output_frames_per_chunk"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.chunked-recovered-rife-request/v2"
+        },
+        "base": {
+          "$ref": "#/$defs/docs_contracts_recovered_rife_request_v1_schema_json"
+        },
+        "output_frames_per_chunk": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 256,
+          "multipleOf": 2
+        }
+      }
+    },
+    "docs_contracts_recovered_rife_request_v1_schema_json": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "source",
+        "configuration",
+        "provider_executable"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.recovered-rife-request/v1"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "carrier_directory",
+            "carrier_sha256"
+          ],
+          "properties": {
+            "carrier_directory": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^/"
+            },
+            "carrier_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "configuration": {
+          "$ref": "#/$defs/providers_rife_configuration_managed_schema_json"
+        },
+        "provider_executable": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/"
+        }
+      }
+    },
+    "docs_contracts_rife_chunk_operation_v1_schema_json": {
+      "$comment": "Authored/unvalidated. Exact current native producers, PNGs, clocks, pins, admission and complete-set acceptance remain Rust owner checks. No native or creative qualification.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "request",
+        "role"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.rife-chunk-operation/v2"
+        },
+        "request": {
+          "$ref": "#/$defs/docs_contracts_chunked_recovered_rife_request_v1_schema_json"
+        },
+        "role": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "collect"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "first_output",
+                "end_output"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "chunk"
+                },
+                "first_output": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "end_output": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "docs_contracts_rife_chunk_output_v1_schema_json": {
+      "$comment": "Authored/unvalidated. Exact current native producers, PNGs, clocks, pins, admission and complete-set acceptance remain Rust owner checks. No native or creative qualification.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "plan",
+        "frames"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.rife-chunk-output/v1"
+        },
+        "plan": {
+          "$ref": "#/$defs/docs_contracts_rife_plan_v1_schema_json"
+        },
+        "frames": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/docs_contracts_rife_output_index_v1_schema_json/$defs/outputFrame"
+          }
+        }
+      }
+    },
+    "docs_contracts_rife_output_index_v1_schema_json": {
+      "title": "aniflow.rife-output-index/v1",
+      "description": "Bound output-frame lineage for the first RIFE profile. Every output ordinal, digest and midpoint/hold mapping requires semantic validation against the exact plan and inputs. This report is not a video container, audio-remux report, decoded-fidelity proof or native qualification.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "plan",
+        "frames"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.rife-output-index/v1"
+        },
+        "plan": {
+          "$ref": "#/$defs/docs_contracts_rife_output_index_v1_schema_json/$defs/plan"
+        },
+        "frames": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200000,
+          "items": {
+            "$ref": "#/$defs/docs_contracts_rife_output_index_v1_schema_json/$defs/outputFrame"
+          }
+        }
+      },
+      "$defs": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "not": {
+            "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+          }
+        },
+        "rational": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "numerator",
+            "denominator"
+          ],
+          "properties": {
+            "numerator": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854775807
+            }
+          }
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "preset",
+            "maximum_active_pairs",
+            "threads",
+            "padded_width",
+            "padded_height",
+            "maximum_padded_pixels",
+            "estimated_working_memory_mib",
+            "working_memory_budget_mib",
+            "memory_estimate_method",
+            "memory_limit_enforced"
+          ],
+          "properties": {
+            "preset": {
+              "enum": [
+                "conservative",
+                "balanced"
+              ]
+            },
+            "maximum_active_pairs": {
+              "const": 1
+            },
+            "threads": {
+              "const": "1:1:1"
+            },
+            "padded_width": {
+              "type": "integer",
+              "minimum": 32
+            },
+            "padded_height": {
+              "type": "integer",
+              "minimum": 32
+            },
+            "maximum_padded_pixels": {
+              "enum": [
+                2100000,
+                8400000
+              ]
+            },
+            "estimated_working_memory_mib": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "working_memory_budget_mib": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "memory_estimate_method": {
+              "const": "uncalibrated:512MiB+512B_per_padded_pixel/v1"
+            },
+            "memory_limit_enforced": {
+              "const": false
+            }
+          }
+        },
+        "plan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema",
+            "enabled",
+            "configuration_sha256",
+            "frame_index_sha256",
+            "source_sha256",
+            "source_frame_count",
+            "output_frame_count",
+            "source_frame_rate",
+            "output_frame_rate",
+            "duration",
+            "cut_before_ordinals",
+            "resources",
+            "native_qualified",
+            "audio_policy"
+          ],
+          "properties": {
+            "schema": {
+              "const": "aniflow.rife-plan/v1"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "configuration_sha256": {
+              "$ref": "#/$defs/docs_contracts_rife_output_index_v1_schema_json/$defs/sha256"
+            },
+            "frame_index_sha256": {
+              "$ref": "#/$defs/docs_contracts_rife_output_index_v1_schema_json/$defs/sha256"
+            },
+            "source_sha256": {
+              "$ref": "#/$defs/docs_contracts_rife_output_index_v1_schema_json/$defs/sha256"
+            },
+            "source_frame_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "output_frame_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200000
+            },
+            "source_frame_rate": {
+              "$ref": "#/$defs/docs_contracts_rife_output_index_v1_schema_json/$defs/rational"
+            },
+            "output_frame_rate": {
+              "$ref": "#/$defs/docs_contracts_rife_output_index_v1_schema_json/$defs/rational"
+            },
+            "duration": {
+              "$ref": "#/$defs/docs_contracts_rife_output_index_v1_schema_json/$defs/rational"
+            },
+            "cut_before_ordinals": {
+              "type": "array",
+              "maxItems": 99999,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99999
+              }
+            },
+            "resources": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/docs_contracts_rife_output_index_v1_schema_json/$defs/resources"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "native_qualified": {
+              "const": false
+            },
+            "audio_policy": {
+              "const": "not_processed; preserve_selected_audio_at_assembly"
+            }
+          }
+        },
+        "outputFrame": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ordinal",
+            "filename",
+            "sha256",
+            "source_left_ordinal",
+            "source_right_ordinal",
+            "origin"
+          ],
+          "properties": {
+            "ordinal": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 199999
+            },
+            "filename": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^frame_[0-9]{8}\\.png(?![\\s\\S])"
+            },
+            "sha256": {
+              "$ref": "#/$defs/docs_contracts_rife_output_index_v1_schema_json/$defs/sha256"
+            },
+            "source_left_ordinal": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            },
+            "source_right_ordinal": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            },
+            "origin": {
+              "enum": [
+                "original",
+                "interpolated_midpoint",
+                "cut_hold",
+                "endpoint_hold"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "docs_contracts_rife_plan_v1_schema_json": {
+      "title": "aniflow.rife-plan/v1",
+      "description": "Read-only first-profile plan. Rust derives exact 2x cardinality/FPS and unchanged rational duration, selected cut boundaries, canonical configuration/index identities and conservative RAM admission. Estimate is uncalibrated and not an OS RSS/VRAM quota. No native run or video assembly is claimed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "enabled",
+        "configuration_sha256",
+        "frame_index_sha256",
+        "source_sha256",
+        "source_frame_count",
+        "output_frame_count",
+        "source_frame_rate",
+        "output_frame_rate",
+        "duration",
+        "cut_before_ordinals",
+        "resources",
+        "native_qualified",
+        "audio_policy"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.rife-plan/v1"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "configuration_sha256": {
+          "$ref": "#/$defs/docs_contracts_rife_plan_v1_schema_json/$defs/sha256"
+        },
+        "frame_index_sha256": {
+          "$ref": "#/$defs/docs_contracts_rife_plan_v1_schema_json/$defs/sha256"
+        },
+        "source_sha256": {
+          "$ref": "#/$defs/docs_contracts_rife_plan_v1_schema_json/$defs/sha256"
+        },
+        "source_frame_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "output_frame_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200000
+        },
+        "source_frame_rate": {
+          "$ref": "#/$defs/docs_contracts_rife_plan_v1_schema_json/$defs/rational"
+        },
+        "output_frame_rate": {
+          "$ref": "#/$defs/docs_contracts_rife_plan_v1_schema_json/$defs/rational"
+        },
+        "duration": {
+          "$ref": "#/$defs/docs_contracts_rife_plan_v1_schema_json/$defs/rational"
+        },
+        "cut_before_ordinals": {
+          "type": "array",
+          "maxItems": 99999,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999
+          }
+        },
+        "resources": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/docs_contracts_rife_plan_v1_schema_json/$defs/resources"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "native_qualified": {
+          "const": false
+        },
+        "audio_policy": {
+          "const": "not_processed; preserve_selected_audio_at_assembly"
+        }
+      },
+      "$defs": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "not": {
+            "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+          }
+        },
+        "rational": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "numerator",
+            "denominator"
+          ],
+          "properties": {
+            "numerator": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854775807
+            }
+          }
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "preset",
+            "maximum_active_pairs",
+            "threads",
+            "padded_width",
+            "padded_height",
+            "maximum_padded_pixels",
+            "estimated_working_memory_mib",
+            "working_memory_budget_mib",
+            "memory_estimate_method",
+            "memory_limit_enforced"
+          ],
+          "properties": {
+            "preset": {
+              "enum": [
+                "conservative",
+                "balanced"
+              ]
+            },
+            "maximum_active_pairs": {
+              "const": 1
+            },
+            "threads": {
+              "const": "1:1:1"
+            },
+            "padded_width": {
+              "type": "integer",
+              "minimum": 32
+            },
+            "padded_height": {
+              "type": "integer",
+              "minimum": 32
+            },
+            "maximum_padded_pixels": {
+              "enum": [
+                2100000,
+                8400000
+              ]
+            },
+            "estimated_working_memory_mib": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "working_memory_budget_mib": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "memory_estimate_method": {
+              "const": "uncalibrated:512MiB+512B_per_padded_pixel/v1"
+            },
+            "memory_limit_enforced": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "providers_rife_configuration_managed_schema_json": {
+      "title": "aniflow.rife-configuration-managed/v1",
+      "description": "Closed first RIFE frame-pair profile. Disabled by default; midpoint-only 2x, one active pair, CPU default and no TTA/UHD. Host RAM is an operator declaration and admission estimate is not an OS memory limit or native qualification. Rust enforces cross-field bounds and exact temporal relationships.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "host",
+        "settings"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.rife-configuration/v1"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "host": {
+          "$ref": "#/$defs/providers_rife_configuration_managed_schema_json/$defs/host"
+        },
+        "settings": {
+          "$ref": "#/$defs/providers_rife_configuration_managed_schema_json/$defs/settings"
+        }
+      },
+      "$defs": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "not": {
+            "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+          }
+        },
+        "absolutePath": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+          "allOf": [
+            {
+              "not": {
+                "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+              }
+            },
+            {
+              "not": {
+                "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+              }
+            }
+          ]
+        },
+        "semanticVersion": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+          "not": {
+            "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+          },
+          "maxLength": 256
+        },
+        "host": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operating_system",
+            "architecture",
+            "total_memory_mib",
+            "available_memory_mib"
+          ],
+          "properties": {
+            "operating_system": {
+              "type": "string"
+            },
+            "architecture": {
+              "type": "string"
+            },
+            "total_memory_mib": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "available_memory_mib": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            }
+          }
+        },
+        "tool": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "executable",
+            "version",
+            "sha256"
+          ],
+          "properties": {
+            "executable": {
+              "$ref": "#/$defs/providers_rife_configuration_managed_schema_json/$defs/absolutePath"
+            },
+            "version": {
+              "$ref": "#/$defs/providers_rife_configuration_managed_schema_json/$defs/semanticVersion"
+            },
+            "sha256": {
+              "$ref": "#/$defs/providers_rife_configuration_managed_schema_json/$defs/sha256"
+            }
+          }
+        },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "directory",
+            "param_sha256",
+            "param_bytes",
+            "bin_sha256",
+            "bin_bytes"
+          ],
+          "properties": {
+            "directory": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/providers_rife_configuration_managed_schema_json/$defs/absolutePath"
+                },
+                {
+                  "pattern": "/rife-v4\\.6/*(?![\\s\\S])"
+                }
+              ]
+            },
+            "param_sha256": {
+              "$ref": "#/$defs/providers_rife_configuration_managed_schema_json/$defs/sha256"
+            },
+            "param_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16777216
+            },
+            "bin_sha256": {
+              "$ref": "#/$defs/providers_rife_configuration_managed_schema_json/$defs/sha256"
+            },
+            "bin_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 268435456
+            }
+          }
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tool",
+            "model"
+          ],
+          "properties": {
+            "tool": {
+              "$ref": "#/$defs/providers_rife_configuration_managed_schema_json/$defs/tool"
+            },
+            "model": {
+              "$ref": "#/$defs/providers_rife_configuration_managed_schema_json/$defs/model"
+            },
+            "preset": {
+              "enum": [
+                "auto",
+                "conservative",
+                "balanced"
+              ],
+              "default": "auto"
+            },
+            "device_id": {
+              "type": "integer",
+              "minimum": -1,
+              "maximum": 31,
+              "default": -1
+            },
+            "tool_timeout_milliseconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120000,
+              "default": 120000
+            },
+            "maximum_tool_output_bytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 1048576,
+              "default": 1048576
+            },
+            "maximum_frame_bytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 67108864,
+              "default": 67108864
+            },
+            "maximum_artifact_bytes": {
+              "type": "integer",
+              "minimum": 1048576,
+              "maximum": 1099511627776,
+              "default": 68719476736
+            },
+            "managed_runtime": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "package_id",
+                "package_sha256",
+                "catalog_revision",
+                "runtime_files"
+              ],
+              "properties": {
+                "package_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "package_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "catalog_revision": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "runtime_files": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "path",
+                      "relative_path",
+                      "sha256",
+                      "byte_count"
+                    ],
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "pattern": "^/"
+                      },
+                      "relative_path": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "byte_count": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 134217728
+                      }
+                    }
+                  }
+                },
+                "installation_roots": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^/"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "enabled"
+            ],
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "host": {
+                "properties": {
+                  "operating_system": {
+                    "enum": [
+                      "macos",
+                      "linux"
+                    ]
+                  },
+                  "architecture": {
+                    "enum": [
+                      "aarch64",
+                      "x86_64"
+                    ]
+                  },
+                  "total_memory_mib": {
+                    "minimum": 4096
+                  },
+                  "available_memory_mib": {
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -52,7 +52,7 @@ fn prepare(r: &Request, token: &CancellationToken) -> Result<Ready> {
         let frames = format!("chunk_{n:04}_frames");
         let index = format!("chunk_{n:04}_index");
         let op = Operation {
-            schema: "aniflow.rife-chunk-operation/v1".into(),
+            schema: r.operation_schema().into(),
             request: r.clone(),
             role: Role::Chunk {
                 first_output: first,
@@ -73,7 +73,7 @@ fn prepare(r: &Request, token: &CancellationToken) -> Result<Ready> {
         chunk_ids.push(index);
     }
     let op = Operation {
-        schema: "aniflow.rife-chunk-operation/v1".into(),
+        schema: r.operation_schema().into(),
         request: r.clone(),
         role: Role::Collect,
     };
@@ -127,7 +127,7 @@ fn digest(i: &Intent) -> Result<String> {
 pub fn plan(r: &Request, token: &CancellationToken) -> Result<Intent> {
     let p = prepare(r, token)?;
     let mut i = Intent {
-        schema: "aniflow.chunked-recovered-rife-intent/v1".into(),
+        schema: r.intent_schema().into(),
         request: r.clone(),
         native_plan: p.plan,
         intent_sha256: String::new(),
@@ -149,8 +149,13 @@ fn present(path: &Path) -> Result<bool> {
 }
 fn retained(root: &Path, token: &CancellationToken) -> Result<Intent> {
     ensure_canonical_directory(root)?;
-    let i: Intent = local::read(&root.join("chunked-rife-intent.json"))?;
-    if i.schema != "aniflow.chunked-recovered-rife-intent/v1"
+    let raw: serde_json::Value = local::read(&root.join("chunked-rife-intent.json"))?;
+    let request = Request::from_json_slice(&canonical_json_bytes(
+        raw.get("request").ok_or_else(|| invalid("retained chunked RIFE request absent"))?,
+    )?)?;
+    let i: Intent = decode_json(&canonical_json_bytes(&raw)?, "retained chunked RIFE intent")?;
+    if i.request != request
+        || i.schema != i.request.intent_schema()
         || i.intent_sha256 != digest(&i)?
         || plan(&i.request, token)? != i
     {
@@ -158,6 +163,8 @@ fn retained(root: &Path, token: &CancellationToken) -> Result<Intent> {
             "chunked RIFE current source/tools/models/provider/settings differ; retain prior native work",
         ));
     }
+    let input = RecoveredInput::observe(&i.request.base.source, token)?;
+    disjoint(root, &i.request, &input)?;
     local::entries(root, &["chunked-rife-intent.json"], &["children"], true)?;
     local::entries(
         &root.join("children"),
@@ -206,7 +213,7 @@ pub fn status(root: &Path, token: &CancellationToken) -> Result<Status> {
         return Err(invalid("chunked RIFE changed during status"));
     }
     Ok(Status {
-        schema: "aniflow.chunked-recovered-rife-status/v1".into(),
+        schema: i.request.status_schema().into(),
         run_directory: root.to_path_buf(),
         native_run_directory: child(root),
         intent_sha256: i.intent_sha256,
@@ -229,7 +236,10 @@ fn require_native_plan(root: &Path, p: &PipelineV3Plan) -> Result<()> {
     }
     Ok(())
 }
-fn disjoint(root: &Path, r: &Request, input: &RecoveredInput) -> Result<()> {
+pub(super) fn disjoint(root: &Path, r: &Request, input: &RecoveredInput) -> Result<()> {
+    if let Some(runtime) = &r.base.configuration.settings.managed_runtime {
+        runtime.require_output_disjoint(root)?;
+    }
     for p in [
         &r.base.source.carrier_directory,
         &input.carrier.frames_directory,

@@ -1,16 +1,21 @@
 use super::*;
 use aniflow::video_interpolation::chunks::{self, Request};
+use aniflow::managed_experience::recovered_chunks as managed_chunks;
 #[derive(Debug, Subcommand)]
 pub(super) enum ChunkCommands {
     Plan {
         #[arg(long)]
         request: PathBuf,
+        #[command(flatten)]
+        managed: managed::ManagedRifeArguments,
     },
     Run {
         #[arg(long)]
         request: PathBuf,
         #[arg(long)]
         run_directory: PathBuf,
+        #[command(flatten)]
+        managed: managed::ManagedRifeArguments,
     },
     Resume {
         #[arg(long)]
@@ -38,19 +43,42 @@ impl ChunkCommands {
         }
     }
 }
-fn read(path: &Path) -> Result<Request> {
-    Request::from_json_slice(&read_bounded_configuration(
-        path,
-        "chunked recovered RIFE request",
-        65_536,
-    )?)
+fn read(path: &Path) -> Result<Vec<u8>> {
+    read_bounded_configuration(path, "chunked recovered RIFE request", 65_536)
+}
+fn managed_request(bytes: &[u8], arguments: &managed::ManagedRifeArguments,
+    request_path: &Path, root: Option<&Path>) -> Result<Option<managed_chunks::Request>>
+{
+    if !managed::is_schema(bytes, managed_chunks::REQUEST_SCHEMA) {
+        if arguments.present() {
+            return Err(Error::new(ErrorCategory::Configuration,
+                "managed RIFE overrides require the explicit managed recovered-chunks request"));
+        }
+        return Ok(None);
+    }
+    let mut request = managed_chunks::Request::from_json_slice(bytes)?;
+    request.configuration = arguments.settings(Some(request.configuration))?;
+    request.validate()?;
+    let mut paths = vec![request_path.to_path_buf()];
+    if let Some(root) = root { paths.push(root.to_path_buf()); }
+    aniflow::managed_experience::guard_cache_separation(&request.configuration.tools, &paths)?;
+    Ok(Some(request))
 }
 pub(super) fn dispatch(command: ChunkCommands, presentation: Presentation) -> CommandResult<()> {
     let name = command.name();
     let token = cli_cancellation_token()?;
     let result = match command {
-        ChunkCommands::Plan { request } => {
-            let value = chunks::plan(&read(&request)?, &token)?;
+        ChunkCommands::Plan { request, managed } => {
+            let bytes = read(&request)?;
+            if let Some(selected) = managed_request(&bytes, &managed, &request, None)? {
+                let value = managed_chunks::plan(&selected,
+                    &aniflow::toolchain::managed::bundled_catalog()?, &token)?;
+                return print_result(name, presentation, &value, || {
+                    println!("Recovered RIFE chunks: {}; native plan pending; dependency ready: {}",
+                        value.selected_chunk_count, value.dependencies.ready);
+                });
+            }
+            let value = chunks::plan(&Request::from_json_slice(&bytes)?, &token)?;
             return print_result(name, presentation, &value, || {
                 println!("Selected native chunk graph: {}", value.intent_sha256)
             });
@@ -70,16 +98,22 @@ pub(super) fn dispatch(command: ChunkCommands, presentation: Presentation) -> Co
                 )
             });
         }
-        ChunkCommands::Run {
-            request,
-            run_directory,
-        } => {
+        ChunkCommands::Run { request, run_directory, managed } => {
             let root = absolute_delivery_path(run_directory)?;
-            let request = read(&request)?;
+            let bytes = read(&request)?;
+            let selected = managed_request(&bytes, &managed, &request, Some(&root))?;
             let mut recovery = Some(root.clone());
-            chunks::run(&request, &root, &token, |e| {
-                observe_pipeline_v3_progress(presentation, &mut recovery, e)
-            })
+            let result = if let Some(selected) = selected {
+                managed_chunks::run(&selected, &root,
+                    &managed::managed_control(&token, presentation), |e| {
+                        observe_pipeline_v3_progress(presentation, &mut recovery, e)
+                    })
+            } else {
+                chunks::run(&Request::from_json_slice(&bytes)?, &root, &token, |e| {
+                    observe_pipeline_v3_progress(presentation, &mut recovery, e)
+                })
+            };
+            result
             .map_err(|e| CommandFailure::pipeline_v3(e, Some(root)))?
         }
         ChunkCommands::Resume { run_directory } => {
@@ -200,4 +234,31 @@ mod tests {
             .is_err()
         );
     }
+
+    #[test]
+    fn managed_chunk_flags_are_selected_only_for_fresh_plan_or_run() {
+        for operation in ["plan","run"] {
+            let mut args=vec!["aniflow","video","rife","recovered","chunks",operation,
+                "--request","managed.json","--offline","--rife-model","rife-v4.6"];
+            if operation=="run" {args.extend(["--run-directory","private/chunks"]);}
+            assert!(Cli::try_parse_from(args).is_ok());
+        }
+        for operation in ["resume","status"] {
+            assert!(Cli::try_parse_from(["aniflow","video","rife","recovered","chunks",operation,
+                "--run-directory","private/chunks","--rife-model","latest"]).is_err());
+            assert!(Cli::try_parse_from(["aniflow","video","rife","recovered","chunks",operation,
+                "--run-directory","private/chunks","--request","replacement.json"]).is_err());
+        }
+    }
+    #[test]
+    fn managed_overrides_cannot_amend_an_explicit_legacy_chunk_request() {
+        let args=Cli::try_parse_from(["aniflow","video","rife","recovered","chunks","plan",
+            "--request","legacy.json","--rife-model","rife-v4.6"]).unwrap();
+        let Commands::Video { command:VideoCommands::Rife { command:rife::RifeCommands::Recovered {
+            command:recovered_rife::RecoveredRifeCommands::Chunks {command:ChunkCommands::Plan {managed,..}}
+        }}} = args.command else {panic!("expected selected chunk plan");};
+        assert!(managed_request(br#"{"schema":"aniflow.chunked-recovered-rife-request/v1"}"#,
+            &managed,Path::new("/synthetic/request.json"),None).is_err());
+    }
+
 }
