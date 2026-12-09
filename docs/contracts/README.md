@@ -1755,3 +1755,15 @@ results are inspectable and never grant approval. Private purpose/checker/native
 records stay local; only safe outcomes/digests enter the public goal list.
 Existing v1/v2 schemas and commands remain unchanged. See
 [guide](../bundle-goals.md); all executable/schema/native checks are NOT RUN.
+
+## Selected creator PNG logo (#252)
+
+The closed [request](creator-image-request-v1.schema.json), [intent](creator-image-intent-v1.schema.json),
+[operation](creator-image-operation-v1.schema.json), [binding](creator-image-binding-v1.schema.json)
+and [private report](creator-image-report-v1.schema.json) add an explicit pinned static RGBA8 PNG profile.
+The [synthetic request](examples/creator-image-request-v1.example.json) uses placeholder paths/digests,
+not accepted source or tool evidence. See [commands and limits](../creator-image-watermark.md).
+Straight PNG alpha, declared sRGB-to-BT709 conversion and exact native decode/filter identity remain
+separate from visual approval; the clean archival parent remains retained. Text-v1 contracts and
+4% text defaults are unchanged. No image coordinator, share, combined-caption or publication profile
+is introduced. Compiler, schema-engine and native qualification remain NOT RUN.

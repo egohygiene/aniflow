@@ -200,3 +200,9 @@ review triggers, and lineage.
   remains proposed with null approval. Current complete final-QC and exact native
   subject joins compose existing numeric policy/dated destination owners; goal
   observations grant no new meter, creative, platform or publishing authority.
+
+- [ADR-0042 — Explicit native creator PNG overlay](../../decisions/ADR-0042-native-creator-png-overlay.md)
+  remains proposed with null approval. A separate pinned static RGBA8/sRGB/
+  straight-alpha profile shares existing native creator acceptance while the
+  clean parent and text-v1 behavior remain retained. Source, structure and
+  native technical evidence do not grant visual, authorship or publication approval.

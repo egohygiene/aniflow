@@ -18,6 +18,7 @@
 | ADR-0039 | Explicit clean delivery through finite coordination | proposed | 2026-12-08 | [Record](ADR-0039-clean-delivery-coordinator.md) |
 | ADR-0040 | Branded master captions | proposed | 2026-12-08 | [Record](ADR-0040-branded-master-captions.md) |
 | ADR-0041 | Explicit accepted archival and reviewed sidecar bundle membership | proposed | 2026-12-08 | [Record](ADR-0041-archive-reviewed-sidecar-membership.md) |
+| ADR-0042 | Explicit native creator PNG overlay over the clean master | proposed | 2026-12-08 | [Record](ADR-0042-native-creator-png-overlay.md) |
 | ADR-0044 | Selected current final-audio and destination bundle goals | proposed | 2026-12-08 | [Record](ADR-0044-selected-bundle-goals.md) |
 | ADR-0045 | Selected managed dependencies for recovered RIFE chunks | proposed | 2026-12-08 | [Record](ADR-0045-managed-recovered-rife-chunks.md) |
 | ADR-0046 | Conditional selected-header OTS verification | proposed | 2026-12-08 | [Record](ADR-0046-selected-header-ots-verification.md) |

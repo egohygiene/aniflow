@@ -16,6 +16,11 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "creator-image-request-v1.schema.json": "aniflow.creator-image-request/v1",
+    "creator-image-intent-v1.schema.json": "aniflow.creator-image-intent/v1",
+    "creator-image-operation-v1.schema.json": "aniflow.creator-image-operation/v1",
+    "creator-image-report-v1.schema.json": "aniflow.creator-image-report/v1",
+    "creator-image-binding-v1.schema.json": "aniflow.creator-image-binding/v1",
     "media-bundle-request-v3.schema.json": "aniflow.media-bundle-request/v3",
     "media-bundle-plan-v3.schema.json": "aniflow.media-bundle-plan/v3",
     "media-bundle-manifest-v3.schema.json": "aniflow.media-bundle-manifest/v3",
@@ -165,6 +170,7 @@ PUBLIC_COMPANION_CONTRACTS = {
 }
 
 PUBLIC_EXAMPLES = {
+    "creator-image-request-v1.example.json": "aniflow.creator-image-request/v1",
     "media-bundle-request-v3.example.json": "aniflow.media-bundle-request/v3",
     "managed-recovered-rife-chunks-request-v1.example.json": "aniflow.managed-recovered-rife-chunks-request/v1",
     "ots-selected-header-request-v1.example.json": "aniflow.ots-selected-header-request/v1",

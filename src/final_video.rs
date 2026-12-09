@@ -998,6 +998,7 @@ pub fn observe(run_directory: impl AsRef<Path>) -> Result<FinalVideoHandoff> {
             "selected-destination-video-export" => observe_destination(root),
             "complete-size-bounded-share-video"=>observe_share(root),
             "creator-text-watermark" => observe_creator_text(root),
+            "creator-image-watermark" => observe_creator_image(root),
             "selected-gain-video" => crate::delivery_audio::gain_video::completion(
                 root,
                 &crate::CancellationToken::default(),
@@ -1288,11 +1289,15 @@ pub fn observe_destination(root: impl AsRef<Path>) -> Result<FinalVideoHandoff> 
 }
 
 /// Current exact native creator-text candidate; clean parent remains independent.
-pub fn observe_creator_text(root: impl AsRef<Path>) -> Result<FinalVideoHandoff> {
-    let root = root.as_ref();
+pub fn observe_creator_text(root: impl AsRef<Path>) -> Result<FinalVideoHandoff> { observe_creator_mark(root.as_ref(),false) }
+/// Current exact native PNG-overlay candidate; clean parent remains independent.
+pub fn observe_creator_image(root: impl AsRef<Path>) -> Result<FinalVideoHandoff> { observe_creator_mark(root.as_ref(),true) }
+fn observe_creator_mark(root:&Path,is_image:bool)->Result<FinalVideoHandoff> {
     canonical(root)?;
     let token = crate::CancellationToken::default();
-    let (plan, before, report, locator) = crate::creator_watermark::accepted(root, &token)?;
+    let (plan, before, report, locator) = crate::creator_watermark::accepted_native(root,is_image,&token)?;
+    let operation=report.operation();
+    let observed=report.media();
     let stage = &plan.payload.stages[0];
     let media = output(&before, "watermarked_delivery")?;
     let evidence = output(&before, "watermark_evidence")?;
@@ -1301,7 +1306,7 @@ pub fn observe_creator_text(root: impl AsRef<Path>) -> Result<FinalVideoHandoff>
         .payload
         .stages
         .iter()
-        .find(|s| s.stage_id == "creator_text")
+        .find(|s| s.stage_id == operation.profile().stage)
         .and_then(|s| s.checkpoint.as_ref())
         .ok_or_else(|| invalid("creator text checkpoint missing"))?;
     let checkpoint = crate::load_stage_checkpoint(&workspace, reference)?;
@@ -1324,7 +1329,7 @@ pub fn observe_creator_text(root: impl AsRef<Path>) -> Result<FinalVideoHandoff>
     {
         return Err(invalid("creator text delivery acceptance changed"));
     }
-    let timeline = report.media.candidate.video_timeline().map_err(temporal)?;
+    let timeline = observed.candidate.video_timeline().map_err(temporal)?;
     let interval = timeline
         .source_time
         .ok_or_else(|| invalid("accepted creator text video interval missing"))?;
@@ -1333,8 +1338,8 @@ pub fn observe_creator_text(root: impl AsRef<Path>) -> Result<FinalVideoHandoff>
         .ok_or_else(|| invalid("accepted creator text frame period missing"))?
         .reciprocal()
         .map_err(temporal)?;
-    let p = &report.media.playback;
-    let g = &report.media.geometry;
+    let p = &observed.playback;
+    let g = &observed.geometry;
     let artifact = FinalVideoArtifact {
         artifact_id: media.id.clone(),
         variant: FinalVideoVariant::DestinationCopy,
@@ -1356,7 +1361,7 @@ pub fn observe_creator_text(root: impl AsRef<Path>) -> Result<FinalVideoHandoff>
         sample_aspect_ratio: p.sample_aspect_ratio.clone(),
         orientation_degrees: p.orientation_degrees,
         audio: p.audio.clone(),
-        metadata: Some(report.media.metadata.public_summary.clone()),
+        metadata: Some(observed.metadata.public_summary.clone()),
         producer_lock_sha256: stage.provider_lock.lock_sha256.clone(),
         stage_invocation_sha256: checkpoint.payload.stage_invocation_sha256,
         stage_checkpoint_sha256: reference.checkpoint_sha256.clone(),
@@ -1370,9 +1375,9 @@ pub fn observe_creator_text(root: impl AsRef<Path>) -> Result<FinalVideoHandoff>
     ))?;
     // Keep original media lineage; the private report/checkpoint binds the exact
     // immediate clean parent and text/font assets without relabelling fonts as media.
-    let source_lineage = report.operation.intent.payload.source.source_lineage.clone();
+    let source_lineage = operation.source().source_lineage.clone();
     if crate::status_v3(root)? != before
-        || crate::creator_watermark::observe(root, &token)? != report
+        || crate::creator_watermark::accepted_native(root,is_image,&token)?.2 != report
     {
         return Err(invalid(
             "creator text acceptance changed during completion projection",
