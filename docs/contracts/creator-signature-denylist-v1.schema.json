@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/creator-signature-denylist-v1.schema.json",
+  "description": "Public-only exact creator signature profile. Rust additionally checks canonical byte equality, UTF8 byte limits, normalized canonical/disjoint roots before mutations, exact semantic identities, acyclic public subjects, current actual file/tool pins, fixed native argv, certificate UTC validity/local revocation policy and current independent cryptographic re-verification. Structural validity never establishes signature acceptance, identity/chain trust, signing time, private signing, native qualification or publication authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "aniflow.creator-signature-denylist/v1"
+    },
+    "policy_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revoked_spki_sha256": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "minItems": 0,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "revoked_certificate_sha256": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "minItems": 0,
+      "maxItems": 256,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema",
+    "policy_id",
+    "issued_at",
+    "expires_at",
+    "revoked_spki_sha256",
+    "revoked_certificate_sha256"
+  ]
+}

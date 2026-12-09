@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/creator-signature-prepare-request-v1.schema.json",
+  "description": "Public-only exact creator signature profile. Rust additionally checks canonical byte equality, UTF8 byte limits, normalized canonical/disjoint roots before mutations, exact semantic identities, acyclic public subjects, current actual file/tool pins, fixed native argv, certificate UTC validity/local revocation policy and current independent cryptographic re-verification. Structural validity never establishes signature acceptance, identity/chain trust, signing time, private signing, native qualification or publication authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "aniflow.creator-signature-prepare-request/v1"
+    },
+    "bundle_directory": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "subject_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+      },
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "certificate_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "spki_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "creator_label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  },
+  "required": [
+    "schema",
+    "bundle_directory",
+    "manifest_sha256",
+    "subject_ids",
+    "certificate_sha256",
+    "spki_sha256",
+    "creator_label"
+  ]
+}

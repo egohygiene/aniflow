@@ -234,3 +234,7 @@ review triggers, and lineage.
   remains proposed/null. Exact current native reference samples and supplied
   review select bounded image advice through the existing local runtime;
   sparse model notes establish no full-media, privacy or creative qualification.
+
+## Public creator signature verification (#258)
+
+[ADR-0049](../../decisions/ADR-0049-creator-signature-verification.md) is proposed with null approval. The fixed public-only verifier signs no bytes itself and independently reexecutes actual OpenSSL verification; self-declared identity, chain trust, local revocation policy and signing time remain distinct. Nine contracts/20 controls are authored; all executable qualification is deferred. See [usage](../../creator-signature-verification.md) and [validation scope](../../validation/aniflow-258-creator-signature.md).

@@ -1,0 +1,36 @@
+{
+  "schema": "aniflow.creator-signature-request/v1",
+  "statement_file": "/example/public/statement.json",
+  "statement_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "certificate_file": "/example/public/certificate.der",
+  "certificate_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "signature_file": "/example/public/signature.bin",
+  "signature_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "spki_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "subjects": [
+    {
+      "id": "video",
+      "file": "/example/public/video.mp4"
+    }
+  ],
+  "openssl": {
+    "executable": "/example/tools/openssl",
+    "version": "3.0.16",
+    "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  },
+  "openssl_version_line": "OpenSSL 3.0.16 11 Feb 2025",
+  "provider_executable": "/example/tools/aniflow",
+  "verification_work_directory": "/example/verify-work",
+  "validity": "require_current",
+  "revocation": {
+    "kind": "not_checked"
+  },
+  "limits": {
+    "maximum_subject_bytes": 1000000,
+    "maximum_total_subject_bytes": 1000000,
+    "maximum_working_bytes": 2147483648,
+    "minimum_free_bytes": 8388608,
+    "tool_timeout_milliseconds": 30000,
+    "overall_timeout_milliseconds": 300000
+  }
+}

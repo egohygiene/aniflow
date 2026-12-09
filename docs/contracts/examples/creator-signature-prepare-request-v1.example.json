@@ -1,0 +1,11 @@
+{
+  "schema": "aniflow.creator-signature-prepare-request/v1",
+  "bundle_directory": "/example/private/release-evidence",
+  "manifest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "subject_ids": [
+    "video"
+  ],
+  "certificate_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "spki_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "creator_label": "Example creator"
+}

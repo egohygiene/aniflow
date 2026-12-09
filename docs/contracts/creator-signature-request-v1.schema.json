@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/creator-signature-request-v1.schema.json",
+  "description": "Public-only exact creator signature profile. Rust additionally checks canonical byte equality, UTF8 byte limits, normalized canonical/disjoint roots before mutations, exact semantic identities, acyclic public subjects, current actual file/tool pins, fixed native argv, certificate UTC validity/local revocation policy and current independent cryptographic re-verification. Structural validity never establishes signature acceptance, identity/chain trust, signing time, private signing, native qualification or publication authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "aniflow.creator-signature-request/v1"
+    },
+    "statement_file": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/"
+    },
+    "statement_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "certificate_file": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/"
+    },
+    "certificate_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "signature_file": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/"
+    },
+    "signature_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "spki_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "subjects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SubjectFile"
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "openssl": {
+      "$ref": "#/$defs/OpenSslTool"
+    },
+    "openssl_version_line": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^OpenSSL 3\\."
+    },
+    "provider_executable": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/"
+    },
+    "verification_work_directory": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/"
+    },
+    "validity": {
+      "$ref": "#/$defs/ValidityPolicy"
+    },
+    "revocation": {
+      "$ref": "#/$defs/RevocationPolicy"
+    },
+    "limits": {
+      "$ref": "#/$defs/Limits"
+    }
+  },
+  "required": [
+    "schema",
+    "statement_file",
+    "statement_sha256",
+    "certificate_file",
+    "certificate_sha256",
+    "signature_file",
+    "signature_sha256",
+    "spki_sha256",
+    "subjects",
+    "openssl",
+    "openssl_version_line",
+    "provider_executable",
+    "verification_work_directory",
+    "validity",
+    "revocation",
+    "limits"
+  ],
+  "$defs": {
+    "Limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maximum_subject_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776
+        },
+        "maximum_total_subject_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776
+        },
+        "maximum_working_bytes": {
+          "type": "integer",
+          "minimum": 16777216,
+          "maximum": 1099511627776
+        },
+        "minimum_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1099511627776
+        },
+        "tool_timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120000
+        },
+        "overall_timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1080000
+        }
+      },
+      "required": [
+        "maximum_subject_bytes",
+        "maximum_total_subject_bytes",
+        "maximum_working_bytes",
+        "minimum_free_bytes",
+        "tool_timeout_milliseconds",
+        "overall_timeout_milliseconds"
+      ]
+    },
+    "OpenSslTool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "executable": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^3\\.[0-9]+\\.[0-9]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "executable",
+        "version",
+        "sha256"
+      ]
+    },
+    "RevocationPolicy": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "not_checked"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "pinned_local_denylist"
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^/"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "kind",
+            "file",
+            "sha256"
+          ]
+        }
+      ]
+    },
+    "SubjectFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/"
+        }
+      },
+      "required": [
+        "id",
+        "file"
+      ]
+    },
+    "ValidityPolicy": {
+      "enum": [
+        "require_current",
+        "archival_math_only"
+      ]
+    }
+  }
+}

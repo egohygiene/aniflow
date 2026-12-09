@@ -16,6 +16,15 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "creator-signature-prepare-request-v1.schema.json": "aniflow.creator-signature-prepare-request/v1",
+    "creator-signature-statement-v1.schema.json": "aniflow.creator-signature-statement/v1",
+    "creator-signature-prepare-plan-v1.schema.json": "aniflow.creator-signature-prepare-plan/v1",
+    "creator-signature-denylist-v1.schema.json": "aniflow.creator-signature-denylist/v1",
+    "creator-signature-request-v1.schema.json": "aniflow.creator-signature-request/v1",
+    "creator-signature-operation-v1.schema.json": "aniflow.creator-signature-operation/v1",
+    "creator-signature-verification-v1.schema.json": "aniflow.creator-signature-verification/v1",
+    "creator-signature-report-v1.schema.json": "aniflow.creator-signature-report/v1",
+    "creator-signature-status-v1.schema.json": "aniflow.creator-signature-status/v1",
     "amv-vision-request-v1.schema.json": "aniflow.amv-vision-request/v1",
     "amv-vision-runtime-v1.schema.json": "aniflow.amv-vision-runtime/v1",
     "amv-vision-packet-v1.schema.json": "aniflow.amv-vision-packet/v1",
@@ -203,6 +212,9 @@ PUBLIC_COMPANION_CONTRACTS = {
 }
 
 PUBLIC_EXAMPLES = {
+    "creator-signature-statement-v1.example.json": "aniflow.creator-signature-statement/v1",
+    "creator-signature-request-v1.example.json": "aniflow.creator-signature-request/v1",
+    "creator-signature-prepare-request-v1.example.json": "aniflow.creator-signature-prepare-request/v1",
     "amv-vision-request-v1.example.json": "aniflow.amv-vision-request/v1",
     "amv-vision-runtime-v1.example.json": "aniflow.amv-vision-runtime/v1",
     "ots-calendar-request-v1.example.json": "aniflow.ots-calendar-request/v1",

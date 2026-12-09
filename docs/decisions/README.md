@@ -25,6 +25,7 @@
 | ADR-0046 | Conditional selected-header OTS verification | proposed | 2026-12-08 | [Record](ADR-0046-selected-header-ots-verification.md) |
 | ADR-0047 | Explicit pinned PNG finishing coordination | proposed | 2026-12-08 | [Record](ADR-0047-png-finishing-coordination.md) |
 | ADR-0048 | Bounded explicit OTS calendar candidates | proposed | 2026-12-08 | [Record](ADR-0048-selected-ots-calendar-lifecycle.md) |
+| ADR-0049 | Public exact-byte creator signature verification | proposed | 2026-12-08 | [Record](ADR-0049-creator-signature-verification.md) |
 | ADR-0050 | Explicit full-master restoration and numeric color candidate | proposed | 2026-12-08 | [Record](ADR-0050-full-master-restoration-color.md) |
 | ADR-0051 | Explicit reviewed sparse PNG advice through the existing local runtime | proposed | 2026-12-08 | [Record](ADR-0051-reviewed-sampled-vision.md) |
 
