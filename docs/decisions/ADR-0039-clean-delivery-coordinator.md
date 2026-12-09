@@ -8,7 +8,7 @@ decision_scope: "repository"
 visibility: "public"
 owners: ["egohygiene/aniflow"]
 issue: "https://github.com/egohygiene/aniflow/issues/251"
-pull_request: null
+pull_request: "https://github.com/egohygiene/aniflow/pull/285"
 related: ["ADR-0036","ADR-0037","ADR-0038"]
 supersedes: []
 superseded_by: []
@@ -73,7 +73,7 @@ See [usage](../clean-delivery-coordinator.md) and
 [validation limits](../validation/aniflow-251-clean-delivery.md).
 The three new schemas are repository-local contracts; affected_contracts
 remains empty because no organization contract registration is added.
-This proposal follows Hygiene policy1.2.0 at
+This proposal follows Hygiene policy 1.2.0 at
 a05b14f8b9e2772124f879f818e09a911e996ad8 for its record anatomy.
 No repository-wide inheritance or ratification is claimed.
 Eight controls are authored; every executable/schema/native check is NOT RUN.

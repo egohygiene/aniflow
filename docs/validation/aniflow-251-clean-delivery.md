@@ -27,8 +27,8 @@ mapping independence; and cancelled/loose unaccepted media causing no output.
 
 Synthetic requests and declarations exercise boundaries, never native media
 or genuine human review. Existing native destination controls retain their
-separate scope. The concrete source API was introduced after main019422;
-all29 changed Rust files in that introduction cohort were inspected. Its only
+separate scope. The concrete source API was introduced after main 019422;
+all 29 changed Rust files in that introduction cohort were inspected. Its only
 existing typed coordinator Request literal was updated in coordinator/tests.rs;
 the CLI deserializes requests and bundle code consumes opaque accepted handles.
 A general GitHub search index returned incomplete/empty results and was not
@@ -61,7 +61,7 @@ Mac/operator/visual/audio/recovery qualification or hosted CI was executed.
 
 ## Remaining acceptance
 
-#251/#212 and the existing Flow#88 ledger retain full native fault/recovery,
+#251/#212 and the existing Flow #88 ledger retain full native fault/recovery,
 geometry/color/audio/metadata fidelity, complete-file creative and release
 qualification. Source port/container declarations are inherited owner scope,
 not new host certification. Existing historical alignment/cancellation
