@@ -1662,3 +1662,16 @@ creative review and publication. The manifest is an atomic completion marker
 after exact copy/membership/current-owner checks. No caller accepted flag,
 measurement, proof adoption or upload is added. See
 [operator guide](../media-bundle.md). Authored; runtime/schema engines NOT RUN.
+
+## Explicit clean-delivery coordination v3 (#251)
+
+The closed [request](finishing-coordinator-request-v3.schema.json),
+[plan](finishing-coordinator-plan-v3.schema.json) and
+[status](finishing-coordinator-status-v3.schema.json) add an explicitly selected
+clean H264 derivative through the existing destination-video owner. Matching
+project tools and current accepted FFV1/same-geometry source remain required;
+the archival master stays separate. Legacy v1/v2 schema bytes and omitted-field
+serialization remain unchanged. Current native request/plan/final-video
+acceptance and mapped bytes, not declared labels, supply opaque accepted media.
+See [usage and compatibility](../clean-delivery-coordinator.md).
+All compiler, tests, official schema engines and native qualification are NOT RUN.
