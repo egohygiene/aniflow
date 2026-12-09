@@ -23,6 +23,7 @@
 | ADR-0044 | Selected current final-audio and destination bundle goals | proposed | 2026-12-08 | [Record](ADR-0044-selected-bundle-goals.md) |
 | ADR-0045 | Selected managed dependencies for recovered RIFE chunks | proposed | 2026-12-08 | [Record](ADR-0045-managed-recovered-rife-chunks.md) |
 | ADR-0046 | Conditional selected-header OTS verification | proposed | 2026-12-08 | [Record](ADR-0046-selected-header-ots-verification.md) |
+| ADR-0047 | Explicit pinned PNG finishing coordination | proposed | 2026-12-08 | [Record](ADR-0047-png-finishing-coordination.md) |
 
 This index starts with the new canonical-format proposal. The existing
 [historical decision collection](../architecture/governance/DECISIONS.md)

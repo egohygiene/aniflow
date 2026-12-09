@@ -2096,5 +2096,6 @@
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-coordinator-request-v6.schema.json",
-  "$comment": "Explicit PNG finite finishing profile over frozen 5de3b97ac176a5846d8b6b247fd57d0c39ad05d1. Generic watermarked role binds the typed image owner; no image share/caption compositor is inferred. Rust additionally enforces exact current native source/image/tool/clock/child bindings. Source inspection is not compiler/schema-engine/native/visual qualification."
+  "$comment": "Explicit PNG finite finishing profile over frozen 5de3b97ac176a5846d8b6b247fd57d0c39ad05d1. Generic watermarked role binds the typed image owner; no image share/caption compositor is inferred. Rust additionally enforces exact current native source/image/tool/clock/child bindings. Source inspection is not compiler/schema-engine/native/visual qualification.",
+  "title": "Pinned PNG finishing coordinator request v6"
 }

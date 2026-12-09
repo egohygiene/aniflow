@@ -1782,3 +1782,32 @@ The [synthetic v2 request](examples/share-video-request-v2.example.json) is fiel
 shape only; its dummy declaration is not a genuine approval. See the
 [operator guide](../reviewed-caption-share.md). Fifteen authored controls and
 all executable/schema/native qualification remain NOT RUN.
+
+## Explicit PNG finishing coordination (#251/#252)
+
+The closed [project request v5](finishing-variants-request-v5.schema.json) and
+[read-only project plan v5](finishing-variants-plan-v5.schema.json), plus
+[coordinator request v6](finishing-coordinator-request-v6.schema.json),
+[plan v6](finishing-coordinator-plan-v6.schema.json) and
+[status v6](finishing-coordinator-status-v6.schema.json), select the existing
+pinned PNG creator owner through a distinct creator_image record. The existing
+generic watermarked role stays valid for current selected-member bundle v1/v2/v3
+consumers; exact private owner/native bindings distinguish its image profile.
+
+Project v5 requires explicit nullable captions/share records, one watermarked
+selection and an exact typed image-configuration digest. Coordinator v6 allows
+independent watermarked, clean and clean_share children only; text branding,
+caption combinations and image-marked share output require separate compositor
+profiles and refuse here. Current original/master/image/tool/native acceptance
+and no-replace mapped copies remain authoritative; declaring a phase never
+creates ready media or creative approval. Legacy v1-v5 coordinator wires and all
+old contract blobs stay unchanged.
+
+The synthetic [project](examples/finishing-variants-request-v5.example.json)
+and [coordinator](examples/finishing-coordinator-request-v6.example.json)
+examples include complete selected tool/configuration fields and a matching
+static configuration digest. Paths, asset/tool pins and source identifiers are
+placeholders, never accepted media or native evidence. See the
+[operator guide](../png-finishing-coordinator.md). Ten focused controls are
+authored; compiler, schema engines, tests and native/operator qualification
+remain NOT RUN.

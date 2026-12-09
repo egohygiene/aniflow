@@ -456,5 +456,6 @@
     }
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-variants-request-v5.schema.json"
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-variants-request-v5.schema.json",
+  "title": "Pinned PNG finishing project request v5"
 }
