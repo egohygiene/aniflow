@@ -224,3 +224,8 @@ review triggers, and lineage.
   existing exact native creator owner, independent clean/share siblings and
   generic selected-member bundle consumption without widening old contracts
   or granting native, creative, authorship or publication approval.
+
+- [ADR-0048 — Explicit selected-calendar OTS candidates](../../decisions/ADR-0048-selected-ots-calendar-lifecycle.md)
+  remains proposed/null. Exact copied subject/proof, bounded explicit client argv
+  and existing v3 checkpoints retain pending/attested candidates only; no trusted
+  chain/time/identity/ownership or publication state follows from client exits.

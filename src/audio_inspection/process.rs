@@ -24,6 +24,14 @@ pub(crate) struct ToolCapture {
     pub stdout: Vec<u8>,
     pub stderr: Vec<u8>,
 }
+/// Only the selected OTS profile uses a normal exit-one observation. All
+/// legacy callers retain strict success; signals and owner failures never pass.
+#[derive(Clone, Copy)]
+pub(crate) enum NormalExitPolicy { SuccessOnly, SuccessOrOne }
+pub(crate) struct NormalToolCapture {
+    pub capture: ToolCapture,
+    pub exit_code: i32,
+}
 pub(crate) type ToolResult<T> = std::result::Result<T, AudioInspectionDiagnostic>;
 
 #[derive(Debug)]
@@ -246,6 +254,8 @@ pub(crate) fn run_tool(
         config.maximum_tool_output_bytes,
         None,
         None,
+        None,
+        false,
     )
 }
 
@@ -267,7 +277,7 @@ pub(crate) fn run_tool_read_only(
     }
     run_tool_configured(
         pin, id, arguments, cancellation, GroupPolicy::Own, None, true,
-        timeout_milliseconds, maximum_output_bytes_per_stream, Some(overall_stop), None,
+        timeout_milliseconds, maximum_output_bytes_per_stream, Some(overall_stop), None, None, false,
     )
 }
 
@@ -301,6 +311,8 @@ pub(crate) fn run_tool_isolated(
         config.maximum_tool_output_bytes,
         None,
         None,
+        None,
+        false,
     )
 }
 
@@ -348,6 +360,8 @@ pub(crate) fn run_tool_isolated_with_limits(
         maximum_tool_output_bytes,
         None,
         None,
+        None,
+        false,
     )
 }
 
@@ -408,6 +422,84 @@ pub(crate) fn run_tool_isolated_with_limits_guarded(
     )
 }
 
+/// Additive finite normal-exit observation for a typed native adapter. The
+/// same isolated process owner retains pin, timeout, capture, guard and stop
+/// behavior; a selected exit one is not successful proof verification.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn run_tool_isolated_observing_normal_exit(
+    pin: &AudioToolPin,
+    id: &str,
+    arguments: &[OsString],
+    config: &AudioInspectionConfiguration,
+    cancellation: &CancellationToken,
+    directory: &Path,
+    timeout_milliseconds: u64,
+    maximum_tool_output_bytes: u64,
+    policy: NormalExitPolicy,
+    guard: &dyn Fn() -> crate::Result<()>,
+) -> GuardedToolResult<NormalToolCapture> {
+    config.validate().map_err(|_| failure(Code::InvalidTool, id, "invalid isolated capture configuration"))?;
+    if !(1..=21_600_000).contains(&timeout_milliseconds)
+        || !(1024..=67_108_864).contains(&maximum_tool_output_bytes)
+    {
+        return Err(failure(Code::InvalidTool, id, "normal-exit observation requires finite deadline/capture bounds").into());
+    }
+    let refused = std::cell::RefCell::new(None);
+    let adapter = || guard().map_err(|error| {
+        *refused.borrow_mut() = Some(error);
+        failure(Code::ToolFailed, id, "operation guard refused; partial work remains unaccepted")
+    });
+    let exit = std::cell::Cell::new(None);
+    let result = run_tool_configured(
+        pin, id, arguments, cancellation, GroupPolicy::Inherit, Some(directory), true,
+        timeout_milliseconds, maximum_tool_output_bytes, None, Some(&adapter), Some((policy, &exit)), false,
+    );
+    if let Some(error) = refused.borrow_mut().take() { return Err(GuardedToolFailure::Guard(error)); }
+    let capture = result.map_err(GuardedToolFailure::Tool)?;
+    let exit_code = exit.get().ok_or_else(|| failure(Code::ToolFailed, id, "normal process exit was not observed"))?;
+    Ok(NormalToolCapture { capture, exit_code })
+}
+
+/// Fixed OpenSSL verification profile over the strict existing isolated owner.
+/// No custom environment map or module path is accepted. The typed caller
+/// reserves and guards a fresh empty .openssl-modules child before entry.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn run_openssl_isolated_guarded(
+    pin: &AudioToolPin,
+    id: &str,
+    arguments: &[OsString],
+    config: &AudioInspectionConfiguration,
+    cancellation: &CancellationToken,
+    policy: GroupPolicy,
+    directory: &Path,
+    timeout_milliseconds: u64,
+    maximum_tool_output_bytes: u64,
+    guard: &dyn Fn() -> crate::Result<()>,
+) -> GuardedToolResult<ToolCapture> {
+    config.validate().map_err(|_| failure(Code::InvalidTool, id, "invalid isolated OpenSSL capture configuration"))?;
+    if !(1..=21_600_000).contains(&timeout_milliseconds)
+        || !(1024..=67_108_864).contains(&maximum_tool_output_bytes)
+    { return Err(failure(Code::InvalidTool, id, "OpenSSL verification requires finite deadline/capture bounds").into()); }
+    let modules = directory.join(".openssl-modules");
+    let refused = std::cell::RefCell::new(None);
+    let adapter = || {
+        if modules.canonicalize().ok().as_deref() != Some(modules.as_path())
+            || !std::fs::symlink_metadata(&modules).is_ok_and(|m| m.is_dir() && !m.file_type().is_symlink())
+            || !std::fs::read_dir(&modules).is_ok_and(|mut entries| entries.next().is_none())
+        { return Err(failure(Code::InvalidTool, id, "OpenSSL module directory must remain empty, canonical and nonsymlink")); }
+        guard().map_err(|error| {
+            *refused.borrow_mut() = Some(error);
+            failure(Code::ToolFailed, id, "OpenSSL operation guard refused; partial work remains unaccepted")
+        })
+    };
+    let result = run_tool_configured(
+        pin, id, arguments, cancellation, policy, Some(directory), true,
+        timeout_milliseconds, maximum_tool_output_bytes, None, Some(&adapter), None, true,
+    );
+    if let Some(error) = refused.borrow_mut().take() { return Err(GuardedToolFailure::Guard(error)); }
+    result.map_err(GuardedToolFailure::Tool)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn run_tool_with_guard(
     pin: &AudioToolPin,
@@ -431,7 +523,7 @@ fn run_tool_with_guard(
     };
     let result = run_tool_configured(
         pin, id, arguments, cancellation, policy, directory, true,
-        timeout_milliseconds, maximum_tool_output_bytes, None, Some(&adapter),
+        timeout_milliseconds, maximum_tool_output_bytes, None, Some(&adapter), None, false,
     );
     let refused = guard_failure.borrow_mut().take();
     match refused {
@@ -453,6 +545,8 @@ fn run_tool_configured(
     maximum_tool_output_bytes: u64,
     overall_stop: Option<&dyn Fn() -> bool>,
     guard: Option<&dyn Fn() -> ToolResult<()>>,
+    normal_exit: Option<(NormalExitPolicy, &std::cell::Cell<Option<i32>>)>,
+    fixed_openssl: bool,
 ) -> ToolResult<ToolCapture> {
     if !cfg!(unix) {
         return Err(failure(
@@ -476,6 +570,14 @@ fn run_tool_configured(
         command.env_clear().env("PATH", "/usr/bin:/bin");
         if let Some(directory) = directory {
             command.env("TMPDIR", directory);
+            if fixed_openssl {
+                command.env("OPENSSL_CONF", "/dev/null")
+                    .env("OPENSSL_MODULES", directory.join(".openssl-modules"));
+            }
+            if normal_exit.is_some() {
+                command.env("HOME", directory).env("XDG_CACHE_HOME", directory)
+                    .env("XDG_CONFIG_HOME", directory).env("XDG_DATA_HOME", directory);
+            }
         }
     }
     command
@@ -576,7 +678,11 @@ fn run_tool_configured(
             }
         }
         if let Some(exit) = status {
-            if !exit.success() {
+            let selected_normal_exit = exit.success()
+                || normal_exit.is_some_and(|(policy, _)| {
+                    matches!(policy, NormalExitPolicy::SuccessOrOne) && exit.code() == Some(1)
+                });
+            if !selected_normal_exit {
                 stop(&mut child, &policy);
                 return Err(failure(Code::ToolFailed, id, "tool exited unsuccessfully"));
             }
@@ -586,6 +692,7 @@ fn run_tool_configured(
                 }
                 verify_pin_with_control(pin, id, overall_stop)?;
                 if let Some(guard) = guard { guard()?; }
+                if let Some((_, observed)) = normal_exit { observed.set(exit.code()); }
                 return Ok(ToolCapture {
                     stdout: stdout.clone(),
                     stderr: stderr.clone(),
