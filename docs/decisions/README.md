@@ -19,6 +19,7 @@
 | ADR-0040 | Branded master captions | proposed | 2026-12-08 | [Record](ADR-0040-branded-master-captions.md) |
 | ADR-0041 | Explicit accepted archival and reviewed sidecar bundle membership | proposed | 2026-12-08 | [Record](ADR-0041-archive-reviewed-sidecar-membership.md) |
 | ADR-0045 | Selected managed dependencies for recovered RIFE chunks | proposed | 2026-12-08 | [Record](ADR-0045-managed-recovered-rife-chunks.md) |
+| ADR-0050 | Explicit full-master restoration and numeric color candidate | proposed | 2026-12-08 | [Record](ADR-0050-full-master-restoration-color.md) |
 
 This index starts with the new canonical-format proposal. The existing
 [historical decision collection](../architecture/governance/DECISIONS.md)

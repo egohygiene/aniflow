@@ -1727,3 +1727,21 @@ Explicit native [request v2](chunked-recovered-rife-request-v2.schema.json),
 widening the five original v1 schemas or pixel/clock output contracts.
 Resume uses retained native pins only. See the [guide](../managed-recovered-rife-chunks.md).
 All authored controls and executable/schema/native qualification are NOT RUN.
+
+## Actual full-master restoration/color candidate (#256)
+
+Closed [request](master-finishing-request-v1.schema.json),
+[intent](master-finishing-intent-v1.schema.json),
+[operation](master-finishing-operation-v1.schema.json),
+[report](master-finishing-report-v1.schema.json) and
+[current observation](master-finishing-observation-v1.schema.json) describe an explicit complete
+accepted-master to FFV1 candidate through existing assembly/native owners.
+Required fixed 8-bit BT709 precision binds existing denoise/deband/sharpen plus
+bounded numeric color in fixed order. Exact clocks, copied AAC, metadata,
+complete decode and native checkpoints remain required. The actual accepted
+candidate path/hash/full private report is distinct from original clean approval;
+old FinalVideoHandoff schemas/variants stay unchanged. Unknown LUT/OCIO/auto/
+temporal/precision selectors refuse. The unchanged original is the bypass.
+The [synthetic example](examples/master-finishing-request-v1.example.json) is shape
+only. See [commands, native evidence and explicit new-source downstream admission](../master-finishing.md).
+All executable/schema/native qualification and authored controls are NOT RUN.

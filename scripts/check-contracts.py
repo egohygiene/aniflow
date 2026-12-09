@@ -16,6 +16,11 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "master-finishing-observation-v1.schema.json": "aniflow.master-finishing-observation/v1",
+    "master-finishing-request-v1.schema.json": "aniflow.master-finishing-request/v1",
+    "master-finishing-intent-v1.schema.json": "aniflow.master-finishing-intent/v1",
+    "master-finishing-operation-v1.schema.json": "aniflow.master-finishing-operation/v1",
+    "master-finishing-report-v1.schema.json": "aniflow.master-finishing-report/v1",
     "managed-recovered-rife-chunks-request-v1.schema.json": "aniflow.managed-recovered-rife-chunks-request/v1",
     "managed-recovered-rife-chunks-plan-v1.schema.json": "aniflow.managed-recovered-rife-chunks-plan/v1",
     "chunked-recovered-rife-request-v2.schema.json": "aniflow.chunked-recovered-rife-request/v2",
@@ -159,6 +164,7 @@ PUBLIC_COMPANION_CONTRACTS = {
 }
 
 PUBLIC_EXAMPLES = {
+    "master-finishing-request-v1.example.json": "aniflow.master-finishing-request/v1",
     "managed-recovered-rife-chunks-request-v1.example.json": "aniflow.managed-recovered-rife-chunks-request/v1",
     "caption-request-v3.example.json": "aniflow.caption-request/v3",
     "upscayl-storage-preflight-request-v1.example.json": "aniflow.upscayl-storage-preflight-request/v1",

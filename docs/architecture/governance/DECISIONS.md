@@ -190,3 +190,9 @@ review triggers, and lineage.
   remains proposed with null approval. Read-only managed selection never installs;
   selected run freezes native v2 pins and current native owners retain acceptance.
   Old v1 identities, exact clocks and separate native/release qualification remain.
+
+- [ADR-0050 — Full-master restoration and numeric color](../../decisions/ADR-0050-full-master-restoration-color.md)
+  remains proposed with null approval. Actual full-duration FFV1 candidates use
+  existing native media/checkpoint owners and explicit 8-bit scope; originals stay
+  the bypass. Candidate/native acceptance does not grant creative or publication
+  approval or silently widen old clean-parent handoff contracts.
