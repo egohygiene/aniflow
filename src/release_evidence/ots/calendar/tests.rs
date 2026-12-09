@@ -26,7 +26,13 @@ fn fixture(upgrade: bool, exit_code: i32) -> Fixture {
             input:evidence::SubjectInput::DeclaredFile {file:original.clone(),expected_sha256:hash.clone(),
                 maximum_bytes:4096,declared_origin:"synthetic".into()} }],
         maximum_bundle_bytes:16_777_216,minimum_free_bytes:0 },&bundle,&CancellationToken::default()).unwrap();
-    let candidate=root.join("candidate-source.ots"); fs::write(&candidate,proof(&hash,"new-calendar",false)).unwrap();
+    let candidate=root.join("candidate-source.ots");
+    let mut current=proof(&hash,"new-calendar",false);
+    if upgrade {
+        let old=proof(&hash,"old-calendar",false); let header=super::super::MAGIC.len()+2+32;
+        let mut merged=current[..header].to_vec(); merged.push(0xff); merged.extend(&old[header..]); merged.extend(&current[header..]); current=merged;
+    }
+    fs::write(&candidate,current).unwrap();
     let client=root.join("ots");
     let body=format!("#!/bin/sh\n/bin/echo synthetic-diagnostic\ncase \"$*\" in\n *stamp*) /bin/cp '{}' subject.bin.ots ;;\n *upgrade*) /bin/mv candidate.ots candidate.ots.bak; /bin/cp '{}' candidate.ots ;;\nesac\nexit {}\n",candidate.display(),candidate.display(),exit_code);
     fs::write(&client,body).unwrap(); fs::set_permissions(&client,fs::Permissions::from_mode(0o700)).unwrap();
@@ -128,7 +134,7 @@ fn normal_exit_one_upgrade_retains_old_pair_and_backup_without_time_promotion() 
 #[cfg(unix)]
 #[test]
 fn unchanged_unsupported_mismatched_or_failed_candidates_never_publish_report() {
-    for mode in 0..5 {let f=fixture(true,if mode==4 {2}else{1});let request=invocation(&f);
+    for mode in 0..6 {let f=fixture(true,if mode==4 {2}else{1});let request=invocation(&f);
         let value=intent(&f.request,&CancellationToken::default()).unwrap();let bytes=match mode {
             0=>{if let Source::Upgrade{retained_directory,..}=&f.request.source {fs::read(retained_directory.join("proof.ots")).unwrap()}else{unreachable!()}},
             1=>{let mut b=proof(&value.subject_sha256,"new",false);b[super::super::MAGIC.len()]=2;b},

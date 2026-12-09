@@ -311,6 +311,8 @@ pub(crate) fn run_tool_isolated(
         config.maximum_tool_output_bytes,
         None,
         None,
+        None,
+        false,
     )
 }
 
@@ -358,6 +360,8 @@ pub(crate) fn run_tool_isolated_with_limits(
         maximum_tool_output_bytes,
         None,
         None,
+        None,
+        false,
     )
 }
 

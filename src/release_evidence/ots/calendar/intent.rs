@@ -66,8 +66,22 @@ pub(crate) fn candidate(value: &Intent, bytes: &[u8], exit_code: i32, token: &Ca
     if proof.structure != ots::StructureState::Parsed || proof.subject_binding != ots::SubjectBinding::MatchesExpectedSha256 {
         return Err(invalid("calendar candidate is malformed, unsupported or not bound to the exact copied subject"));
     }
-    if value.previous_receipt.as_ref().is_some_and(|r| r.proof_sha256 == proof.proof_sha256) {
-        return Err(invalid("upgrade did not produce distinct proof bytes; original pending pair remains unchanged"));
+    if let Some(previous) = &value.previous_receipt {
+        if previous.proof_sha256 == proof.proof_sha256 {
+            return Err(invalid("upgrade did not produce distinct proof bytes; original pending pair remains unchanged"));
+        }
+        let Source::Upgrade { retained_directory, .. } = &value.request.source else {
+            return Err(invalid("upgrade candidate has no exact retained predecessor"));
+        };
+        let old_bytes = proof_bytes(&retained_directory.join("proof.ots"), token)?;
+        if (local::hash(&old_bytes), old_bytes.len() as u64) != (previous.proof_sha256.clone(), previous.proof_bytes) {
+            return Err(invalid("upgrade predecessor proof changed during candidate observation"));
+        }
+        let old = ots::inspect(&old_bytes, &value.subject_sha256, token)?;
+        if old.structure != ots::StructureState::Parsed || old.subject_binding != ots::SubjectBinding::MatchesExpectedSha256
+            || proof.attestations.len() <= old.attestations.len()
+            || old.attestations.iter().any(|a| !proof.attestations.contains(a))
+        { return Err(invalid("upgrade must preserve every evaluated prior attestation path and add an actual new path")); }
     }
     let state = if proof.attestations.iter().any(|a| matches!(a.detail, ots::AttestationDetail::BitcoinBlockHeader { .. })) {
         CandidateState::BitcoinAttestationPresent
