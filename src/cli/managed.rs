@@ -487,7 +487,7 @@ impl ManagedRifeArguments {
             || self.rife_available_memory_mib.is_some()
             || self.rife_device_id.is_some()
     }
-    fn settings(
+    pub(super) fn settings(
         &self,
         configuration: Option<ManagedRifeConfiguration>,
     ) -> Result<ManagedRifeConfiguration> {
@@ -567,7 +567,7 @@ impl ManagedRifeArguments {
     }
 }
 
-fn managed_control(
+pub(super) fn managed_control(
     cancellation: &aniflow::CancellationToken,
     presentation: Presentation,
 ) -> ManagedControl {

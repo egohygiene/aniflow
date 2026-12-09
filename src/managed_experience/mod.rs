@@ -4,6 +4,7 @@
 //! bytes in the ordinary source recipe and native stage configurations.
 mod builders;
 pub mod preflight;
+pub mod recovered_chunks;
 mod resolve;
 mod types;
 pub use builders::{

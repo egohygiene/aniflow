@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-recovered-rife-chunks-request-v1.schema.json",
+  "title": "aniflow.managed-recovered-rife-chunks-request/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source",
+    "configuration",
+    "provider_executable",
+    "output_frames_per_chunk"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-recovered-rife-chunks-request/v1"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "configuration": {
+      "$ref": "#/$defs/configuration"
+    },
+    "provider_executable": {
+      "$ref": "#/$defs/path"
+    },
+    "output_frames_per_chunk": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 256,
+      "multipleOf": 2
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/",
+      "not": {
+        "pattern": "[\\x00-\\x1f\\x7f-\\x9f]|(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "toolOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "executable": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model_directory": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model_param": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model_weights": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "cache_directory": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offline": {
+          "type": "boolean"
+        },
+        "no_download": {
+          "type": "boolean"
+        },
+        "upscayl": {
+          "$ref": "#/$defs/toolOptions"
+        },
+        "rife": {
+          "$ref": "#/$defs/toolOptions"
+        }
+      }
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operating_system",
+        "architecture",
+        "total_memory_mib",
+        "available_memory_mib"
+      ],
+      "properties": {
+        "operating_system": {
+          "enum": [
+            "linux",
+            "macos"
+          ]
+        },
+        "architecture": {
+          "enum": [
+            "x86_64",
+            "aarch64"
+          ]
+        },
+        "total_memory_mib": {
+          "type": "integer",
+          "minimum": 4096,
+          "maximum": 18446744073709551615
+        },
+        "available_memory_mib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "host"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.managed-rife/v1"
+        },
+        "tools": {
+          "$ref": "#/$defs/options"
+        },
+        "host": {
+          "$ref": "#/$defs/host"
+        },
+        "device_id": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 31
+        },
+        "preset": {
+          "enum": [
+            "auto",
+            "conservative",
+            "balanced"
+          ]
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "carrier_directory",
+        "carrier_sha256"
+      ],
+      "properties": {
+        "carrier_directory": {
+          "$ref": "#/$defs/path"
+        },
+        "carrier_sha256": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    }
+  }
+}

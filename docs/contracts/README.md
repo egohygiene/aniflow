@@ -1721,3 +1721,22 @@ Pending/unsupported/mismatched/unselected states remain explicit and no trust
 flag exists. No network, process, key or clock is used. See
 [the guide](../ots-selected-header-verification.md). Authored controls and all
 compiler/schema-engine/native qualification remain NOT RUN.
+
+## Selected managed recovered RIFE chunks (#248/#250/#256)
+
+The closed [managed request](managed-recovered-rife-chunks-request-v1.schema.json)
+and [read-only selection plan](managed-recovered-rife-chunks-plan-v1.schema.json)
+compose existing source observations and selected RIFE package availability.
+Planning never resolves or installs, even when dependencies are ready; native
+planning remains pending. Only explicit run may acquire permitted missing roles.
+The [synthetic example](examples/managed-recovered-rife-chunks-request-v1.example.json)
+shows shape, not actual native/media evidence or observed host memory.
+
+Explicit native [request v2](chunked-recovered-rife-request-v2.schema.json),
+[intent v2](chunked-recovered-rife-intent-v2.schema.json),
+[status v2](chunked-recovered-rife-status-v2.schema.json),
+[operation v2](rife-chunk-operation-v2.schema.json) and
+[report v2](rife-chunk-report-v2.schema.json) freeze exact managed pins without
+widening the five original v1 schemas or pixel/clock output contracts.
+Resume uses retained native pins only. See the [guide](../managed-recovered-rife-chunks.md).
+All authored controls and executable/schema/native qualification are NOT RUN.
