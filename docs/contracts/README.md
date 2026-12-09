@@ -1708,3 +1708,18 @@ The [guide](../archive-media-bundle.md) describes the additive archive CLI and
 fixed members. All four v1 schema blobs and legacy commands remain unchanged.
 Integrity, metadata scope, genuine review and publication stay separate.
 Authored controls and all executable/schema-engine/native checks are NOT RUN.
+
+## Reviewed direct-master caption sharing (#254)
+
+[share-video-request-v2](share-video-request-v2.schema.json), [share-video-operation-v2](share-video-operation-v2.schema.json), [share-video-intent-v2](share-video-intent-v2.schema.json), [share-video-report-v2](share-video-report-v2.schema.json), [share-video-status-v2](share-video-status-v2.schema.json), [finishing-variants-request-v4](finishing-variants-request-v4.schema.json), [finishing-variants-plan-v4](finishing-variants-plan-v4.schema.json), [finishing-coordinator-request-v5](finishing-coordinator-request-v5.schema.json), [finishing-coordinator-plan-v5](finishing-coordinator-plan-v5.schema.json), [finishing-coordinator-status-v5](finishing-coordinator-status-v5.schema.json)
+add the explicit native share v2 and finite project v4/coordinator v5 profiles.
+They bind current supplied caption preview/review, source/SRT/font and complete
+native share evidence; two passes and every retry use the identical existing
+compositor directly from FFV1. Initial combined top/single-line limits remain.
+The exclusive cap is at most 105000000 bytes. One review does not authorize
+mixed plain/combined programs. Old schemas/absent fields stay unchanged.
+
+The [synthetic v2 request](examples/share-video-request-v2.example.json) is field
+shape only; its dummy declaration is not a genuine approval. See the
+[operator guide](../reviewed-caption-share.md). Fifteen authored controls and
+all executable/schema/native qualification remain NOT RUN.
