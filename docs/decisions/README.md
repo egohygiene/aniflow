@@ -20,6 +20,8 @@
 | ADR-0041 | Explicit accepted archival and reviewed sidecar bundle membership | proposed | 2026-12-08 | [Record](ADR-0041-archive-reviewed-sidecar-membership.md) |
 | ADR-0043 | Reviewed direct-master caption sharing | proposed | 2026-12-08 | [Record](ADR-0043-reviewed-caption-share.md) |
 
+| ADR-0049 | Public exact-byte creator signature verification | proposed | 2026-12-08 | [Record](ADR-0049-creator-signature-verification.md) |
+
 This index starts with the new canonical-format proposal. The existing
 [historical decision collection](../architecture/governance/DECISIONS.md)
 retains its original paths and dispositions, including ADR-0025 for managed

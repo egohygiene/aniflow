@@ -23,11 +23,11 @@ certificate-chain or C2PA approval. Issue #258 remains open.
 
    Preparation copies no private archive documents or credentials. It projects
    only selected already-public IDs/roles/digests/byte counts and earlier public
-   parents. Statement bytes use the existing Aniflow canonical JSON algorithm.
+   parents. Statement bytes use the existing aniflow canonical JSON algorithm.
    The signature covers those exact bytes, including creator/key/certificate,
    algorithm, release/version and every selected media/sidecar digest/count.
 4. Sign that exact statement externally with an existing RSA3072 credential using
-   PSS, SHA256, MGF1-SHA256 and a 32-byte salt. Aniflow has no sign, key generation,
+   PSS, SHA256, MGF1-SHA256 and a 32-byte salt. aniflow has no sign, key generation,
    import, keychain, passphrase or credential-discovery command in this profile.
    A signature over a digest string, reformatted JSON or earlier file is different.
 5. Assemble the public statement, one canonical DER certificate, raw 384-byte
