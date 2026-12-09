@@ -1740,3 +1740,18 @@ Explicit native [request v2](chunked-recovered-rife-request-v2.schema.json),
 widening the five original v1 schemas or pixel/clock output contracts.
 Resume uses retained native pins only. See the [guide](../managed-recovered-rife-chunks.md).
 All authored controls and executable/schema/native qualification are NOT RUN.
+
+## Selected final-audio and destination goals in bundle v3 (#255)
+
+The closed [request](media-bundle-request-v3.schema.json),
+[plan](media-bundle-plan-v3.schema.json),
+[manifest](media-bundle-manifest-v3.schema.json) and
+[status](media-bundle-status-v3.schema.json) compose valid old member selections
+with explicitly selected current final-QC, numeric audio-policy and dated
+supplied destination checks. Native child/completion/full-artifact/current
+configuration joins remain required; the presented view covers the complete
+accepted audio interval, never an arbitrary excerpt. Pending/unavailable/outside
+results are inspectable and never grant approval. Private purpose/checker/native
+records stay local; only safe outcomes/digests enter the public goal list.
+Existing v1/v2 schemas and commands remain unchanged. See
+[guide](../bundle-goals.md); all executable/schema/native checks are NOT RUN.

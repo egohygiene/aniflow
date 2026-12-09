@@ -195,3 +195,8 @@ review triggers, and lineage.
   remains proposed with null approval. Read-only managed selection never installs;
   selected run freezes native v2 pins and current native owners retain acceptance.
   Old v1 identities, exact clocks and separate native/release qualification remain.
+
+- [ADR-0044 — Selected bundle goals](../../decisions/ADR-0044-selected-bundle-goals.md)
+  remains proposed with null approval. Current complete final-QC and exact native
+  subject joins compose existing numeric policy/dated destination owners; goal
+  observations grant no new meter, creative, platform or publishing authority.
