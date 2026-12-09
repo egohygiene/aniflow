@@ -153,6 +153,16 @@ pub(crate) fn run_at<F:FnMut(&PipelineV3RunProgress)>(request:Request,root:&Path
         crate::PipelineV3RunRequest::new(p.plan,p.bindings,p.registry).with_output_directory(parent).with_execution_limits(limits),root,token,progress)?;
     p.operation.recheck(token)?;Ok(result)
 }
+pub(crate) fn image_run_at<F:FnMut(&PipelineV3RunProgress)>(request:image::Request,root:&Path,expected:&PipelineV3Plan,token:&CancellationToken,progress:F)->Result<PipelineV3RunOutcome> {
+    let parent=crate::run_v3::exact_run_parent(root)?;disjoint_image(root,&request)?;let p=prepare_image(&request,token)?;
+    if p.plan!=*expected {return Err(invalid("creator image child intent changed before initialization"));}
+    crate::video_assembly::require_storage(&parent,p.operation.working_bytes()?,p.operation.tools().minimum_free_bytes)?;
+    crate::video_assembly::require_validator_storage(&validator_tools(&p.operation))?;
+    let limits=bounds(&p.operation);
+    let result=crate::run_v3::run_v3_at_with_progress_and_cancellation(
+        crate::PipelineV3RunRequest::new(p.plan,p.bindings,p.registry).with_output_directory(parent).with_execution_limits(limits),root,token,progress)?;
+    p.operation.recheck(token)?;Ok(result)
+}
 fn resume_prepared<F:FnMut(&PipelineV3RunProgress)>(p:Prepared,root:&Path,token:&CancellationToken,progress:F)->Result<PipelineV3RunOutcome> {
     let workspace=crate::PipelineV3Workspace::open_read_only(root)?;
     let v:serde_json::Value=read_document(&workspace.plan())?;

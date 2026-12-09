@@ -3,6 +3,7 @@ pub(crate) mod asset;
 mod intent;
 pub use asset::{bind, filter, recheck_binding, ImageBinding, ImageSettings, ImageStyle, ColorIntent, AlphaMode, BINDING_SCHEMA};
 pub use intent::{intent, recheck};
+pub(crate) use super::runtime::image_run_at as run_at;
 pub use super::runtime::{image_plan as plan, image_run as run, image_resume as resume, image_observe as observe};
 use super::*;
 use crate::CancellationToken;

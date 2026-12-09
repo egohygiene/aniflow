@@ -41,6 +41,7 @@ pub(super) fn disjoint(root: &Path, request: &Request) -> Result<()> {
         request.project.output_directory.as_path(), request.provider_executable.as_path(),
         request.project.delivery.ffmpeg.executable.as_path(), request.project.delivery.ffprobe.executable.as_path()];
     if let Some(c) = &request.creator_text { paths.push(c.text.font.file.as_path()); }
+    paths.extend(image::protected(request));
     paths.extend(captions::protected(request));
     for p in paths {
         if root.starts_with(p) || p.starts_with(root) {

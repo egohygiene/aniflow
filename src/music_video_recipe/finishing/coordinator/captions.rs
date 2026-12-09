@@ -38,6 +38,7 @@ fn absolute(path: &Path) -> bool {
         && !value.split(['/', '\\']).any(|part| matches!(part, "." | "..")))
 }
 pub(super) fn validate(request: &Request) -> Result<()> {
+    if request.schema==REQUEST_SCHEMA_V6{return image::validate(request);}
     if request.schema==REQUEST_SCHEMA_V5{return share_captions::validate(request);}
     let combined = request.schema == REQUEST_SCHEMA_V4;
     let selected = request.project.variants.iter().any(|v| v.role == if combined { VariantRole::WatermarkedCaptioned } else { VariantRole::Captioned });
@@ -99,6 +100,7 @@ pub(super) fn owner(request: &Request) -> Result<CaptionOwnerRequest> {
 }
 pub(super) fn shape(value: &serde_json::Value) -> Result<()> {
     let version = value.get("schema").and_then(serde_json::Value::as_str);
+    if version==Some(REQUEST_SCHEMA_V6){return image::shape(value);}
     if version==Some(REQUEST_SCHEMA_V5){return share_captions::shape(value);}
     let combined = version == Some(REQUEST_SCHEMA_V4);
     let reviewed = combined || version == Some(REQUEST_SCHEMA_V2)
@@ -139,6 +141,7 @@ pub(super) fn protected(request: &Request) -> Vec<&Path> {
 }
 pub(super) fn plan_schema(request: &Request) -> &'static str {
     match request.schema.as_str() {
+        REQUEST_SCHEMA_V6 => PLAN_SCHEMA_V6,
         REQUEST_SCHEMA_V5 => PLAN_SCHEMA_V5,
         REQUEST_SCHEMA_V4 => PLAN_SCHEMA_V4,
         REQUEST_SCHEMA_V3 => PLAN_SCHEMA_V3,
@@ -148,6 +151,7 @@ pub(super) fn plan_schema(request: &Request) -> &'static str {
 }
 pub(super) fn status_schema(request: &Request) -> &'static str {
     match request.schema.as_str() {
+        REQUEST_SCHEMA_V6 => STATUS_SCHEMA_V6,
         REQUEST_SCHEMA_V5 => STATUS_SCHEMA_V5,
         REQUEST_SCHEMA_V4 => STATUS_SCHEMA_V4,
         REQUEST_SCHEMA_V3 => STATUS_SCHEMA_V3,
