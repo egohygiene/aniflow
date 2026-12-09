@@ -197,3 +197,24 @@ fn cancellation_or_member_tampering_cannot_promote_a_goal_packet() {
     fs::write(root.join("public/variants/clean.mp4"),b"changed final bytes").unwrap();
     assert!(storage::verify_prepared(&root,&f.request,&f.prepared,&CancellationToken::default()).is_err());
 }
+#[test]
+fn raw_destination_enum_and_record_forms_match_the_closed_goal_contract() {
+    let mut f=fixture(GoalState::Pending);
+    f.request.goals[0].destination=Some(destination_selection());f.request.goals[0].audio_policy=None;
+    let good=serde_json::to_value(&f.request).unwrap();
+    assert!(Request::from_json_slice(&serde_json::to_vec(&good).unwrap()).is_ok());
+    for mutation in 0..7 {
+        let mut bad=good.clone();let p=&mut bad["goals"][0]["destination"]["profile"];
+        match mutation {
+            0=>p["destination"]=serde_json::json!({"tiktok":null}),
+            1=>p["route"]=serde_json::json!({"manual":null}),
+            2=>p["requirements"]["kind"]=serde_json::json!({"video":null}),
+            3=>p["maximum_duration"]=serde_json::json!([600,1]),
+            4=>p["requirements"]["minimum_frame_rate"]=serde_json::json!([1,1]),
+            5=>p["evidence"]=serde_json::json!([]),
+            _=>{p["destination"]=serde_json::json!("soundcloud");
+                p["requirements"]=serde_json::json!({"kind":"pcm","sample_rates_hz":[48000],"channels":[2],"encodings":[{"pcm16":null}]});}
+        }
+        assert!(Request::from_json_slice(&serde_json::to_vec(&bad).unwrap()).is_err());
+    }
+}

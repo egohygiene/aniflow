@@ -36,6 +36,25 @@ pub struct GoalSelection {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Request {pub schema:String,pub bundle:BundleRequest,pub goals:Vec<GoalSelection>}
+fn rational_shape(v:&serde_json::Value)->bool {
+    v.is_object()&&v["numerator"].is_number()&&v["denominator"].is_number()
+}
+fn destination_shape(v:&serde_json::Value)->bool {
+    if v.is_null(){return true;}
+    let p=&v["profile"];let evidence=&p["evidence"];let requirements=&p["requirements"];
+    v.is_object()&&p.is_object()&&p["destination"].is_string()&&p["route"].is_string()
+        &&rational_shape(&p["maximum_duration"])&&v["evaluated_on"].is_string()
+        &&evidence.is_object()&&evidence["checked_on"].is_string()&&evidence["valid_through"].is_string()
+        &&evidence["checked_by"].is_string()
+        &&evidence["source_urls"].as_array().is_some_and(|a|a.iter().all(serde_json::Value::is_string))
+        &&requirements.is_object()&&match requirements["kind"].as_str() {
+            Some("video")=>rational_shape(&requirements["minimum_frame_rate"])&&rational_shape(&requirements["maximum_frame_rate"]),
+            Some("pcm")=>requirements["encodings"].as_array().is_some_and(|a|a.iter().all(serde_json::Value::is_string))
+                &&requirements["channels"].as_array().is_some_and(|a|a.iter().all(serde_json::Value::is_number))
+                &&requirements["sample_rates_hz"].as_array().is_some_and(|a|a.iter().all(serde_json::Value::is_number)),
+            _=>false,
+        }
+}
 impl Request {
     pub fn from_json_slice(bytes:&[u8])->Result<Self> {
         if bytes.len()>MAXIMUM_REQUEST_BYTES{return Err(invalid("goal bundle request exceeds 64 KiB"));}
@@ -46,10 +65,7 @@ impl Request {
                 &&g["variant_id"].is_string()
                 &&["final_audio_qc","audio_policy","destination"].iter().all(|k|
                     g.get(*k).is_some_and(|v|v.is_null()||v.is_object()))
-                &&(g["destination"].is_null()||(g["destination"]["profile"].is_object()
-                    &&g["destination"]["profile"]["evidence"].is_object()
-                    &&g["destination"]["profile"]["requirements"].is_object()
-                    &&g["destination"]["evaluated_on"].is_string()))))
+                &&destination_shape(&g["destination"]))))
         {return Err(invalid("goal bundle requires explicit typed records, goal arrays and nullable selections"));}
         let raw=crate::provider::canonical_json_bytes(&selected["request"])?;
         match selected["kind"].as_str() {

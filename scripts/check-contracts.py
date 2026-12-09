@@ -16,6 +16,10 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "media-bundle-request-v3.schema.json": "aniflow.media-bundle-request/v3",
+    "media-bundle-plan-v3.schema.json": "aniflow.media-bundle-plan/v3",
+    "media-bundle-manifest-v3.schema.json": "aniflow.media-bundle-manifest/v3",
+    "media-bundle-status-v3.schema.json": "aniflow.media-bundle-status/v3",
     "media-bundle-request-v2.schema.json": "aniflow.media-bundle-request/v2",
     "media-bundle-plan-v2.schema.json": "aniflow.media-bundle-plan/v2",
     "media-bundle-manifest-v2.schema.json": "aniflow.media-bundle-manifest/v2",
@@ -157,6 +161,7 @@ PUBLIC_EXAMPLES = {
     "upscayl-operator-preflight-request-v1.example.json": "aniflow.upscayl-operator-preflight-request/v1",
     "media-bundle-request-v1.example.json": "aniflow.media-bundle-request/v1",
     "media-bundle-request-v2.example.json": "aniflow.media-bundle-request/v2",
+    "media-bundle-request-v3.example.json": "aniflow.media-bundle-request/v3",
     "upscayl-storage-remaining-request-v1.example.json": "aniflow.upscayl-storage-remaining-request/v1",
     "toolchain-audio-inspection-registration-v1.example.json": "aniflow.toolchain.audio-inspection-registration/v1",
     "toolchain-registration-preparation-v1.example.json": "aniflow.toolchain.registration-preparation/v1",

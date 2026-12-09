@@ -185,3 +185,8 @@ review triggers, and lineage.
   remains proposed with null approval. Explicit v2 native parent and exact recipe/
   assembly/audio/word/timing/SRT joins supply only selected local integrity;
   old v1 boundaries and separate creative/metadata/publication gates remain.
+
+- [ADR-0044 — Selected bundle goals](../../decisions/ADR-0044-selected-bundle-goals.md)
+  remains proposed with null approval. Current complete final-QC and exact native
+  subject joins compose existing numeric policy/dated destination owners; goal
+  observations grant no new meter, creative, platform or publishing authority.
