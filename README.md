@@ -16,6 +16,11 @@ The engine owns temporal orchestration, checkpoints, validation, and run
 evidence. FFmpeg, Upscayl, Gemini Watermark Remover, and future processors
 retain ownership of their specialized media operations.
 
+Explicit [reviewed sampled vision advice](docs/sampled-vision-advisory.md) can
+compose current native final-video/reference evidence with a separately selected
+local image-capable model. This source path remains unqualified; executable
+checks and real-model/operator review are deferred.
+
 The package exposes a reusable Rust library behind a thin standalone CLI. See
 the [architecture graph](docs/architecture/README.md) and
 [v1 roadmap](ROADMAP.md) for the accepted boundaries and staged evolution.

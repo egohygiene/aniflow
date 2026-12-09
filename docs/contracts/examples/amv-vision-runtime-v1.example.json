@@ -1,0 +1,24 @@
+{
+  "schema": "aniflow.amv-vision-runtime/v1",
+  "deployment": {
+    "schema": "aniflow.amv-local-runtime/v1",
+    "enabled": false,
+    "python_executable": "/operator/pinned/python3",
+    "endpoint": "127.0.0.1:11434",
+    "runtime_version": "0.12.0",
+    "model_name": "operator-vision-model:local",
+    "model_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "service_egress_disabled_declared": true,
+    "context_tokens": 4096,
+    "output_tokens": 512,
+    "timeout_milliseconds": 30000
+  },
+  "modality": "reviewed_png_frames",
+  "maximum_images": 8,
+  "maximum_image_bytes": 8388608,
+  "maximum_total_image_bytes": 16777216,
+  "maximum_pixels": 16777216,
+  "maximum_request_bytes": 33554432,
+  "maximum_working_bytes": 33554432,
+  "minimum_free_bytes": 67108864
+}

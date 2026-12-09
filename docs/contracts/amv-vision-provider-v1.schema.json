@@ -1,0 +1,1478 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.amv-vision-provider/v1",
+  "$comment": "Authored source contract; executable/schema/model/native qualification NOT RUN. Rust rederives current native authority, exact image/review/profile bindings and resource relationships. Model/service declarations do not establish offline use, image understanding or approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "deployment",
+    "profile",
+    "adapter_sha256"
+  ],
+  "properties": {
+    "deployment": {
+      "$ref": "#/$defs/configuration"
+    },
+    "profile": {
+      "$ref": "#/$defs/identity"
+    },
+    "adapter_sha256": {
+      "$ref": "#/$defs/sha"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+      "not": {
+        "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      }
+    },
+    "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/rational"
+        },
+        "end": {
+          "$ref": "#/$defs/rational"
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_id",
+        "model_id",
+        "runtime_revision",
+        "profile_sha256",
+        "template_sha256",
+        "output_schema_sha256"
+      ],
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "runtime_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "template_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "output_schema_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "extraction": {
+      "title": "aniflow source frame extraction configuration v1",
+      "description": "Closed local FFmpeg/ffprobe 8.0.1 source-video to RGB8 PNG/index interface. Plans bind source and executable identities without running probes; source profile, exact frame count, geometry and timeline are observed during execution. The source profile remains the existing zero-origin CFR, unrotated square BT.709 SDR subset. Finite bounds are admission policy, not a storage reservation or an OS memory quota. Rust additionally validates source selection and relationships between resource limits.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "ffmpeg",
+        "ffprobe",
+        "source_selection"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.frame-extraction-configuration/v1"
+        },
+        "ffmpeg": {
+          "$ref": "#/$defs/extraction/$defs/tool"
+        },
+        "ffprobe": {
+          "$ref": "#/$defs/extraction/$defs/tool"
+        },
+        "source_selection": {
+          "$ref": "#/$defs/extraction/$defs/selection"
+        },
+        "timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 21600000,
+          "default": 21600000
+        },
+        "maximum_capture_bytes": {
+          "type": "integer",
+          "minimum": 65536,
+          "maximum": 67108864,
+          "default": 67108864
+        },
+        "maximum_source_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776,
+          "default": 68719476736
+        },
+        "maximum_frame_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 67108864,
+          "default": 67108864
+        },
+        "maximum_total_frame_bytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 1099511627776,
+          "default": 274877906944
+        },
+        "maximum_pixels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 33554432,
+          "default": 8400000
+        },
+        "maximum_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000,
+          "default": 100000
+        },
+        "maximum_working_bytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 17592186044416,
+          "default": 2199023255552
+        },
+        "minimum_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1099511627776,
+          "default": 67108864
+        }
+      },
+      "$defs": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "not": {
+            "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+          }
+        },
+        "tool": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "executable",
+            "version",
+            "sha256"
+          ],
+          "properties": {
+            "executable": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+              "allOf": [
+                {
+                  "not": {
+                    "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+                  }
+                },
+                {
+                  "not": {
+                    "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+                  }
+                }
+              ]
+            },
+            "version": {
+              "const": "8.0.1"
+            },
+            "sha256": {
+              "$ref": "#/$defs/extraction/$defs/sha256"
+            }
+          }
+        },
+        "selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "video_stream",
+            "no_audio",
+            "discard_streams"
+          ],
+          "properties": {
+            "video_stream": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "audio_stream": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "no_audio": {
+              "type": "boolean"
+            },
+            "audio_extent": {
+              "const": "preserve_exact"
+            },
+            "discard_streams": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              },
+              "maxItems": 4096
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "no_audio": {
+                  "const": true
+                },
+                "audio_stream": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "required": [
+                "audio_stream"
+              ],
+              "properties": {
+                "no_audio": {
+                  "const": false
+                },
+                "audio_stream": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "sampling": {
+      "description": "Periodic source-frame positions plus first/last; reject if the exact selected cardinality exceeds the fixed cap. No duplicate-pixel or scene/semantic selection.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "every_n_frames",
+        "maximum_samples",
+        "include_first",
+        "include_last",
+        "overflow"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.reference-sampling/v1"
+        },
+        "every_n_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "maximum_samples": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "include_first": {
+          "const": true
+        },
+        "include_last": {
+          "const": true
+        },
+        "overflow": {
+          "const": "reject"
+        }
+      }
+    },
+    "recordPacket": {
+      "$comment": "Authored/unvalidated. Current native acceptance and exact citations remain Rust checks; no model/media review or semantic grounding is established.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "packet_sha256",
+        "context_sha256",
+        "artifact_sha256",
+        "checkpoint_sha256",
+        "frame_count",
+        "frame_rate",
+        "selected_final_video_interval",
+        "facts",
+        "omissions",
+        "media_samples",
+        "full_movie_reviewed"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.amv-evidence-packet/v1"
+        },
+        "packet_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "context_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "checkpoint_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "frame_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "frame_rate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "numerator",
+            "denominator"
+          ],
+          "properties": {
+            "numerator": {
+              "type": "integer"
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "selected_final_video_interval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start",
+            "end"
+          ],
+          "properties": {
+            "start": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "numerator",
+                "denominator"
+              ],
+              "properties": {
+                "numerator": {
+                  "type": "integer"
+                },
+                "denominator": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "end": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "numerator",
+                "denominator"
+              ],
+              "properties": {
+                "numerator": {
+                  "type": "integer"
+                },
+                "denominator": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        },
+        "facts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fact_id",
+              "record_sha256",
+              "value"
+            ],
+            "properties": {
+              "fact_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "record_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "value": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "value"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "count"
+                      },
+                      "value": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "width",
+                      "height"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "geometry"
+                      },
+                      "width": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "height": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "value"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "rational"
+                      },
+                      "value": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "properties": {
+                          "numerator": {
+                            "type": "integer"
+                          },
+                          "denominator": {
+                            "type": "integer",
+                            "minimum": 1
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "value"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "interval"
+                      },
+                      "value": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "start",
+                          "end"
+                        ],
+                        "properties": {
+                          "start": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "properties": {
+                              "numerator": {
+                                "type": "integer"
+                              },
+                              "denominator": {
+                                "type": "integer",
+                                "minimum": 1
+                              }
+                            }
+                          },
+                          "end": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "properties": {
+                              "numerator": {
+                                "type": "integer"
+                              },
+                              "denominator": {
+                                "type": "integer",
+                                "minimum": 1
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "value"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "flag"
+                      },
+                      "value": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "omissions": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "string"
+          }
+        },
+        "media_samples": {
+          "const": 0
+        },
+        "full_movie_reviewed": {
+          "const": false
+        }
+      }
+    },
+    "deployment": {
+      "$comment": "Authored/unvalidated source contract; native/backend qualification is deferred.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "enabled",
+        "python_executable",
+        "endpoint",
+        "runtime_version",
+        "model_name",
+        "model_sha256",
+        "service_egress_disabled_declared",
+        "context_tokens",
+        "output_tokens",
+        "timeout_milliseconds"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.amv-local-runtime/v1"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "python_executable": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "endpoint": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "runtime_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[A-Za-z0-9._+-]+$"
+        },
+        "model_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[A-Za-z0-9._:/-]+$"
+        },
+        "model_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "service_egress_disabled_declared": {
+          "const": true
+        },
+        "context_tokens": {
+          "type": "integer",
+          "minimum": 512,
+          "maximum": 32768
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300000
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "context_sha256",
+        "subject_sha256",
+        "decision",
+        "reviewer",
+        "notes"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.manual-review/v1"
+        },
+        "context_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "subject_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "decision": {
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "video_run_directory",
+        "artifact_id",
+        "reference_run_directory",
+        "extraction_configuration",
+        "sampling_policy",
+        "provider_executable",
+        "selected_sample_ordinals"
+      ],
+      "properties": {
+        "video_run_directory": {
+          "$ref": "#/$defs/path"
+        },
+        "artifact_id": {
+          "$ref": "#/$defs/id"
+        },
+        "reference_run_directory": {
+          "$ref": "#/$defs/path"
+        },
+        "extraction_configuration": {
+          "$ref": "#/$defs/extraction"
+        },
+        "sampling_policy": {
+          "$ref": "#/$defs/sampling"
+        },
+        "provider_executable": {
+          "$ref": "#/$defs/path"
+        },
+        "selected_sample_ordinals": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "deployment",
+        "modality",
+        "maximum_images",
+        "maximum_image_bytes",
+        "maximum_total_image_bytes",
+        "maximum_pixels",
+        "maximum_request_bytes",
+        "maximum_working_bytes",
+        "minimum_free_bytes"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.amv-vision-runtime/v1"
+        },
+        "deployment": {
+          "$ref": "#/$defs/deployment"
+        },
+        "modality": {
+          "const": "reviewed_png_frames"
+        },
+        "maximum_images": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "maximum_image_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8388608
+        },
+        "maximum_total_image_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "maximum_pixels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "maximum_request_bytes": {
+          "type": "integer",
+          "minimum": 262144,
+          "maximum": 33554432
+        },
+        "maximum_working_bytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 268435456
+        },
+        "minimum_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1099511627776
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image_id",
+        "sha256",
+        "byte_count",
+        "width",
+        "height",
+        "final_frame_ordinal",
+        "final_pts",
+        "source_interval",
+        "decoded_rgb24_sha256"
+      ],
+      "properties": {
+        "image_id": {
+          "$ref": "#/$defs/id"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8388608
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "final_frame_ordinal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "final_pts": {
+          "$ref": "#/$defs/rational"
+        },
+        "source_interval": {
+          "$ref": "#/$defs/interval"
+        },
+        "decoded_rgb24_sha256": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    },
+    "omissions": {
+      "const": [
+        "only_explicit_reviewed_sparse_png_samples_and_normalized_records",
+        "no_separate_audio_lyrics_or_raw_metadata_carriers_shared",
+        "no_whole_movie_or_original_frame_mapping_review",
+        "no_verified_model_weights_network_sandbox_or_usefulness",
+        "no_technical_creative_human_or_publication_approval"
+      ]
+    },
+    "packet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "packet_sha256",
+        "record_packet",
+        "reference_manifest_sha256",
+        "reference_plan_sha256",
+        "reference_run_manifest_sha256",
+        "reference_checkpoint_sha256",
+        "images",
+        "full_movie_reviewed",
+        "omissions"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.amv-vision-packet/v1"
+        },
+        "packet_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "record_packet": {
+          "$ref": "#/$defs/recordPacket"
+        },
+        "reference_manifest_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "reference_plan_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "reference_run_manifest_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "reference_checkpoint_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "images": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/image"
+          }
+        },
+        "full_movie_reviewed": {
+          "const": false
+        },
+        "omissions": {
+          "$ref": "#/$defs/omissions"
+        }
+      }
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_id",
+        "image_id",
+        "final_frame_ordinal",
+        "final_pts"
+      ],
+      "properties": {
+        "fact_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "final_frame_ordinal": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "final_pts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rational"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "properties": {
+                "fact_id": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            },
+            {
+              "properties": {
+                "image_id": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "if": {
+            "properties": {
+              "image_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "final_frame_ordinal": {
+                "type": "null"
+              },
+              "final_pts": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "final_frame_ordinal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99999
+              },
+              "final_pts": {
+                "$ref": "#/$defs/rational"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "citations"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "not": {
+            "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+          }
+        },
+        "citations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/citation"
+          }
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "packet_sha256",
+        "declared_identity",
+        "observed_fact_ids",
+        "observed_image_ids",
+        "suggestions",
+        "questions"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.amv-vision-candidate/v1"
+        },
+        "packet_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "declared_identity": {
+          "$ref": "#/$defs/identity"
+        },
+        "observed_fact_ids": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "observed_image_ids": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "suggestions": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/note"
+          }
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/note"
+          }
+        }
+      }
+    },
+    "advisory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "advisory_sha256",
+        "packet_sha256",
+        "candidate_sha256",
+        "declared_identity",
+        "observed_record_facts",
+        "observed_images",
+        "suggestions",
+        "questions",
+        "omissions",
+        "semantic_grounding",
+        "media_samples",
+        "full_movie_reviewed",
+        "technical_acceptance_authority",
+        "creative_approval",
+        "publication_authority",
+        "input_kind",
+        "provider_execution_observed"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.amv-vision/v1"
+        },
+        "advisory_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "packet_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "candidate_sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "declared_identity": {
+          "$ref": "#/$defs/identity"
+        },
+        "observed_record_facts": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/recordPacket/properties/facts/items"
+          }
+        },
+        "observed_images": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/image"
+          }
+        },
+        "suggestions": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/note"
+          }
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/note"
+          }
+        },
+        "omissions": {
+          "$ref": "#/$defs/omissions"
+        },
+        "semantic_grounding": {
+          "const": "selected citation membership/exact fact projection only; model meaning, pixel interpretation and usefulness unverified"
+        },
+        "media_samples": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "full_movie_reviewed": {
+          "const": false
+        },
+        "technical_acceptance_authority": {
+          "const": false
+        },
+        "creative_approval": {
+          "const": "not_performed"
+        },
+        "publication_authority": {
+          "const": "none"
+        },
+        "input_kind": {
+          "const": "supplied untrusted sampled-vision candidate; native execution telemetry is separate"
+        },
+        "provider_execution_observed": {
+          "const": false
+        }
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "state",
+        "packet_sha256",
+        "review_sha256",
+        "profile_sha256",
+        "provider_lock_sha256",
+        "execution_report_sha256",
+        "process_attempts",
+        "model_calls_reported",
+        "images_sent_reported",
+        "image_bytes_reported",
+        "request_bytes_reported",
+        "vision_capability_reported",
+        "duration_milliseconds",
+        "input_tokens_reported",
+        "output_tokens_reported",
+        "cost_state",
+        "offline_qualified",
+        "model_weights_verified",
+        "human_review_authenticated"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.amv-vision-telemetry/v1"
+        },
+        "state": {
+          "enum": [
+            "disabled",
+            "unavailable",
+            "succeeded",
+            "refused",
+            "cancelled",
+            "timed_out"
+          ]
+        },
+        "packet_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "review_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profile_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider_lock_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "execution_report_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "process_attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "model_calls_reported": {
+          "anyOf": [
+            {
+              "const": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "images_sent_reported": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image_bytes_reported": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16777216
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "request_bytes_reported": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 33554432
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vision_capability_reported": {
+          "anyOf": [
+            {
+              "const": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration_milliseconds": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input_tokens_reported": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 32768
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output_tokens_reported": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cost_state": {
+          "const": "unknown; no paid fallback or pricing authority"
+        },
+        "offline_qualified": {
+          "const": false
+        },
+        "model_weights_verified": {
+          "const": false
+        },
+        "human_review_authenticated": {
+          "const": false
+        }
+      }
+    },
+    "sentImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image_id",
+        "sha256",
+        "byte_count"
+      ],
+      "properties": {
+        "image_id": {
+          "$ref": "#/$defs/id"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8388608
+        }
+      }
+    }
+  }
+}

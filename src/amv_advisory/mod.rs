@@ -1,5 +1,6 @@
 //! Evidence-only optional AMV notes. Media acceptance and approval remain separate.
 pub mod runtime;
+pub mod vision;
 use crate::destination::{cancelled, identifier, invalid, local};
 use crate::final_video::{FinalVideoArtifact, FinalVideoHandoff};
 use crate::provider::{canonical_sha256, decode_json, require_sha256};
