@@ -70,3 +70,12 @@ remain linked through the predecessor continuity.
 #251/#252/#212 and Flow#88 retain their full original integration/operator/
 native/visual/release goals. ADR0047 remains proposed with null approval.
 Source inclusion is not ratification, creative approval or publication authority.
+
+The assembled source/documentation snapshot is
+[abdfb2ec](https://github.com/egohygiene/aniflow/commit/abdfb2ec75b652c81453bbba50cd6084f3b117ea)
+(treee22824bf3d522c3f6281a2aba9e11493b960f73b), on open
+[draft294](https://github.com/egohygiene/aniflow/pull/294) against draft292.
+All25 authored files matched exact immutable blob readbacks. Eleven additions/
+fourteen modifications preserve1674 unrelated predecessor blobs and every
+existing schema; no deletion or mode change was observed. Final metadata only
+records actual draft references and this bounded readback scope.

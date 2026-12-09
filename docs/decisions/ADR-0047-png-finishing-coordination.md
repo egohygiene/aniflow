@@ -8,14 +8,14 @@ decision_scope: "repository"
 visibility: "public"
 owners: ["egohygiene/aniflow"]
 issue: "https://github.com/egohygiene/aniflow/issues/251"
-pull_request: null
+pull_request: "https://github.com/egohygiene/aniflow/pull/294"
 related: ["ADR-0036","ADR-0039","ADR-0042","ADR-0043","ADR-0044"]
 supersedes: []
 superseded_by: []
 affected_repositories: ["egohygiene/aniflow"]
 affected_contracts: []
 implementation_status: "implemented"
-evidence: []
+evidence: ["https://github.com/egohygiene/aniflow/blob/abdfb2ec75b652c81453bbba50cd6084f3b117ea/docs/validation/aniflow-251-png-finishing-coordinator.md"]
 exceptions: []
 approval: null
 ---
