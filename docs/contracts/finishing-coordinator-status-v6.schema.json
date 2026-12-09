@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-coordinator-status-v6.schema.json",
+  "$comment": "Explicit PNG finite finishing profile over frozen 5de3b97ac176a5846d8b6b247fd57d0c39ad05d1. Generic watermarked role binds the typed image owner; no image share/caption compositor is inferred. Rust additionally enforces exact current native source/image/tool/clock/child bindings. Source inspection is not compiler/schema-engine/native/visual qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "coordination_sha256",
+    "parent_binding_sha256",
+    "variants",
+    "required_ready",
+    "all_selected_ready",
+    "clean_parent_role",
+    "creative_approval",
+    "publication_authority"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.finishing-coordinator-status/v6"
+    },
+    "coordination_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "parent_binding_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "required",
+          "binding_sha256",
+          "state",
+          "child_run_directory",
+          "output_path",
+          "artifact_sha256",
+          "artifact_bytes",
+          "failure_category"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "not": {
+              "pattern": "[^a-z0-9_-]"
+            }
+          },
+          "role": {
+            "enum": [
+              "watermarked",
+              "clean",
+              "clean_share"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "binding_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "running",
+              "failed",
+              "accepted"
+            ]
+          },
+          "child_run_directory": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^/",
+            "not": {
+              "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|/)\\.{1,2}(?:/|$)"
+            }
+          },
+          "output_path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^/",
+            "not": {
+              "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|/)\\.{1,2}(?:/|$)"
+            }
+          },
+          "artifact_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "artifact_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 18446744073709551615
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failure_category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "required_ready": {
+      "type": "boolean"
+    },
+    "all_selected_ready": {
+      "type": "boolean"
+    },
+    "clean_parent_role": {
+      "enum": [
+        "retained_clean_archival_master; clean_delivery_is_independent_derivative",
+        "retained_clean_archival_master; not_a_new_clean_encode"
+      ]
+    },
+    "creative_approval": {
+      "const": "not_recorded_by_fixed_automated_profile"
+    },
+    "publication_authority": {
+      "const": "none"
+    }
+  },
+  "$defs": {},
+  "title": "Reviewed caption share coordinator status v5"
+}

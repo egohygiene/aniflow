@@ -692,7 +692,7 @@ fn image_project_requires_explicit_new_version_and_independent_supported_selecti
     assert!(VariantProjectRequest::from_json_slice(&canonical_json_bytes(&malformed).unwrap()).is_err());
 }
 #[test]
-fn image_native_bridge_refuses_cancelled_unaccepted_work_without_creating_a_run() {
+fn cancelled_image_planning_does_not_create_or_replace_native_work() {
     let temporary=tempfile::tempdir().unwrap();let root=temporary.path().canonicalize().unwrap();
     let selected=image_request(false,false);
     let token=CancellationToken::default();token.cancel();
@@ -700,4 +700,30 @@ fn image_native_bridge_refuses_cancelled_unaccepted_work_without_creating_a_run(
     assert_eq!(std::fs::read_dir(&root).unwrap().count(),0);
     assert!(creator_watermark::image::plan(&image::owner(&selected).unwrap(),&token).is_err());
     assert_eq!(std::fs::read_dir(root).unwrap().count(),0);
+}
+
+#[test]
+fn image_project_nullable_fields_require_explicit_object_or_null_wire_records() {
+    let project=image_request(false,true).project;
+    let wire=serde_json::to_value(project).unwrap();
+    for case in 0..5 {
+        let mut changed=wire.clone();match case {
+            0=>{changed.as_object_mut().unwrap().remove("captions");},
+            1=>{changed.as_object_mut().unwrap().remove("share");},
+            2=>{changed.as_object_mut().unwrap().remove("watermark_owner_configuration_sha256");},
+            3=>{let original=changed["share"].clone();changed["share"]=json!([original["owner_configuration_sha256"],original["exclusive_maximum_bytes"]]);},
+            _=>changed["captions"]=json!([]),
+        }
+        assert!(VariantProjectRequest::from_json_slice(&canonical_json_bytes(&changed).unwrap()).is_err(),"case {case}");
+    }
+}
+
+#[test]
+fn synthetic_image_example_binds_complete_typed_configuration_without_native_claims() {
+    let selected=Request::from_json_slice(include_bytes!("../../../../docs/contracts/examples/finishing-coordinator-request-v6.example.json")).unwrap();
+    assert_eq!(selected.schema,REQUEST_SCHEMA_V6);
+    assert_eq!(selected.project.watermark_owner_configuration_sha256,
+        Some(canonical_sha256(selected.creator_image.as_ref().unwrap()).unwrap()));
+    assert!(selected.creator_text.is_none()&&selected.caption_review.is_none());
+    assert_eq!(selected.project.variants[0].role,VariantRole::Watermarked);
 }

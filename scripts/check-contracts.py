@@ -16,6 +16,11 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "finishing-variants-request-v5.schema.json": "aniflow.finishing-variants-request/v5",
+    "finishing-variants-plan-v5.schema.json": "aniflow.finishing-variants-plan/v5",
+    "finishing-coordinator-request-v6.schema.json": "aniflow.finishing-coordinator-request/v6",
+    "finishing-coordinator-plan-v6.schema.json": "aniflow.finishing-coordinator-plan/v6",
+    "finishing-coordinator-status-v6.schema.json": "aniflow.finishing-coordinator-status/v6",
     "share-video-request-v2.schema.json": "aniflow.share-video-request/v2",
     "share-video-operation-v2.schema.json": "aniflow.share-video-operation/v2",
     "share-video-intent-v2.schema.json": "aniflow.share-video-intent/v2",
@@ -180,6 +185,8 @@ PUBLIC_COMPANION_CONTRACTS = {
 }
 
 PUBLIC_EXAMPLES = {
+    "finishing-variants-request-v5.example.json": "aniflow.finishing-variants-request/v5",
+    "finishing-coordinator-request-v6.example.json": "aniflow.finishing-coordinator-request/v6",
     "share-video-request-v2.example.json": "aniflow.share-video-request/v2",
     "creator-image-request-v1.example.json": "aniflow.creator-image-request/v1",
     "media-bundle-request-v3.example.json": "aniflow.media-bundle-request/v3",

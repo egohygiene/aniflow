@@ -165,6 +165,18 @@ impl VariantProjectRequest {
             return Err(state("variant project request exceeds 256 KiB"));
         }
         if let Ok(shape) = serde_json::from_slice::<serde_json::Value>(bytes) {
+            if shape["schema"].as_str()==Some(REQUEST_SCHEMA_V5) {
+                if !shape.is_object()||shape.get("captions").is_none_or(|v|!v.is_null())
+                    ||shape.get("share").is_none_or(|v|!v.is_null()&&!v.is_object())
+                    ||!shape["watermark_owner_configuration_sha256"].is_string()
+                    ||!shape["delivery"].is_object()||!shape["delivery"]["ffmpeg"].is_object()
+                    ||!shape["delivery"]["ffprobe"].is_object()||!shape["delivery"]["delivery_metadata"].is_object()
+                    ||!shape["delivery"]["delivery_metadata"]["mode"].is_string()
+                    ||!shape["delivery"]["delivery_metadata"]["approved"].is_object()
+                    ||!shape["variants"].is_array()||shape["variants"].as_array().is_some_and(|rows|
+                        rows.iter().any(|r|!r.is_object()||!r["role"].is_string()||!r["audio"].is_string()))
+                {return Err(state("image project v5 requires explicit nullable object records, pinned branding identity and string selections"));}
+            }
             if matches!(shape.get("schema").and_then(serde_json::Value::as_str), Some(REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3 | REQUEST_SCHEMA_V4)) {
                 if !shape.is_object() || !shape["captions"].is_object() || !shape["delivery"].is_object()
                     || !shape["variants"].is_array()
@@ -181,17 +193,6 @@ impl VariantProjectRequest {
                     "configuration":shape["captions"]["configuration"]
                 }))?)?;
             }
-        }
-        let shape:serde_json::Value=decode_json(bytes,"finite finishing variants request")?;
-        if shape["schema"].as_str()==Some(REQUEST_SCHEMA_V5) {
-            if !shape.is_object()||!shape["captions"].is_null()||!shape["delivery"].is_object()
-                ||!shape["delivery"]["ffmpeg"].is_object()||!shape["delivery"]["ffprobe"].is_object()
-                ||!shape["delivery"]["delivery_metadata"].is_object()
-                ||!shape["delivery"]["delivery_metadata"]["mode"].is_string()
-                ||!shape["delivery"]["delivery_metadata"]["approved"].is_object()
-                ||!shape["variants"].is_array()||shape["variants"].as_array().is_some_and(|rows|
-                    rows.iter().any(|r|!r.is_object()||!r["role"].is_string()||!r["audio"].is_string()))
-            {return Err(state("image project v5 requires object records, explicit metadata and string selections"));}
         }
         let request: Self = decode_json(bytes, "finite finishing variants request")?;
         request.validate()?;

@@ -1,0 +1,49 @@
+{
+  "schema": "aniflow.finishing-variants-request/v5",
+  "video_run_directory": "/synthetic/accepted-clean-run",
+  "original_source_id": "source_video",
+  "master_artifact_id": "lossless_master",
+  "output_directory": "/synthetic/outputs",
+  "delivery": {
+    "schema": "aniflow.video-assembly-configuration/v1",
+    "ffmpeg": {
+      "executable": "/synthetic/ffmpeg",
+      "version": "8.0.1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "ffprobe": {
+      "executable": "/synthetic/ffprobe",
+      "version": "8.0.1",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "delivery_crf": 18,
+    "preset": "medium",
+    "delivery_metadata": {
+      "schema": "aniflow.delivery-metadata-policy/v1",
+      "mode": "preserve",
+      "approved": {}
+    },
+    "timeout_milliseconds": 21600000,
+    "maximum_capture_bytes": 67108864,
+    "maximum_source_bytes": 68719476736,
+    "maximum_output_bytes": 137438953472,
+    "maximum_frame_bytes": 268435456,
+    "maximum_total_frame_bytes": 274877906944,
+    "maximum_pixels": 134217728,
+    "maximum_working_bytes": 2199023255552,
+    "minimum_free_bytes": 67108864
+  },
+  "captions": null,
+  "watermark_owner_configuration_sha256": "f136e46888a021067d2e0aee74cdf2eb60eafe4a358443735deb77f65c7ff0fb",
+  "share": null,
+  "variants": [
+    {
+      "id": "logo",
+      "role": "watermarked",
+      "required": true,
+      "output_path": "logo.mp4",
+      "destinations": [],
+      "audio": "preserve_exact"
+    }
+  ]
+}
