@@ -203,3 +203,38 @@ fn cancellation_and_loose_declared_review_never_mint_current_caption_share_accep
     assert!(plan(&operation.intent.payload.request,&CancellationToken::default()).is_err());
     assert_eq!(std::fs::read(path.join("loose.mkv")).unwrap(),b"not accepted native media");
 }
+
+#[test]
+fn new_share_and_finishing_contracts_are_closed_with_complete_local_references() {
+    let docs=[
+        include_str!("../../../../../docs/contracts/share-video-request-v2.schema.json"),
+        include_str!("../../../../../docs/contracts/share-video-operation-v2.schema.json"),
+        include_str!("../../../../../docs/contracts/share-video-intent-v2.schema.json"),
+        include_str!("../../../../../docs/contracts/share-video-report-v2.schema.json"),
+        include_str!("../../../../../docs/contracts/share-video-status-v2.schema.json"),
+        include_str!("../../../../../docs/contracts/finishing-variants-request-v4.schema.json"),
+        include_str!("../../../../../docs/contracts/finishing-variants-plan-v4.schema.json"),
+        include_str!("../../../../../docs/contracts/finishing-coordinator-request-v5.schema.json"),
+        include_str!("../../../../../docs/contracts/finishing-coordinator-plan-v5.schema.json"),
+        include_str!("../../../../../docs/contracts/finishing-coordinator-status-v5.schema.json"),
+    ];
+    fn walk(root:&serde_json::Value,node:&serde_json::Value) {
+        if let Some(reference)=node.get("$ref") {
+            let path=reference.as_str().unwrap();assert!(path.starts_with("#/"));
+            assert!(root.pointer(&path[1..]).is_some(),"unresolved {path}");
+        }
+        match node {
+            serde_json::Value::Object(values)=>for value in values.values(){walk(root,value);},
+            serde_json::Value::Array(values)=>for value in values{walk(root,value);},
+            _=>{},
+        }
+    }
+    for text in docs {
+        let value:serde_json::Value=serde_json::from_str(text).unwrap();
+        assert!(value["$id"].as_str().unwrap().starts_with("https://github.com/egohygiene/aniflow/docs/contracts/"));
+        assert_eq!(value["additionalProperties"],false);
+        assert!(value["properties"]["schema"]["const"].is_string());
+        assert!(!text.contains("__capshare_raw_"));
+        walk(&value,&value);
+    }
+}
