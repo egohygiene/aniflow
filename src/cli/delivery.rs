@@ -46,6 +46,11 @@ pub(super) enum DeliveryCommands {
         #[arg(long)]
         output_directory: PathBuf,
     },
+    /// Verify exact OTS commitments against an explicit pinned header, without chain trust.
+    ProofVerifyHeader {
+        #[arg(long)]
+        request: PathBuf,
+    },
     /// Parse exact retained OTS commitments; trusted time remains unverified.
     ProofInspectOts {
         #[arg(long)]
@@ -195,6 +200,7 @@ impl DeliveryCommands {
             Self::ProofInspect { .. } => CommandName::DeliveryProofInspect,
             Self::ProofRestorePlan { .. } => CommandName::DeliveryProofRestorePlan,
             Self::ProofRestore { .. } => CommandName::DeliveryProofRestore,
+            Self::ProofVerifyHeader { .. } => CommandName::DeliveryProofVerifyHeader,
             Self::ProofInspectOts { .. } => CommandName::DeliveryProofInspectOts,
             Self::ProofRestoreBound { .. } => CommandName::DeliveryProofRestoreBound,
             Self::Publishing { command } => command.name(),
@@ -373,6 +379,15 @@ pub(super) fn dispatch(command: DeliveryCommands, presentation: Presentation) ->
                     "Restored {} exact retained files; timestamp remains not verified",
                     result.copied_files
                 )
+            })
+        }
+        DeliveryCommands::ProofVerifyHeader { request } => {
+            let request = aniflow::release_evidence::ots::header::Request::from_json_slice(
+                &read_bounded_configuration(&request, "selected OTS header request", 16_384)?)?;
+            let result = aniflow::release_evidence::ots::header::verify_retained(
+                &request, &cli_cancellation_token()?)?;
+            print_result(name, presentation, &result, || {
+                println!("Selected-header OTS binding: {:?}; independent chain/time/ownership not established", result.header_binding);
             })
         }
         DeliveryCommands::ProofInspectOts {
@@ -607,6 +622,16 @@ fn evidence_request(path: &std::path::Path) -> Result<aniflow::release_evidence:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn selected_header_verification_requires_a_request_and_has_no_trust_or_network_flags() {
+        let args = ["aniflow", "delivery", "proof-verify-header", "--request", "header.json"];
+        assert_eq!(Cli::try_parse_from(args).unwrap().command.name(), CommandName::DeliveryProofVerifyHeader);
+        assert!(Cli::try_parse_from(["aniflow", "delivery", "proof-verify-header"]).is_err());
+        for flag in ["--network", "--trust-header", "--verified-chain", "--stamp", "--overwrite"] {
+            assert!(Cli::try_parse_from(args.into_iter().chain([flag])).is_err());
+        }
+    }
     #[test]
     fn evidence_handoff_requires_selection_and_pins_and_offers_no_publication_switch() {
         for (verb, args, name) in [

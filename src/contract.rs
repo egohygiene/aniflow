@@ -203,6 +203,7 @@ pub enum CommandName {
     DeliveryProofRestorePlan,
     DeliveryProofRestore,
     DeliveryProofInspectOts,
+    DeliveryProofVerifyHeader,
     DeliveryProofRestoreBound,
     DeliveryEvidenceHandoffPlan,
     DeliveryEvidenceHandoff,
@@ -447,6 +448,7 @@ impl fmt::Display for CommandName {
             Self::DeliveryProofRestorePlan => "delivery_proof_restore_plan",
             Self::DeliveryProofRestore => "delivery_proof_restore",
             Self::DeliveryProofInspectOts => "delivery_proof_inspect_ots",
+            Self::DeliveryProofVerifyHeader => "delivery_proof_verify_header",
             Self::DeliveryProofRestoreBound => "delivery_proof_restore_bound",
             Self::DeliveryEvidenceHandoffPlan => "delivery_evidence_handoff_plan",
             Self::DeliveryEvidenceHandoff => "delivery_evidence_handoff",
@@ -1045,6 +1047,7 @@ mod toolchain_command_tests {
             ),
             (CommandName::DeliveryEvidencePlan, "delivery_evidence_plan"),
             (CommandName::DeliveryProofRetain, "delivery_proof_retain"),
+            (CommandName::DeliveryProofVerifyHeader, "delivery_proof_verify_header"),
             (CommandName::DeliveryProofInspect, "delivery_proof_inspect"),
             (
                 CommandName::DeliveryProofRestorePlan,
