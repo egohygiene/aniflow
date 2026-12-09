@@ -1,7 +1,7 @@
 //! Explicit archival master and reviewed SRT membership over current native owners.
 //! Every member is opt-in; integrity is separate from creative and publishing approval.
 mod types;
-mod owner;
+pub(super) mod owner;
 mod storage;
 pub use types::*;
 pub use owner::plan;
