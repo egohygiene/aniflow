@@ -85,3 +85,12 @@ recovery, native fidelity, complete-file visual/audio and release qualification.
 Historical alignment/cancellation failure uncertainty is unchanged. Proposed
 ADR0040 remains unratified; no declaration, schema, successful exit, source
 merge or current technical output grants publication authority.
+
+## Final draft handoff
+
+[Draft #286](https://github.com/egohygiene/aniflow/pull/286) is stacked after
+frozen #285. All 39 scoped files read back exactly at
+3bc715a93da2c15d0a6e12bcc332c4e0a0474438. Complete predecessor comparison retains
+1,569 unrelated blobs/modes with seventeen additions and twenty-two modifications,
+no deletions/mode changes and no existing schema edits. The actual-PR update
+changes only this note, ADR metadata and continuity; no executable result is added.
