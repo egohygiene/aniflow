@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/ots-calendar-summary-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "subject_sha256",
+    "subject_bytes",
+    "proof_sha256",
+    "proof_bytes",
+    "client_exit_code",
+    "candidate_state",
+    "timestamp_state",
+    "ownership",
+    "chain_verification",
+    "producer_acceptance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.ots-calendar-summary/v1"
+    },
+    "subject_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "subject_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 268435456
+    },
+    "proof_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "proof_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1048576
+    },
+    "client_exit_code": {
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "candidate_state": {
+      "enum": [
+        "pending_calendar",
+        "bitcoin_attestation_present",
+        "no_supported_attestation"
+      ]
+    },
+    "timestamp_state": {
+      "const": "not_verified"
+    },
+    "ownership": {
+      "const": "not_established"
+    },
+    "chain_verification": {
+      "const": "not_performed"
+    },
+    "producer_acceptance": {
+      "const": "not_reobserved; archival_bytes_only"
+    }
+  }
+}

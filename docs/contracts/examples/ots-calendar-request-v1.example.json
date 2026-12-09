@@ -1,0 +1,27 @@
+{
+  "schema": "aniflow.ots-calendar-request/v1",
+  "source": {
+    "kind": "stamp",
+    "bundle_directory": "/synthetic/private-bundle",
+    "manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "subject": {
+      "kind": "manifest"
+    },
+    "minimum_calendar_replies": 1
+  },
+  "client": {
+    "executable": "/synthetic/ots",
+    "version": "0.8.0",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "client_source_revision": "f3a9e92e4dcb89ed93396d71ec808b3290a438c4",
+  "provider_executable": "/synthetic/aniflow",
+  "calendars": [
+    "https://selected.example"
+  ],
+  "network_authorization": "selected_calendars_only",
+  "calendar_timeout_seconds": 5,
+  "timeout_milliseconds": 30000,
+  "maximum_working_bytes": 33554432,
+  "minimum_free_bytes": 0
+}
