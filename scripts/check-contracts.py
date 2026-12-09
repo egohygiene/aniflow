@@ -16,6 +16,10 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "ots-calendar-request-v1.schema.json": "aniflow.ots-calendar-request/v1",
+    "ots-calendar-intent-v1.schema.json": "aniflow.ots-calendar-intent/v1",
+    "ots-calendar-report-v1.schema.json": "aniflow.ots-calendar-report/v1",
+    "ots-calendar-summary-v1.schema.json": "aniflow.ots-calendar-summary/v1",
     "ots-selected-header-request-v1.schema.json": "aniflow.ots-selected-header-request/v1",
     "ots-selected-header-verification-v1.schema.json": "aniflow.ots-selected-header-verification/v1",
     "media-bundle-request-v2.schema.json": "aniflow.media-bundle-request/v2",
@@ -154,6 +158,7 @@ PUBLIC_COMPANION_CONTRACTS = {
 }
 
 PUBLIC_EXAMPLES = {
+    "ots-calendar-request-v1.example.json": "aniflow.ots-calendar-request/v1",
     "ots-selected-header-request-v1.example.json": "aniflow.ots-selected-header-request/v1",
     "caption-request-v3.example.json": "aniflow.caption-request/v3",
     "upscayl-storage-preflight-request-v1.example.json": "aniflow.upscayl-storage-preflight-request/v1",

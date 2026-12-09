@@ -46,6 +46,14 @@ pub(super) enum DeliveryCommands {
         #[arg(long)]
         output_directory: PathBuf,
     },
+    /// Read-only exact subject/client/calendar plan; no network call.
+    ProofCalendarPlan { #[arg(long)] request: PathBuf },
+    /// One explicitly selected bounded stamp or upgrade attempt.
+    ProofCalendarRun { #[arg(long)] request: PathBuf, #[arg(long)] output_directory: PathBuf },
+    /// Explicit resume under the unchanged selected request and v3 checkpoint rules.
+    ProofCalendarResume { #[arg(long)] request: PathBuf, #[arg(long)] run_directory: PathBuf },
+    /// Reobserve current native proof bytes; trusted time remains unverified.
+    ProofCalendarStatus { #[arg(long)] run_directory: PathBuf },
     /// Verify exact OTS commitments against an explicit pinned header, without chain trust.
     ProofVerifyHeader {
         #[arg(long)]
@@ -200,6 +208,10 @@ impl DeliveryCommands {
             Self::ProofInspect { .. } => CommandName::DeliveryProofInspect,
             Self::ProofRestorePlan { .. } => CommandName::DeliveryProofRestorePlan,
             Self::ProofRestore { .. } => CommandName::DeliveryProofRestore,
+            Self::ProofCalendarPlan { .. } => CommandName::DeliveryProofCalendarPlan,
+            Self::ProofCalendarRun { .. } => CommandName::DeliveryProofCalendarRun,
+            Self::ProofCalendarResume { .. } => CommandName::DeliveryProofCalendarResume,
+            Self::ProofCalendarStatus { .. } => CommandName::DeliveryProofCalendarStatus,
             Self::ProofVerifyHeader { .. } => CommandName::DeliveryProofVerifyHeader,
             Self::ProofInspectOts { .. } => CommandName::DeliveryProofInspectOts,
             Self::ProofRestoreBound { .. } => CommandName::DeliveryProofRestoreBound,
@@ -379,6 +391,43 @@ pub(super) fn dispatch(command: DeliveryCommands, presentation: Presentation) ->
                     "Restored {} exact retained files; timestamp remains not verified",
                     result.copied_files
                 )
+            })
+        }
+        DeliveryCommands::ProofCalendarPlan { request } => {
+            let request = aniflow::release_evidence::ots::calendar::Request::from_json_slice(
+                &read_bounded_configuration(&request, "selected calendar request", 65_536)?)?;
+            let value = aniflow::release_evidence::ots::calendar::plan(&request, &cli_cancellation_token()?)?;
+            print_result(name, presentation, &value, || { println!("Selected calendar plan; no network call or trusted timestamp"); })
+        }
+        DeliveryCommands::ProofCalendarRun { request, output_directory } => {
+            let request = aniflow::release_evidence::ots::calendar::Request::from_json_slice(
+                &read_bounded_configuration(&request, "selected calendar request", 65_536)?)?;
+            let mut recovery = None;
+            let value = aniflow::release_evidence::ots::calendar::run(
+                request, &absolute_delivery_path(output_directory)?, &cli_cancellation_token()?,
+                |event| observe_pipeline_v3_progress(presentation, &mut recovery, event),
+            ).map_err(|error| CommandFailure::pipeline_v3(error, recovery))?;
+            print_result(name, presentation, &value, || {
+                println!("Calendar candidate stages executed: {}; trusted time remains unverified", value.executed_stages.len());
+            })
+        }
+        DeliveryCommands::ProofCalendarResume { request, run_directory } => {
+            let request = aniflow::release_evidence::ots::calendar::Request::from_json_slice(
+                &read_bounded_configuration(&request, "selected calendar request", 65_536)?)?;
+            let root = absolute_delivery_path(run_directory)?;
+            let mut recovery = Some(root.clone());
+            let value = aniflow::release_evidence::ots::calendar::resume(request, &root, &cli_cancellation_token()?,
+                |event| observe_pipeline_v3_progress(presentation, &mut recovery, event),
+            ).map_err(|error| CommandFailure::pipeline_v3(error, recovery))?;
+            print_result(name, presentation, &value, || {
+                println!("Calendar candidate stages executed: {}; trusted time remains unverified", value.executed_stages.len());
+            })
+        }
+        DeliveryCommands::ProofCalendarStatus { run_directory } => {
+            let value = aniflow::release_evidence::ots::calendar::observe(
+                &absolute_delivery_path(run_directory)?, &cli_cancellation_token()?)?;
+            print_result(name, presentation, &value.public_summary(), || {
+                println!("Calendar candidate: {:?}; trusted chain/time/ownership not established", value.candidate_state);
             })
         }
         DeliveryCommands::ProofVerifyHeader { request } => {
@@ -978,4 +1027,22 @@ mod tests {
             CommandName::DeliveryPackageStatus
         );
     }
+    #[test]
+    fn selected_calendar_commands_require_explicit_request_and_never_add_ambient_trust_or_wait_flags() {
+        for (verb, extra, name) in [
+            ("proof-calendar-plan", vec!["--request","selected.json"], CommandName::DeliveryProofCalendarPlan),
+            ("proof-calendar-run", vec!["--request","selected.json","--output-directory","private attempts"], CommandName::DeliveryProofCalendarRun),
+            ("proof-calendar-resume", vec!["--request","selected.json","--run-directory","private run"], CommandName::DeliveryProofCalendarResume),
+            ("proof-calendar-status", vec!["--run-directory","private run"], CommandName::DeliveryProofCalendarStatus),
+        ] {
+            let base=["aniflow","delivery",verb];
+            assert_eq!(Cli::try_parse_from(base.into_iter().chain(extra.clone())).unwrap().command.name(),name);
+            for flag in ["--wait","--verify","--verified-chain","--overwrite","--default-calendars","--download"] {
+                assert!(Cli::try_parse_from(base.into_iter().chain(extra.clone()).chain([flag])).is_err());
+            }
+        }
+        assert!(Cli::try_parse_from(["aniflow","delivery","proof-calendar-run","--request","selected.json"]).is_err());
+        assert!(Cli::try_parse_from(["aniflow","delivery","proof-calendar-resume","--run-directory","private run"]).is_err());
+    }
+
 }

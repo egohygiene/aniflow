@@ -81,7 +81,7 @@ impl Request {
     }
     pub fn from_json_slice(bytes: &[u8]) -> Result<Self> {
         if bytes.len() > 65_536 { return Err(invalid("calendar request exceeds 64 KiB")); }
-        let value: serde_json::Value = crate::provider::decode_json(bytes, "OTS calendar request")?;
+        let value: serde_json::Value = crate::provider::decode_json(bytes, "OTS calendar request").map_err(|_| invalid("calendar request must be closed finite JSON"))?;
         if !value.is_object() || !value.get("source").is_some_and(serde_json::Value::is_object)
             || !value.get("client").is_some_and(serde_json::Value::is_object)
             || !value["source"]["kind"].is_string()
@@ -177,7 +177,7 @@ impl Intent {
             "schema":"aniflow.provider-manifest/v1",
             "provider":{"id":PROVIDER_ID,"version":"1.0.0","display_name":"aniflow selected OTS calendar"},
             "configuration_schemas":[Self::reference()],
-            "capabilities":[{"id":CAPABILITY_ID,"version":"1.0.0","kind":"lifecycle_observer","configuration_schema":Self::reference(),
+            "capabilities":[{"id":CAPABILITY_ID,"version":"1.0.0","kind":"artifact_validator","configuration_schema":Self::reference(),
                 "inputs":inputs,"outputs":[port("subject","application/octet-stream","intermediate","attachment"),
                     port("proof","application/vnd.opentimestamps.ots","validation_evidence","timed_metadata"),
                     port("evidence","application/vnd.aniflow.ots-calendar-report+json","run_evidence","timed_metadata")],
@@ -225,3 +225,6 @@ impl Report {
             "chain_verification":"not_performed","producer_acceptance":"not_reobserved; archival_bytes_only"})
     }
 }
+
+#[cfg(test)]
+mod tests;

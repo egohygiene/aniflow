@@ -1,4 +1,5 @@
-//! Bounded OTS v1 format/commitment inspection, without calendars or chain trust.
+//! Bounded offline OTS inspection; explicit calendar and selected-header owners
+//! remain separate from independently trusted chain/time verification.
 //! Protocol reference: python-opentimestamps 8c3dc6fbdf6fcba054e78643e9df5eccd8c9fce4.
 mod parser;
 pub mod header;
