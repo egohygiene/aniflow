@@ -16,6 +16,13 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "managed-recovered-rife-chunks-request-v1.schema.json": "aniflow.managed-recovered-rife-chunks-request/v1",
+    "managed-recovered-rife-chunks-plan-v1.schema.json": "aniflow.managed-recovered-rife-chunks-plan/v1",
+    "chunked-recovered-rife-request-v2.schema.json": "aniflow.chunked-recovered-rife-request/v2",
+    "chunked-recovered-rife-intent-v2.schema.json": "aniflow.chunked-recovered-rife-intent/v2",
+    "chunked-recovered-rife-status-v2.schema.json": "aniflow.chunked-recovered-rife-status/v2",
+    "rife-chunk-operation-v2.schema.json": "aniflow.rife-chunk-operation/v2",
+    "rife-chunk-report-v2.schema.json": "aniflow.rife-chunk-report/v2",
     "media-bundle-request-v2.schema.json": "aniflow.media-bundle-request/v2",
     "media-bundle-plan-v2.schema.json": "aniflow.media-bundle-plan/v2",
     "media-bundle-manifest-v2.schema.json": "aniflow.media-bundle-manifest/v2",
@@ -152,6 +159,7 @@ PUBLIC_COMPANION_CONTRACTS = {
 }
 
 PUBLIC_EXAMPLES = {
+    "managed-recovered-rife-chunks-request-v1.example.json": "aniflow.managed-recovered-rife-chunks-request/v1",
     "caption-request-v3.example.json": "aniflow.caption-request/v3",
     "upscayl-storage-preflight-request-v1.example.json": "aniflow.upscayl-storage-preflight-request/v1",
     "upscayl-operator-preflight-request-v1.example.json": "aniflow.upscayl-operator-preflight-request/v1",

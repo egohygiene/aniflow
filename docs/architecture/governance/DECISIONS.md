@@ -185,3 +185,8 @@ review triggers, and lineage.
   remains proposed with null approval. Explicit v2 native parent and exact recipe/
   assembly/audio/word/timing/SRT joins supply only selected local integrity;
   old v1 boundaries and separate creative/metadata/publication gates remain.
+
+- [ADR-0045 — Managed recovered RIFE chunks](../../decisions/ADR-0045-managed-recovered-rife-chunks.md)
+  remains proposed with null approval. Read-only managed selection never installs;
+  selected run freezes native v2 pins and current native owners retain acceptance.
+  Old v1 identities, exact clocks and separate native/release qualification remain.
