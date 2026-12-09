@@ -75,3 +75,23 @@ notes artifact contract. It cannot use `lifecycle_observer`: that SDK role must
 produce no artifacts and permit no filesystem writes. No generic role constraint
 was relaxed. This adapter role does not authorize media technical acceptance or
 promote a model response to a native validation report.
+
+## Local text-provider admission repair (#257)
+
+The embedded record-evidence provider now declares all ten existing v1 provenance
+classes exactly once. The earlier six-class declaration was incompatible with
+the SDK's mandatory evidence contract and prevented production registration.
+The four restored classes are pipeline configuration, tool versions, codec
+versions and model identities. No generic SDK rule or evidence requirement was
+relaxed.
+
+The Python adapter, prompt template, input/output schemas, selected model profile
+and advisory authority remain unchanged. New provider locks hash the actual
+corrected manifest through the existing SDK; they do not reuse an old manifest
+fingerprint or claim a model/runtime was qualified.
+
+The existing pure production-registration control is strengthened with actual
+SDK admission, historical six-class refusal, missing/duplicate class refusal and
+canonical manifest fingerprint comparison. It is authored **NOT RUN**, as are
+all compiler/tests/fmt/schema-engine/provider/model/native/CI/release checks.
+This local repair neither closes #257 nor qualifies optional model usefulness.
