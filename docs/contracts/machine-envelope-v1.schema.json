@@ -102,6 +102,7 @@
         "delivery_proof_restore_plan",
         "delivery_proof_restore",
         "delivery_proof_inspect_ots",
+        "delivery_proof_verify_header",
         "delivery_proof_restore_bound",
         "delivery_evidence_handoff_plan",
         "delivery_evidence_handoff",

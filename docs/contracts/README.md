@@ -1708,3 +1708,16 @@ The [guide](../archive-media-bundle.md) describes the additive archive CLI and
 fixed members. All four v1 schema blobs and legacy commands remain unchanged.
 Integrity, metadata scope, genuine review and publication stay separate.
 Authored controls and all executable/schema-engine/native checks are NOT RUN.
+
+## Retained OTS verification against a selected header (#260)
+
+The closed [request](ots-selected-header-request-v1.schema.json) and
+[report](ots-selected-header-verification-v1.schema.json) join actual retained
+subject/proof bytes, the existing evaluated OTS path, a selected raw Bitcoin
+header, its Merkle root and expected double-SHA256 block identity. An actual
+match is conditional on that selected header; it does not authenticate chain
+membership, height, confirmations, UTC, creator identity or ownership.
+Pending/unsupported/mismatched/unselected states remain explicit and no trust
+flag exists. No network, process, key or clock is used. See
+[the guide](../ots-selected-header-verification.md). Authored controls and all
+compiler/schema-engine/native qualification remain NOT RUN.

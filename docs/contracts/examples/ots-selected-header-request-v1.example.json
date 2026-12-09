@@ -1,0 +1,11 @@
+{
+  "schema": "aniflow.ots-selected-header-request/v1",
+  "retained_directory": "/absolute/retained-pair",
+  "receipt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "header": {
+    "file": "/absolute/selected-header.bin",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "bitcoin_block_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "height": 800000
+  }
+}
