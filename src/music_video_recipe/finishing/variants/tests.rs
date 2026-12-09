@@ -732,3 +732,33 @@ fn explicit_master_caption_project_v2_does_not_widen_legacy_project_schema() {
         assert!(changed.validate().is_err());
     }
 }
+
+#[test]
+fn explicit_combined_project_v3_preserves_legacy_refusals_and_requires_one_caption_family() {
+    let mut selected=fixture_request(&[VariantRole::Clean,VariantRole::WatermarkedCaptioned]);
+    let metadata=crate::delivery_metadata::DeliveryMetadataPolicy {
+        schema:crate::delivery_metadata::DELIVERY_METADATA_POLICY_V1.into(),
+        mode:crate::delivery_metadata::MetadataMode::Preserve,approved:Default::default(),
+    };
+    selected.delivery.delivery_metadata=Some(metadata.clone());
+    let captions=selected.captions.as_mut().unwrap();
+    captions.configuration.schema=crate::subtitle_delivery::MASTER_CONFIGURATION_SCHEMA.into();
+    captions.configuration.settings.delivery_metadata=Some(metadata);
+    selected.schema=REQUEST_SCHEMA_V3.into();
+    selected.validate().unwrap();
+    let wire=crate::provider::canonical_json_bytes(&selected).unwrap();
+    assert_eq!(VariantProjectRequest::from_json_slice(&wire).unwrap(),selected);
+    let planned=project(&selected,&synthetic_handoff_for_private_projection());
+    assert_eq!(planned.schema,PLAN_SCHEMA_V3);
+    assert!(!planned.payload.execution_available);
+    for version in [REQUEST_SCHEMA,REQUEST_SCHEMA_V2] {
+        let mut legacy=selected.clone();legacy.schema=version.into();
+        assert!(legacy.validate().is_err());
+    }
+    for role in [VariantRole::Captioned,VariantRole::CaptionedShare,VariantRole::WatermarkedCaptionedShare] {
+        let mut changed=selected.clone();changed.variants[1].role=role;
+        assert!(changed.validate().is_err());
+    }
+    let mut missing=selected;missing.watermark_owner_configuration_sha256=None;
+    assert!(missing.validate().is_err());
+}

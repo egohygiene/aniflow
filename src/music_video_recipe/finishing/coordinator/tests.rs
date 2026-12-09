@@ -411,3 +411,82 @@ fn clean_declarations_loose_media_and_cancel_do_not_mint_acceptance_or_outputs()
     assert_eq!(std::fs::read_dir(&outputs).unwrap().count(), 0);
     assert_eq!(std::fs::read(&loose).unwrap(), b"synthetic unaccepted FFV1-looking bytes");
 }
+
+fn branded_caption_request(with_clean: bool) -> Request {
+    let mut selected=if with_clean { clean_request(true) } else { caption_request() };
+    selected.schema=REQUEST_SCHEMA_V4.into();
+    selected.project.schema=variants::REQUEST_SCHEMA_V3.into();
+    selected.project.variants.iter_mut().find(|variant|variant.role==VariantRole::Captioned).unwrap().role=VariantRole::WatermarkedCaptioned;
+    let creator=selected.creator_text.as_mut().unwrap();
+    creator.text.style.position=creator_watermark::text::Position::TopRight;
+    selected.project.watermark_owner_configuration_sha256=Some(canonical_sha256(creator).unwrap());
+    selected
+}
+#[test]
+fn combined_child_reuses_one_clean_master_exact_creator_settings_and_genuine_combined_review() {
+    for with_clean in [false,true] {
+        let selected=branded_caption_request(with_clean);selected.validate().unwrap();
+        let variant=selected.project.variants.iter().find(|variant|variant.role==VariantRole::WatermarkedCaptioned).unwrap();
+        let OwnerRequest::Caption {request:child}=owner(&selected,variant).unwrap() else {panic!("combined caption owner");};
+        assert_eq!(child.request.schema,crate::subtitle_delivery::BRANDED_REQUEST_SCHEMA);
+        assert_eq!(child.request.creator_text,selected.creator_text);
+        assert_eq!(child.request.video_run_directory,selected.project.video_run_directory);
+        assert_eq!(child.request.artifact_id,selected.project.master_artifact_id);
+        assert_eq!(child.declaration,selected.caption_review.as_ref().unwrap().declaration);
+        assert_eq!(child.preview_run_directory,selected.caption_review.as_ref().unwrap().preview_run_directory);
+        assert_eq!(captions::plan_schema(&selected),PLAN_SCHEMA_V4);
+        assert_eq!(captions::status_schema(&selected),STATUS_SCHEMA_V4);
+    }
+}
+#[test]
+fn combined_caption_edits_leave_clean_text_and_share_native_children_exact() {
+    let selected=branded_caption_request(true);
+    let before=selected.project.variants.iter().map(|variant|owner(&selected,variant).unwrap()).collect::<Vec<_>>();
+    let mut changed=selected.clone();
+    changed.project.captions.as_mut().unwrap().configuration.style.font_size+=1;
+    changed.caption_review.as_mut().unwrap().declaration.context_sha256="b".repeat(64);
+    changed.validate().unwrap();
+    for (index,variant) in changed.project.variants.iter().enumerate() {
+        assert_eq!(owner(&changed,variant).unwrap()==before[index],variant.role!=VariantRole::WatermarkedCaptioned);
+    }
+    let legacy=clean_request(true);
+    let old_plain=legacy.project.variants.iter().find(|variant|variant.role==VariantRole::Captioned).unwrap();
+    let OwnerRequest::Caption {request:plain}=owner(&legacy,old_plain).unwrap() else {panic!("plain caption owner");};
+    assert_eq!(plain.request.schema,crate::subtitle_delivery::MASTER_REQUEST_SCHEMA);
+    assert!(plain.request.creator_text.is_none());
+    assert!(serde_json::to_value(&plain.request).unwrap().get("creator_text").is_none());
+}
+#[test]
+fn combined_coordination_refuses_mixed_families_unsupported_versions_and_unreviewed_or_repositioned_programs() {
+    for case in 0..8 {
+        let mut selected=branded_caption_request(false);
+        match case {
+            0=>selected.schema=REQUEST_SCHEMA_V2.into(),
+            1=>selected.project.schema=variants::REQUEST_SCHEMA_V2.into(),
+            2=>{
+                let mut plain=selected.project.variants.last().unwrap().clone();plain.id="plain".into();
+                plain.output_path="plain.mp4".into();plain.role=VariantRole::Captioned;selected.project.variants.push(plain);
+            },
+            3=>selected.creator_text=None,
+            4=>selected.caption_review=None,
+            5=>selected.caption_review.as_mut().unwrap().declaration.decision=crate::music_video_recipe::manual::ReviewDecision::Reject,
+            6=>selected.creator_text.as_mut().unwrap().text.style.position=creator_watermark::text::Position::BottomRight,
+            _=>selected.project.variants.last_mut().unwrap().role=VariantRole::WatermarkedCaptionedShare,
+        }
+        assert!(selected.validate().is_err(),"case {case}");
+    }
+}
+#[test]
+fn combined_wire_refuses_unselected_clean_null_and_positional_creator_or_review_records() {
+    for with_clean in [false,true] {
+        let selected=branded_caption_request(with_clean);
+        let wire=serde_json::to_value(&selected).unwrap();
+        assert_eq!(Request::from_json_slice(&canonical_json_bytes(&wire).unwrap()).unwrap(),selected);
+        for path in ["/creator_text","/creator_text/text/font","/creator_text/text/style","/caption_review/declaration"] {
+            let mut bad=wire.clone();*bad.pointer_mut(path).unwrap()=json!([]);
+            assert!(Request::from_json_slice(&canonical_json_bytes(&bad).unwrap()).is_err(),"{path}");
+        }
+        let mut bad=wire;bad["clean_delivery"]=json!(null);
+        assert!(Request::from_json_slice(&canonical_json_bytes(&bad).unwrap()).is_err());
+    }
+}

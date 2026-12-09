@@ -35,21 +35,24 @@ pub struct MasterCaptionDeliveryReport {
 pub enum CaptionDeliveryObservation {
     Legacy(CaptionDeliveryReport),
     Master(MasterCaptionDeliveryReport),
+    Branded(MasterCaptionDeliveryReport),
 }
 impl CaptionDeliveryObservation {
     #[must_use]
     pub fn delivery(&self) -> &CaptionDeliveryReport {
-        match self { Self::Legacy(value) => value, Self::Master(value) => &value.delivery }
+        match self { Self::Legacy(value) => value, Self::Master(value) | Self::Branded(value) => &value.delivery }
     }
     #[must_use]
     pub fn metadata(&self) -> Option<&MasterCaptionMetadata> {
-        match self { Self::Legacy(_) => None, Self::Master(value) => Some(&value.metadata) }
+        match self { Self::Legacy(_) => None, Self::Master(value) | Self::Branded(value) => Some(&value.metadata) }
     }
 }
 
 impl CaptionRequest {
     #[must_use]
-    pub fn is_archival_master_profile(&self) -> bool { self.schema == MASTER_REQUEST_SCHEMA }
+    pub fn is_archival_master_profile(&self) -> bool {
+        matches!(self.schema.as_str(), MASTER_REQUEST_SCHEMA | super::branded::REQUEST_SCHEMA)
+    }
 }
 impl CaptionOperation {
     pub(crate) fn is_archival_master_profile(&self) -> bool {

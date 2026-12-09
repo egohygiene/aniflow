@@ -196,7 +196,23 @@ pub(crate) fn preview(
 pub(crate) fn selected_filter(operation: &CaptionOperation) -> Result<String> {
     let captions = filter(operation);
     if !operation.is_archival_master_profile() { return Ok(captions); }
+    if let Some(binding) = &operation.creator_text {
+        crate::subtitle_delivery::branded::validate_operation(operation)?;
+        return branded_master_filter_parameters(&operation.source.artifact, &operation.cues,
+            &operation.request.configuration.style, binding);
+    }
     master_filter_parameters(&operation.source.artifact, &operation.cues, &operation.request.configuration.style)
+}
+pub(crate) fn branded_master_filter_parameters(
+    source: &crate::final_video::FinalVideoArtifact,
+    cues: &[crate::subtitle_delivery::CaptionCue],
+    style: &crate::subtitle_delivery::CaptionStyle,
+    binding: &crate::subtitle_delivery::BrandedCaptionBinding,
+) -> Result<String> {
+    let base = master_filter_parameters(source, cues, style)?;
+    let captions = filter_parameters(cues, style);
+    let prefix = base.strip_suffix(&captions).ok_or_else(|| refused("combined filter lost its fixed caption suffix"))?;
+    Ok(format!("{}{},{}", prefix, crate::creator_watermark::text::filter(&binding.creator)?, captions))
 }
 pub(crate) fn master_filter_parameters(
     source: &crate::final_video::FinalVideoArtifact,
@@ -483,7 +499,9 @@ fn deliver_observed(
         video_interval: interval,
         playback,
         video_packets_preserved: copied,
-        pixel_policy: if operation.is_archival_master_profile() {
+        pixel_policy: if operation.creator_text.is_some() {
+            crate::subtitle_delivery::branded::PIXEL_POLICY
+        } else if operation.is_archival_master_profile() {
             crate::subtitle_delivery::master::MASTER_PIXEL_POLICY
         } else if copied {
             "encoded_video_packets_verified; no_video_reencode"

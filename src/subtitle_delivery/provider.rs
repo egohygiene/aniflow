@@ -14,6 +14,9 @@ fn copy_selected(
 }
 pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) -> Result<()> {
     invocation.validate()?;
+    let values = serde_json::to_value(&invocation.configuration.values)
+        .map_err(|_| invalid("invalid caption operation values"))?;
+    branded::operation_shape(&values)?;
     let operation: CaptionOperation = serde_json::from_value(
         serde_json::to_value(&invocation.configuration.values)
             .map_err(|_| invalid("invalid caption configuration"))?,
@@ -28,7 +31,7 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
     if !cfg!(unix)
         || invocation.configuration != operation.configuration()?
         || invocation.stage_id != work.stage()
-        || invocation.inputs.len() != 3
+        || invocation.inputs.len() != 3 + usize::from(operation.creator_text.is_some())
         || invocation.outputs.len() != 2
     {
         return Err(invalid(
@@ -81,6 +84,10 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
         crate::ArtifactRole::Intermediate,
         crate::StreamRole::Attachment,
     )?;
+    let creator_font = if operation.creator_text.is_some() {
+        Some(input("creator_font", "caption_creator_font", "application/octet-stream",
+            crate::ArtifactRole::Intermediate, crate::StreamRole::Attachment)?)
+    } else { None };
     let output = |port: &str,
                   id: &str,
                   kind: &str,
@@ -164,7 +171,14 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
             }
         }
     }
-    let expected = [
+    if let Some(creator_font) = creator_font {
+        for output in [media,evidence] {
+            if output.starts_with(creator_font) || creator_font.starts_with(output) {
+                return Err(invalid("caption outputs overlap selected creator font"));
+            }
+        }
+    }
+    let mut expected = vec![
         (
             operation.source.artifact.sha256.clone(),
             operation.source.artifact.byte_count,
@@ -178,13 +192,19 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
             operation.font_byte_count,
         ),
     ];
-    let sources = [source, srt, font];
-    let bounds = [
+    let mut sources = vec![source, srt, font];
+    let mut bounds = vec![
         settings.maximum_source_bytes,
         local::DOCUMENT_BYTES,
         FONT_BYTES,
     ];
-    for i in 0..3 {
+    if let Some(binding) = &operation.creator_text {
+        sources.push(creator_font.ok_or_else(|| invalid("combined creator font input missing"))?);
+        expected.push((binding.creator.payload.settings.font.sha256.clone(),binding.creator.font_byte_count()));
+        bounds.push(crate::creator_watermark::text::MAXIMUM_FONT_BYTES);
+    }
+    branded::recheck(&operation, &token)?;
+    for i in 0..sources.len() {
         if identity(sources[i], bounds[i])? != expected[i] {
             return Err(invalid("caption input bytes changed"));
         }
@@ -200,7 +220,9 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
         crate::frame_io::provider_work_parent(parent)?
     } else { parent.to_path_buf() };
     if operation.is_archival_master_profile() {
-        for source in [source, srt, font, settings.ffmpeg.executable.as_path(), settings.ffprobe.executable.as_path(), renderer.as_path()] {
+        let mut selected = vec![source, srt, font, settings.ffmpeg.executable.as_path(), settings.ffprobe.executable.as_path(), renderer.as_path()];
+        selected.extend(creator_font);
+        for source in selected {
             if private_parent.starts_with(source) || source.starts_with(&private_parent) {
                 return Err(invalid("caption retained work overlaps selected inputs"));
             }
@@ -241,11 +263,15 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
                     .map_err(|_| invalid("cannot make caption tool executable"))?;
             }
         }
-        let snapshots = [
+        let mut snapshots = vec![
             root.join("source.mp4"),
             root.join("captions.srt"),
             root.join("font.ttf"),
         ];
+        if let Some(binding) = &operation.creator_text {
+            crate::creator_watermark::text::materialize(&binding.creator, &root, &token, settings.minimum_free_bytes)?;
+            snapshots.push(root.join(crate::creator_watermark::text::FONT_FILENAME));
+        }
         for i in 0..3 {
             copy_selected(&operation, sources[i], &snapshots[i], &expected[i], bounds[i], &token)?;
         }
@@ -260,7 +286,7 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
                 &token,
             )?;
             local::bytes(&CaptionPreviewReport {
-                schema: if operation.is_archival_master_profile() { "aniflow.caption-preview-report/v2" } else { "aniflow.caption-preview-report/v1" }.into(),
+                schema: branded::preview_schema(&operation).into(),
                 operation: operation.clone(),
                 provider_lock_sha256: invocation.provider_lock_sha256.clone(),
                 context_sha256: operation.context()?,
@@ -289,7 +315,7 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
                 &token,
             )?;
             let delivery = CaptionDeliveryReport {
-                schema: if operation.is_archival_master_profile() { MASTER_DELIVERY_SCHEMA } else { "aniflow.caption-delivery-report/v1" }.into(),
+                schema: branded::delivery_schema(&operation).into(),
                 operation: operation.clone(),
                 provider_lock_sha256: invocation.provider_lock_sha256.clone(),
                 media: observed,
@@ -301,11 +327,11 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
                 publication_authority: "none".into(),
             };
             match metadata {
-                Some(metadata) => local::bytes(&MasterCaptionDeliveryReport { schema: MASTER_REPORT_SCHEMA.into(), delivery, metadata })?,
+                Some(metadata) => local::bytes(&MasterCaptionDeliveryReport { schema: branded::wrapper_schema(&operation).into(), delivery, metadata })?,
                 None => local::bytes(&delivery)?,
             }
         };
-        for i in 0..3 {
+        for i in 0..sources.len() {
             if identity(sources[i], bounds[i])? != expected[i]
                 || identity(&snapshots[i], bounds[i])? != expected[i]
             {
@@ -313,6 +339,10 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
                     "caption input or private snapshot changed during rendering",
                 ));
             }
+        }
+        branded::recheck(&operation, &token)?;
+        if let Some(binding) = &operation.creator_text {
+            crate::creator_watermark::text::verify_materialized(&binding.creator, &root, &token)?;
         }
         if crate::video_assembly::observe_components(settings)? != tools
             || crate::video_assembly::observe_components(&native)? != tools

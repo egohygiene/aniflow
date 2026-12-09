@@ -175,3 +175,8 @@ review triggers, and lineage.
   remains proposed with null approval. Versioned clean H264 selection delegates
   to existing native destination acceptance, preserving archival originals and
   legacy child identities without granting creative or publication authority.
+
+- [ADR-0040 — Branded master captions](../../decisions/ADR-0040-branded-master-captions.md)
+  remains proposed with null approval. Explicit combined preview/review binds
+  one master-to-H264 creator/caption program; static font admission and native
+  output do not grant genuine final creative or publication approval.

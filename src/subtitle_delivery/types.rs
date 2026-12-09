@@ -48,6 +48,9 @@ pub struct CaptionRequest {
     pub lyrics_run_directory: PathBuf,
     pub lyrics_delivery_directory: PathBuf,
     pub configuration: CaptionConfiguration,
+    /// Present only in the explicitly selected direct-master branded v3 profile.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creator_text: Option<crate::creator_watermark::Configuration>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -93,6 +96,8 @@ pub struct CaptionOperation {
     pub preview_ordinals: Vec<u64>,
     pub preview: Option<PreviewBinding>,
     pub declaration: Option<ManualReview>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creator_text: Option<super::branded::BrandedCaptionBinding>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

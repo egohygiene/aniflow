@@ -6,6 +6,9 @@ use crate::subtitle_delivery::{self as caption, CaptionDeliveryRequest, CaptionR
 pub const REQUEST_SCHEMA_V2: &str = "aniflow.finishing-coordinator-request/v2";
 pub const PLAN_SCHEMA_V2: &str = "aniflow.finishing-coordinator-plan/v2";
 pub const STATUS_SCHEMA_V2: &str = "aniflow.finishing-coordinator-status/v2";
+pub const REQUEST_SCHEMA_V4: &str = "aniflow.finishing-coordinator-request/v4";
+pub const PLAN_SCHEMA_V4: &str = "aniflow.finishing-coordinator-plan/v4";
+pub const STATUS_SCHEMA_V4: &str = "aniflow.finishing-coordinator-status/v4";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -35,11 +38,15 @@ fn absolute(path: &Path) -> bool {
         && !value.split(['/', '\\']).any(|part| matches!(part, "." | "..")))
 }
 pub(super) fn validate(request: &Request) -> Result<()> {
-    let selected = request.project.variants.iter().any(|v| v.role == VariantRole::Captioned);
-    let new = request.schema == REQUEST_SCHEMA_V2
+    let combined = request.schema == REQUEST_SCHEMA_V4;
+    let selected = request.project.variants.iter().any(|v| v.role == if combined { VariantRole::WatermarkedCaptioned } else { VariantRole::Captioned });
+    if combined && request.project.variants.iter().any(|v| v.role == VariantRole::Captioned) {
+        return Err(invalid("one current caption review cannot authorize both plain and combined programs"));
+    }
+    let new = combined || request.schema == REQUEST_SCHEMA_V2
         || (request.schema == REQUEST_SCHEMA_V3 && selected);
     if new {
-        if !selected || request.project.schema != variants::REQUEST_SCHEMA_V2 {
+        if !selected || request.project.schema != if combined { variants::REQUEST_SCHEMA_V3 } else { variants::REQUEST_SCHEMA_V2 } {
             return Err(invalid("caption coordinator v2 requires an explicit captioned role and finite-project v2"));
         }
         let settings = request.project.captions.as_ref().ok_or_else(|| invalid("caption coordinator requires exact lyrics/font/style selection"))?;
@@ -50,6 +57,13 @@ pub(super) fn validate(request: &Request) -> Result<()> {
             || !absolute(&review.preview_run_directory)
         {
             return Err(invalid("caption coordinator supports only direct-master burn-in with matching project settings and normalized accepted preview"));
+        }
+        if combined {
+            let creator = request.creator_text.as_ref().ok_or_else(|| invalid("combined captions require typed creator settings"))?;
+            creator.validate()?;
+            if creator.tools != settings.configuration.settings
+                || !matches!(creator.text.style.position, crate::creator_watermark::text::Position::TopLeft | crate::creator_watermark::text::Position::TopRight)
+            { return Err(invalid("combined captions require exact matching creator/caption tools and explicit top branding")); }
         }
         review.declaration.validate()?;
         if review.declaration.decision != ReviewDecision::Approve {
@@ -66,8 +80,10 @@ pub(super) fn owner(request: &Request) -> Result<CaptionOwnerRequest> {
     validate(request)?;
     let selected = request.project.captions.as_ref().ok_or_else(|| invalid("caption settings missing"))?;
     let review = request.caption_review.as_ref().ok_or_else(|| invalid("caption preview declaration missing"))?;
+    let combined = request.schema == REQUEST_SCHEMA_V4;
     let input = CaptionRequest {
-        schema: caption::MASTER_REQUEST_SCHEMA.into(),
+        creator_text: if combined { request.creator_text.clone() } else { None },
+        schema: if combined { caption::BRANDED_REQUEST_SCHEMA } else { caption::MASTER_REQUEST_SCHEMA }.into(),
         video_run_directory: request.project.video_run_directory.clone(),
         artifact_id: request.project.master_artifact_id.clone(),
         lyrics_run_directory: selected.lyrics_run_directory.clone(),
@@ -82,7 +98,8 @@ pub(super) fn owner(request: &Request) -> Result<CaptionOwnerRequest> {
 }
 pub(super) fn shape(value: &serde_json::Value) -> Result<()> {
     let version = value.get("schema").and_then(serde_json::Value::as_str);
-    let reviewed = version == Some(REQUEST_SCHEMA_V2)
+    let combined = version == Some(REQUEST_SCHEMA_V4);
+    let reviewed = combined || version == Some(REQUEST_SCHEMA_V2)
         || (version == Some(REQUEST_SCHEMA_V3) && !value["project"]["captions"].is_null());
     if !reviewed {
         if value.get("caption_review").is_some() {
@@ -98,13 +115,15 @@ pub(super) fn shape(value: &serde_json::Value) -> Result<()> {
     {
         return Err(invalid("caption v2 coordination requires object settings/review and string decision"));
     }
-    caption::CaptionRequest::from_json_slice(&canonical_json_bytes(&serde_json::json!({
-        "schema":caption::MASTER_REQUEST_SCHEMA,
+    let mut native = serde_json::json!({
+        "schema":if combined { caption::BRANDED_REQUEST_SCHEMA } else { caption::MASTER_REQUEST_SCHEMA },
         "video_run_directory":project["video_run_directory"],"artifact_id":project["master_artifact_id"],
         "lyrics_run_directory":selected["lyrics_run_directory"],
         "lyrics_delivery_directory":selected["lyrics_delivery_directory"],
         "configuration":selected["configuration"]
-    }))?)?;
+    });
+    if combined { native["creator_text"] = value["creator_text"].clone(); }
+    caption::CaptionRequest::from_json_slice(&canonical_json_bytes(&native)?)?;
     Ok(())
 }
 pub(super) fn protected(request: &Request) -> Vec<&Path> {
@@ -118,6 +137,7 @@ pub(super) fn protected(request: &Request) -> Vec<&Path> {
 }
 pub(super) fn plan_schema(request: &Request) -> &'static str {
     match request.schema.as_str() {
+        REQUEST_SCHEMA_V4 => PLAN_SCHEMA_V4,
         REQUEST_SCHEMA_V3 => PLAN_SCHEMA_V3,
         REQUEST_SCHEMA_V2 => PLAN_SCHEMA_V2,
         _ => PLAN_SCHEMA,
@@ -125,6 +145,7 @@ pub(super) fn plan_schema(request: &Request) -> &'static str {
 }
 pub(super) fn status_schema(request: &Request) -> &'static str {
     match request.schema.as_str() {
+        REQUEST_SCHEMA_V4 => STATUS_SCHEMA_V4,
         REQUEST_SCHEMA_V3 => STATUS_SCHEMA_V3,
         REQUEST_SCHEMA_V2 => STATUS_SCHEMA_V2,
         _ => STATUS_SCHEMA,
