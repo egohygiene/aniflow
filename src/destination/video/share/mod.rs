@@ -1,6 +1,8 @@
 //! Complete, size-bounded sharing derivatives of a current accepted clean master.
 //! Uses the existing native video, Pipeline v3, packet and metadata owners.
 mod model;
+pub(crate) mod captioned;
+pub use captioned::{CaptionSelection,REQUEST_SCHEMA_V2,OPERATION_SCHEMA_V2,REPORT_SCHEMA_V2,INTENT_SCHEMA_V2,STATUS_SCHEMA_V2};
 mod allocation;
 pub(crate) mod intent;
 mod native;
@@ -29,8 +31,9 @@ impl ShareOperation {
     pub(crate) fn validate(&self) -> Result<()> {
         let p = &self.intent.payload;
         p.request.validate()?;
-        if self.schema != OPERATION_SCHEMA
-            || self.intent.schema != "aniflow.share-video-intent/v1"
+        captioned::validate_operation(self)?;
+        if self.schema != captioned::operation_schema(&p.request)
+            || self.intent.schema != captioned::intent_schema(&p.request)
             || self.intent.intent_sha256 != canonical_sha256(p)?
             || p.request.artifact_id != p.artifact.artifact_id
             || !p.source.artifacts.contains(&p.artifact)
@@ -53,12 +56,16 @@ impl ShareOperation {
                 return Err(invalid("share watermark binding differs from the selected settings/geometry"));
             }
         }
-        if canonical_json_bytes(self)?.len() > 262_144 {
+        if canonical_json_bytes(self)?.len() > if p.request.schema == REQUEST_SCHEMA_V2 { 2_097_152 } else { 262_144 } {
             return Err(invalid("share operation exceeds 256 KiB"));
         }
         Ok(())
     }
-    fn reference() -> crate::ConfigurationSchemaReference {
+    fn reference(&self) -> crate::ConfigurationSchemaReference {
+        if self.intent.payload.request.schema == REQUEST_SCHEMA_V2 {
+            return crate::ConfigurationSchemaReference {id:OPERATION_SCHEMA_V2.into(),version:"2.0.0".into(),
+                sha256:local::hash(include_bytes!("../../../../docs/contracts/share-video-operation-v2.schema.json"))};
+        }
         crate::ConfigurationSchemaReference {
             id: OPERATION_SCHEMA.into(),
             version: "1.0.0".into(),
@@ -80,7 +87,7 @@ impl ShareOperation {
                 id: CAPABILITY_ID.into(),
                 version: "1.0.0".into(),
             },
-            Self::reference(),
+            self.reference(),
             v.as_object()
                 .unwrap()
                 .iter()
@@ -92,11 +99,15 @@ impl ShareOperation {
         self.validate()?;
         let settings = &self.intent.payload.request.configuration.tools;
         let port = |name: &str, media: &str, role: &str, stream: &str| serde_json::json!({"name":name,"artifact_type":media,"artifact_role":role,"stream_role":stream,"cardinality":"one","immutable":true});
-        let value = serde_json::json!({"schema":"aniflow.provider-manifest/v1","provider":{"id":PROVIDER_ID,"version":"1.0.0","display_name":"aniflow complete size-bounded share video encoder"},"configuration_schemas":[Self::reference()],"capabilities":[{
-            "id":CAPABILITY_ID,"version":"1.0.0","kind":"assembler_encoder","configuration_schema":Self::reference(),"inputs":[port("source","video/mp4","temporal_source","video")],"outputs":[port("media","video/mp4","candidate_master","video"),port("evidence","application/vnd.aniflow.share-video-report+json","validation_evidence","timed_metadata")],
+        let mut value = serde_json::json!({"schema":"aniflow.provider-manifest/v1","provider":{"id":PROVIDER_ID,"version":"1.0.0","display_name":"aniflow complete size-bounded share video encoder"},"configuration_schemas":[self.reference()],"capabilities":[{
+            "id":CAPABILITY_ID,"version":"1.0.0","kind":"assembler_encoder","configuration_schema":self.reference(),"inputs":[port("source","video/mp4","temporal_source","video")],"outputs":[port("media","video/mp4","candidate_master","video"),port("evidence","application/vnd.aniflow.share-video-report+json","validation_evidence","timed_metadata")],
             "batching":"whole_artifact","max_concurrency":1,"requirements":{"tools":crate::video_assembly::component_inventory(settings).tools.iter().map(|t|serde_json::json!({"id":t.id,"version_requirement":format!("={}",t.version),"sha256":t.sha256})).collect::<Vec<_>>(),"codecs":[],"models":[],"compute":{"minimum_cpu_threads":1,"minimum_memory_mib":0,"minimum_storage_mib":0,"gpu":"forbidden","network":"forbidden"}},
             "behavior":{"determinism":"environment_dependent","fidelity":"lossy","cacheable":false,"content_changes":true,"side_effects":["filesystem_read","filesystem_write","environment_read","subprocess"]},"lifecycle":{"progress":"none","cancellation":"process_signal"}}],
             "provenance":{"required":["input_digests","output_digests","pipeline_configuration","effective_configuration","provider_identity","capability_identity","tool_versions","codec_versions","model_identities","validation_evidence"]}});
+        for input in captioned::inputs(self) {
+            value["capabilities"][0]["inputs"].as_array_mut().ok_or_else(||invalid("share inputs missing"))?
+                .push(port(input.port,input.media,input.role_name(),input.stream_name()));
+        }
         crate::ProviderManifest::from_json_slice(&canonical_json_bytes(&value)?)
     }
     pub(crate) fn output_limit(&self)->u64 {
@@ -106,6 +117,7 @@ impl ShareOperation {
         let p=&self.intent.payload;
         let policy=&p.request.configuration.policy;
         let asset=if let Some(w)=&p.watermark { w.font_byte_count().checked_add(w.text_byte_count()).ok_or_else(||invalid("share asset allowance overflow"))? }else{0};
+        let asset=asset.checked_add(captioned::asset_bytes(self)?).ok_or_else(||invalid("caption share assets overflow"))?;
         // Retain every attempted candidate and pass logs, allow faststart's temporary
         // candidate, provider/promoted output copies, both source snapshots,
         // two private tools, all reports and bounded text/font copies per attempt.
@@ -116,6 +128,7 @@ impl ShareOperation {
             .and_then(|n|n.checked_add(p.artifact.byte_count.checked_mul(2)?))
             .and_then(|n|n.checked_add(self.output_limit().checked_mul(3)?))
             .and_then(|n|n.checked_add(REPORT_BYTES*3+268_435_456))
+            .and_then(|n|n.checked_add(captioned::retained_input_bytes(self).ok()?.checked_mul(2)?))
             .ok_or_else(||invalid("share working allowance overflow"))?;
         if value>p.request.configuration.tools.maximum_working_bytes {
             return Err(invalid(&format!("all share attempts, copies, faststart scratch, logs, reports and assets require {value} bytes, exceeding maximum_working_bytes")));

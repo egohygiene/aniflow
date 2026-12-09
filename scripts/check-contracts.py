@@ -16,6 +16,16 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "share-video-request-v2.schema.json": "aniflow.share-video-request/v2",
+    "share-video-operation-v2.schema.json": "aniflow.share-video-operation/v2",
+    "share-video-intent-v2.schema.json": "aniflow.share-video-intent/v2",
+    "share-video-report-v2.schema.json": "aniflow.share-video-report/v2",
+    "share-video-status-v2.schema.json": "aniflow.share-video-status/v2",
+    "finishing-variants-request-v4.schema.json": "aniflow.finishing-variants-request/v4",
+    "finishing-variants-plan-v4.schema.json": "aniflow.finishing-variants-plan/v4",
+    "finishing-coordinator-request-v5.schema.json": "aniflow.finishing-coordinator-request/v5",
+    "finishing-coordinator-plan-v5.schema.json": "aniflow.finishing-coordinator-plan/v5",
+    "finishing-coordinator-status-v5.schema.json": "aniflow.finishing-coordinator-status/v5",
     "creator-image-request-v1.schema.json": "aniflow.creator-image-request/v1",
     "creator-image-intent-v1.schema.json": "aniflow.creator-image-intent/v1",
     "creator-image-operation-v1.schema.json": "aniflow.creator-image-operation/v1",
@@ -170,6 +180,7 @@ PUBLIC_COMPANION_CONTRACTS = {
 }
 
 PUBLIC_EXAMPLES = {
+    "share-video-request-v2.example.json": "aniflow.share-video-request/v2",
     "creator-image-request-v1.example.json": "aniflow.creator-image-request/v1",
     "media-bundle-request-v3.example.json": "aniflow.media-bundle-request/v3",
     "managed-recovered-rife-chunks-request-v1.example.json": "aniflow.managed-recovered-rife-chunks-request/v1",

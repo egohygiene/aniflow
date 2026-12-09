@@ -1,0 +1,153 @@
+{
+  "schema": "aniflow.share-video-request/v2",
+  "source_run_directory": "/absolute/path/to/accepted-master-run",
+  "artifact_id": "lossless_master",
+  "output_name": "akashic-captioned-share.mp4",
+  "configuration": {
+    "schema": "aniflow.share-video-configuration/v1",
+    "tools": {
+      "schema": "aniflow.video-assembly-configuration/v1",
+      "ffmpeg": {
+        "executable": "/absolute/path/to/ffmpeg",
+        "version": "8.0.1",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "ffprobe": {
+        "executable": "/absolute/path/to/ffprobe",
+        "version": "8.0.1",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "preset": "medium",
+      "maximum_output_bytes": 210000000,
+      "maximum_working_bytes": 4294967296,
+      "minimum_free_bytes": 67108864,
+      "delivery_metadata": {
+        "schema": "aniflow.delivery-metadata-policy/v1",
+        "mode": "minimal",
+        "approved": {}
+      },
+      "delivery_crf": 18
+    },
+    "policy": {
+      "exclusive_maximum_bytes": 105000000,
+      "overhead_parts_per_million": 50000,
+      "audio": {
+        "mode": "copy_accepted_aac_or_silent",
+        "reserve_bits_per_second": 192000,
+        "extra_bytes": 65536
+      },
+      "minimum_video_bits_per_second": 100000,
+      "maximum_video_bits_per_second": 100000000,
+      "maximum_attempts": 3,
+      "retry_safety_parts_per_million": 50000,
+      "maximum_candidate_bytes": 210000000,
+      "maximum_pass_log_bytes": 67108864,
+      "overall_timeout_milliseconds": 3600000
+    },
+    "watermark": null
+  },
+  "provider_executable": "/absolute/path/to/aniflow",
+  "captions": {
+    "request": {
+      "schema": "aniflow.caption-request/v3",
+      "video_run_directory": "/absolute/path/to/accepted-master-run",
+      "artifact_id": "lossless_master",
+      "lyrics_run_directory": "/synthetic/reviewed-lyrics",
+      "lyrics_delivery_directory": "/synthetic/reviewed-srt",
+      "configuration": {
+        "schema": "aniflow.caption-configuration/v2",
+        "mode": "burn_in",
+        "settings": {
+          "schema": "aniflow.video-assembly-configuration/v1",
+          "ffmpeg": {
+            "executable": "/absolute/path/to/ffmpeg",
+            "version": "8.0.1",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "ffprobe": {
+            "executable": "/absolute/path/to/ffprobe",
+            "version": "8.0.1",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "preset": "medium",
+          "maximum_output_bytes": 210000000,
+          "maximum_working_bytes": 4294967296,
+          "minimum_free_bytes": 67108864,
+          "delivery_metadata": {
+            "schema": "aniflow.delivery-metadata-policy/v1",
+            "mode": "minimal",
+            "approved": {}
+          },
+          "delivery_crf": 18
+        },
+        "font": {
+          "file": "/synthetic/fonts/captions.ttf",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "style": {
+          "font_size": 40,
+          "bottom_margin": 32,
+          "foreground": "ffffff",
+          "box_color": "000000",
+          "box_opacity": 180
+        },
+        "preview_cue_indices": []
+      },
+      "creator_text": {
+        "schema": "aniflow.creator-text-configuration/v1",
+        "tools": {
+          "schema": "aniflow.video-assembly-configuration/v1",
+          "ffmpeg": {
+            "executable": "/absolute/path/to/ffmpeg",
+            "version": "8.0.1",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "ffprobe": {
+            "executable": "/absolute/path/to/ffprobe",
+            "version": "8.0.1",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "preset": "medium",
+          "maximum_output_bytes": 210000000,
+          "maximum_working_bytes": 4294967296,
+          "minimum_free_bytes": 67108864,
+          "delivery_metadata": {
+            "schema": "aniflow.delivery-metadata-policy/v1",
+            "mode": "minimal",
+            "approved": {}
+          },
+          "delivery_crf": 18
+        },
+        "text": {
+          "text": "Incompris",
+          "font": {
+            "file": "/synthetic/fonts/creator.ttf",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "style": {
+            "size_width_basis_points": 400,
+            "margin_x_width_basis_points": 200,
+            "margin_y_width_basis_points": 200,
+            "foreground": "ffffff",
+            "opacity_basis_points": 4500,
+            "position": "top_right",
+            "box_color": "000000",
+            "box_opacity_basis_points": 0,
+            "box_padding_pixels": 0,
+            "outline_color": "000000",
+            "outline_pixels": 0
+          }
+        }
+      }
+    },
+    "preview_run_directory": "/synthetic/current-combined-preview-run",
+    "declaration": {
+      "schema": "aniflow.manual-review/v1",
+      "context_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "subject_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "decision": "approve",
+      "reviewer": "synthetic-example-only",
+      "notes": "Field-shape example only. These dummy bindings are not genuine preview approval."
+    }
+  }
+}
