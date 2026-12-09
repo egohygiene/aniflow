@@ -9,7 +9,8 @@ pub use runtime::{observe, plan, resume, run};
 use crate::release_evidence::detached::{ProofReceipt, ProofSubject};
 use crate::destination::{cancelled, invalid, local};
 use crate::provider::{canonical_json_bytes, canonical_sha256};
-use crate::{AudioToolPin, CancellationToken, Result};
+use crate::audio_inspection::AudioToolPin;
+use crate::{CancellationToken, Result};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 

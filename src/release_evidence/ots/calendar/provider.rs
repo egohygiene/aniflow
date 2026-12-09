@@ -108,8 +108,8 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             MAX_PROOF, &token, value.request.minimum_free_bytes)?;
         path
     } else { root.join("subject.bin.ots") };
-    let config = crate::AudioInspectionConfiguration {
-        schema: crate::AUDIO_INSPECTION_CONFIGURATION_SCHEMA_V1.into(),
+    let config = crate::audio_inspection::AudioInspectionConfiguration {
+        schema: crate::audio_inspection::AUDIO_INSPECTION_CONFIGURATION_SCHEMA_V1.into(),
         ffmpeg: value.request.client.clone(), ffprobe: value.request.client.clone(),
         tool_timeout_milliseconds: 120_000, maximum_tool_output_bytes: 1_048_576,
     };
