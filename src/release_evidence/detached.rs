@@ -154,19 +154,29 @@ fn resolve(
     request: &ProofRetentionRequest,
     token: &CancellationToken,
 ) -> Result<(PathBuf, (String, u64))> {
-    super::verify(&request.bundle_directory, &request.manifest_sha256, token)?;
-    let manifest_path = request.bundle_directory.join("subjects.json");
+    selected_subject(&request.bundle_directory, &request.manifest_sha256, &request.subject, request.maximum_subject_bytes, token)
+}
+/// Shared read-only selection authority; wire retention behavior is unchanged.
+pub(crate) fn selected_subject(
+    bundle_directory: &Path,
+    manifest_sha256: &str,
+    subject_selection: &ProofSubject,
+    maximum_subject_bytes: u64,
+    token: &CancellationToken,
+) -> Result<(PathBuf, (String, u64))> {
+    super::verify(bundle_directory, manifest_sha256, token)?;
+    let manifest_path = bundle_directory.join("subjects.json");
     let manifest: SubjectManifest = read_exact(&manifest_path, local::DOCUMENT_BYTES)?;
-    if local::hash(&local::bytes(&manifest)?) != request.manifest_sha256 {
+    if local::hash(&local::bytes(&manifest)?) != manifest_sha256 {
         return Err(invalid(
             "retained subject manifest changed during proof selection",
         ));
     }
-    let (path, pin) = match &request.subject {
+    let (path, pin) = match subject_selection {
         ProofSubject::Manifest {} => (
             manifest_path,
             (
-                request.manifest_sha256.clone(),
+                manifest_sha256.to_owned(),
                 local::bytes(&manifest)?.len() as u64,
             ),
         ),
@@ -177,13 +187,13 @@ fn resolve(
                 .find(|s| &s.id == id)
                 .ok_or_else(|| invalid("proof subject is not in the retained manifest"))?;
             (
-                request.bundle_directory.join(&subject.path),
+                bundle_directory.join(&subject.path),
                 (subject.sha256.clone(), subject.byte_count),
             )
         }
     };
-    if pin.1 > request.maximum_subject_bytes
-        || identity(&path, request.maximum_subject_bytes)? != pin
+    if pin.1 > maximum_subject_bytes
+        || identity(&path, maximum_subject_bytes)? != pin
     {
         return Err(invalid(
             "selected proof subject exceeds its limit or changed bytes",
