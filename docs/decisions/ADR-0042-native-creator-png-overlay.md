@@ -8,14 +8,14 @@ decision_scope: "repository"
 visibility: "public"
 owners: ["egohygiene/aniflow"]
 issue: "https://github.com/egohygiene/aniflow/issues/252"
-pull_request: null
+pull_request: "https://github.com/egohygiene/aniflow/pull/291"
 related: ["ADR-0034","ADR-0036","ADR-0037","ADR-0040"]
 supersedes: []
 superseded_by: []
 affected_repositories: ["egohygiene/aniflow"]
 affected_contracts: []
 implementation_status: "implemented"
-evidence: []
+evidence: ["https://github.com/egohygiene/aniflow/blob/bc81adebe5ddbef03007f1a43b998188066ec22f/docs/validation/aniflow-252-native-logo-overlay.md"]
 exceptions: []
 approval: null
 ---

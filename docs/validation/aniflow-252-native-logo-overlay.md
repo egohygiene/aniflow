@@ -58,8 +58,15 @@ with one synthetic request example and additive machine command names.
 Bounded JSON/local-reference inspection resolves 258 local references,
 retains exact i64 literal text and canonical root IDs; no schema engine ran.
 The initial c3d5f functional pin predates these controls/registration and the
-exact-owner window definition repair. The eventual draft identifies their
-actual assembled revision separately.
+exact-owner window definition repair. The actual assembled revision is
+[bc81adebe5ddbef03007f1a43b998188066ec22f](https://github.com/egohygiene/aniflow/commit/bc81adebe5ddbef03007f1a43b998188066ec22f)
+(tree94da93a7d664387712f9c0f166d932146f3d724f), on open
+[draft291](https://github.com/egohygiene/aniflow/pull/291). Root inspected its
+source/helper/control/contract delta with no definite blocker in that limited
+static scope. All30 assembled files matched exact immutable blob readbacks;
+fifteen additions/fifteen modifications preserve1607 unrelated main blobs and
+all existing schema bytes except the additive machine command envelope.
+This later metadata-only update records actual PR and source evidence.
 
 Future qualification needs real supported PNG/filter/decoder success, alpha/
 edge/placement/color inspection on representative master sizes, complete
