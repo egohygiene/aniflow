@@ -420,4 +420,36 @@ mod tests {
         for denied in ["-b:a","-ar","-ac","-af","-shortest"]{assert!(!a.iter().any(|a|a==std::ffi::OsStr::new(denied)));}
     }
 
+
+    #[test]
+    fn reviewed_caption_program_is_identical_in_both_passes_and_every_retry_rate() {
+        for combined in [false,true] {
+            let (_fixture,op)=crate::destination::video::share::captioned::tests::operation(combined);
+            let expected=share::intent::filter(&op.intent.payload).unwrap();
+            let settings=&op.intent.payload.request.configuration.tools;
+            for rate in [1_000_000,600_000] {
+                for pass in [1,2] {
+                    let args=pass_arguments(&op,settings,Path::new("/synthetic/master.mkv"),Path::new("/synthetic/share.mp4"),&before(),rate,pass).unwrap();
+                    assert_eq!(pair(&args,"-vf"),expected);
+                    assert_eq!(args.iter().filter(|a|a.as_os_str()==std::ffi::OsStr::new("-i")).count(),1);
+                    assert!(expected.contains("textfile=cue-0000.txt:expansion=none"));
+                    assert_eq!(expected.contains("textfile=watermark.txt:expansion=none"),combined);
+                    for denied in ["-fs","-t","-ss","-shortest","-r","-ar","-ac","-af","-crf"] {
+                        assert!(!args.iter().any(|a|a.as_os_str()==std::ffi::OsStr::new(denied)));
+                    }
+                }
+            }
+        }
+    }
+    #[test]
+    fn caption_share_attempt_membership_is_finite_and_unselected_files_refuse() {
+        let (_fixture,op)=crate::destination::video::share::captioned::tests::operation(true);
+        let dir=tempfile::tempdir().unwrap();let root=dir.path().canonicalize().unwrap();
+        share::captioned::materialize(&op,&root,&CancellationToken::default(),0).unwrap();
+        assert!(inspect_attempt(&root,&op,false,&CancellationToken::default()).is_ok());
+        std::fs::write(root.join("unselected-font.ttf"),b"unexpected").unwrap();
+        assert!(inspect_attempt(&root,&op,false,&CancellationToken::default()).is_err());
+        assert!(root.join("font.ttf").is_file());
+    }
+
 }

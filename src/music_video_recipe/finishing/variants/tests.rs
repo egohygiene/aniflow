@@ -762,3 +762,27 @@ fn explicit_combined_project_v3_preserves_legacy_refusals_and_requires_one_capti
     let mut missing=selected;missing.watermark_owner_configuration_sha256=None;
     assert!(missing.validate().is_err());
 }
+
+#[test]
+fn caption_share_project_v4_preserves_older_families_and_declares_two_passes() {
+    for role in [VariantRole::CaptionedShare,VariantRole::WatermarkedCaptionedShare] {
+        let mut selected=fixture_request(&[VariantRole::Clean,role]);
+        selected.schema=REQUEST_SCHEMA_V4.into();
+        let c=selected.captions.as_mut().unwrap();c.configuration.schema=crate::subtitle_delivery::MASTER_CONFIGURATION_SCHEMA.into();
+        c.configuration.settings.delivery_metadata=Some(crate::delivery_metadata::DeliveryMetadataPolicy {
+            schema:crate::delivery_metadata::DELIVERY_METADATA_POLICY_V1.into(),mode:crate::delivery_metadata::MetadataMode::Preserve,approved:Default::default()});
+        selected.validate().unwrap();
+        let result=project(&selected,&synthetic_handoff_for_private_projection());
+        assert_eq!(result.schema,PLAN_SCHEMA_V4);
+        assert_eq!(result.payload.variants[1].pass_count,2);
+        assert_eq!(result.payload.variants[1].pass_filter_chain_sha256.len(),2);
+        assert_eq!(result.payload.variants[1].pass_filter_chain_sha256[0],result.payload.variants[1].pass_filter_chain_sha256[1]);
+        for version in [REQUEST_SCHEMA,REQUEST_SCHEMA_V2,REQUEST_SCHEMA_V3] {
+            let mut legacy=selected.clone();legacy.schema=version.into();assert!(legacy.validate().is_err());
+        }
+        let mut mixed=selected;let mut variant=mixed.variants[1].clone();
+        variant.id="other-family".into();variant.output_path="other-family.mp4".into();
+        variant.role=if role==VariantRole::CaptionedShare {VariantRole::WatermarkedCaptioned}else{VariantRole::Captioned};
+        mixed.variants.push(variant);assert!(mixed.validate().is_err());
+    }
+}

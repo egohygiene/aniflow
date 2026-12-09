@@ -19,6 +19,8 @@ pub const REQUEST_SCHEMA_V2: &str = "aniflow.finishing-variants-request/v2";
 pub const PLAN_SCHEMA_V2: &str = "aniflow.finishing-variants-plan/v2";
 pub const REQUEST_SCHEMA_V3: &str = "aniflow.finishing-variants-request/v3";
 pub const PLAN_SCHEMA_V3: &str = "aniflow.finishing-variants-plan/v3";
+pub const REQUEST_SCHEMA_V4:&str="aniflow.finishing-variants-request/v4";
+pub const PLAN_SCHEMA_V4:&str="aniflow.finishing-variants-plan/v4";
 const MAXIMUM_VARIANTS: usize = 16;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -161,7 +163,7 @@ impl VariantProjectRequest {
             return Err(state("variant project request exceeds 256 KiB"));
         }
         if let Ok(shape) = serde_json::from_slice::<serde_json::Value>(bytes) {
-            if matches!(shape.get("schema").and_then(serde_json::Value::as_str), Some(REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3)) {
+            if matches!(shape.get("schema").and_then(serde_json::Value::as_str), Some(REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3 | REQUEST_SCHEMA_V4)) {
                 if !shape.is_object() || !shape["captions"].is_object() || !shape["delivery"].is_object()
                     || !shape["variants"].is_array()
                     || shape["variants"].as_array().is_some_and(|rows| rows.iter().any(|row|
@@ -185,7 +187,7 @@ impl VariantProjectRequest {
 
     pub fn validate(&self) -> Result<()> {
         self.delivery.validate()?;
-        if !matches!(self.schema.as_str(), REQUEST_SCHEMA | REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3)
+        if !matches!(self.schema.as_str(), REQUEST_SCHEMA | REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3 | REQUEST_SCHEMA_V4)
             || !absolute(&self.video_run_directory)
             || !absolute(&self.output_directory)
             || !absolute(&self.delivery.ffmpeg.executable)
@@ -259,8 +261,16 @@ impl VariantProjectRequest {
             || !self.variants.iter().any(|variant| variant.role == VariantRole::WatermarkedCaptioned)
             || self.variants.iter().any(|variant| variant.role.captions() && variant.role != VariantRole::WatermarkedCaptioned))
         { return Err(state("combined project v3 selects one caption family: direct-master branded captions; plain and share captions need separate current reviews")); }
+        if self.schema==REQUEST_SCHEMA_V4 {
+            let plain=self.variants.iter().any(|v|matches!(v.role,VariantRole::Captioned|VariantRole::CaptionedShare));
+            let combined=self.variants.iter().any(|v|matches!(v.role,VariantRole::WatermarkedCaptioned|VariantRole::WatermarkedCaptionedShare));
+            if plain==combined||self.captions.is_none()||self.share.is_none()
+                ||!self.variants.iter().any(|v|matches!(v.role,VariantRole::CaptionedShare|VariantRole::WatermarkedCaptionedShare))
+                ||self.share.as_ref().is_some_and(|s|s.exclusive_maximum_bytes>crate::destination::video::share::SHARE_EXCLUSIVE_BYTES)
+            {return Err(state("caption-share project v4 requires an explicit share role and exactly one reviewed compositor family within105000000 bytes"));}
+        }
         if let Some(captions) = &self.captions {
-            let expected = if matches!(self.schema.as_str(), REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3) { crate::subtitle_delivery::MASTER_CONFIGURATION_SCHEMA }
+            let expected = if matches!(self.schema.as_str(), REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3 | REQUEST_SCHEMA_V4) { crate::subtitle_delivery::MASTER_CONFIGURATION_SCHEMA }
                 else { "aniflow.caption-configuration/v1" };
             if captions.configuration.schema != expected {
                 return Err(state("caption configuration version must match the explicit finite project profile"));
@@ -480,8 +490,10 @@ fn resolve(
                 step(VariantPhase::Branding, selection.role.watermark(), pending,
                     "#252 must admit typed settings, fonts and the exact native overlay"),
                 step(VariantPhase::Captions, selection.role.captions(),
-                    if matches!(request.schema.as_str(), REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3) { VariantReadiness::PendingNativePlan } else { pending },
-                    if request.schema == REQUEST_SCHEMA_V3 {
+                    if matches!(request.schema.as_str(), REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3 | REQUEST_SCHEMA_V4) { VariantReadiness::PendingNativePlan } else { pending },
+                    if request.schema == REQUEST_SCHEMA_V4 {
+                        "explicit current caption-share owner requires one genuine compositor preview for every capped pass/retry"
+                    } else if request.schema == REQUEST_SCHEMA_V3 {
                         "explicit combined master-caption v3 owner requires a genuine current combined preview and separate final creative review"
                     } else if request.schema == REQUEST_SCHEMA_V2 {
                         "explicit master-caption v2 owner requires current supplied preview/review and a separately accepted native child"
@@ -516,7 +528,7 @@ fn resolve(
         execution_available: false,
         acceptance_scope: "read_only_intent_only; groups_are_not_native_reuse; no_output_review_or_publication_acceptance".into(),
     };
-    let schema = match request.schema.as_str() { REQUEST_SCHEMA_V3 => PLAN_SCHEMA_V3, REQUEST_SCHEMA_V2 => PLAN_SCHEMA_V2, _ => PLAN_SCHEMA };
+    let schema = match request.schema.as_str() { REQUEST_SCHEMA_V4 => PLAN_SCHEMA_V4, REQUEST_SCHEMA_V3 => PLAN_SCHEMA_V3, REQUEST_SCHEMA_V2 => PLAN_SCHEMA_V2, _ => PLAN_SCHEMA };
     Ok(VariantProjectPlan {
         schema: schema.into(),
         project_sha256: canonical_sha256(&(schema, &payload))?,

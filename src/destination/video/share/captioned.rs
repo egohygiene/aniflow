@@ -210,4 +210,4 @@ pub(crate) fn verify_materialized(operation:&ShareOperation,root:&Path,token:&Ca
     Ok(())
 }
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

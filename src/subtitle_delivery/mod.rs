@@ -287,7 +287,7 @@ pub(crate) fn observe_font(font: &CaptionFont) -> Result<(String, u64)> {
     Ok(observed)
 }
 impl CaptionOperation {
-    fn context(&self) -> Result<String> {
+    pub(crate) fn context(&self) -> Result<String> {
         if self.request.schema == branded::REQUEST_SCHEMA {
             return canonical_sha256(&("aniflow.caption-preview-context/v2", &self.renderer_sha256,
                 &self.request, &self.source, &self.lyrics, self.font_byte_count, &self.cues,
