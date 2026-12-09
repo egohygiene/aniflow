@@ -1,7 +1,7 @@
 //! Explicit pinned static PNG creator logo; ordinary text v1 remains separate.
 pub(crate) mod asset;
 mod intent;
-pub use asset::{bind, filter, recheck_binding, ImageBinding, ImageSettings, ImageStyle, ColorIntent, AlphaMode};
+pub use asset::{bind, filter, recheck_binding, ImageBinding, ImageSettings, ImageStyle, ColorIntent, AlphaMode, BINDING_SCHEMA};
 pub use intent::{intent, recheck};
 pub use super::runtime::{image_plan as plan, image_run as run, image_resume as resume, image_observe as observe};
 use super::*;
@@ -53,7 +53,7 @@ impl Request {
         Self::from_json_slice(&data)
     }
     pub fn from_json_slice(bytes:&[u8])->Result<Self> {
-        if bytes.len()>65_536 {return Err(invalid("creator image request exceeds64KiB"));}
+        if bytes.len()>65_536 {return Err(invalid("creator image request exceeds 64 KiB"));}
         let value:serde_json::Value=crate::provider::decode_json(bytes,"creator image request").map_err(|_|invalid("invalid closed creator image request"))?;
         let c=&value["configuration"]; let i=&c["image"]; let tools=&c["tools"];
         if !value.is_object() || !c.is_object() || !i.is_object() || !i["style"].is_object()
@@ -137,3 +137,6 @@ pub struct Report {
 pub fn completion(root:&std::path::Path,token:&CancellationToken)->Result<FinalVideoHandoff> {
     cancelled(token)?;crate::final_video::observe_creator_image(root)
 }
+
+#[cfg(test)]
+pub(crate) mod tests;

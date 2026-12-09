@@ -53,21 +53,7 @@ fn arguments(
         NativeOperation::Text(op)=>{
             args[filters[0]+1]=format!("{},{}",geometry.filter(&artifact.color_range)?,text::filter(&op.intent.payload.text)?).into();
         }
-        NativeOperation::Image(op)=>{
-            if args.iter().filter(|v|v.as_os_str()==std::ffi::OsStr::new("-i")).count()!=2 {
-                return Err(refused("PNG overlay requires the fixed master and metadata/audio source input pair"));
-            }
-            args[filters[0]]="-filter_complex".into();
-            args[filters[0]+1]=image::filter(&op.intent.payload.image)?.into();
-            let map=args.windows(2).position(|v|v[0].as_os_str()==std::ffi::OsStr::new("-map")
-                && v[1].as_os_str()==std::ffi::OsStr::new("0:v:0"))
-                .ok_or_else(||refused("PNG overlay requires the fixed original picture mapping"))?;
-            args[map+1]="[creator_image]".into();
-            let shape=&op.intent.payload.image.payload.settings;
-            args.splice(map..map,strings(&["-filter_complex_threads","1","-protocol_whitelist","file,pipe",
-                "-f","rawvideo","-pixel_format","rgba","-video_size",&format!("{}x{}",shape.width,shape.height),
-                "-framerate","1","-i",image::asset::RAW_FILENAME]));
-        }
+        NativeOperation::Image(op)=>compose_image_arguments(&mut args,&op.intent.payload.image,filters[0])?,
     }
     args.pop()
         .ok_or_else(|| refused("creator text output argument missing"))?;
@@ -86,6 +72,27 @@ fn arguments(
     args.push(output.as_os_str().into());
     Ok(args)
 }
+
+/// Select the finite logo graph without changing the two original master inputs.
+fn compose_image_arguments(args:&mut Vec<OsString>,binding:&image::ImageBinding,filter_slot:usize)->Result<()> {
+    if args.iter().filter(|v|v.as_os_str()==std::ffi::OsStr::new("-i")).count()!=2
+        || args.get(filter_slot).is_none_or(|v|v.as_os_str()!=std::ffi::OsStr::new("-vf"))
+        || filter_slot+1>=args.len() {
+        return Err(refused("PNG overlay requires the fixed master and metadata/audio source input pair"));
+    }
+    args[filter_slot]="-filter_complex".into();
+    args[filter_slot+1]=image::filter(binding)?.into();
+    let map=args.windows(2).position(|v|v[0].as_os_str()==std::ffi::OsStr::new("-map")
+        && v[1].as_os_str()==std::ffi::OsStr::new("0:v:0"))
+        .ok_or_else(||refused("PNG overlay requires the fixed original picture mapping"))?;
+    args[map+1]="[creator_image]".into();
+    let shape=&binding.payload.settings;
+    args.splice(map..map,strings(&["-filter_complex_threads","1","-protocol_whitelist","file,pipe",
+        "-f","rawvideo","-pixel_format","rgba","-video_size",&format!("{}x{}",shape.width,shape.height),
+        "-framerate","1","-i",image::asset::RAW_FILENAME]));
+    Ok(())
+}
+
 pub(crate) struct NativeMediaObservation {pub media:VideoExportMedia,pub image_decode:Option<image::DecodedImage>}
 pub(crate) fn execute(
     operation: &NativeOperation,
@@ -303,4 +310,30 @@ fn decode_image(op:&image::Operation,settings:&AssemblyConfiguration,scratch:&Pa
     Ok(image::DecodedImage {source_sha256:logo.settings.sha256.clone(),rgba_sha256:pin.0,rgba_byte_count:pin.1,
         width:logo.settings.width,height:logo.settings.height,pixel_format:"rgba".into(),
         alpha_mode:"straight".into(),color_intent:"explicit_srgb_declaration".into()})
+}
+
+#[cfg(test)]
+mod image_controls {
+    use super::*;
+    #[test]
+    fn png_input_is_third_and_original_audio_metadata_maps_are_preserved() {
+        let (_temporary,settings)=image::tests::selected();
+        let binding=image::bind(&settings,1920,1080,&CancellationToken::default()).unwrap();
+        let mut args=strings(&["-hide_banner","-nostdin","-n","-i","clean-source.mp4","-i","clean-source.mp4",
+            "-map","0:v:0","-map","1:1","-vf","original-fixed-filter","-c:v","libx264","-crf","18",
+            "-preset","medium","-c:a","copy","-map_metadata","1","-movflags","+faststart","candidate.mp4"]);
+        let original=args.clone();let slot=args.iter().position(|s|s=="-vf").unwrap();
+        compose_image_arguments(&mut args,&binding,slot).unwrap();
+        let inputs=args.windows(2).filter(|v|v[0]=="-i").map(|v|v[1].clone()).collect::<Vec<_>>();
+        assert_eq!(inputs,strings(&["clean-source.mp4","clean-source.mp4","creator-logo.rgba"]));
+        for pair in [["-map","1:1"],["-c:a","copy"],["-map_metadata","1"],["-crf","18"],["-preset","medium"]] {
+            assert!(args.windows(2).any(|v|v==strings(&pair)));
+        }
+        assert!(args.windows(2).any(|v|v==strings(&["-map","[creator_image]"])));
+        assert!(args.windows(2).any(|v|v==strings(&["-filter_complex",&image::filter(&binding).unwrap()])));
+        for forbidden in ["-shortest","-frames:v","-r","-t","-ss"] {assert!(!args.iter().any(|v|v==forbidden));}
+        assert_eq!(args.last(),original.last());
+        let mut unsupported=strings(&["-i","one-source.mp4","-map","0:v:0","-vf","filter","output.mp4"]);
+        assert!(compose_image_arguments(&mut unsupported,&binding,6).is_err());
+    }
 }

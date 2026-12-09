@@ -3227,6 +3227,36 @@
           }
         }
       }
+    },
+    "native_docs_contracts_temporal_inspection_v1_schema_json___defs_window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stream_index",
+        "source_time",
+        "frame_ordinal"
+      ],
+      "properties": {
+        "stream_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "source_time": {
+          "$ref": "#/$defs/native_docs_contracts_temporal_inspection_v1_schema_json___defs_range"
+        },
+        "frame_ordinal": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
     }
   }
 }

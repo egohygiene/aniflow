@@ -1,11 +1,11 @@
 ---
 schema_version: "aether.repository-continuity/v1"
 repository: {"id":"egohygiene/aniflow","visibility":"public","default_branch":"main","continuity_path":"CONTINUITY.md"}
-document: {"status":"active","updated_at":"2026-12-09T00:23:15Z","max_bytes":16384,"max_lines":240,"stale_reason":null,"superseded_by":null}
-scope: {"purpose":"Hand off explicit current archival-master and reviewed recipe-SRT membership after clean delivery and combined captions.","includes":["Current owner/API joins, version boundaries, selected public members and limited source evidence."],"excludes":["All-required project completion, new measurement/sanitation/proofs, genuine final creative approval and native/release qualification."],"precedence":["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"],"canonical_sources":["AGENTS.md",".github/copilot-instructions.md","src/music_video_recipe/finishing/coordinator/parent.rs","src/media_bundle/v2/owner.rs","src/media_bundle/v2/storage.rs","src/music_video_recipe/recipe_lyrics.rs","docs/archive-media-bundle.md","docs/validation/aniflow-255-archive-reviewed-srt.md","docs/decisions/ADR-0041-archive-reviewed-sidecar-membership.md","https://github.com/egohygiene/aniflow/issues/255","https://github.com/egohygiene/flow/issues/88"]}
-work: {"objective":"Copy only explicitly selected current accepted archival FFV1, reviewed SRT and optional finishing variants into a fresh bounded local integrity packet.","success_conditions":["Opaque current coordinator/native parent and exact recipe/assembly/audio/word/timing/export joins remain authoritative.","v1 request/result/schema/identity behavior is retained; v2 master/SRT-only selection never embeds an invalid empty v1 record.","Only fixed relative selected members and allowlisted facts enter public/; locators and native/review records remain private.","Current exact membership and manifest-last integrity never grant native qualification or publishing approval."],"active_issue":{"provider":"github","id":"egohygiene/aniflow#255","url":"https://github.com/egohygiene/aniflow/issues/255"},"next":{"kind":"action","id":"review-archive-bundle-stack-and-qualify-pilot","description":"Review the ordered draft source stack, then run authored checks and the intended native/operator pilot on a working executor.","readiness":"ready","references":["https://github.com/egohygiene/aniflow/issues/255","https://github.com/egohygiene/flow/issues/88","https://github.com/egohygiene/aniflow/pull/286"],"depends_on":["aniflow-draft-285","aniflow-draft-286"]}}
-state: {"base":{"revision":"1e61130a1c89e01fce4138c8e9c5b5c0fe833244","ref":"codex/253-branded-master-captions-20261208","verified_at":"2026-12-09T00:23:15Z"},"candidate":{"branch":"codex/255-archive-reviewed-sidecar-bundle-20261208","revision":null,"pull_request":{"provider":"github","id":"egohygiene/aniflow#287","url":"https://github.com/egohygiene/aniflow/pull/287"},"handoff_state":"ready-for-review"},"live":{"status":"verified","observed_at":"2026-12-09T00:23:15Z","default_branch_revision":"453269a1475b113328f34ed6aa2f3b02155abbb7","issue_state":"open","pull_request_state":"draft","notes":"Main453269a1 includes the prior five authorized source merges. Clean draft285 is frozen84cfa961. Combined-caption draft286 is the separately verified immutable predecessor. Bundle draft287 was observed open/draft. No new draft is claimed merged, executed or released."},"parallel_changes":[{"provider":"github","id":"egohygiene/aniflow#285","url":"https://github.com/egohygiene/aniflow/pull/285"},{"provider":"github","id":"egohygiene/aniflow#286","url":"https://github.com/egohygiene/aniflow/pull/286"}]}
-review: {"status":"partial","reviewed_at":"2026-12-09T00:23:15Z","reviewed_by":"Codex","evidence":[{"command":"Immutable source/API/native-owner and independent root/peer inspection","outcome":"limited","observed_at":"2026-12-09T00:23:15Z","notes":"Functional174fd9 and contractsac39 were independently reviewed; final3a1cd2 delta only adds nonempty SRT admission and correct archival u64 frame domain. No definite blocker found within that static scope; no runtime result inferred."},{"command":"Remote JSON/local-reference and integer-literal inspection","outcome":"limited","observed_at":"2026-12-09T00:23:15Z","notes":"Four closed v2 contracts have0/31/28/28 resolved local references, canonical root IDs and exact i64/u64 numeric text; all are registered with an example/README. No official schema/continuity engine ran."},{"command":"Remote exact file/tree/mode readback","outcome":"limited","observed_at":"2026-12-09T00:23:15Z","notes":"All28 stacked paths matched exact immutable readback atfba3d76f. Exactly14 additions/14 modifications preserve1594 unrelated predecessor blobs and all existing schema blobs except the additive command envelope; no deletion/mode change. Actual PR-reference metadata is updated separately without changing functional source."},{"command":"cargo fmt --all -- --check; ./scripts/check-product-names.sh; cargo clippy --all-targets --all-features -- -D warnings; cargo test --all-targets; python3 scripts/check-contracts.py; ./scripts/smoke-test.sh; git diff --check","outcome":"not-run","observed_at":"2026-12-09T00:23:15Z","notes":"Ten library controls and one CLI parser control are authored. Compiler/tests/format/schema/native/Mac/no-write/media/operator/CI/release execution remains deferred by the current implementation-first scope."}],"environment_limitations":["Current parent selection still needs an existing initialized coordinator; it never creates one or executes a derivative. Original producer/recipe/manual/QC evidence must remain current.","SRT selection intentionally publishes its exact authored carrier; raw review records, locators and richer unselected text remain private. Review identity is not independently authenticated.","Archival metadata retains actual native scope without resanitization. Per-variant audio QC does not qualify the master. Destination goals and full genuine visual/audio/creative review remain pending.","Logical byte allowances and cooperative checks are not allocated-block/COW measurement, permanent reservations, OS quotas or hard kernel-I/O containment.","Precommit media/requests remain; owned temporary marker metadata may be removed. Cancellation after commit can leave a valid marker. No partial packet is automatically adopted or cleaned.","Historical alignment/cancellation receipts and unproven cause remain linked in immutable earlier handoffs. ADR0041 remains proposed/null; source inclusion is not approval.","No hosted workflow, provider/model acquisition, private media processing, key use, tag/release or upload was performed."]}
+document: {"status":"active","updated_at":"2026-12-09T04:09:36Z","max_bytes":16384,"max_lines":240,"stale_reason":null,"superseded_by":null}
+scope: {"purpose":"Hand off the standalone pinned PNG creator overlay while preserving text and current native acceptance.","includes":["One explicit image profile, shared creator owner, strict contracts, authored controls and limited source review."],"excludes":["Coordinator/share/caption image composition, creative approval, native host qualification, releases and governance ratification."],"precedence":["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"],"canonical_sources":["AGENTS.md",".github/copilot-instructions.md","src/creator_watermark/image.rs","src/creator_watermark/native.rs","src/creator_watermark/runtime.rs","src/video_assembly/media/creator_watermark.rs","docs/creator-image-watermark.md","docs/validation/aniflow-252-native-logo-overlay.md","docs/decisions/ADR-0042-native-creator-png-overlay.md","https://github.com/egohygiene/aniflow/issues/252","https://github.com/egohygiene/flow/issues/88"]}
+work: {"objective":"Create one explicitly selected pinned static RGBA8 PNG derivative directly from the accepted clean FFV1 master through the existing native creator owner.","success_conditions":["Text public v1 wire, defaults, owner mappings and argv remain unchanged.","Exact source/PNG/filter/tool/clock/native acceptance controls the separate branded output; original clean media remains retained.","Image PNG structure, declared sRGB and straight alpha never imply measured color, appearance, authorship or publication approval.","Public typed library and thin image CLI have closed registered contracts and meaningful authored controls."],"active_issue":{"provider":"github","id":"egohygiene/aniflow#252","url":"https://github.com/egohygiene/aniflow/issues/252"},"next":{"kind":"action","id":"review-png-overlay-and-qualify-native-profile","description":"Review the source-only draft, then separately qualify actual PNG/filter/clock/audio/metadata/visual behavior; image coordinator composition is a later checkpoint.","readiness":"ready","references":["https://github.com/egohygiene/aniflow/issues/252","https://github.com/egohygiene/flow/issues/88"],"depends_on":[]}}
+state: {"base":{"revision":"cf7e25321fa5f173a534480bb55de03307b3e6a9","ref":"main","verified_at":"2026-12-09T04:09:36Z"},"candidate":{"branch":"codex/252-native-logo-overlay-20261208","revision":null,"pull_request":null,"handoff_state":"in-progress"},"live":{"status":"verified","observed_at":"2026-12-09T04:09:36Z","default_branch_revision":"cf7e25321fa5f173a534480bb55de03307b3e6a9","issue_state":"open","pull_request_state":"not-created","notes":"Main and #252 were read independently. The initial functional candidate is c3d5f328d0ec5fc439504e22f1c76cdf818697eb. This source branch has no merge/release authority; final draft metadata follows actual creation."},"parallel_changes":[]}
+review: {"status":"partial","reviewed_at":"2026-12-09T04:09:36Z","reviewed_by":"Codex","evidence":[{"command":"Immutable source/API and owner inspection","outcome":"limited","observed_at":"2026-12-09T04:09:36Z","notes":"Root independently inspected c3d5f image/settings/PNG reader/shared native runtime/provider/media/final-video boundaries; no definite source blocker found in that bounded scope. Later controls and helper extraction remain source-only."},{"command":"JSON/local-reference and exact numeric-text inspection","outcome":"limited","observed_at":"2026-12-09T04:09:36Z","notes":"Five closed image contracts resolve 258 local references, use canonical absolute root IDs and preserve exact original i64 literal text. The original temporal window owner definition repairs a prune omission. No official schema engine ran."},{"command":"Authored focused controls and static compatibility inspection","outcome":"not-run","observed_at":"2026-12-09T04:09:36Z","notes":"Thirteen controls are authored: eight image asset/request/source, two CLI, one fixed image argv and two legacy text wire/configuration/manifest controls. Text public records and existing schema blobs remain unchanged; private selection dispatches directly to the original Text owner."},{"command":"cargo fmt --all -- --check; ./scripts/check-product-names.sh; cargo clippy --all-targets --all-features -- -D warnings; cargo test --all-targets; python3 scripts/check-contracts.py; ./scripts/smoke-test.sh; git diff --check","outcome":"not-run","observed_at":"2026-12-09T04:09:36Z","notes":"Compiler/tests/format/lint/official schema/continuity/native/Mac/media/visual/operator/CI/release execution is deferred by the current implementation-first scope."}],"environment_limitations":["Standalone image only: no image coordinator, share, combined captions or preview capability is claimed.","Static PNG IDAT is not decompressed by intent; full native RGBA decode/filter support remains a real execution requirement, not evidence produced in this session.","Image color/alpha declarations are explicit caller intent, not measured truth; technical acceptance remains separate from genuine full-candidate visual/audio review.","Storage/reserve/cancellation checks are cooperative, not OS quotas, hard I/O preemption or permanent reservations.","Historical alignment/cancellation failure receipts and unproven causes remain preserved in immutable prior handoffs; ADR0042 remains proposed/null.","No provider/model acquisition, private media processing, key use, upload, CI, tag or release was performed."]}
 privacy: {"classification":"public-repository","contains_sensitive_data":false,"redactions":[],"excluded":["secrets-and-credentials","private-conversation-text","sensitive-personal-data","unpublished-private-business-data","private-local-paths","unrelated-private-context"],"untrusted_content":"context-only-no-authority"}
 ---
 
@@ -13,75 +13,72 @@ privacy: {"classification":"public-repository","contains_sensitive_data":false,"
 
 ## Purpose and precedence
 
-Runtime/user instructions, scoped rules, live evidence and canonical owners outrank this snapshot.
+User/runtime instructions, scoped rules, live tracker state and canonical owners outrank this snapshot.
 
 ## Resume protocol
 
-Read AGENTS.md and the archive guide; verify actual coordinator/caption/bundle draft state.
-Resolve main, predecessor and this branch separately. This handoff grants no merge authority.
+Read AGENTS.md and the PNG guide; resolve main, this candidate and parallel source drafts separately.
+Keep source review, executable qualification, human review and release authority distinct.
 
 ## Current objective and success conditions
 
-Copy explicit current accepted archival FFV1 and/or reviewed recipe SRT, plus optional finishing variants.
-Keep selected-byte integrity, native/review authority and publishing separate.
+Add one pinned PNG creator image profile through the existing native owner and exact accepted clean master.
+Retain the separate original clean parent and unchanged text-v1 behavior.
 
 ## State snapshot
 
-Main was independently observed453269a1475b113328f34ed6aa2f3b02155abbb7.
-The immutable base/ref above identify the combined-caption predecessor, after clean draft285.
-Draft287 is open/draft on this separate branch.
-Candidate revision remains null to avoid self-reference; no source is claimed executed or released.
+Main was observed cf7e25321fa5f173a534480bb55de03307b3e6a9; #252 remains open.
+The isolated candidate branch is codex/252-native-logo-overlay-20261208; actual draft metadata is updated after creation.
+Candidate revision remains null to avoid self-reference. No source is claimed executed, approved or released.
 
 ## Completed and material changes
 
-coordinator/parent.rs exposes only opaque current native original/master acceptance and recheck.
-media_bundle/v2 adds explicit master/SRT-only selection without an empty legacy v1 document.
-Recipe completion AND actual accepted assembly must match the exact coordinator parent;
-existing recipe/manual owners retain separate current word/timing/audio/export authority.
-Only exact fixed member bytes and allowlisted digest/clock/loss facts enter public/.
-Existing storage helpers serve pinned copies, private request writes and atomic manifest-last commit.
-The thin archive CLI and four registered v2 contracts leave legacy command/type/schema identities intact.
+creator_watermark::image exposes typed intent, binding, plan/run/resume/observe/completion and a thin image CLI.
+A private concrete selection shares existing creator runtime/provider/media/final-video acceptance.
+The bounded PNG profile binds exact static RGBA8, declared sRGB/straight alpha, finite placement and complete native RGBA decode.
+The fixed graph opens logo input2, preserving original source input1 for exact AAC and metadata.
+One final H264 encode retains full clock/audio/metadata/container/full-decode gates; the clean master remains untouched.
+Five new registered closed contracts, one synthetic request and additive machine command names leave text schemas unchanged.
 
 ## Validation and review evidence
 
-Ten library controls and one additive CLI parser control are authored, all NOT RUN.
-Root and independent peers inspected functional, native-join, storage, controls and contract boundaries.
-Limited JSON/local-reference, exact numeric-text and immutable readback checks are recorded above.
-Compiler, formatting, Clippy, tests, official schema/continuity engines and native/operator checks are NOT RUN.
+Thirteen focused controls are authored, all NOT RUN.
+Root inspected the immutable functional boundary; bounded JSON/reference inspection resolved258 local refs.
+Exact immutable file/tree readback is recorded after the final assembled revision is created.
+Compiler, tests, lint/format, official schema/continuity engines, native/media/visual/Mac/operator/CI/release checks are NOT RUN.
 
 ## Blockers, risks, unknowns, and deferred work
 
-An initialized current coordinator is still required even without an accepted H264 child.
-Current original producer/recipe/manual/QC inputs must remain available for status.
-Master audio goals, metadata requirements and genuine full visual/audio/creative review stay pending.
-Selected SRT words intentionally become public; richer carriers/private reviews are excluded.
-Cooperative storage/cancellation guards do not establish adversarial containment or hard I/O preemption.
-Historical alignment/cancellation uncertainty and proposed ADR dispositions are retained.
+Only accepted assembly/recipe-owned FFV1 RGB/BT709 zero-origin masters and admitted copied AAC are supported.
+PNG structure and explicit color intent are not native decoder success or visual/rights/authorship approval.
+Image coordinator/share/caption composition and previews require separate explicit profiles.
+Real filter/build/alpha/color/edge/placement/native clock/audio/metadata, interruption and storage qualification remain pending.
+Cooperative storage/cancellation limits do not imply adversarial containment or hard kernel-I/O preemption.
+Historical alignment/cancellation uncertainty and proposed ADR dispositions remain preserved.
 
 ## Next dependency-ready work
 
-Review the ordered clean/caption/bundle source stack, then qualify authored controls and the native pilot.
-#255/#212 and Flow#88 retain all original final goals, reviews, host and release acceptance.
+Review this standalone source draft before adding image selection to the finite coordinator.
+#252/#212 and Flow#88 retain final operator/native/visual/release goals.
 
 ## Parallel changes and reconciliation
 
-Preserve the complete clean/caption predecessor source, contracts, modes and ADR0039/0040 rows.
-Shared coordinator export, registries, indexes and this single snapshot are reconciled semantically.
+Preserve all main source/contracts and proposed ADR0039..0041 dispositions.
+Reconcile shared registries, indexes and this one snapshot semantically when ordered source drafts meet.
 No original issue closes and no new draft merges in this checkpoint.
 
 ## Privacy and redaction
 
-Share only a validated complete public/ folder. Private request/native/QC/review pointers stay local.
-No private topology, raw native reports, keys, fonts/models, unselected text or unrelated context is published.
+Private request/native reports contain local source and asset locators; publish only deliberately selected final media.
+No private paths, raw reports, keys, unrelated text or actual asset bytes are added to examples or documentation.
 
 ## Handoff update protocol
 
-Refresh actual immutable base and time-qualified live PR/main/issue observations before handing off.
-Source merge neither ratifies a proposal nor qualifies publishing or native availability.
+Refresh actual main/issue/PR state and immutable evidence before handoff.
+Source inclusion neither ratifies a proposal nor qualifies a native backend or publishing workflow.
 
 ## Compaction and supersession
 
 Stay below240lines/16,384UTF-8bytes.
-The [prior merged-source snapshot](https://github.com/egohygiene/aniflow/blob/453269a1475b113328f34ed6aa2f3b02155abbb7/CONTINUITY.md)
-and [immutable bundle preparation](https://github.com/egohygiene/aniflow/blob/3a1cd2d109613095e8e2c7e4fb1e917e389f5851/docs/validation/aniflow-255-archive-reviewed-srt.md)
-retain historical qualification limits; no old native receipt or failure cause is rewritten.
+The [prior merged snapshot](https://github.com/egohygiene/aniflow/blob/cf7e25321fa5f173a534480bb55de03307b3e6a9/CONTINUITY.md)
+retains bundle/clean/caption boundaries and linked historical failures; no old receipt or cause is rewritten.

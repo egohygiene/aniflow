@@ -16,6 +16,11 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "creator-image-request-v1.schema.json": "aniflow.creator-image-request/v1",
+    "creator-image-intent-v1.schema.json": "aniflow.creator-image-intent/v1",
+    "creator-image-operation-v1.schema.json": "aniflow.creator-image-operation/v1",
+    "creator-image-report-v1.schema.json": "aniflow.creator-image-report/v1",
+    "creator-image-binding-v1.schema.json": "aniflow.creator-image-binding/v1",
     "media-bundle-request-v2.schema.json": "aniflow.media-bundle-request/v2",
     "media-bundle-plan-v2.schema.json": "aniflow.media-bundle-plan/v2",
     "media-bundle-manifest-v2.schema.json": "aniflow.media-bundle-manifest/v2",
@@ -152,6 +157,7 @@ PUBLIC_COMPANION_CONTRACTS = {
 }
 
 PUBLIC_EXAMPLES = {
+    "creator-image-request-v1.example.json": "aniflow.creator-image-request/v1",
     "caption-request-v3.example.json": "aniflow.caption-request/v3",
     "upscayl-storage-preflight-request-v1.example.json": "aniflow.upscayl-storage-preflight-request/v1",
     "upscayl-operator-preflight-request-v1.example.json": "aniflow.upscayl-operator-preflight-request/v1",

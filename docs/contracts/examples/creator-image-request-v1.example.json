@@ -1,0 +1,44 @@
+{
+  "schema": "aniflow.creator-image-request/v1",
+  "source_run_directory": "/synthetic/accepted-clean-run",
+  "artifact_id": "lossless_master",
+  "configuration": {
+    "schema": "aniflow.creator-image-configuration/v1",
+    "tools": {
+      "schema": "aniflow.video-assembly-configuration/v1",
+      "ffmpeg": {
+        "executable": "/synthetic/ffmpeg",
+        "version": "8.0.1",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "ffprobe": {
+        "executable": "/synthetic/ffprobe",
+        "version": "8.0.1",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "delivery_crf": 18,
+      "preset": "medium",
+      "delivery_metadata": {
+        "schema": "aniflow.delivery-metadata-policy/v1",
+        "mode": "preserve",
+        "approved": {}
+      }
+    },
+    "image": {
+      "file": "/synthetic/creator-logo.png",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "width": 512,
+      "height": 256,
+      "color_intent": "srgb",
+      "alpha_mode": "straight",
+      "style": {
+        "position": "bottom_right",
+        "width_basis_points": 2000,
+        "margin_x_width_basis_points": 200,
+        "margin_y_width_basis_points": 200,
+        "opacity_basis_points": 10000
+      }
+    }
+  },
+  "provider_executable": "/synthetic/aniflow"
+}

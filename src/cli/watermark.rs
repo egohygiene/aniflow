@@ -268,4 +268,25 @@ mod tests {
             assert!(Cli::try_parse_from(args.into_iter().chain([flag])).is_err());
         }
     }
+    #[test]
+    fn image_commands_have_distinct_machine_names_and_explicit_write_destinations() {
+        for (sub,name) in [("image-intent",CommandName::VideoWatermarkImageIntent),("image-plan",CommandName::VideoWatermarkImagePlan)] {
+            assert_eq!(Cli::try_parse_from(["aniflow","video","watermark",sub,"--request","selected.json"]).unwrap().command.name(),name);
+        }
+        let run=["aniflow","video","watermark","image-run","--request","selected.json"];
+        assert!(Cli::try_parse_from(run).is_err());
+        assert_eq!(Cli::try_parse_from(run.into_iter().chain(["--output-directory","selected output"])).unwrap().command.name(),CommandName::VideoWatermarkImageRun);
+        let resume=["aniflow","video","watermark","image-resume","--run-directory","selected run"];
+        assert!(Cli::try_parse_from(resume).is_err());
+        assert_eq!(Cli::try_parse_from(resume.into_iter().chain(["--request","selected.json"])).unwrap().command.name(),CommandName::VideoWatermarkImageResume);
+        assert_eq!(Cli::try_parse_from(["aniflow","video","watermark","image-status","--run-directory","selected run"]).unwrap().command.name(),CommandName::VideoWatermarkImageStatus);
+    }
+    #[test]
+    fn image_commands_reject_freeform_graph_or_implicit_conversion_flags() {
+        let base=["aniflow","video","watermark","image-intent","--request","selected.json"];
+        for flag in ["--filter-complex","--premultiplied","--crop","--normalize","--download","--post"] {
+            assert!(Cli::try_parse_from(base.into_iter().chain([flag])).is_err());
+        }
+    }
+
 }

@@ -122,3 +122,6 @@ pub(crate) fn image_manifest(op:&image::Operation)->Result<crate::ProviderManife
         "provenance":{"required":["input_digests","output_digests","pipeline_configuration","effective_configuration","provider_identity","capability_identity","tool_versions","codec_versions","model_identities","validation_evidence"]}
     }))?)
 }
+
+#[cfg(test)]
+mod legacy_tests;

@@ -59,7 +59,8 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
     let canonical = operation.value()?;
     if canonical != supplied { return Err(invalid("creator operation must use its exact object/string wire form")); }
     operation.validate()?;
-    if operation.configuration()? != request.configuration
+    if request.configuration.provider.id != profile.provider || request.configuration.capability.id != profile.capability
+        || operation.configuration()? != request.configuration
         || request.inputs.len() != 2
         || request.outputs.len() != 2
     {
@@ -147,7 +148,7 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
     let observed = crate::video_assembly::observe_components(settings)?;
     let token = CancellationToken::default();
     let scratch = tempfile::Builder::new()
-        .prefix(".creator-text-")
+        .prefix(if operation.is_image() {".creator-image-"} else {".creator-text-"})
         .tempdir_in(&private_parent)
         .map_err(|_| invalid("cannot reserve creator text scratch"))?;
     let root = scratch
