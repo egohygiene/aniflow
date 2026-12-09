@@ -1,0 +1,22 @@
+{
+  "schema": "aniflow.media-bundle-request/v2",
+  "coordinator_run_directory": "/absolute/coordinator-run",
+  "selected_variant_ids": [],
+  "include_archival_master": true,
+  "reviewed_srt": {
+    "recipe_run_directory": "/absolute/accepted-recipe"
+  },
+  "public_metadata": {
+    "title": "Synthetic song",
+    "creator": "Example Creator",
+    "release_id": "synthetic-song",
+    "version": "v1",
+    "credits": "",
+    "description": null,
+    "artwork_references": [],
+    "provenance_reference": null
+  },
+  "final_audio_qc": [],
+  "maximum_bundle_bytes": 1099511627776,
+  "minimum_free_bytes": 1073741824
+}

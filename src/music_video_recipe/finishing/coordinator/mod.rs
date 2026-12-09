@@ -2,6 +2,8 @@
 mod runtime;
 mod storage;
 mod captions;
+mod parent;
+pub use parent::{accepted_parent, AcceptedParent};
 mod clean;
 pub use clean::{PLAN_SCHEMA_V3, REQUEST_SCHEMA_V3, STATUS_SCHEMA_V3};
 pub use captions::{CaptionOwnerRequest, CaptionReviewSelection, PLAN_SCHEMA_V2, REQUEST_SCHEMA_V2, STATUS_SCHEMA_V2,
