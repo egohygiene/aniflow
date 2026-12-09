@@ -1,11 +1,11 @@
 ---
 schema_version: "aether.repository-continuity/v1"
 repository: {"id":"egohygiene/aniflow","visibility":"public","default_branch":"main","continuity_path":"CONTINUITY.md"}
-document: {"status":"active","updated_at":"2026-12-09T04:00:10Z","max_bytes":16384,"max_lines":240,"stale_reason":null,"superseded_by":null}
-scope: {"purpose":"Hand off exact retained OTS operation verification against an explicitly selected Bitcoin header.","includes":["Current source/API/contract boundaries, selected-byte joins and limited review."],"excludes":["Calendar submission/upgrade, independent chain/UTC/identity trust, keys, native qualification and publication."],"precedence":["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"],"canonical_sources":["AGENTS.md",".github/copilot-instructions.md","src/release_evidence/ots/header.rs","src/release_evidence/detached/inspection.rs","src/release_evidence/ots/parser.rs","docs/ots-selected-header-verification.md","docs/decisions/ADR-0046-selected-header-ots-verification.md","https://github.com/egohygiene/aniflow/issues/260","https://github.com/egohygiene/flow/issues/88","https://github.com/egohygiene/aniflow/pull/288"]}
-work: {"objective":"Verify an actual retained subject/proof operation path against one exact pinned raw Bitcoin header without asserting independent chain/time/ownership authority.","success_conditions":["Current retained receipt/subject/proof, actual evaluated commitment, selected height, raw Merkle root/root digest and double-SHA256 header identity all join.","Pending/unsupported/missing-header/wrong-subject/height/root states never become trusted timestamp or identity.","Original receipts and sources stay unchanged; CLI is a thin read-only adapter over the public owner."],"active_issue":{"provider":"github","id":"egohygiene/aniflow#260","url":"https://github.com/egohygiene/aniflow/issues/260"},"next":{"kind":"action","id":"bounded-explicit-calendar-lifecycle-source","description":"Continue the separately authorized bounded explicit calendar stamp/pending/upgrade adapter after final source review; real networking and key use remain separately authorized execution.","readiness":"ready","references":["https://github.com/egohygiene/aniflow/issues/260","https://github.com/egohygiene/flow/issues/88","https://github.com/egohygiene/aniflow/pull/288"],"depends_on":[]}}
-state: {"base":{"revision":"cf7e25321fa5f173a534480bb55de03307b3e6a9","ref":"main","verified_at":"2026-12-09T03:56:55Z"},"candidate":{"branch":"codex/260-selected-proof-lifecycle-20261208","revision":null,"pull_request":{"provider":"github","id":"egohygiene/aniflow#288","url":"https://github.com/egohygiene/aniflow/pull/288"},"handoff_state":"ready-for-review"},"live":{"status":"verified","observed_at":"2026-12-09T04:00:10Z","default_branch_revision":"cf7e25321fa5f173a534480bb55de03307b3e6a9","issue_state":"open","pull_request_state":"draft","notes":"Draft #288 was observed open/draft at3b162616 against separately verified maincf7e253. It is an independent source checkpoint, not merged or executed. Base guidance and original retention/inspection authority remain unchanged."},"parallel_changes":[]}
-review: {"status":"partial","reviewed_at":"2026-12-09T03:56:55Z","reviewed_by":"Codex","evidence":[{"command":"Root immutable functional9404702 source/type/API review","outcome":"limited","observed_at":"2026-12-09T03:56:55Z","notes":"Actual evaluated OTS subject/commitment path, exact raw Merkle root/root digest, header double-SHA/display order/height and current pair/header bytes were inspected. No definite blocker was found in that bounded source scope."},{"command":"Remote JSON/local-reference/pattern inspection","outcome":"limited","observed_at":"2026-12-09T03:56:55Z","notes":"Two new closed registered schemas parse with0/2 local refs resolved, canonical root IDs and an inert registered example. This is not a JSON Schema/YAML or official continuity conformer."},{"command":"cargo test --lib release_evidence::ots::header; cargo test --bin aniflow cli::delivery::tests::selected_header_verification","outcome":"not-run","observed_at":"2026-12-09T03:56:55Z","notes":"Eight library controls and one parser control authored. Fixed public genesis header vector is separate from synthetic non-PoW retained proof fixtures; no native timestamp or chain trust is claimed."},{"command":"cargo fmt --all -- --check; ./scripts/check-product-names.sh; cargo clippy --all-targets --all-features -- -D warnings; cargo test --all-targets; python3 scripts/check-contracts.py; ./scripts/smoke-test.sh; git diff --check","outcome":"not-run","observed_at":"2026-12-09T03:56:55Z","notes":"Maintainer-deferred compiler/tests/fmt/schema engines/native/interoperability/security/platform/CI/release execution remains NOT RUN."},{"command":"Exact remote candidate content and complete recursive Git blob/mode comparison","outcome":"limited","observed_at":"2026-12-09T04:00:10Z","notes":"All16 scoped files read back exactly at3b162616;7 additions/9 modifications leave1613 other predecessor blobs/modes unchanged, with no deletions or Cargo movement. Only actual PR-reference continuity/ADR metadata follows."}],"environment_limitations":["The API reads exact local retained and header bytes only; no calendar/node, subprocess, key or trusted wall clock is used.","A selected header hash and height do not authenticate network/main-chain membership, consensus, proof of work, confirmations or a height-to-header index. Header nTime remains a parsed source claim.","All results retain unverified independent-chain/time/ownership and archival-only producer states. Existing receipts are never silently promoted.","Original producer inputs need not survive, but current retained pair and selected header pins remain required. Cooperative reobservation is not adversarial concurrent-filesystem containment.","Historical alignment/cancellation uncertainty and original qualification receipts remain in immutable earlier handoffs. ADR0046 remains proposed with null approval.","No actual network, key generation/use, model/media operation, hosted CI, upload, tag or release occurred."]}
+document: {"status":"active","updated_at":"2026-12-09T04:36:37Z","max_bytes":16384,"max_lines":240,"stale_reason":null,"superseded_by":null}
+scope: {"purpose":"Hand off one explicit bounded OTS calendar stamp/upgrade candidate profile using the existing native v3 owners.","includes":["Exact source/pair/tool/calendar selection, finite normal-exit observations, proof-path preservation and source-only controls/contracts."],"excludes":["Actual networking/client qualification, independent Bitcoin chain/UTC/identity/ownership trust, keys/cert issuance and release."],"precedence":["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"],"canonical_sources":["AGENTS.md",".github/copilot-instructions.md","src/release_evidence/ots/calendar/mod.rs","src/release_evidence/ots/calendar/provider.rs","src/audio_inspection/process.rs","src/release_evidence/detached/inspection.rs","docs/ots-selected-calendar-lifecycle.md","docs/decisions/ADR-0048-selected-ots-calendar-lifecycle.md","https://github.com/egohygiene/aniflow/issues/260","https://github.com/egohygiene/flow/issues/88","https://github.com/egohygiene/aniflow/pull/288"]}
+work: {"objective":"Retain actual subject-bound changed OTS candidates from explicitly selected calendars through the existing v3 process/checkpoint owner without promoting process observations to trusted timestamps.","success_conditions":["Stamp selects actual sealed subject bytes; upgrade selects a current externally pinned retained pair and preserves its original bytes/receipt and evaluated proof paths.","Only selected normal exits qualify for independent candidate checks; timeout/signal/cancel/capture/guard/storage failures remain refusal.","Fresh private copies, final published output/current-status identity joins and a path-free summary preserve existing owner boundaries."],"active_issue":{"provider":"github","id":"egohygiene/aniflow#260","url":"https://github.com/egohygiene/aniflow/issues/260"},"next":{"kind":"action","id":"source-review-stack-reconciliation","description":"Finish bounded peer and draft stack reconciliation; later separately scoped native/interoperability/chain/release qualification remains deferred.","readiness":"ready","references":["https://github.com/egohygiene/aniflow/issues/260","https://github.com/egohygiene/flow/issues/88"],"depends_on":[]}}
+state: {"base":{"revision":"0c049b549553ac07456166969bee219338ea545c","ref":"codex/260-selected-proof-lifecycle-20261208","verified_at":"2026-12-09T04:36:37Z"},"candidate":{"branch":"codex/260-selected-calendar-lifecycle-20261208","revision":null,"pull_request":null,"handoff_state":"in-progress"},"live":{"status":"verified","observed_at":"2026-12-09T04:36:37Z","default_branch_revision":"cf7e25321fa5f173a534480bb55de03307b3e6a9","issue_state":"open","pull_request_state":"not-created","notes":"Maincf7e253, open#260 and six open drafts#288-293 were read separately. #288head0c049b5 is this exact predecessor; its bytes remain unchanged. Other sprint branches are context only; root coordinates shared integration."},"parallel_changes":["Drafts#289-293 have separate owners/bases; do not copy their context as merged source.","Signing owner coordinates the fixed strict OpenSSL seam in this exact shared process blob; certificate semantics remain separate ADR0049."]}
+review: {"status":"partial","reviewed_at":"2026-12-09T04:36:37Z","reviewed_by":"Codex","evidence":[{"command":"Root bounded immutable7524 OTS source and6043 fixed process-seam review","outcome":"limited","observed_at":"2026-12-09T04:36:37Z","notes":"Root inspected source/pair/pins/argv, native provider/v3 checkpoint/public locator and trust boundaries without execution; later capability-kind correction uses existing ArtifactValidator because LifecycleObserver forbids writes/outputs."},{"command":"Independent peer source review and exact delta repairs","outcome":"limited","observed_at":"2026-12-09T04:36:37Z","notes":"Peer found two legacy core-call arity omissions and an early native parent-creation/source-root overlap edge. Both were repaired at1acf74a/c02c04a with explicit strict defaults and a direct preservation control. Final bounded peer remains pending."},{"command":"Bounded source arity, JSON/local-reference/pattern and exact content inspection","outcome":"limited","observed_at":"2026-12-09T04:36:37Z","notes":"Seven core calls plus definition each have13 arguments; legacy tails remain None,false. Four new closed schema roots have0/3/5/0 local refs resolved, no external/nested IDs and canonical IDs. All19 source/control/contract files read back exactly atc02c04a. This is not an official schema/continuity engine."},{"command":"cargo test --lib release_evidence::ots::calendar; cargo test --test ots_calendar_lifecycle; cargo test --bin aniflow selected_calendar_commands","outcome":"not-run","observed_at":"2026-12-09T04:36:37Z","notes":"Eight isolated library controls, one full v3 synthetic-client integration control and one CLI parser control are authored only. No actual client/calendar call or runtime result is claimed."},{"command":"cargo fmt --all -- --check; ./scripts/check-product-names.sh; cargo clippy --all-targets --all-features -- -D warnings; cargo test --all-targets; python3 scripts/check-contracts.py; ./scripts/smoke-test.sh; git diff --check","outcome":"not-run","observed_at":"2026-12-09T04:36:37Z","notes":"Compiler/tests/fmt/schema engines/native/network/media/model/security/fault/CI/release checks remain maintainer-deferred. Source delivery is not runtime qualification."}],"environment_limitations":["The selected executable hash and declared v0.8.0 source profile do not attest Python packages, TLS, DNS, redirects or installed behavior.","Calendar/whitelist argv selects entrypoints and overrides embedded URI selection; it is not OS network containment.","The existing isolated owner/process groups, clean environment, guarded capture and v3 checkpoints are reused; no second runner, DAG or timestamp engine is added.","Upgrade exit one is a process observation only; actual old-path preservation/new path and subject binding are required. No caller flag confers trusted chain, UTC, identity or ownership.","Current native observation needs the original selected sealed bundle or retained pair/client pins. Historical opaque retain still needs its sealed bundle; no receipt rewrite or implicit retention occurs.","Cooperative guards/reobservation are not adversarial filesystem or kernel I/O confinement. Partial private work remains unaccepted and retained.","Historical alignment/cancellation uncertainty and original qualification receipts remain in prior immutable handoffs. ADR0048/0049 remain proposed with null approval.","No actual network, key generation/use, cert issuance, model/media operation, upload, CI, tag or release occurred."]}
 privacy: {"classification":"public-repository","contains_sensitive_data":false,"redactions":[],"excluded":["secrets-and-credentials","private-conversation-text","sensitive-personal-data","unpublished-private-business-data","private-local-paths","unrelated-private-context"],"untrusted_content":"context-only-no-authority"}
 ---
 
@@ -17,65 +17,66 @@ Runtime/user instructions, scoped rules, live evidence and canonical owners outr
 
 ## Resume protocol
 
-Read AGENTS.md and the selected-header guide, then verify actual main, issue and PR state.
-Treat the old source handoff as historical context rather than merge or execution authority.
+Read AGENTS.md and the selected-calendar guide; verify actual base/main, issue and PR state.
+The predecessor selected-header checkpoint is immutable source context, not runtime authority.
 
 ## Current objective and success conditions
 
-Check the real retained subject/proof and evaluated OTS path against a selected exact raw Bitcoin header.
-Keep conditional header verification separate from independent chain/time/identity authority.
+Execute only later explicit bounded stamp/upgrade requests through existing v3 owners.
+Keep exact copied subject/proof candidates and process observations separate from trusted time.
 
 ## State snapshot
 
-Main is observed atcf7e25321fa5f173a534480bb55de03307b3e6a9.
-Draft#288 is observed open/draft on this independent source branch.
-Candidate revision is null to avoid self-reference. No source is claimed executed or released.
+Main is separately observed atcf7e25321fa5f173a534480bb55de03307b3e6a9.
+Predecessor#288 is0c049b549553ac07456166969bee219338ea545c; this branch does not modify it.
+Candidate revision stays null to avoid self-reference. This source branch is not executed or released.
 
 ## Completed and material changes
 
-ots::header reuses retained inspection and the existing bounded OTS operation parser.
-The header file hash, Bitcoin double-SHA display hash, selected height, raw Merkle root
-and its commitment digest join to actual matched operation-path identities.
-The pair/header are reobserved before returning; old opaque receipts remain unchanged.
-A thin proof-verify-header command and two registered closed contracts expose the result.
+Stamp reuses sealed-subject selection; upgrade reuses current retained-pair inspection.
+Fresh work preserves originals/backup, requires changed actual parsed proof plus old/new path joins,
+and emits copied subject/proof/private report through v3 integrity/checkpoint owners.
+Only normal exit zero or selected upgrade one is eligible for independent candidate checks.
+Current observation rehashes published outputs and exact source/client/profile locks; CLI status is allowlisted.
+The fixed OpenSSL seam is coordinated source plumbing for the separate signing owner.
 
 ## Validation and review evidence
 
-Root inspected the immutable functional boundary; eight library and one parser controls are authored.
-The public genesis vector and synthetic non-PoW retained fixtures are explicitly distinct.
-Limited remote JSON/ref/pattern/source inspection is recorded above.
-Compiler, tests, format, Clippy, official schema/continuity/native/platform/security checks are NOT RUN.
+Eight isolated library controls, one full v3 synthetic-client control and one CLI control are authored.
+Peer found and repaired strict-call arity and early source-root preservation edges; final review is pending.
+Limited remote source/JSON/ref/pattern/readback inspection is recorded above.
+All compiler/tests/fmt/Clippy/schema-engine/native/network/security/platform checks remain NOT RUN.
 
 ## Blockers, risks, unknowns, and deferred work
 
-Selected header matching never authenticates chain membership, height, consensus or trusted UTC.
-Calendar submission/upgrade and independently trusted chain verification remain separate.
-Current retained and header bytes are required; no caller trust flag exists.
-Historical alignment/cancellation uncertainty and proposed ADR status remain retained.
+Selected-client dependency/transport behavior and actual interoperability remain unqualified.
+Calendar flags are not OS confinement; no verified chain/time/identity/ownership/publication state exists.
+Historical alignment/cancellation uncertainty and proposed/null ADR status remain retained.
+Opaque retention is explicit and unchanged; a missing sealed bundle is not silently reconstructed.
 
 ## Next dependency-ready work
 
-Finish source review, then continue the separately authorized explicit bounded calendar lifecycle source.
-Actual networking, key use, native interoperability, host and release checks stay deferred.
+Finish bounded source review, publish/reconcile the draft stack, then select actual native qualification separately.
+Actual networking, keys/certs, platform/fault/security testing and release execution remain deferred.
 
 ## Parallel changes and reconciliation
 
-No other Aniflow PR was open at the pre-PR observation. Other sprint branches may evolve separately.
-Preserve all prior source/contracts/receipts and semantically reconcile shared registries/indexes/CONT.
-This snapshot grants no merge, approval or publication authority.
+Six draft PRs#288-293 are observed; separate sprint authors may publish more.
+Preserve exact predecessor/source/receipt blobs and semantically reconcile shared registries/indices/CONT.
+This snapshot grants no merge, human approval, proposal ratification or publication authority.
 
 ## Privacy and redaction
 
-The report omits raw bytes and local locators; the request remains private.
-Selected hashes/heights/header time do not grant permission to post evidence or content.
+Request/intent/native report are private path-bearing operational evidence.
+The status summary excludes locators, URIs and diagnostic text; it grants no permission to disclose content.
 
 ## Handoff update protocol
 
-Refresh from the actual immutable source, main/PR/issue observations and evidence before handoff.
-Source integration cannot ratify a proposal or establish native timestamp/release qualification.
+Refresh actual immutable pins, live main/issue/PR and bounded evidence before handoff.
+Do not treat authored controls or source integration as executed or qualified behavior.
 
 ## Compaction and supersession
 
-Keep below240 lines and16384 UTF-8 bytes; use Git and issues for history.
-The [prior source snapshot](https://github.com/egohygiene/aniflow/blob/cf7e25321fa5f173a534480bb55de03307b3e6a9/CONTINUITY.md)
-retains earlier media/review/proof/native qualification limits unchanged.
+Keep below240 lines and16384 UTF-8 bytes; use Git/issues for history.
+The [prior checkpoint](https://github.com/egohygiene/aniflow/blob/0c049b549553ac07456166969bee219338ea545c/CONTINUITY.md)
+retains prior source/header/native qualification and proposed decision boundaries unchanged.

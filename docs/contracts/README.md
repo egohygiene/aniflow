@@ -1721,3 +1721,16 @@ Pending/unsupported/mismatched/unselected states remain explicit and no trust
 flag exists. No network, process, key or clock is used. See
 [the guide](../ots-selected-header-verification.md). Authored controls and all
 compiler/schema-engine/native qualification remain NOT RUN.
+
+## Explicit bounded OTS calendar candidates (#260)
+
+The closed [request](ots-calendar-request-v1.schema.json),
+[intent](ots-calendar-intent-v1.schema.json), [private report](ots-calendar-report-v1.schema.json)
+and [allowlisted summary](ots-calendar-summary-v1.schema.json) bind one explicit
+stamp/upgrade profile to exact sealed or retained subject/proof bytes. Existing
+v3 process, provider-lock, integrity and checkpoint owners remain authoritative.
+Normal client exits and actual new proof paths never grant independently trusted
+chain/time, identity, ownership or publication. Existing receipts stay unchanged.
+Selected calendar argv is not OS network confinement; native behavior remains
+unqualified. See [the guide](../ots-selected-calendar-lifecycle.md). All compiler,
+tests, schema-engine/native/network qualification are NOT RUN.

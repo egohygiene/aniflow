@@ -19,6 +19,7 @@
 | ADR-0040 | Branded master captions | proposed | 2026-12-08 | [Record](ADR-0040-branded-master-captions.md) |
 | ADR-0041 | Explicit accepted archival and reviewed sidecar bundle membership | proposed | 2026-12-08 | [Record](ADR-0041-archive-reviewed-sidecar-membership.md) |
 | ADR-0046 | Conditional selected-header OTS verification | proposed | 2026-12-08 | [Record](ADR-0046-selected-header-ots-verification.md) |
+| ADR-0048 | Bounded explicit OTS calendar candidates | proposed | 2026-12-08 | [Record](ADR-0048-selected-ots-calendar-lifecycle.md) |
 
 This index starts with the new canonical-format proposal. The existing
 [historical decision collection](../architecture/governance/DECISIONS.md)

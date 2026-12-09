@@ -190,3 +190,8 @@ review triggers, and lineage.
   remains proposed/null. Exact retained subject/operation/Merkle/header/hash
   joins verify only against selected bytes; chain, UTC, identity and ownership
   authority remain unestablished. No process/network/clock owner is added.
+
+- [ADR-0048 — Explicit selected-calendar OTS candidates](../../decisions/ADR-0048-selected-ots-calendar-lifecycle.md)
+  remains proposed/null. Exact copied subject/proof, bounded explicit client argv
+  and existing v3 checkpoints retain pending/attested candidates only; no trusted
+  chain/time/identity/ownership or publication state follows from client exits.
