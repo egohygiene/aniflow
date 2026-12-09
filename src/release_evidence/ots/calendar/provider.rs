@@ -77,19 +77,19 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
         || subject_out == proof_out || subject_out == evidence || proof_out == evidence
         || identity(source, MAX_SUBJECT)? != (value.subject_sha256.clone(), value.subject_bytes)
     { return Err(invalid("calendar output siblings or exact source bytes differ")); }
+    let original_root = match &value.request.source {
+        Source::Stamp { bundle_directory, .. } => bundle_directory,
+        Source::Upgrade { retained_directory, .. } => retained_directory,
+    };
     for output in [subject_out, proof_out, evidence] {
         require_absent(output)?;
-        for input in [Some(source), previous, Some(value.request.client.executable.as_path()),
+        for input in [Some(original_root.as_path()), Some(source), previous, Some(value.request.client.executable.as_path()),
             Some(value.request.provider_executable.as_path())].into_iter().flatten() {
             if output.starts_with(input) || input.starts_with(output) { return Err(invalid("calendar output overlaps selected input/tool")); }
         }
     }
     ensure_parent(parent)?;
     let work_parent = crate::frame_io::provider_work_parent(parent)?;
-    let original_root = match &value.request.source {
-        Source::Stamp { bundle_directory, .. } => bundle_directory,
-        Source::Upgrade { retained_directory, .. } => retained_directory,
-    };
     for input in [original_root.as_path(), source, value.request.client.executable.as_path(), value.request.provider_executable.as_path()] {
         if work_parent.starts_with(input) || input.starts_with(&work_parent) { return Err(invalid("calendar work overlaps retained source/tool")); }
     }

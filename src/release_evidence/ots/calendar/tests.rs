@@ -123,7 +123,16 @@ fn normal_exit_one_upgrade_retains_old_pair_and_backup_without_time_promotion() 
     let (pair,receipt)=if let Source::Upgrade {retained_directory,..}=&f.request.source {
         (retained_directory.clone(),fs::read(retained_directory.join("receipt.json")).unwrap())
     } else {panic!("upgrade fixture");};
-    let before=fs::read(pair.join("proof.ots")).unwrap();execute_invocation(&request).unwrap();
+    let before=fs::read(pair.join("proof.ots")).unwrap();
+    let mut unsafe_request=request.clone();
+    for output in &mut unsafe_request.outputs {
+        output.path=pair.join("new-dir").join(output.path.file_name().unwrap());
+    }
+    assert!(execute_invocation(&unsafe_request).is_err());assert!(!pair.join("new-dir").exists());
+    if let Source::Upgrade {receipt_sha256,..}=&f.request.source {
+        detached::inspect(&pair,receipt_sha256,&CancellationToken::default()).unwrap();
+    }
+    execute_invocation(&request).unwrap();
     let report:Report=local::read(&f.root.join("outputs/report.json")).unwrap();
     assert_eq!(report.client_exit_code,1);assert_eq!(report.candidate_state,CandidateState::PendingCalendar);
     assert_ne!(report.proof_sha256,local::hash(&before));assert_eq!(report.timestamp_state,"not_verified");
