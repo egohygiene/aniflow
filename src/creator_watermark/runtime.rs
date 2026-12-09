@@ -1,4 +1,5 @@
 use super::*;
+use super::native::{NativeOperation, NativeReport};
 use crate::destination::cancelled;
 use crate::frame_io::{ensure_canonical_directory, identity};
 use crate::{CancellationToken, PipelineV3Plan, PipelineV3RunOutcome, PipelineV3RunProgress};
@@ -8,21 +9,24 @@ pub(crate) struct Prepared {
     pub plan: PipelineV3Plan,
     pub registry: crate::ProviderRegistry,
     pub bindings: Vec<crate::PipelineInputBinding>,
-    pub operation: Operation,
+    pub operation: NativeOperation,
 }
 pub(crate) fn prepare(request: &Request, token: &CancellationToken) -> Result<Prepared> {
-    let selected = intent(request, token)?;
-    let operation = Operation {
-        schema: OPERATION_SCHEMA.into(),
-        intent: selected,
-    };
+    prepare_native(NativeOperation::Text(Operation { schema:OPERATION_SCHEMA.into(),intent:intent(request,token)? }),token)
+}
+fn prepare_image(request:&image::Request,token:&CancellationToken)->Result<Prepared> {
+    prepare_native(NativeOperation::Image(image::Operation { schema:image::OPERATION_SCHEMA.into(),intent:image::intent(request,token)? }),token)
+}
+fn prepare_native(operation:NativeOperation,token:&CancellationToken)->Result<Prepared> {
     operation.validate()?;
     operation.working_bytes()?;
-    let tools = &request.configuration.tools;
+    let tools = operation.tools();
+    let profile=operation.profile();
+    let asset=operation.asset();
     crate::video_assembly::observe_components(tools)?;
     let selection = operation.selection();
-    let value = json!({"schema":"aniflow.pipeline/v3","name":"creator-text-watermark","inputs":[{"id":"source_video","artifact_type":"video/mp4","artifact_role":"temporal_source","stream_role":"video"},{"id":"creator_font","artifact_type":"application/octet-stream","artifact_role":"intermediate","stream_role":"attachment"}],
-        "stages":[{"id":"creator_text","depends_on":[],"capability":{"id":CAPABILITY_ID,"version_requirement":"=1.0.0"},"provider":{"primary":{"registration_id":"creator_text"},"fallbacks":[]},"inputs":[{"port":"source","artifacts":["source_video"]},{"port":"font","artifacts":["creator_font"]}],
+    let value = json!({"schema":"aniflow.pipeline/v3","name":profile.pipeline,"inputs":[{"id":"source_video","artifact_type":"video/mp4","artifact_role":"temporal_source","stream_role":"video"},{"id":profile.asset_id,"artifact_type":profile.asset_type,"artifact_role":"intermediate","stream_role":"attachment"}],
+        "stages":[{"id":profile.stage,"depends_on":[],"capability":{"id":profile.capability,"version_requirement":"=1.0.0"},"provider":{"primary":{"registration_id":profile.stage},"fallbacks":[]},"inputs":[{"port":"source","artifacts":["source_video"]},{"port":profile.asset_port,"artifacts":[profile.asset_id]}],
             "outputs":[{"port":"media","artifacts":[{"id":"watermarked_delivery","relative_path":"artifacts/watermark/delivery.mp4","kind":"file"}]},{"port":"evidence","artifacts":[{"id":"watermark_evidence","relative_path":"artifacts/watermark/private.json","kind":"file"}]}],
             "validations":[{"id":"watermark_temporal","artifact":"watermarked_delivery","contract":crate::validation::TEMPORAL_MEDIA_VALIDATION_CONTRACT_V1,
                 "validator":{"capability":{"id":crate::validation::native::NATIVE_VALIDATION_CAPABILITY_ID,"version_requirement":"=1.0.0"},"provider":{"primary":{"registration_id":"creator_validator"},"fallbacks":[]}},
@@ -33,23 +37,23 @@ pub(crate) fn prepare(request: &Request, token: &CancellationToken) -> Result<Pr
         .map_err(|e| invalid(&e.message))?;
     let mut registry = crate::ProviderRegistry::new();
     registry.register(crate::ProviderRegistration::new(
-        "creator_text",
+        profile.stage,
         operation.manifest()?,
         operation.configuration()?,
-        request.provider_executable.clone(),
-        "aniflow-creator-text-v1",
+        operation.provider_executable().to_path_buf(),
+        profile.registration_label,
         crate::video_assembly::component_inventory(tools),
     )?)?;
     registry.register(crate::validation::native::registration(
         "creator_validator",
-        request.provider_executable.clone(),
+        operation.provider_executable().to_path_buf(),
         crate::video_assembly::native_validation_settings(&validator_tools(&operation)),
         "video/mp4",
         "video/mp4",
     )?)?;
     let bindings = vec![
-        crate::PipelineInputBinding::new("source_video", &operation.intent.payload.artifact.locator),
-        crate::PipelineInputBinding::new("creator_font", &operation.intent.payload.text.payload.settings.font.file),
+        crate::PipelineInputBinding::new("source_video", &operation.artifact().locator),
+        crate::PipelineInputBinding::new(profile.asset_id, asset.path),
     ];
     let plan = crate::resolve_pipeline_v3(
         &pipeline,
@@ -59,18 +63,18 @@ pub(crate) fn prepare(request: &Request, token: &CancellationToken) -> Result<Pr
     )
     .map_err(|e| invalid(&e.message))?;
     let source_input = plan.payload.inputs.iter().find(|i| i.id == "source_video");
-    let font_input = plan.payload.inputs.iter().find(|i| i.id == "creator_font");
+    let font_input = plan.payload.inputs.iter().find(|i| i.id == profile.asset_id);
     if plan.payload.inputs.len() != 2
-        || source_input.is_none_or(|i| i.content_sha256 != operation.intent.payload.artifact.sha256
-            || i.byte_count != operation.intent.payload.artifact.byte_count)
-        || font_input.is_none_or(|i| i.content_sha256 != operation.intent.payload.text.payload.settings.font.sha256
-            || i.byte_count != operation.intent.payload.text.font_byte_count())
+        || source_input.is_none_or(|i| i.content_sha256 != operation.artifact().sha256
+            || i.byte_count != operation.artifact().byte_count)
+        || font_input.is_none_or(|i| i.content_sha256 != asset.sha256
+            || i.byte_count != asset.bytes)
     {
         return Err(invalid(
             "accepted creator text source changed during planning",
         ));
     }
-    recheck(&operation.intent, token)?;
+    operation.recheck(token)?;
     Ok(Prepared {
         plan,
         registry,
@@ -78,15 +82,10 @@ pub(crate) fn prepare(request: &Request, token: &CancellationToken) -> Result<Pr
         operation,
     })
 }
-fn bounds(op: &Operation) -> crate::ProviderExecutionLimits {
+fn bounds(op: &NativeOperation) -> crate::ProviderExecutionLimits {
     crate::ProviderExecutionLimits {
         timeout: std::time::Duration::from_millis(
-            op.intent
-                .payload
-                .request
-                .configuration
-                .tools
-                .timeout_milliseconds
+            op.tools().timeout_milliseconds
                 .saturating_add(120_000),
         ),
         termination_grace_period: std::time::Duration::from_millis(2_000),
@@ -96,9 +95,9 @@ fn bounds(op: &Operation) -> crate::ProviderExecutionLimits {
         maximum_artifact_bytes: op.output_limit() + REPORT_BYTES,
     }
 }
-fn validator_tools(op: &Operation) -> crate::video_assembly::AssemblyConfiguration {
-    let mut tools = op.intent.payload.request.configuration.tools.clone();
-    tools.maximum_source_bytes = op.intent.payload.artifact.byte_count;
+fn validator_tools(op: &NativeOperation) -> crate::video_assembly::AssemblyConfiguration {
+    let mut tools = op.tools().clone();
+    tools.maximum_source_bytes = op.artifact().byte_count;
     tools.maximum_output_bytes = op.output_limit();
     tools
 }
@@ -118,109 +117,69 @@ fn disjoint(root: &Path, request: &Request) -> Result<()> {
     }
     Ok(())
 }
-pub fn plan(request: &Request, token: &CancellationToken) -> Result<PipelineV3Plan> {
-    Ok(prepare(request, token)?.plan)
-}
-pub fn run<F: FnMut(&PipelineV3RunProgress)>(
-    request: Request,
-    parent: &Path,
-    token: &CancellationToken,
-    progress: F,
-) -> Result<PipelineV3RunOutcome> {
-    ensure_canonical_directory(parent)?;
-    disjoint(parent, &request)?;
-    let p = prepare(&request, token)?;
-    crate::video_assembly::require_storage(
-        parent,
-        p.operation.working_bytes()?,
-        request.configuration.tools.minimum_free_bytes,
-    )?;
-    crate::video_assembly::require_validator_storage(&validator_tools(&p.operation))?;
-    let limits = bounds(&p.operation);
-    let result = crate::run_v3_with_progress_and_cancellation(
-        crate::PipelineV3RunRequest::new(p.plan, p.bindings, p.registry)
-            .with_output_directory(parent)
-            .with_execution_limits(limits),
-        token,
-        progress,
-    )?;
-    recheck(&p.operation.intent, token)?;
-    Ok(result)
-}
-pub(crate) fn run_at<F: FnMut(&PipelineV3RunProgress)>(
-    request: Request,
-    root: &Path,
-    expected: &PipelineV3Plan,
-    token: &CancellationToken,
-    progress: F,
-) -> Result<PipelineV3RunOutcome> {
-    let parent = crate::run_v3::exact_run_parent(root)?;
-    disjoint(root, &request)?;
-    let p = prepare(&request, token)?;
-    if p.plan != *expected {
-        return Err(invalid(
-            "creator text child intent changed before initialization",
-        ));
+
+fn disjoint_image(root:&Path,request:&image::Request)->Result<()> {
+    for input in [&request.source_run_directory,&request.configuration.tools.ffmpeg.executable,
+        &request.configuration.tools.ffprobe.executable,&request.configuration.image.file,&request.provider_executable] {
+        if root.starts_with(input)||input.starts_with(root) {return Err(invalid("image output overlaps source/PNG/tools"));}
     }
-    crate::video_assembly::require_storage(
-        &parent,
-        p.operation.working_bytes()?,
-        request.configuration.tools.minimum_free_bytes,
-    )?;
-    crate::video_assembly::require_validator_storage(&validator_tools(&p.operation))?;
-    let limits = bounds(&p.operation);
-    let result = crate::run_v3::run_v3_at_with_progress_and_cancellation(
-        crate::PipelineV3RunRequest::new(p.plan, p.bindings, p.registry)
-            .with_output_directory(parent)
-            .with_execution_limits(limits),
-        root,
-        token,
-        progress,
-    )?;
-    recheck(&p.operation.intent, token)?;
-    Ok(result)
+    Ok(())
 }
-pub fn resume<F: FnMut(&PipelineV3RunProgress)>(
-    request: Request,
-    root: &Path,
-    token: &CancellationToken,
-    progress: F,
-) -> Result<PipelineV3RunOutcome> {
-    ensure_canonical_directory(root)?;
-    let p = prepare(&request, token)?;
-    let workspace = crate::PipelineV3Workspace::open_read_only(root)?;
-    let v: serde_json::Value = read_document(&workspace.plan())?;
-    if PipelineV3Plan::from_json_slice(&canonical_json_bytes(&v)?)
-        .map_err(|e| invalid(&e.message))?
-        != p.plan
-    {
-        return Err(invalid(
-            "creator text source/profile/geometry/metadata/tools changed; no stale resume",
-        ));
+pub fn plan(request:&Request,token:&CancellationToken)->Result<PipelineV3Plan> {Ok(prepare(request,token)?.plan)}
+pub fn image_plan(request:&image::Request,token:&CancellationToken)->Result<PipelineV3Plan> {Ok(prepare_image(request,token)?.plan)}
+fn run_prepared<F:FnMut(&PipelineV3RunProgress)>(p:Prepared,parent:&Path,token:&CancellationToken,progress:F)->Result<PipelineV3RunOutcome> {
+    crate::video_assembly::require_storage(parent,p.operation.working_bytes()?,p.operation.tools().minimum_free_bytes)?;
+    crate::video_assembly::require_validator_storage(&validator_tools(&p.operation))?;
+    let limits=bounds(&p.operation);
+    let result=crate::run_v3_with_progress_and_cancellation(
+        crate::PipelineV3RunRequest::new(p.plan,p.bindings,p.registry).with_output_directory(parent).with_execution_limits(limits),token,progress)?;
+    p.operation.recheck(token)?; Ok(result)
+}
+pub fn run<F:FnMut(&PipelineV3RunProgress)>(request:Request,parent:&Path,token:&CancellationToken,progress:F)->Result<PipelineV3RunOutcome> {
+    ensure_canonical_directory(parent)?;disjoint(parent,&request)?;
+    run_prepared(prepare(&request,token)?,parent,token,progress)
+}
+pub fn image_run<F:FnMut(&PipelineV3RunProgress)>(request:image::Request,parent:&Path,token:&CancellationToken,progress:F)->Result<PipelineV3RunOutcome> {
+    ensure_canonical_directory(parent)?;disjoint_image(parent,&request)?;
+    run_prepared(prepare_image(&request,token)?,parent,token,progress)
+}
+pub(crate) fn run_at<F:FnMut(&PipelineV3RunProgress)>(request:Request,root:&Path,expected:&PipelineV3Plan,token:&CancellationToken,progress:F)->Result<PipelineV3RunOutcome> {
+    let parent=crate::run_v3::exact_run_parent(root)?;disjoint(root,&request)?;let p=prepare(&request,token)?;
+    if p.plan!=*expected {return Err(invalid("creator text child intent changed before initialization"));}
+    crate::video_assembly::require_storage(&parent,p.operation.working_bytes()?,p.operation.tools().minimum_free_bytes)?;
+    crate::video_assembly::require_validator_storage(&validator_tools(&p.operation))?;
+    let limits=bounds(&p.operation);
+    let result=crate::run_v3::run_v3_at_with_progress_and_cancellation(
+        crate::PipelineV3RunRequest::new(p.plan,p.bindings,p.registry).with_output_directory(parent).with_execution_limits(limits),root,token,progress)?;
+    p.operation.recheck(token)?;Ok(result)
+}
+fn resume_prepared<F:FnMut(&PipelineV3RunProgress)>(p:Prepared,root:&Path,token:&CancellationToken,progress:F)->Result<PipelineV3RunOutcome> {
+    let workspace=crate::PipelineV3Workspace::open_read_only(root)?;
+    let v:serde_json::Value=read_document(&workspace.plan())?;
+    if PipelineV3Plan::from_json_slice(&canonical_json_bytes(&v)?).map_err(|e|invalid(&e.message))?!=p.plan {
+        return Err(invalid("creator source/profile/asset/metadata/tools changed; no stale resume"));
     }
-    crate::video_assembly::require_storage(
-        root,
-        p.operation.working_bytes()?,
-        request.configuration.tools.minimum_free_bytes,
-    )?;
+    crate::video_assembly::require_storage(root,p.operation.working_bytes()?,p.operation.tools().minimum_free_bytes)?;
     crate::video_assembly::require_validator_storage(&validator_tools(&p.operation))?;
-    let limits = bounds(&p.operation);
-    let result = crate::resume_v3_with_progress_and_cancellation(
-        crate::PipelineV3ResumeRequest::new(root, p.bindings, p.registry)
-            .with_execution_limits(limits),
-        token,
-        progress,
-    )?;
-    recheck(&p.operation.intent, token)?;
-    Ok(result)
+    let limits=bounds(&p.operation);
+    let result=crate::resume_v3_with_progress_and_cancellation(
+        crate::PipelineV3ResumeRequest::new(root,p.bindings,p.registry).with_execution_limits(limits),token,progress)?;
+    p.operation.recheck(token)?;Ok(result)
 }
-pub(crate) fn accepted(
+pub fn resume<F:FnMut(&PipelineV3RunProgress)>(request:Request,root:&Path,token:&CancellationToken,progress:F)->Result<PipelineV3RunOutcome> {
+    ensure_canonical_directory(root)?;resume_prepared(prepare(&request,token)?,root,token,progress)
+}
+pub fn image_resume<F:FnMut(&PipelineV3RunProgress)>(request:image::Request,root:&Path,token:&CancellationToken,progress:F)->Result<PipelineV3RunOutcome> {
+    ensure_canonical_directory(root)?;disjoint_image(root,&request)?;resume_prepared(prepare_image(&request,token)?,root,token,progress)
+}
+pub(crate) fn accepted_native(
     root: &Path,
+    is_image: bool,
     token: &CancellationToken,
 ) -> Result<(
     PipelineV3Plan,
     crate::PipelineV3RunManifest,
-    Report,
+    NativeReport,
     PathBuf,
 )> {
     cancelled(token)?;
@@ -230,10 +189,10 @@ pub(crate) fn accepted(
     let plan = PipelineV3Plan::from_json_slice(&canonical_json_bytes(&v)?)
         .map_err(|e| invalid(&e.message))?;
     let before = crate::status_v3(root)?;
-    if plan.payload.pipeline_name != "creator-text-watermark"
+    if plan.payload.pipeline_name != if is_image { "creator-image-watermark" } else { "creator-text-watermark" }
         || plan.payload.stages.len() != 1
         || plan.payload.outputs.len() != 2
-        || plan.payload.stages[0].provider_lock.payload.provider.id != PROVIDER_ID
+        || plan.payload.stages[0].provider_lock.payload.provider.id != if is_image { image::PROVIDER_ID } else { PROVIDER_ID }
         || before.payload.plan_sha256 != plan.plan_sha256
         || before.payload.state != crate::PipelineV3RunState::Complete
         || before.payload.delivery.is_none()
@@ -271,65 +230,53 @@ pub(crate) fn accepted(
     };
     let media_path = locate(media)?;
     let report_path = locate(evidence)?;
-    let report: Report = read_document(&report_path)?;
-    report.operation.validate()?;
-    let expected = prepare(&report.operation.intent.payload.request, token)?;
-    if expected.plan != plan || expected.operation != report.operation {
+    let report = NativeReport::read(&report_path,is_image)?;
+    let operation=report.operation();
+    if operation.is_image()!=is_image {return Err(invalid("creator native report family changed"));}
+    operation.validate()?;report.validate_specific()?;
+    let expected=prepare_native(operation.refresh(token)?,token)?;
+    if expected.plan != plan || expected.operation != operation {
         return Err(invalid("creator native plan differs from its current accepted source/font/provider closure"));
     }
     let stage = &plan.payload.stages[0];
-    if report.schema != "aniflow.creator-text-report/v1"
-        || report.provider_lock_sha256 != stage.provider_lock.lock_sha256
-        || report
-            .operation
-            .configuration()?
+    let observed=report.media();
+    if report.provider_lock_sha256() != stage.provider_lock.lock_sha256
+        || operation.configuration()?
             .effective_configuration_sha256
             != stage.provider_lock.payload.effective_configuration_sha256
-        || report.output_sha256 != media.sha256
-        || report.output_bytes != media.byte_count
-        || report.output_bytes == 0
-        || report.output_bytes > report.operation.output_limit()
-        || !report.media.audio_packets_preserved
-        || !report.media.complete_clock_preserved
-        || !report.media.full_decode_observed
-        || report.media.native_qualified
-        || report.media.source.source_sha256 != report.operation.intent.payload.artifact.sha256
-        || report.media.source.source_size_bytes
-            != report.operation.intent.payload.artifact.byte_count
-        || report.media.candidate.source_sha256 != media.sha256
-        || report.media.candidate.source_size_bytes != media.byte_count
-        || report.media.geometry != report.operation.intent.payload.geometry
-        || report.media.metadata.source_sha256 != report.media.source.source_sha256
-        || report.media.metadata.candidate_sha256 != media.sha256
-        || report.media.metadata.public_summary.status
+        || report.output_sha256() != media.sha256
+        || report.output_bytes() != media.byte_count
+        || report.output_bytes() == 0
+        || report.output_bytes() > operation.output_limit()
+        || !observed.audio_packets_preserved
+        || !observed.complete_clock_preserved
+        || !observed.full_decode_observed
+        || observed.native_qualified
+        || observed.source.source_sha256 != operation.artifact().sha256
+        || observed.source.source_size_bytes
+            != operation.artifact().byte_count
+        || observed.candidate.source_sha256 != media.sha256
+        || observed.candidate.source_size_bytes != media.byte_count
+        || &observed.geometry != operation.geometry()
+        || observed.metadata.source_sha256 != observed.source.source_sha256
+        || observed.metadata.candidate_sha256 != media.sha256
+        || observed.metadata.public_summary.status
             != crate::delivery_metadata::MetadataInspectionStatus::CleanWithinScope
-        || report.media.playback.audio != report.operation.intent.payload.artifact.audio
-        || report.media.playback.video_codec != "h264"
-        || report.media.playback.pixel_format != "yuv420p"
-        || report.media.playback.color_primaries != "bt709"
-        || report.media.playback.color_transfer != "bt709"
-        || report.media.playback.color_matrix != "bt709"
-        || report.media.playback.color_range != "tv"
-        || !crate::final_video::square_pixels(&report.media.playback.sample_aspect_ratio)
-        || report.media.playback.orientation_degrees != 0
-        || !report.media.playback.faststart
-        || report.media.metadata.effective_policy
-            != report
-                .operation
-                .intent
-                .payload
-                .request
-                .configuration
-                .tools
-                .delivery_metadata
+        || observed.playback.audio != operation.artifact().audio
+        || observed.playback.video_codec != "h264"
+        || observed.playback.pixel_format != "yuv420p"
+        || observed.playback.color_primaries != "bt709"
+        || observed.playback.color_transfer != "bt709"
+        || observed.playback.color_matrix != "bt709"
+        || observed.playback.color_range != "tv"
+        || !crate::final_video::square_pixels(&observed.playback.sample_aspect_ratio)
+        || observed.playback.orientation_degrees != 0
+        || !observed.playback.faststart
+        || observed.metadata.effective_policy
+            != operation.tools().delivery_metadata
                 .clone()
                 .ok_or_else(|| invalid("accepted creator text metadata policy missing"))?
-        || report.filter_sha256 != report.operation.intent.payload.text.filter_sha256()
-        || report.clean_parent_role != "retained_clean_archival_master; not_a_new_clean_encode"
-        || report.output_role != "watermarked_delivery"
-        || report.glyph_mapping_scope != "consistent_selected_cmap4_or12_mapping_and_global_metric_allowance_only; not_shaping_or_visual_approval"
-        || report.creative_review != "awaiting; actual full candidate appearance remains separately reviewed"
-        || report.publication_authority != "none"
+        || report.filter_sha256() != operation.filter_sha256()
     {
         return Err(invalid(
             "creator text report differs from current native identities/profile/acceptance",
@@ -339,7 +286,7 @@ pub(crate) fn accepted(
         .payload
         .stages
         .iter()
-        .find(|s| s.stage_id == "creator_text")
+        .find(|s| s.stage_id == operation.profile().stage)
         .and_then(|s| s.checkpoint.as_ref())
         .ok_or_else(|| invalid("creator text native checkpoint missing"))?;
     let checkpoint = crate::load_stage_checkpoint(&workspace, checkpoint_ref)?;
@@ -362,9 +309,9 @@ pub(crate) fn accepted(
             "creator text lacks exact accepted native temporal/report gates",
         ));
     }
-    crate::delivery_metadata::mp4::agrees(&report.media.container, &report.media.metadata.after)?;
-    recheck(&report.operation.intent, token)?;
-    crate::temporal::validate_reconstruction(&report.media.source, &report.media.candidate, false)
+    crate::delivery_metadata::mp4::agrees(&observed.container, &observed.metadata.after)?;
+    operation.recheck(token)?;
+    crate::temporal::validate_reconstruction(&observed.source, &observed.candidate, false)
         .map_err(|_| invalid("accepted creator text report clock changed"))?;
     if crate::status_v3(root)? != before
         || identity(&report_path, REPORT_BYTES)? != (evidence.sha256.clone(), evidence.byte_count)
@@ -375,10 +322,16 @@ pub(crate) fn accepted(
     }
     Ok((plan, before, report, media_path))
 }
-pub fn observe(root: &Path, token: &CancellationToken) -> Result<Report> {
-    Ok(accepted(root, token)?.2)
+pub(crate) fn accepted(root:&Path,token:&CancellationToken)->Result<(PipelineV3Plan,crate::PipelineV3RunManifest,Report,PathBuf)> {
+    let (plan,status,report,path)=accepted_native(root,false,token)?;
+    match report {NativeReport::Text(report)=>Ok((plan,status,report,path)),
+        NativeReport::Image(_)=>Err(invalid("text observation refuses an image profile"))}
 }
-
+pub fn observe(root:&Path,token:&CancellationToken)->Result<Report> {Ok(accepted(root,token)?.2)}
+pub fn image_observe(root:&Path,token:&CancellationToken)->Result<image::Report> {
+    match accepted_native(root,true,token)?.2 {NativeReport::Image(report)=>Ok(report),
+        NativeReport::Text(_)=>Err(invalid("image observation refuses a text profile"))}
+}
 
 /// Current accepted branded candidate, with its original clean parent retained.
 pub fn completion(root: &Path, token: &CancellationToken) -> Result<FinalVideoHandoff> {

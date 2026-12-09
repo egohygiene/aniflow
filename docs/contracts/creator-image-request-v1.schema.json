@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/creator-image-request-v1.schema.json",
+  "$comment": "PRIVATE pinned creator PNG profile. Static RGBA8/CRC/dimensions and explicit sRGB/straight-alpha declaration are not color truth or visual approval. Existing current owner definitions are retained from cf7e25321fa5f173a534480bb55de03307b3e6a9; Rust additionally binds exact source, image, filter, clock and native acceptance. Compiler, schema engine and native qualification NOT RUN.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source_run_directory",
+    "artifact_id",
+    "configuration",
+    "provider_executable"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.creator-image-request/v1"
+    },
+    "source_run_directory": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/",
+      "not": {
+        "pattern": "(^|/)\\.\\.?(/|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+      },
+      "maxLength": 4096
+    },
+    "artifact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "configuration": {
+      "$ref": "#/$defs/configuration"
+    },
+    "provider_executable": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/",
+      "not": {
+        "pattern": "(^|/)\\.\\.?(/|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+      },
+      "maxLength": 4096
+    }
+  },
+  "$defs": {
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "tools",
+        "image"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.creator-image-configuration/v1"
+        },
+        "tools": {
+          "$ref": "#/$defs/tools"
+        },
+        "image": {
+          "$ref": "#/$defs/image_settings"
+        }
+      }
+    },
+    "image_settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "sha256",
+        "width",
+        "height",
+        "color_intent",
+        "alpha_mode",
+        "style"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/",
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|/)\\.{1,2}(?:/|$)"
+          },
+          "maxLength": 4096
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "color_intent": {
+          "const": "srgb"
+        },
+        "alpha_mode": {
+          "const": "straight"
+        },
+        "style": {
+          "$ref": "#/$defs/image_style"
+        }
+      }
+    },
+    "image_style": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "position",
+        "width_basis_points",
+        "margin_x_width_basis_points",
+        "margin_y_width_basis_points",
+        "opacity_basis_points"
+      ],
+      "properties": {
+        "position": {
+          "enum": [
+            "top_left",
+            "top_right",
+            "bottom_left",
+            "bottom_right"
+          ]
+        },
+        "width_basis_points": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 5000
+        },
+        "margin_x_width_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "margin_y_width_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "opacity_basis_points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      }
+    },
+    "import_docs_contracts_delivery_metadata_policy_v1_schema_json": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "mode",
+        "approved"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.delivery-metadata-policy/v1"
+        },
+        "mode": {
+          "enum": [
+            "preserve",
+            "minimal",
+            "clear_inherited_then_apply_allowlist"
+          ]
+        },
+        "approved": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "creator": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "copyright": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "credits": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "project_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "release_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "public_url": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "preserve",
+                  "minimal"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "approved": {
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "import_providers_video_assembly_configuration_schema_json___defs_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "not": {
+        "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+      }
+    },
+    "import_providers_video_assembly_configuration_schema_json___defs_tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "executable": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+          "allOf": [
+            {
+              "not": {
+                "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+              }
+            },
+            {
+              "not": {
+                "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+              }
+            }
+          ]
+        },
+        "version": {
+          "const": "8.0.1"
+        },
+        "sha256": {
+          "$ref": "#/$defs/import_providers_video_assembly_configuration_schema_json___defs_sha256"
+        }
+      }
+    },
+    "sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {
+        "pattern": "[^0-9a-f]"
+      }
+    },
+    "tools": {
+      "title": "aniflow verified video assembly configuration v1",
+      "description": "Closed local FFmpeg/ffprobe 8.0.1 interface for two ordered Pipeline v3 stages: an RGB FFV1 MP4 master and a lossy H264 MP4 delivery, preserving selected AAC audio without reencoding. Exact tool paths must be distinct. Resource bounds are admission policy, not an OS sandbox or a storage reservation. Rust validates relationships between bounds; planning does not qualify native support.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "ffmpeg",
+        "ffprobe",
+        "preset",
+        "delivery_metadata"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.video-assembly-configuration/v1"
+        },
+        "ffmpeg": {
+          "$ref": "#/$defs/import_providers_video_assembly_configuration_schema_json___defs_tool"
+        },
+        "ffprobe": {
+          "$ref": "#/$defs/import_providers_video_assembly_configuration_schema_json___defs_tool"
+        },
+        "timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 21600000,
+          "default": 21600000
+        },
+        "maximum_capture_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 67108864,
+          "default": 67108864
+        },
+        "maximum_source_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776,
+          "default": 68719476736
+        },
+        "maximum_output_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1099511627776,
+          "default": 137438953472
+        },
+        "maximum_frame_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 268435456,
+          "default": 268435456
+        },
+        "maximum_total_frame_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1099511627776,
+          "default": 274877906944
+        },
+        "maximum_pixels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 134217728,
+          "default": 134217728
+        },
+        "maximum_working_bytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 17592186044416,
+          "default": 2199023255552
+        },
+        "minimum_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1099511627776,
+          "default": 67108864
+        },
+        "delivery_metadata": {
+          "$ref": "#/$defs/import_docs_contracts_delivery_metadata_policy_v1_schema_json"
+        },
+        "delivery_crf": {
+          "const": 18
+        },
+        "preset": {
+          "const": "medium"
+        }
+      },
+      "$defs": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "not": {
+            "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+          }
+        },
+        "tool": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "executable",
+            "version",
+            "sha256"
+          ],
+          "properties": {
+            "executable": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+              "allOf": [
+                {
+                  "not": {
+                    "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+                  }
+                },
+                {
+                  "not": {
+                    "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+                  }
+                }
+              ]
+            },
+            "version": {
+              "const": "8.0.1"
+            },
+            "sha256": {
+              "$ref": "#/$defs/import_providers_video_assembly_configuration_schema_json___defs_sha256"
+            }
+          }
+        }
+      }
+    }
+  }
+}

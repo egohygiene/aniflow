@@ -26,6 +26,30 @@ pub(super) enum WatermarkCommands {
         #[arg(long)]
         run_directory: PathBuf,
     },
+    ImageIntent {
+        #[arg(long)]
+        request: PathBuf,
+    },
+    ImagePlan {
+        #[arg(long)]
+        request: PathBuf,
+    },
+    ImageRun {
+        #[arg(long)]
+        request: PathBuf,
+        #[arg(long)]
+        output_directory: PathBuf,
+    },
+    ImageResume {
+        #[arg(long)]
+        request: PathBuf,
+        #[arg(long)]
+        run_directory: PathBuf,
+    },
+    ImageStatus {
+        #[arg(long)]
+        run_directory: PathBuf,
+    },
 }
 impl WatermarkCommands {
     pub(super) fn name(&self) -> CommandName {
@@ -35,6 +59,11 @@ impl WatermarkCommands {
             Self::Run { .. } => CommandName::VideoWatermarkRun,
             Self::Resume { .. } => CommandName::VideoWatermarkResume,
             Self::Status { .. } => CommandName::VideoWatermarkStatus,
+            Self::ImageIntent { .. } => CommandName::VideoWatermarkImageIntent,
+            Self::ImagePlan { .. } => CommandName::VideoWatermarkImagePlan,
+            Self::ImageRun { .. } => CommandName::VideoWatermarkImageRun,
+            Self::ImageResume { .. } => CommandName::VideoWatermarkImageResume,
+            Self::ImageStatus { .. } => CommandName::VideoWatermarkImageStatus,
         }
     }
 }
@@ -110,6 +139,71 @@ pub(super) fn dispatch(
                 );
                 println!(
                     "Clean parent retained; text appearance and final creative review remain awaiting"
+                );
+            })
+        }
+        WatermarkCommands::ImagePlan { request } => {
+            let value = watermark::image::plan(&watermark::image::Request::load(&request)?, &token)?;
+            print_result(name, presentation, &value, || {
+                println!("Creator PNG plan: {}", value.plan_sha256)
+            })
+        }
+        WatermarkCommands::ImageRun {
+            request,
+            output_directory,
+        } => {
+            let mut recovery = None;
+            let value = watermark::image::run(
+                watermark::image::Request::load(&request)?,
+                &absolute_delivery_path(output_directory)?,
+                &token,
+                |e| observe_pipeline_v3_progress(presentation, &mut recovery, e),
+            )
+            .map_err(|e| CommandFailure::pipeline_v3(e, recovery))?;
+            print_result(name, presentation, &value, || {
+                println!(
+                    "Creator PNG stages executed: {}",
+                    value.executed_stages.len()
+                )
+            })
+        }
+        WatermarkCommands::ImageResume {
+            request,
+            run_directory,
+        } => {
+            let root = absolute_delivery_path(run_directory)?;
+            let mut recovery = Some(root.clone());
+            let value = watermark::image::resume(watermark::image::Request::load(&request)?, &root, &token, |e| {
+                observe_pipeline_v3_progress(presentation, &mut recovery, e)
+            })
+            .map_err(|e| CommandFailure::pipeline_v3(e, recovery))?;
+            print_result(name, presentation, &value, || {
+                println!(
+                    "Creator PNG stages executed: {}",
+                    value.executed_stages.len()
+                )
+            })
+        }
+        WatermarkCommands::ImageStatus { run_directory } => {
+            let value = watermark::image::observe(&absolute_delivery_path(run_directory)?, &token)?;
+            print_result(name, presentation, &value, || {
+                println!(
+                    "Accepted branded bytes: {}; final creative/platform review remains separate",
+                    value.output_bytes
+                )
+            })
+        }
+        WatermarkCommands::ImageIntent { request } => {
+            let value = watermark::image::intent(&watermark::image::Request::load(&request)?, &token)?;
+            print_result(name, presentation, &value, || {
+                let g = &value.payload.geometry;
+                println!("Creator PNG intent: {}", value.intent_sha256);
+                println!(
+                    "Scaled content: {} x {}; canvas: {} x {}",
+                    g.scaled_width, g.scaled_height, g.width, g.height
+                );
+                println!(
+                    "Clean parent retained; logo appearance and final creative review remain awaiting"
                 );
             })
         }
