@@ -16,6 +16,7 @@
 | ADR-0037 | Direct-master supplied-caption composition | proposed | 2026-12-08 | [Record](ADR-0037-master-caption-composition.md) |
 | ADR-0038 | Local selected-member media bundle integrity | proposed | 2026-12-08 | [Record](ADR-0038-selected-media-bundle.md) |
 | ADR-0039 | Explicit clean delivery through finite coordination | proposed | 2026-12-08 | [Record](ADR-0039-clean-delivery-coordinator.md) |
+| ADR-0040 | Branded master captions | proposed | 2026-12-08 | [Record](ADR-0040-branded-master-captions.md) |
 
 This index starts with the new canonical-format proposal. The existing
 [historical decision collection](../architecture/governance/DECISIONS.md)

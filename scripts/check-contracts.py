@@ -16,6 +16,17 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "caption-request-v3.schema.json": "aniflow.caption-request/v3",
+    "caption-operation-v3.schema.json": "aniflow.caption-operation/v3",
+    "caption-preview-report-v3.schema.json": "aniflow.caption-preview-report/v3",
+    "caption-preview-completion-v3.schema.json": "aniflow.caption-preview-completion/v3",
+    "caption-delivery-report-v3.schema.json": "aniflow.caption-delivery-report/v3",
+    "caption-master-delivery-report-v2.schema.json": "aniflow.caption-master-delivery-report/v2",
+    "finishing-variants-request-v3.schema.json": "aniflow.finishing-variants-request/v3",
+    "finishing-variants-plan-v3.schema.json": "aniflow.finishing-variants-plan/v3",
+    "finishing-coordinator-request-v4.schema.json": "aniflow.finishing-coordinator-request/v4",
+    "finishing-coordinator-plan-v4.schema.json": "aniflow.finishing-coordinator-plan/v4",
+    "finishing-coordinator-status-v4.schema.json": "aniflow.finishing-coordinator-status/v4",
     "finishing-coordinator-request-v3.schema.json": "aniflow.finishing-coordinator-request/v3",
     "finishing-coordinator-plan-v3.schema.json": "aniflow.finishing-coordinator-plan/v3",
     "finishing-coordinator-status-v3.schema.json": "aniflow.finishing-coordinator-status/v3",
@@ -137,6 +148,7 @@ PUBLIC_COMPANION_CONTRACTS = {
 }
 
 PUBLIC_EXAMPLES = {
+    "caption-request-v3.example.json": "aniflow.caption-request/v3",
     "upscayl-storage-preflight-request-v1.example.json": "aniflow.upscayl-storage-preflight-request/v1",
     "upscayl-operator-preflight-request-v1.example.json": "aniflow.upscayl-operator-preflight-request/v1",
     "media-bundle-request-v1.example.json": "aniflow.media-bundle-request/v1",

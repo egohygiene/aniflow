@@ -23,6 +23,11 @@ impl CaptionArguments {
             absolute_delivery_path(request.configuration.settings.ffmpeg.executable)?;
         request.configuration.settings.ffprobe.executable =
             absolute_delivery_path(request.configuration.settings.ffprobe.executable)?;
+        if let Some(creator) = &mut request.creator_text {
+            creator.text.font.file = absolute_delivery_path(creator.text.font.file.clone())?;
+            creator.tools.ffmpeg.executable = absolute_delivery_path(creator.tools.ffmpeg.executable.clone())?;
+            creator.tools.ffprobe.executable = absolute_delivery_path(creator.tools.ffprobe.executable.clone())?;
+        }
         Ok(CaptionRunRequest {
             request,
             provider_executable: std::env::current_exe().map_err(|_| {

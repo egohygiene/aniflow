@@ -1675,3 +1675,20 @@ serialization remain unchanged. Current native request/plan/final-video
 acceptance and mapped bytes, not declared labels, supply opaque accepted media.
 See [usage and compatibility](../clean-delivery-coordinator.md).
 All compiler, tests, official schema engines and native qualification are NOT RUN.
+
+## Explicit combined master captions and coordination v4 (#253)
+
+[caption-request-v3](caption-request-v3.schema.json), [caption-operation-v3](caption-operation-v3.schema.json), [caption-preview-report-v3](caption-preview-report-v3.schema.json), [caption-preview-completion-v3](caption-preview-completion-v3.schema.json), [caption-delivery-report-v3](caption-delivery-report-v3.schema.json), [caption-master-delivery-report-v2](caption-master-delivery-report-v2.schema.json), [finishing-variants-request-v3](finishing-variants-request-v3.schema.json), [finishing-variants-plan-v3](finishing-variants-plan-v3.schema.json), [finishing-coordinator-request-v4](finishing-coordinator-request-v4.schema.json), [finishing-coordinator-plan-v4](finishing-coordinator-plan-v4.schema.json), [finishing-coordinator-status-v4](finishing-coordinator-status-v4.schema.json)
+compose the existing direct-master caption owner with exact selected creator
+text/font and static caption metric bindings. Native caption configuration
+remains v2; old schema files are preserved. Finite-project v3 and coordinator
+v4 require a combined caption role and its genuine current combined preview
+declaration, with optional independent Clean only when selected. One review
+does not authorize both plain and combined caption families.
+
+The [synthetic request example](examples/caption-request-v3.example.json) shows
+only closed field shape; its paths/digests do not identify accepted media or
+renderable/redistributable fonts. Replace them with actual current local
+evidence, inspect the combined preview and supply a genuine declaration.
+See the [operator guide](../branded-master-captions.md). Thirteen controls are
+authored; all executable/schema/native checks remain NOT RUN.
