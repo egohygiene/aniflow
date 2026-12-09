@@ -80,6 +80,7 @@ pub(crate) fn candidate(value: &Intent, bytes: &[u8], exit_code: i32, token: &Ca
         let old = ots::inspect(&old_bytes, &value.subject_sha256, token)?;
         if old.structure != ots::StructureState::Parsed || old.subject_binding != ots::SubjectBinding::MatchesExpectedSha256
             || proof.attestations.len() <= old.attestations.len()
+            || !proof.attestations.iter().any(|a| !old.attestations.contains(a))
             || old.attestations.iter().any(|a| !proof.attestations.contains(a))
         { return Err(invalid("upgrade must preserve every evaluated prior attestation path and add an actual new path")); }
     }

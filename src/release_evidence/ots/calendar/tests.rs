@@ -143,12 +143,14 @@ fn normal_exit_one_upgrade_retains_old_pair_and_backup_without_time_promotion() 
 #[cfg(unix)]
 #[test]
 fn unchanged_unsupported_mismatched_or_failed_candidates_never_publish_report() {
-    for mode in 0..6 {let f=fixture(true,if mode==4 {2}else{1});let request=invocation(&f);
+    for mode in 0..7 {let f=fixture(true,if mode==4 {2}else{1});let request=invocation(&f);
         let value=intent(&f.request,&CancellationToken::default()).unwrap();let bytes=match mode {
             0=>{if let Source::Upgrade{retained_directory,..}=&f.request.source {fs::read(retained_directory.join("proof.ots")).unwrap()}else{unreachable!()}},
             1=>{let mut b=proof(&value.subject_sha256,"new",false);b[super::super::MAGIC.len()]=2;b},
             2=>proof(&"a".repeat(64),"new",false),
             3=>proof(&value.subject_sha256,"new",true),
+            6=>{let old=proof(&value.subject_sha256,"old-calendar",false);let header=super::super::MAGIC.len()+2+32;
+                let mut duplicate=old[..header].to_vec();duplicate.push(0xff);duplicate.extend(&old[header..]);duplicate.extend(&old[header..]);duplicate},
             _=>proof(&value.subject_sha256,"new",false)};
         fs::write(&f.candidate,bytes).unwrap();assert!(execute_invocation(&request).is_err());
         assert!(!f.root.join("outputs/report.json").exists());}
