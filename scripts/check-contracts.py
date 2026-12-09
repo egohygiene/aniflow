@@ -16,6 +16,15 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "amv-vision-request-v1.schema.json": "aniflow.amv-vision-request/v1",
+    "amv-vision-runtime-v1.schema.json": "aniflow.amv-vision-runtime/v1",
+    "amv-vision-packet-v1.schema.json": "aniflow.amv-vision-packet/v1",
+    "amv-vision-preparation-v1.schema.json": "aniflow.amv-vision-preparation/v1",
+    "amv-vision-candidate-v1.schema.json": "aniflow.amv-vision-candidate/v1",
+    "amv-vision-v1.schema.json": "aniflow.amv-vision/v1",
+    "amv-vision-telemetry-v1.schema.json": "aniflow.amv-vision-telemetry/v1",
+    "amv-vision-result-v1.schema.json": "aniflow.amv-vision-result/v1",
+    "amv-ollama-vision-result-v1.schema.json": "aniflow.amv-ollama-vision-result/v1",
     "media-bundle-request-v3.schema.json": "aniflow.media-bundle-request/v3",
     "media-bundle-plan-v3.schema.json": "aniflow.media-bundle-plan/v3",
     "media-bundle-manifest-v3.schema.json": "aniflow.media-bundle-manifest/v3",
@@ -152,10 +161,13 @@ PUBLIC_CONTRACTS = {
 # It is still a closed, independently published schema; adding a document tag
 # would change the exact normalized observation preserved in notes.json.
 PUBLIC_COMPANION_CONTRACTS = {
+    "amv-vision-provider-v1.schema.json": "aniflow.amv-vision-provider/v1",
     "audio-midi-notes-v1.schema.json": "aniflow.audio-midi-notes/v1",
 }
 
 PUBLIC_EXAMPLES = {
+    "amv-vision-request-v1.example.json": "aniflow.amv-vision-request/v1",
+    "amv-vision-runtime-v1.example.json": "aniflow.amv-vision-runtime/v1",
     "caption-request-v3.example.json": "aniflow.caption-request/v3",
     "upscayl-storage-preflight-request-v1.example.json": "aniflow.upscayl-storage-preflight-request/v1",
     "upscayl-operator-preflight-request-v1.example.json": "aniflow.upscayl-operator-preflight-request/v1",
