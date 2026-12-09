@@ -77,3 +77,12 @@ quotas, allocated-block measurement or hard I/O preemption. Existing process/
 cancellation/alignment/reaping limitations and uncertain historical causes stay
 in their original dated receipts. All original feature and final Flow #88
 obligations remain open; proposed ADR0043 is not ratified by implementation.
+
+## Exact draft handoff
+
+[Draft #292](https://github.com/egohygiene/aniflow/pull/292) is open independently against
+cf7e25321fa5f173a534480bb55de03307b3e6a9. All 37 scoped contents/SHAs
+matched at da802497101f1cc8b1b949087e359950572ed37b; 17 additions, 20 modifications and
+1602 unchanged predecessor blobs/modes were observed, with no
+deletions, mode changes or old schema edits. The actual-PR update changes
+only this note, ADR metadata and continuity; all execution limits remain.
