@@ -295,12 +295,15 @@ pub(crate) fn crc32_update(mut crc: u32, bytes: &[u8]) -> u32 {
 
 /// Check bounded PNG structure without allocating a decompressed image.
 /// This does not establish decoded image fidelity or the truth of an SDR declaration.
-pub(crate) fn inspect_png(
-    path: &Path,
-    width: u32,
-    height: u32,
-    maximum: u64,
-) -> Result<(String, u64)> {
+pub(crate) fn inspect_png(path: &Path, width: u32, height: u32, maximum: u64) -> Result<(String, u64)> {
+    inspect_png_profile(path, width, height, maximum, false)
+}
+/// Selected creator-logo PNG: straight RGBA8, static bounded structure and
+/// explicit sRGB intent. Untagged samples require the caller's sRGB declaration.
+pub(crate) fn inspect_creator_png(path: &Path, width: u32, height: u32, maximum: u64) -> Result<(String, u64)> {
+    inspect_png_profile(path, width, height, maximum, true)
+}
+fn inspect_png_profile(path: &Path, width: u32, height: u32, maximum: u64, rgba: bool) -> Result<(String, u64)> {
     let observed = identity(path, maximum)?;
     let mut file = open_regular(path).map_err(|_| fail("cannot open bounded frame PNG"))?;
     let mut signature = [0_u8; 8];
@@ -371,7 +374,7 @@ pub(crate) fn inspect_png(
                 let actual_height = u32::from_be_bytes(small[4..8].try_into().expect("PNG height"));
                 if actual_width != width
                     || actual_height != height
-                    || small[8..13] != [8, 2, 0, 0, 0]
+                    || small[8..13] != [8, if rgba { 6 } else { 2 }, 0, 0, 0]
                 {
                     return Err(fail(
                         "frame PNG must match declared unrotated RGB8 geometry",
@@ -379,14 +382,14 @@ pub(crate) fn inspect_png(
                 }
             }
             b"sRGB" if small[0] > 3 => return Err(fail("frame PNG has invalid sRGB intent")),
-            b"cICP" if small[..4] != [1, 1, 0, 1] => {
+            b"cICP" if small[..4] != [1, if rgba { 13 } else { 1 }, 0, 1] => {
                 return Err(fail(
                     "frame PNG cICP must declare BT.709 primaries/transfer, RGB and full range",
                 ));
             }
             b"gAMA" => {
                 let value = u32::from_be_bytes(small[..4].try_into().expect("PNG gamma"));
-                if !matches!(value, 45455 | 50994) {
+                if !matches!(value, 45455 | 50994) || (rgba && value != 45455) {
                     return Err(fail(
                         "frame PNG gamma differs from the supported SDR profile",
                     ));
@@ -411,10 +414,10 @@ pub(crate) fn inspect_png(
                 // approximate gamma (1 / 1.961). Legacy sRGB-style PNGs retain
                 // their prior profile, but conflicting declarations are refused.
                 let bt709 = singleton_chunks.contains(b"cICP");
-                if (bt709
+                if !rgba && ((bt709
                     && (singleton_chunks.contains(b"sRGB")
                         || gamma.is_some_and(|value| value != 50994)))
-                    || (!bt709 && gamma == Some(50994))
+                    || (!bt709 && gamma == Some(50994)))
                 {
                     return Err(fail(
                         "frame PNG color declarations conflict with the supported cICP/legacy SDR profiles",

@@ -584,7 +584,7 @@ pub fn execute_provider_invocation(path: impl AsRef<Path>) -> crate::Result<()> 
         "org.egohygiene.aniflow.deflicker-comparison" => {
             crate::deflicker_preview::execute_invocation(&request)
         }
-        crate::creator_watermark::PROVIDER_ID => {
+        crate::creator_watermark::PROVIDER_ID | crate::creator_watermark::image::PROVIDER_ID => {
             crate::creator_watermark::execute_invocation(&request)
         }
         crate::subtitle_delivery::PROVIDER_ID => {

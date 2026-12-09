@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/creator-image-binding-v1.schema.json",
+  "$comment": "PRIVATE pinned creator PNG profile. Static RGBA8/CRC/dimensions and explicit sRGB/straight-alpha declaration are not color truth or visual approval. Existing current owner definitions are retained from cf7e25321fa5f173a534480bb55de03307b3e6a9; Rust additionally binds exact source, image, filter, clock and native acceptance. Compiler, schema engine and native qualification NOT RUN.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "binding_sha256",
+    "payload"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.creator-image-binding/v1"
+    },
+    "binding_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "payload": {
+      "$ref": "#/$defs/image_payload"
+    }
+  },
+  "$defs": {
+    "image_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settings",
+        "width",
+        "height",
+        "byte_count",
+        "logo_width",
+        "logo_height",
+        "margin_x",
+        "margin_y",
+        "scaling_policy",
+        "filter_program_sha256",
+        "filter_sha256"
+      ],
+      "properties": {
+        "settings": {
+          "$ref": "#/$defs/image_settings"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 16384
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 16384
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "logo_width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "logo_height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "margin_x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3276
+        },
+        "margin_y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3276
+        },
+        "scaling_policy": {
+          "const": "width_floor; proportional_height_nearest_integer; explicit_sRGB_to_BT709; straight_alpha"
+        },
+        "filter_program_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "filter_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "image_settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "sha256",
+        "width",
+        "height",
+        "color_intent",
+        "alpha_mode",
+        "style"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/",
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|/)\\.{1,2}(?:/|$)"
+          },
+          "maxLength": 4096
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "color_intent": {
+          "const": "srgb"
+        },
+        "alpha_mode": {
+          "const": "straight"
+        },
+        "style": {
+          "$ref": "#/$defs/image_style"
+        }
+      }
+    },
+    "image_style": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "position",
+        "width_basis_points",
+        "margin_x_width_basis_points",
+        "margin_y_width_basis_points",
+        "opacity_basis_points"
+      ],
+      "properties": {
+        "position": {
+          "enum": [
+            "top_left",
+            "top_right",
+            "bottom_left",
+            "bottom_right"
+          ]
+        },
+        "width_basis_points": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 5000
+        },
+        "margin_x_width_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "margin_y_width_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "opacity_basis_points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      }
+    },
+    "sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {
+        "pattern": "[^0-9a-f]"
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 use super::*;
+use super::native::{NativeOperation,NativeReport};
 use crate::CancellationToken;
 use crate::frame_io::{copy_pinned_with_reserve, identity, require_absent};
 use crate::{
@@ -52,16 +53,14 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
         return Err(crate::Error::new(crate::ErrorCategory::Dependency,
             "creator text native execution requires the existing Unix provider runtime"));
     }
-    let operation: Operation = serde_json::from_value(
-        serde_json::to_value(&request.configuration.values)
-            .map_err(|_| invalid("invalid creator text native values"))?,
-    )
-    .map_err(|_| invalid("invalid closed creator text native operation"))?;
-    let canonical = serde_json::to_value(&operation).map_err(|_| invalid("creator operation cannot be encoded"))?;
-    let supplied = serde_json::to_value(&request.configuration.values).map_err(|_| invalid("creator values cannot be encoded"))?;
+    let supplied=serde_json::to_value(&request.configuration.values).map_err(|_|invalid("invalid creator native values"))?;
+    let operation=NativeOperation::from_value(&supplied)?;
+    let profile=operation.profile();
+    let canonical = operation.value()?;
     if canonical != supplied { return Err(invalid("creator operation must use its exact object/string wire form")); }
     operation.validate()?;
-    if operation.configuration()? != request.configuration
+    if request.configuration.provider.id != profile.provider || request.configuration.capability.id != profile.capability
+        || operation.configuration()? != request.configuration
         || request.inputs.len() != 2
         || request.outputs.len() != 2
     {
@@ -78,8 +77,8 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
         "video/mp4",
     )?;
     let font = port(
-        &request.inputs, "font", ArtifactKind::File, ArtifactRole::Intermediate,
-        StreamRole::Attachment, "application/octet-stream",
+        &request.inputs, profile.asset_port, ArtifactKind::File, ArtifactRole::Intermediate,
+        StreamRole::Attachment, profile.asset_type,
     )?;
     let output = port(
         &request.outputs,
@@ -95,7 +94,7 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
         ArtifactKind::File,
         ArtifactRole::ValidationEvidence,
         StreamRole::TimedMetadata,
-        "application/vnd.aniflow.creator-text-report+json",
+        profile.evidence_type,
     )?;
     let parent = output
         .parent()
@@ -105,19 +104,19 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             "creator text outputs must be distinct fixed siblings",
         ));
     }
-    let settings = &operation.intent.payload.request.configuration.tools;
+    let settings = operation.tools();
+    let asset=operation.asset();
     let source_pin = (
-        operation.intent.payload.artifact.sha256.clone(),
-        operation.intent.payload.artifact.byte_count,
+        operation.artifact().sha256.clone(),
+        operation.artifact().byte_count,
     );
     if identity(source, settings.maximum_source_bytes)? != source_pin {
         return Err(invalid(
             "creator text source differs from the exact accepted input",
         ));
     }
-    let font_pin = (operation.intent.payload.text.payload.settings.font.sha256.clone(),
-        operation.intent.payload.text.font_byte_count());
-    if identity(font, text::MAXIMUM_FONT_BYTES)? != font_pin {
+    let font_pin = (asset.sha256.to_owned(),asset.bytes);
+    if identity(font, asset.maximum)? != font_pin {
         return Err(invalid("creator font input differs from the exact frozen asset"));
     }
     for out in [output, evidence] {
@@ -149,7 +148,7 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
     let observed = crate::video_assembly::observe_components(settings)?;
     let token = CancellationToken::default();
     let scratch = tempfile::Builder::new()
-        .prefix(".creator-text-")
+        .prefix(if operation.is_image() {".creator-image-"} else {".creator-text-"})
         .tempdir_in(&private_parent)
         .map_err(|_| invalid("cannot reserve creator text scratch"))?;
     let root = scratch
@@ -185,9 +184,9 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             &token,
             settings.minimum_free_bytes,
         )?;
-        text::materialize(&operation.intent.payload.text, &root, &token, settings.minimum_free_bytes)?;
+        operation.materialize(&root,&token,settings.minimum_free_bytes)?;
         let candidate = root.join("candidate.mp4");
-        let media = crate::video_assembly::media::creator_watermark::execute(
+        let observed_media = crate::video_assembly::media::creator_watermark::execute(
             &operation,
             &private_settings,
             &private_source,
@@ -195,6 +194,7 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             &root,
             &token,
         )?;
+        let media=&observed_media.media;
         let pin = identity(&candidate, operation.output_limit())?;
         if pin.1 == 0
             || pin
@@ -211,28 +211,32 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
         if identity(source, settings.maximum_source_bytes)? != source_pin
             || crate::video_assembly::observe_components(settings)? != observed
             || identity(&private_source, settings.maximum_source_bytes)? != source_pin
-            || identity(font, text::MAXIMUM_FONT_BYTES)? != font_pin
+            || identity(font, asset.maximum)? != font_pin
         {
             return Err(invalid(
                 "creator text source or tools changed before native report",
             ));
         }
-        text::verify_materialized(&operation.intent.payload.text, &root, &token)?;
-        text::recheck(&operation.intent.payload.text, &token)?;
-        let report = Report {
-            schema: "aniflow.creator-text-report/v1".into(),
-            operation: operation.clone(),
-            provider_lock_sha256: request.provider_lock_sha256.clone(),
-            output_sha256: pin.0,
-            output_bytes: pin.1,
-            filter_sha256: operation.intent.payload.text.filter_sha256().into(),
-            clean_parent_role: "retained_clean_archival_master; not_a_new_clean_encode".into(),
-            output_role: "watermarked_delivery".into(),
-            media,
-            glyph_mapping_scope: "consistent_selected_cmap4_or12_mapping_and_global_metric_allowance_only; not_shaping_or_visual_approval".into(),
-            creative_review: "awaiting; actual full candidate appearance remains separately reviewed".into(),
-            publication_authority: "none".into(),
+        operation.verify_asset(&root,&token)?;
+        let report=match &operation {
+            NativeOperation::Text(op)=>NativeReport::Text(Report {
+                schema:REPORT_SCHEMA.into(),operation:op.clone(),provider_lock_sha256:request.provider_lock_sha256.clone(),
+                output_sha256:pin.0,output_bytes:pin.1,filter_sha256:op.intent.payload.text.filter_sha256().into(),
+                clean_parent_role:"retained_clean_archival_master; not_a_new_clean_encode".into(),output_role:"watermarked_delivery".into(),
+                media:observed_media.media,
+                glyph_mapping_scope:"consistent_selected_cmap4_or12_mapping_and_global_metric_allowance_only; not_shaping_or_visual_approval".into(),
+                creative_review:"awaiting; actual full candidate appearance remains separately reviewed".into(),publication_authority:"none".into(),
+            }),
+            NativeOperation::Image(op)=>NativeReport::Image(image::Report {
+                schema:image::REPORT_SCHEMA.into(),operation:op.clone(),provider_lock_sha256:request.provider_lock_sha256.clone(),
+                output_sha256:pin.0,output_bytes:pin.1,filter_sha256:op.intent.payload.image.payload.filter_sha256.clone(),
+                clean_parent_role:"retained_clean_archival_master; not_a_new_clean_encode".into(),output_role:"watermarked_delivery".into(),
+                media:observed_media.media,image_decode:observed_media.image_decode.ok_or_else(||invalid("complete PNG decode evidence missing"))?,
+                image_inspection_scope:image::INSPECTION_SCOPE.into(),
+                creative_review:"awaiting; actual full candidate appearance remains separately reviewed".into(),publication_authority:"none".into(),
+            }),
         };
+        report.validate_specific()?;
         let bytes = canonical_json_bytes(&report)?;
         if bytes.len() as u64 > REPORT_BYTES {
             return Err(invalid("creator text native report exceeds 64 MiB"));
@@ -259,7 +263,8 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
         Ok(())
     })();
     if result.is_err() {
-        let _=local::write(&root.join("failure.json"),b"{\"accepted\":false,\"cause\":\"unproven\",\"schema\":\"aniflow.creator-text-failure/v1\"}");
+        let failure=if operation.is_image() {b"{\"accepted\":false,\"cause\":\"unproven\",\"schema\":\"aniflow.creator-image-failure/v1\"}".as_slice()} else {b"{\"accepted\":false,\"cause\":\"unproven\",\"schema\":\"aniflow.creator-text-failure/v1\"}".as_slice()};
+        let _=local::write(&root.join("failure.json"),failure);
     }
     result
 }
