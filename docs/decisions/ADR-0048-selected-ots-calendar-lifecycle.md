@@ -8,7 +8,7 @@ decision_scope: "repository"
 visibility: "public"
 owners: ["egohygiene/aniflow"]
 issue: "https://github.com/egohygiene/aniflow/issues/260"
-pull_request: null
+pull_request: "https://github.com/egohygiene/aniflow/pull/295"
 related: ["ADR-0015","ADR-0046","ADR-0049"]
 supersedes: []
 superseded_by: []
