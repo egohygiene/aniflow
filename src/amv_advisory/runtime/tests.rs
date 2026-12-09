@@ -125,6 +125,30 @@ fn exact_provider_declarations_do_not_grant_offline_or_media_authority() {
         registration.capability().kind,
         crate::CapabilityKind::ArtifactValidator
     );
+    // Exercise the production constructor above, not a copied test manifest.
+    // Registration must admit the complete SDK evidence contract before any
+    // interpreter lookup or process/model operation is possible.
+    let manifest = registration.manifest();
+    manifest.validate().unwrap();
+    let mut historical = manifest.clone();
+    historical.provenance.required.retain(|field| !matches!(field,
+        crate::provider::ProvenanceField::PipelineConfiguration
+        | crate::provider::ProvenanceField::ToolVersions
+        | crate::provider::ProvenanceField::CodecVersions
+        | crate::provider::ProvenanceField::ModelIdentities));
+    assert_eq!(historical.provenance.required.len(), 6);
+    assert!(historical.validate().is_err());
+    assert_ne!(canonical_sha256(manifest).unwrap(), canonical_sha256(&historical).unwrap());
+    // Every declared class is mandatory exactly once under the actual SDK
+    // validator; repairing admission must not relax that boundary.
+    for index in 0..manifest.provenance.required.len() {
+        let mut omitted = manifest.clone();
+        omitted.provenance.required.remove(index);
+        assert!(omitted.validate().is_err());
+    }
+    let mut duplicated = manifest.clone();
+    duplicated.provenance.required.push(manifest.provenance.required[0]);
+    assert!(duplicated.validate().is_err());
     assert!(!registration.capability().behavior.cacheable);
     assert!(
         registration
