@@ -212,3 +212,9 @@ review triggers, and lineage.
   frozen across all bounded share passes/retries directly from the accepted
   master. Actual bytes/native evidence remain separate from final creative
   quality and publication authority.
+
+- [ADR-0050 — Full-master restoration and numeric color](../../decisions/ADR-0050-full-master-restoration-color.md)
+  remains proposed with null approval. Actual full-duration FFV1 candidates use
+  existing native media/checkpoint owners and explicit 8-bit scope; originals stay
+  the bypass. Candidate/native acceptance does not grant creative or publication
+  approval or silently widen old clean-parent handoff contracts.

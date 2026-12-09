@@ -1,4 +1,4 @@
-//! Closed spatial filters for an explicitly selected silent comparison.
+//! Closed spatial filters shared by explicit comparison and full-master profiles.
 //!
 //! Compilation describes requested processing. It does not observe a native
 //! result, establish perceptual improvement or supply a manual review.
