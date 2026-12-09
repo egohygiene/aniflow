@@ -16,6 +16,15 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "creator-signature-prepare-request-v1.schema.json": "aniflow.creator-signature-prepare-request/v1",
+    "creator-signature-statement-v1.schema.json": "aniflow.creator-signature-statement/v1",
+    "creator-signature-prepare-plan-v1.schema.json": "aniflow.creator-signature-prepare-plan/v1",
+    "creator-signature-denylist-v1.schema.json": "aniflow.creator-signature-denylist/v1",
+    "creator-signature-request-v1.schema.json": "aniflow.creator-signature-request/v1",
+    "creator-signature-operation-v1.schema.json": "aniflow.creator-signature-operation/v1",
+    "creator-signature-verification-v1.schema.json": "aniflow.creator-signature-verification/v1",
+    "creator-signature-report-v1.schema.json": "aniflow.creator-signature-report/v1",
+    "creator-signature-status-v1.schema.json": "aniflow.creator-signature-status/v1",
     "share-video-request-v2.schema.json": "aniflow.share-video-request/v2",
     "share-video-operation-v2.schema.json": "aniflow.share-video-operation/v2",
     "share-video-intent-v2.schema.json": "aniflow.share-video-intent/v2",
@@ -162,6 +171,9 @@ PUBLIC_COMPANION_CONTRACTS = {
 }
 
 PUBLIC_EXAMPLES = {
+    "creator-signature-statement-v1.example.json": "aniflow.creator-signature-statement/v1",
+    "creator-signature-request-v1.example.json": "aniflow.creator-signature-request/v1",
+    "creator-signature-prepare-request-v1.example.json": "aniflow.creator-signature-prepare-request/v1",
     "share-video-request-v2.example.json": "aniflow.share-video-request/v2",
     "caption-request-v3.example.json": "aniflow.caption-request/v3",
     "upscayl-storage-preflight-request-v1.example.json": "aniflow.upscayl-storage-preflight-request/v1",

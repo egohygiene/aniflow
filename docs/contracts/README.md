@@ -1723,3 +1723,19 @@ The [synthetic v2 request](examples/share-video-request-v2.example.json) is fiel
 shape only; its dummy declaration is not a genuine approval. See the
 [operator guide](../reviewed-caption-share.md). Fifteen authored controls and
 all executable/schema/native qualification remain NOT RUN.
+
+## Public creator signature verification (#258)
+
+See [usage](../creator-signature-verification.md) and [source validation scope](../validation/aniflow-258-creator-signature.md). Nine closed local contracts preserve all existing schema blobs. Structural validity is not independent signature or identity verification.
+
+- [aniflow.creator-signature-prepare-request/v1](creator-signature-prepare-request-v1.schema.json)
+- [aniflow.creator-signature-statement/v1](creator-signature-statement-v1.schema.json)
+- [aniflow.creator-signature-prepare-plan/v1](creator-signature-prepare-plan-v1.schema.json)
+- [aniflow.creator-signature-denylist/v1](creator-signature-denylist-v1.schema.json)
+- [aniflow.creator-signature-request/v1](creator-signature-request-v1.schema.json)
+- [aniflow.creator-signature-operation/v1](creator-signature-operation-v1.schema.json)
+- [aniflow.creator-signature-verification/v1](creator-signature-verification-v1.schema.json)
+- [aniflow.creator-signature-report/v1](creator-signature-report-v1.schema.json)
+- [aniflow.creator-signature-status/v1](creator-signature-status-v1.schema.json)
+
+Synthetic examples: [prepare](examples/creator-signature-prepare-request-v1.example.json), [statement](examples/creator-signature-statement-v1.example.json), [verify](examples/creator-signature-request-v1.example.json). All hashes and files are placeholders; no key, certificate, signature or native acceptance is supplied.

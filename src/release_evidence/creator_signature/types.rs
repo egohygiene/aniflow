@@ -1,5 +1,4 @@
 //! Public-only signature inputs; private credentials have no representation.
-use super::*;
 use crate::audio_inspection::AudioToolPin;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;

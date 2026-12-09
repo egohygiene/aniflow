@@ -75,6 +75,7 @@ pub(crate) fn bytes_controlled(path:&Path,maximum:u64,control:&WorkControl<'_>)-
     if (local::hash(&value),value.len() as u64)!=before||identity_controlled(path,maximum,control)?!=before{return Err(invalid("controlled signature input changed"));}
     control.check()?;Ok(value)
 }
+#[cfg(all(test,unix))]
 pub(crate) fn capture(request:&Request,token:&CancellationToken)->Result<Operation>{
     let control=WorkControl::new(request,token);capture_controlled(request,&control)
 }
@@ -110,6 +111,7 @@ pub(crate) fn capture_controlled(request:&Request,control:&WorkControl<'_>)->Res
     let operation=Operation{schema:OPERATION_SCHEMA.into(),request:request.clone(),statement,inputs,tool_byte_count:tool.1};
     operation.validate()?;control.check()?;Ok(operation)
 }
+#[cfg(all(test,unix))]
 pub(crate) fn recheck(operation:&Operation,token:&CancellationToken)->Result<()>{
     let control=WorkControl::new(&operation.request,token);recheck_controlled(operation,&control)
 }
