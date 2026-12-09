@@ -182,11 +182,8 @@ impl Request {
 impl Operation {
     pub(crate) fn validate(&self)->Result<()> {
         self.request.validate()?;self.statement.validate()?;
-        let r=&self.request;
-        if self.schema!=OPERATION_SCHEMA||self.statement.certificate_sha256!=r.certificate_sha256
-            ||self.statement.spki_sha256!=r.spki_sha256||self.statement.subjects.len()!=r.subjects.len()
-            ||local::hash(&canonical_json_bytes(&self.statement)?)!=r.statement_sha256
-            ||self.tool_byte_count==0||self.tool_byte_count>TOOL_BYTES {
+        let r=&self.request;binding::validate_selection(r,&self.statement)?;
+        if self.schema!=OPERATION_SCHEMA||self.tool_byte_count==0||self.tool_byte_count>TOOL_BYTES {
             return Err(invalid("signature operation differs from its selected statement/key/certificate"));
         }
         let mut expected=vec![
@@ -194,13 +191,9 @@ impl Operation {
             InputIdentity{id:"certificate".into(),sha256:r.certificate_sha256.clone(),byte_count:self.input("certificate")?.byte_count},
             InputIdentity{id:"signature".into(),sha256:r.signature_sha256.clone(),byte_count:384},
         ];
-        let mut total=0u64;
-        for (i,(s,f)) in self.statement.subjects.iter().zip(&r.subjects).enumerate(){
-            if s.id!=f.id||s.byte_count>r.limits.maximum_subject_bytes{return Err(invalid("subject bindings must exactly follow signed statement order"));}
-            total=total.checked_add(s.byte_count).ok_or_else(||invalid("signed subject allowance overflow"))?;
+        for (i,s) in self.statement.subjects.iter().enumerate(){
             expected.push(InputIdentity{id:format!("subject_{i:04}"),sha256:s.sha256.clone(),byte_count:s.byte_count});
         }
-        if total>r.limits.maximum_total_subject_bytes{return Err(invalid("signed subjects exceed total byte allowance"));}
         if let RevocationPolicy::PinnedLocalDenylist{sha256,..}=&r.revocation {
             expected.push(InputIdentity{id:"denylist".into(),sha256:sha256.clone(),byte_count:self.input("denylist")?.byte_count});
         }

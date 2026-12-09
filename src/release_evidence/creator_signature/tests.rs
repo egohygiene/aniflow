@@ -200,3 +200,21 @@ fn existing_tool_hasher_checks_the_same_stop_callback_before_and_between_chunks(
     assert!(result.is_err());assert!(calls.get()>=3);
     assert_eq!(std::fs::read_dir(&r.verification_work_directory).unwrap().count(),0);
 }
+
+#[test]
+fn known_declared_selection_limits_and_membership_refuse_before_any_later_media_or_certificate_read(){
+    let (_temp,mut r)=fixture();let mut s=Statement::from_json_slice(&std::fs::read(&r.statement_file).unwrap()).unwrap();
+    s.subjects[0].byte_count=750;
+    let mut second=s.subjects[0].clone();second.id="second".into();s.subjects.push(second);
+    r.subjects.push(SubjectFile{id:"second".into(),file:r.subjects[0].file.parent().unwrap().join("missing-media")});
+    r.limits.maximum_total_subject_bytes=1024;
+    let raw=canonical_json_bytes(&s).unwrap();r.statement_sha256=local::hash(&raw);std::fs::write(&r.statement_file,&raw).unwrap();
+    std::fs::remove_file(&r.certificate_file).unwrap();
+    let error=binding::capture(&r,&CancellationToken::default()).unwrap_err();
+    assert!(error.message().contains("declared total"));assert!(!r.subjects[1].file.exists());
+    r.limits.maximum_total_subject_bytes=2048;s.subjects[0].byte_count=1025;
+    r.statement_sha256=local::hash(&canonical_json_bytes(&s).unwrap());
+    assert!(binding::validate_selection(&r,&s).unwrap_err().message().contains("per-subject"));
+    s.subjects[0].byte_count=750;r.statement_sha256=local::hash(&canonical_json_bytes(&s).unwrap());r.subjects[0].id="wrong-order".into();
+    assert!(binding::validate_selection(&r,&s).unwrap_err().message().contains("order/ID"));
+}

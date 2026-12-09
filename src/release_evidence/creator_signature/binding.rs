@@ -79,11 +79,32 @@ pub(crate) fn bytes_controlled(path:&Path,maximum:u64,control:&WorkControl<'_>)-
 pub(crate) fn capture(request:&Request,token:&CancellationToken)->Result<Operation>{
     let control=WorkControl::new(request,token);capture_controlled(request,&control)
 }
+/// Pure selection/resource admission before observing later certificate/media
+/// files. Operation readback uses exactly the same identity/limit rules.
+pub(crate) fn validate_selection(request:&Request,statement:&Statement)->Result<()>{
+    if statement.certificate_sha256!=request.certificate_sha256||statement.spki_sha256!=request.spki_sha256
+        ||statement.subjects.len()!=request.subjects.len()
+        ||local::hash(&canonical_json_bytes(statement)?)!=request.statement_sha256{
+        return Err(invalid("signed statement differs from selected key/certificate/exact statement/member count"));
+    }
+    let mut total=0u64;
+    for (s,f) in statement.subjects.iter().zip(&request.subjects){
+        if s.id!=f.id||s.byte_count>request.limits.maximum_subject_bytes{
+            return Err(invalid("signed selection order/ID or declared per-subject size exceeds selected limits"));
+        }
+        total=total.checked_add(s.byte_count).ok_or_else(||invalid("signed selection declared byte sum overflow"))?;
+        if total>request.limits.maximum_total_subject_bytes{
+            return Err(invalid("signed selection declared total exceeds selected byte limit before media observation"));
+        }
+    }
+    Ok(())
+}
 pub(crate) fn capture_controlled(request:&Request,control:&WorkControl<'_>)->Result<Operation>{
     let token=control.token;control.check()?;request.validate()?;check_roots(&protected_roots(request)?)?;ensure_canonical_directory(&request.verification_work_directory)?;control.check()?;
     let raw=bytes_controlled(&request.statement_file,DOCUMENT_BYTES,control)?;
     if local::hash(&raw)!=request.statement_sha256{return Err(invalid("statement differs from external exact-byte pin"));}
     let statement=Statement::from_json_slice(&raw)?;
+    validate_selection(request,&statement)?;control.check()?;
     let mut inputs=vec![InputIdentity{id:"statement".into(),sha256:request.statement_sha256.clone(),byte_count:raw.len() as u64}];
     for (id,path,pin,maximum) in [
         ("certificate",&request.certificate_file,&request.certificate_sha256,DOCUMENT_BYTES),
@@ -96,7 +117,7 @@ pub(crate) fn capture_controlled(request:&Request,control:&WorkControl<'_>)->Res
     }
     for (i,(s,f)) in statement.subjects.iter().zip(&request.subjects).enumerate(){
         cancelled(token)?;
-        let observed=identity_controlled(&f.file,request.limits.maximum_subject_bytes,control)?;
+        let observed=identity_controlled(&f.file,s.byte_count,control)?;
         if observed!=(s.sha256.clone(),s.byte_count){return Err(invalid("current public media/sidecar bytes differ from signed statement"));}
         inputs.push(InputIdentity{id:format!("subject_{i:04}"),sha256:observed.0,byte_count:observed.1});
     }
