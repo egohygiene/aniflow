@@ -17,6 +17,7 @@ OpenSSL independent verification, plus native v3 and thin CLI ownership.
 d349ebe repaired the shared monotonic cooperative budget, raw JSON forms and
 work/run admission; f1fdbc05 repaired all three optional ComponentIdentity pins
 and adopted the original process author's exact fixed-helper stop seam.
+10fa516 adds shared pure known-selection admission before later file hashing.
 The process blob is e1ec34a9db51ea78080be3b1f57260a47628fab0. Its only change
 from shared1508f94 is the new OpenSSL helper's stop parameter/Some(stop); legacy
 and OTS environment/exit/cleanup paths remain byte-identical outside that helper.
@@ -29,7 +30,7 @@ blocker in that bounded static review. This is not compiler or crypto evidence.
 
 ## Authored controls — all NOT RUN
 
-Nineteen source controls:18 pure library controls plus1 CLI parse control.
+Twenty source controls:19 pure library controls plus1 CLI parse control.
 
 - Exact canonical statement bytes, duplicate/unknown fields, key-vs-label and
   fixed-algorithm identity; bounded nonempty acyclic public membership.
@@ -44,7 +45,9 @@ Nineteen source controls:18 pure library controls plus1 CLI parse control.
 - Positional root/nested records and map-shaped unit enums; one expired budget
   across initial and final hashing; existing executable hasher stop checks before
   and between bounded reads; explicit CLI absence of private signing/setup.
-  
+- Known declared subject count/order/per-file/checked total admission refuses
+  before later certificate/media reads; actual hashes cap at exact signed sizes.
+
 Placeholder certificate/tool/signature bytes in controls are deliberately not a
 valid certificate, executable crypto tool, credential or native signature proof.
 They never manufacture a successful Verification or accepted native checkpoint.
@@ -59,9 +62,13 @@ Peer inspected every new contract, fixed output IDs and intended Some(string)
 serialization. The statement example uses canonical compact byte form but its
 hashes/files remain synthetic placeholders, not a working signature.
 
-Final exact blob/tree preservation readbacks and actual draft metadata are
-recorded by the final publication update; official contract/continuity engines
-and all executable checks remain deferred.
+[Draft #298](https://github.com/egohygiene/aniflow/pull/298) is open/unmerged,
+temporarily targets #295 and awaits root shared-source reconciliation.
+All34 premetadata authored contents/blob SHAs matched10fa516cffcf8f33ba66d02ed9cb104e9227805c.
+Assembly proof:23 added/11 modified paths,1628 unrelated predecessor blobs/modes
+unchanged, no removals/mode/old-schema changes. This final actual-metadata-only
+update adds CONTINUITY.md; official contract/continuity engines and every
+executable check remain deferred.
 
 ## Deferred acceptance
 

@@ -8,7 +8,7 @@ decision_scope: "repository"
 visibility: "public"
 owners: ["egohygiene/aniflow"]
 issue: "https://github.com/egohygiene/aniflow/issues/258"
-pull_request: null
+pull_request: "https://github.com/egohygiene/aniflow/pull/298"
 related: ["ADR-0043"]
 supersedes: []
 superseded_by: []
@@ -72,9 +72,9 @@ but the configured executable/linked libraries are trusted code, not sandboxed.
 
 See [usage](../creator-signature-verification.md),
 [validation scope](../validation/aniflow-258-creator-signature.md), source pins
-3f77839/d349ebe/f1fdbc05 and the coordinated process blob
+3f77839/d349ebe/f1fdbc05/10fa516 and the coordinated process blob
 e1ec34a9db51ea78080be3b1f57260a47628fab0. Nine closed local contracts and
-nineteen controls are authored; all compiler/tests/crypto/native execution is
+twenty controls are authored; all compiler/tests/crypto/native execution is
 NOT RUN. Local wire IDs are not organization contract registrations, so
 affected_contracts remains empty. This proposed record follows Hygiene policy
 1.2.0 at a05b14f8b9e2772124f879f818e09a911e996ad8; no approval is inferred.
