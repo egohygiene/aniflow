@@ -16,6 +16,11 @@ CONTRACTS_DIRECTORY = REPOSITORY_ROOT / "docs" / "contracts"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 
 PUBLIC_CONTRACTS = {
+    "master-finishing-observation-v1.schema.json": "aniflow.master-finishing-observation/v1",
+    "master-finishing-request-v1.schema.json": "aniflow.master-finishing-request/v1",
+    "master-finishing-intent-v1.schema.json": "aniflow.master-finishing-intent/v1",
+    "master-finishing-operation-v1.schema.json": "aniflow.master-finishing-operation/v1",
+    "master-finishing-report-v1.schema.json": "aniflow.master-finishing-report/v1",
     "share-video-request-v2.schema.json": "aniflow.share-video-request/v2",
     "share-video-operation-v2.schema.json": "aniflow.share-video-operation/v2",
     "share-video-intent-v2.schema.json": "aniflow.share-video-intent/v2",
@@ -180,6 +185,7 @@ PUBLIC_COMPANION_CONTRACTS = {
 }
 
 PUBLIC_EXAMPLES = {
+    "master-finishing-request-v1.example.json": "aniflow.master-finishing-request/v1",
     "share-video-request-v2.example.json": "aniflow.share-video-request/v2",
     "creator-image-request-v1.example.json": "aniflow.creator-image-request/v1",
     "media-bundle-request-v3.example.json": "aniflow.media-bundle-request/v3",

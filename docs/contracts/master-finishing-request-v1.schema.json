@@ -1,0 +1,593 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/master-finishing-request-v1.schema.json",
+  "$comment": "Closed repository-local source shape; explicit SDR 8-bit precision, numeric settings and hashes grant no native or visual acceptance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source_run_directory",
+    "artifact_id",
+    "configuration",
+    "provider_executable"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.master-finishing-request/v1"
+    },
+    "source_run_directory": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/",
+      "not": {
+        "pattern": "(^|/)\\.\\.?(/|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+      }
+    },
+    "artifact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "configuration": {
+      "$ref": "#/$defs/configuration"
+    },
+    "provider_executable": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/",
+      "not": {
+        "pattern": "(^|/)\\.\\.?(/|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+      }
+    }
+  },
+  "$defs": {
+    "color": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brightness_thousandths",
+        "contrast_thousandths",
+        "saturation_thousandths",
+        "gamma_thousandths"
+      ],
+      "properties": {
+        "brightness_thousandths": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "contrast_thousandths": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 1500
+        },
+        "saturation_thousandths": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "gamma_thousandths": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 2000
+        }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "tools",
+        "profile"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.master-finishing-configuration/v1"
+        },
+        "tools": {
+          "$ref": "#/$defs/tools"
+        },
+        "profile": {
+          "$ref": "#/$defs/profile"
+        }
+      }
+    },
+    "import_docs_contracts_delivery_metadata_policy_v1_schema_json": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "mode",
+        "approved"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.delivery-metadata-policy/v1"
+        },
+        "mode": {
+          "enum": [
+            "preserve",
+            "minimal",
+            "clear_inherited_then_apply_allowlist"
+          ]
+        },
+        "approved": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "creator": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "copyright": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "credits": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "project_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "release_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "public_url": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "preserve",
+                  "minimal"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "approved": {
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "import_providers_video_assembly_configuration_schema_json___defs_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "not": {
+        "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+      }
+    },
+    "import_providers_video_assembly_configuration_schema_json___defs_tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "executable": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+          "allOf": [
+            {
+              "not": {
+                "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+              }
+            },
+            {
+              "not": {
+                "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+              }
+            }
+          ]
+        },
+        "version": {
+          "const": "8.0.1"
+        },
+        "sha256": {
+          "$ref": "#/$defs/import_providers_video_assembly_configuration_schema_json___defs_sha256"
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "processing_precision"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.master-finishing-profile/v1"
+        },
+        "processing_precision": {
+          "const": "bt709_sdr_yuv444p8_to_bgr0"
+        },
+        "spatial": {
+          "$ref": "#/$defs/spatial_profile"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "spatial"
+          ]
+        },
+        {
+          "required": [
+            "color"
+          ],
+          "properties": {
+            "color": {
+              "not": {
+                "required": [
+                  "brightness_thousandths",
+                  "contrast_thousandths",
+                  "saturation_thousandths",
+                  "gamma_thousandths"
+                ],
+                "properties": {
+                  "brightness_thousandths": {
+                    "const": 0
+                  },
+                  "contrast_thousandths": {
+                    "const": 1000
+                  },
+                  "saturation_thousandths": {
+                    "const": 1000
+                  },
+                  "gamma_thousandths": {
+                    "const": 1000
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "spatial_deband": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "threshold_thousandths",
+        "radius"
+      ],
+      "properties": {
+        "threshold_thousandths": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 250
+        },
+        "radius": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        }
+      }
+    },
+    "spatial_denoise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strength_hundredths",
+        "patch_odd",
+        "search_odd"
+      ],
+      "properties": {
+        "strength_hundredths": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 1000
+        },
+        "patch_odd": {
+          "enum": [
+            3,
+            5,
+            7
+          ]
+        },
+        "search_odd": {
+          "enum": [
+            7,
+            9,
+            11,
+            13,
+            15
+          ]
+        }
+      }
+    },
+    "spatial_profile": {
+      "description": "Closed requested spatial filters for an explicit silent comparison. No native or perceptual qualification is implied.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.spatial-polish/v1"
+        },
+        "denoise": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spatial_denoise"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deband": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spatial_deband"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sharpen": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spatial_sharpen"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "denoise"
+          ],
+          "properties": {
+            "denoise": {
+              "$ref": "#/$defs/spatial_denoise"
+            }
+          }
+        },
+        {
+          "required": [
+            "deband"
+          ],
+          "properties": {
+            "deband": {
+              "$ref": "#/$defs/spatial_deband"
+            }
+          }
+        },
+        {
+          "required": [
+            "sharpen"
+          ],
+          "properties": {
+            "sharpen": {
+              "$ref": "#/$defs/spatial_sharpen"
+            }
+          }
+        }
+      ]
+    },
+    "spatial_sharpen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount_hundredths",
+        "kernel_odd"
+      ],
+      "properties": {
+        "amount_hundredths": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "kernel_odd": {
+          "enum": [
+            3,
+            5,
+            7
+          ]
+        }
+      }
+    },
+    "tools": {
+      "title": "aniflow verified video assembly configuration v1",
+      "description": "Existing finite pinned FFmpeg/ffprobe assembly settings reused by one selected FFV1 RGB master-finishing candidate. H264-only encoder slots are removed by the native owner; processing is not visually lossless or qualified.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "ffmpeg",
+        "ffprobe",
+        "delivery_metadata"
+      ],
+      "properties": {
+        "schema": {
+          "const": "aniflow.video-assembly-configuration/v1"
+        },
+        "ffmpeg": {
+          "$ref": "#/$defs/import_providers_video_assembly_configuration_schema_json___defs_tool"
+        },
+        "ffprobe": {
+          "$ref": "#/$defs/import_providers_video_assembly_configuration_schema_json___defs_tool"
+        },
+        "timeout_milliseconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 21600000,
+          "default": 21600000
+        },
+        "maximum_capture_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 67108864,
+          "default": 67108864
+        },
+        "maximum_source_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776,
+          "default": 68719476736
+        },
+        "maximum_output_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1099511627776,
+          "default": 137438953472
+        },
+        "maximum_frame_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 268435456,
+          "default": 268435456
+        },
+        "maximum_total_frame_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1099511627776,
+          "default": 274877906944
+        },
+        "maximum_pixels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 134217728,
+          "default": 134217728
+        },
+        "maximum_working_bytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 17592186044416,
+          "default": 2199023255552
+        },
+        "minimum_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1099511627776,
+          "default": 67108864
+        },
+        "delivery_metadata": {
+          "$ref": "#/$defs/import_docs_contracts_delivery_metadata_policy_v1_schema_json"
+        },
+        "delivery_crf": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 51,
+          "default": 18
+        },
+        "preset": {
+          "type": "string",
+          "enum": [
+            "ultrafast",
+            "superfast",
+            "veryfast",
+            "faster",
+            "fast",
+            "medium",
+            "slow",
+            "slower",
+            "veryslow"
+          ],
+          "default": "slow"
+        }
+      },
+      "$defs": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "not": {
+            "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+          }
+        },
+        "tool": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "executable",
+            "version",
+            "sha256"
+          ],
+          "properties": {
+            "executable": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^/[^\\x00-\\x1f\\x7f-\\x9f]*$",
+              "allOf": [
+                {
+                  "not": {
+                    "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+                  }
+                },
+                {
+                  "not": {
+                    "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+                  }
+                }
+              ]
+            },
+            "version": {
+              "const": "8.0.1"
+            },
+            "sha256": {
+              "$ref": "#/$defs/import_providers_video_assembly_configuration_schema_json___defs_sha256"
+            }
+          }
+        }
+      }
+    }
+  }
+}
