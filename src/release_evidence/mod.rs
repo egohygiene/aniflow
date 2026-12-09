@@ -1,4 +1,5 @@
 //! Local exact-byte retention. No signing, timestamp networking or posting.
+pub mod creator_signature;
 pub mod detached;
 pub mod handoff;
 mod observations;
