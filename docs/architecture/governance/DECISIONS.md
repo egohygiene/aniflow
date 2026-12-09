@@ -180,3 +180,8 @@ review triggers, and lineage.
   remains proposed with null approval. Explicit combined preview/review binds
   one master-to-H264 creator/caption program; static font admission and native
   output do not grant genuine final creative or publication approval.
+
+- [ADR-0041 — Accepted archival and reviewed sidecar membership](../../decisions/ADR-0041-archive-reviewed-sidecar-membership.md)
+  remains proposed with null approval. Explicit v2 native parent and exact recipe/
+  assembly/audio/word/timing/SRT joins supply only selected local integrity;
+  old v1 boundaries and separate creative/metadata/publication gates remain.

@@ -116,3 +116,11 @@ See [request](contracts/media-bundle-request-v1.schema.json),
 [validation limits](validation/aniflow-255-selected-media-bundle.md).
 Compiler, tests, schema engines, native/operator and release qualification remain
 NOT RUN in this source checkpoint.
+
+## Explicit archival and reviewed sidecar profile
+
+The separate [archive profile](archive-media-bundle.md) adds opt-in accepted
+FFV1 master and already attached reviewed SRT copies through v2 contracts and
+`video bundle archive plan|create|status`. Existing v1 inputs, outputs, member
+scope and commands above remain unchanged. Both profiles keep current native
+owner authority, exact selected integrity and publication approval separate.
