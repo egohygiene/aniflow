@@ -13,7 +13,7 @@ pub(crate) struct Prepared {
 pub(crate) fn prepare(request: &ShareRequest, token: &CancellationToken) -> Result<Prepared> {
     let selected = intent(request, token)?;
     let operation = ShareOperation {
-        schema: OPERATION_SCHEMA.into(),
+        schema: captioned::operation_schema(request).into(),
         intent: selected,
     };
     operation.validate()?;
@@ -21,7 +21,7 @@ pub(crate) fn prepare(request: &ShareRequest, token: &CancellationToken) -> Resu
     let tools = &request.configuration.tools;
     crate::video_assembly::observe_components(tools)?;
     let selection = operation.selection();
-    let value = json!({"schema":"aniflow.pipeline/v3","name":"complete-size-bounded-share-video","inputs":[{"id":"source_video","artifact_type":"video/mp4","artifact_role":"temporal_source","stream_role":"video"}],
+    let mut value = json!({"schema":"aniflow.pipeline/v3","name":"complete-size-bounded-share-video","inputs":[{"id":"source_video","artifact_type":"video/mp4","artifact_role":"temporal_source","stream_role":"video"}],
         "stages":[{"id":"share_export","depends_on":[],"capability":{"id":CAPABILITY_ID,"version_requirement":"=1.0.0"},"provider":{"primary":{"registration_id":"share_export"},"fallbacks":[]},"inputs":[{"port":"source","artifacts":["source_video"]}],
             "outputs":[{"port":"media","artifacts":[{"id":"share_video","relative_path":format!("artifacts/share/{}",request.output_name),"kind":"file"}]},{"port":"evidence","artifacts":[{"id":"share_evidence","relative_path":"artifacts/share/private.json","kind":"file"}]}],
             "validations":[{"id":"share_temporal","artifact":"share_video","contract":crate::validation::TEMPORAL_MEDIA_VALIDATION_CONTRACT_V1,
@@ -29,6 +29,12 @@ pub(crate) fn prepare(request: &ShareRequest, token: &CancellationToken) -> Resu
                 "temporal":{"source_artifact":"source_video","source_selection":selection,"artifact_selection":selection,"allow_authored_subtitles":false}},
                 {"id":"share_integrity","artifact":"share_video","contract":crate::ARTIFACT_INTEGRITY_VALIDATION_CONTRACT_V1},{"id":"share_evidence_integrity","artifact":"share_evidence","contract":crate::ARTIFACT_INTEGRITY_VALIDATION_CONTRACT_V1}]}],
         "outputs":[{"id":"share_video","artifact":"share_video","required_validations":["share_temporal","share_integrity"]},{"id":"share_evidence","artifact":"share_evidence","required_validations":["share_evidence_integrity"]}]});
+    for input in captioned::inputs(&operation) {
+        value["inputs"].as_array_mut().ok_or_else(||invalid("share inputs missing"))?.push(json!({
+            "id":input.id,"artifact_type":input.media,"artifact_role":input.role,"stream_role":input.stream}));
+        value["stages"][0]["inputs"].as_array_mut().ok_or_else(||invalid("share stage inputs missing"))?.push(json!({
+            "port":input.port,"artifacts":[input.id]}));
+    }
     let pipeline = crate::PipelineV3Configuration::from_yaml_slice(&canonical_json_bytes(&value)?)
         .map_err(|e| invalid(&e.message))?;
     let mut registry = crate::ProviderRegistry::new();
@@ -47,10 +53,11 @@ pub(crate) fn prepare(request: &ShareRequest, token: &CancellationToken) -> Resu
         "video/mp4",
         "video/mp4",
     )?)?;
-    let bindings = vec![crate::PipelineInputBinding::new(
+    let mut bindings = vec![crate::PipelineInputBinding::new(
         "source_video",
         &operation.intent.payload.artifact.locator,
     )];
+    for input in captioned::inputs(&operation) { bindings.push(crate::PipelineInputBinding::new(input.id,input.path)); }
     let plan = crate::resolve_pipeline_v3(
         &pipeline,
         &bindings,
@@ -58,9 +65,11 @@ pub(crate) fn prepare(request: &ShareRequest, token: &CancellationToken) -> Resu
         &crate::audio_inspection::context(),
     )
     .map_err(|e| invalid(&e.message))?;
-    if plan.payload.inputs.len() != 1
-        || plan.payload.inputs[0].content_sha256 != operation.intent.payload.artifact.sha256
-        || plan.payload.inputs[0].byte_count != operation.intent.payload.artifact.byte_count
+    captioned::check_inputs(&plan,&operation)?;
+    let source_inputs:Vec<_>=plan.payload.inputs.iter().filter(|input|input.id=="source_video").collect();
+    if source_inputs.len()!=1
+        || source_inputs[0].content_sha256 != operation.intent.payload.artifact.sha256
+        || source_inputs[0].byte_count != operation.intent.payload.artifact.byte_count
     {
         return Err(invalid(
             "accepted destination source changed during planning",
@@ -102,6 +111,9 @@ fn disjoint(root: &Path, request: &ShareRequest) -> Result<()> {
                 "destination output overlaps its source evidence or tools",
             ));
         }
+    }
+    for input in captioned::protected(request) {
+        if root.starts_with(input)||input.starts_with(root){return Err(invalid("share run overlaps selected lyrics, font or current preview"));}
     }
     Ok(())
 }
@@ -254,11 +266,12 @@ pub(crate) fn accepted(
     };
     let media_path = locate(media)?;
     let report_path = locate(evidence)?;
-    let report: ShareReport = read_document(&report_path)?;
+    let report: ShareReport = captioned::read_report(&report_path)?;
     report.operation.validate()?;
     report.validate_attempts()?;
     let stage = &plan.payload.stages[0];
-    if report.schema != "aniflow.share-video-report/v1"
+    captioned::check_inputs(&plan,&report.operation)?;
+    if report.schema != captioned::report_schema(&report.operation.intent.payload.request)
         || report.provider_lock_sha256 != stage.provider_lock.lock_sha256
         || report
             .operation
@@ -368,5 +381,11 @@ pub fn status(root:&Path,token:&CancellationToken)->Result<ShareStatus> {
     let run=crate::status_v3(root)?;
     let accepted=if run.payload.state==crate::PipelineV3RunState::Complete {Some(observe(root,token)?)}else{None};
     if crate::status_v3(root)?!=run {return Err(invalid("share run changed during status observation"));}
-    Ok(ShareStatus{schema:"aniflow.share-video-status/v1".into(),run,accepted,publication_authority:"none".into()})
+    let workspace=crate::PipelineV3Workspace::open_read_only(root)?;
+    let value:serde_json::Value=read_document(&workspace.plan())?;
+    let plan=PipelineV3Plan::from_json_slice(&canonical_json_bytes(&value)?).map_err(|e|invalid(&e.message))?;
+    if plan.plan_sha256!=run.payload.plan_sha256{return Err(invalid("share status plan changed"));}
+    let new=plan.payload.stages.first().is_some_and(|stage|stage.provider_lock.payload.configuration_schema.id==OPERATION_SCHEMA_V2);
+    if crate::status_v3(root)?!=run{return Err(invalid("share status authority changed"));}
+    Ok(ShareStatus{schema:if new {STATUS_SCHEMA_V2}else{"aniflow.share-video-status/v1"}.into(),run,accepted,publication_authority:"none".into()})
 }

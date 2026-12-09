@@ -188,6 +188,7 @@ fn owner(request: &Request, selection: &VariantSelection) -> Result<OwnerRequest
                 config.watermark = Some(request.creator_text.as_ref().ok_or_else(|| invalid("creator settings missing"))?.text.clone());
             }
             Ok(OwnerRequest::Share { request: share::ShareRequest {
+                captions: None,
                 schema: share::REQUEST_SCHEMA.into(),
                 source_run_directory: request.project.video_run_directory.clone(),
                 artifact_id: request.project.master_artifact_id.clone(),

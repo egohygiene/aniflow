@@ -63,7 +63,7 @@ fn inspect_attempt(root:&Path,op:&ShareOperation,complete_logs:bool,token:&Cance
     for entry in entries {
         if token.is_cancelled(){return Err(crate::Error::new(crate::ErrorCategory::Execution,"share cancelled"));}
         count+=1;
-        if count>8{return Err(refused("share attempt exceeded its fixed file count"));}
+        if count>8+share::captioned::assets(op).len(){return Err(refused("share attempt exceeded its fixed file count"));}
         let entry=entry.map_err(|_|refused("cannot inspect share attempt entry"))?;
         let name=entry.file_name().into_string().map_err(|_|refused("invalid private share filename"))?;
         let metadata=std::fs::symlink_metadata(entry.path()).map_err(|_|refused("cannot inspect share file"))?;
@@ -72,6 +72,10 @@ fn inspect_attempt(root:&Path,op:&ShareOperation,complete_logs:bool,token:&Cance
         }
         match name.as_str() {
             "candidate.mp4" if metadata.len()<=policy.maximum_candidate_bytes=>{},
+            _ if share::captioned::assets(op).iter().any(|(asset,_)|asset==&name)=>{
+                let expected=share::captioned::assets(op).into_iter().find(|(asset,_)|asset==&name).ok_or_else(||refused("caption asset missing"))?.1;
+                if metadata.len()!=expected{return Err(refused("share caption font/cue length changed"));}
+            },
             "watermark-font.ttf"|"watermark.txt"=>{
                 let binding=op.intent.payload.watermark.as_ref().ok_or_else(||refused("unexpected share text asset"))?;
                 let expected=if name=="watermark-font.ttf" {binding.font_byte_count()}else{binding.text_byte_count()};
@@ -123,6 +127,7 @@ fn encode_pass(op:&ShareOperation,settings:&AssemblyConfiguration,source:&Path,c
 pub(crate) fn execute(op:&ShareOperation,settings:&AssemblyConfiguration,source:&Path,
     scratch:&Path,token:&CancellationToken)->Result<Encoded> {
     op.validate()?;
+    share::captioned::recheck(op,token)?;
     let start=Instant::now();
     verify_versions(settings,scratch,token,&GroupPolicy::Inherit)?;
     let before=observe(source,&op.selection(),settings,scratch,token,settings.maximum_source_bytes,&GroupPolicy::Inherit)?;
@@ -153,12 +158,16 @@ pub(crate) fn execute(op:&ShareOperation,settings:&AssemblyConfiguration,source:
         if let Some(w)=&op.intent.payload.watermark {
             crate::creator_watermark::text::materialize(w,&root,token,settings.minimum_free_bytes)?;
         }
+        share::captioned::materialize(op,&root,token,settings.minimum_free_bytes)?;
         let candidate=root.join("candidate.mp4");
         crate::frame_io::require_absent(&candidate)?;
+        share::captioned::verify_materialized(op,&root,token)?;
         encode_pass(op,settings,source,&candidate,&before,rate,1,&root,start,token)?;
+        share::captioned::verify_materialized(op,&root,token)?;
         let logs=inspect_attempt(&root,op,true,token)?;
         if let Some(w)=&op.intent.payload.watermark {crate::creator_watermark::text::verify_materialized(w,&root,token)?;}
         encode_pass(op,settings,source,&candidate,&before,rate,2,&root,start,token)?;
+        share::captioned::verify_materialized(op,&root,token)?;
         if inspect_attempt(&root,op,true,token)?!=logs{return Err(refused("share pass statistics changed during the second pass"));}
         if let Some(w)=&op.intent.payload.watermark {crate::creator_watermark::text::verify_materialized(w,&root,token)?;}
         elapsed_guard(start,op,token)?;
@@ -173,7 +182,10 @@ pub(crate) fn execute(op:&ShareOperation,settings:&AssemblyConfiguration,source:
             pass_filter_identity_sha256:vec![op.intent.payload.filter_identity_sha256.clone();2],
             final_candidate_bytes:pin.1,final_candidate_sha256:pin.0,pass_logs:logs,under_exclusive_cap:under});
         crate::destination::local::write(&root.join("attempt.json"),&crate::provider::canonical_json_bytes(attempts.last().unwrap())?)?;
-        if under {return Ok(Encoded{media,attempts,candidate,copied_audio_payload_bytes:copied});}
+        if under {
+            share::captioned::recheck(op,token)?;
+            return Ok(Encoded{media,attempts,candidate,copied_audio_payload_bytes:copied});
+        }
         if ordinal==policy.maximum_attempts {break;}
         rate=share::retry_rate(policy,rate,pin.1)?;
     }
