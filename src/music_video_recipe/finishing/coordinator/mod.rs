@@ -2,6 +2,8 @@
 mod runtime;
 mod storage;
 mod captions;
+mod share_captions;
+pub use share_captions::{REQUEST_SCHEMA_V5,PLAN_SCHEMA_V5,STATUS_SCHEMA_V5};
 mod parent;
 pub use parent::{accepted_parent, AcceptedParent};
 mod clean;
@@ -97,12 +99,12 @@ impl Request {
             || text.split('/').any(|part| matches!(part, "." | ".."))
         { return Err(invalid("initial coordinator requires normalized provider paths and no caption selection")); }
         for variant in &self.project.variants {
-            if !matches!(variant.role, VariantRole::Watermarked | VariantRole::CleanShare | VariantRole::WatermarkedShare | VariantRole::Captioned | VariantRole::WatermarkedCaptioned | VariantRole::Clean)
+            if !matches!(variant.role, VariantRole::Watermarked | VariantRole::CleanShare | VariantRole::WatermarkedShare | VariantRole::Captioned | VariantRole::WatermarkedCaptioned | VariantRole::Clean | VariantRole::CaptionedShare | VariantRole::WatermarkedCaptionedShare)
                 || !variant.destinations.is_empty()
             { return Err(invalid("initial coordinator supports independent text/share derivatives without destination publication")); }
         }
-        let marked = self.project.variants.iter().any(|v| matches!(v.role, VariantRole::Watermarked | VariantRole::WatermarkedShare | VariantRole::WatermarkedCaptioned));
-        let sharing = self.project.variants.iter().any(|v| matches!(v.role, VariantRole::CleanShare | VariantRole::WatermarkedShare));
+        let marked = self.project.variants.iter().any(|v| matches!(v.role, VariantRole::Watermarked | VariantRole::WatermarkedShare | VariantRole::WatermarkedCaptioned | VariantRole::WatermarkedCaptionedShare));
+        let sharing = self.project.variants.iter().any(|v| matches!(v.role, VariantRole::CleanShare | VariantRole::WatermarkedShare | VariantRole::CaptionedShare | VariantRole::WatermarkedCaptionedShare));
         if marked {
             let config = self.creator_text.as_ref().ok_or_else(|| invalid("marked variants require typed creator settings"))?;
             config.validate()?;
@@ -174,6 +176,7 @@ pub struct Plan {
 fn owner(request: &Request, selection: &VariantSelection) -> Result<OwnerRequest> {
     match selection.role {
         VariantRole::Clean => Ok(OwnerRequest::CleanDelivery { request: clean::owner(request)? }),
+        VariantRole::CaptionedShare | VariantRole::WatermarkedCaptionedShare => Ok(OwnerRequest::Share {request:share_captions::owner(request)?}),
         VariantRole::Captioned | VariantRole::WatermarkedCaptioned => Ok(OwnerRequest::Caption { request: captions::owner(request)? }),
         VariantRole::Watermarked => Ok(OwnerRequest::CreatorText { request: creator_watermark::Request {
             schema: creator_watermark::REQUEST_SCHEMA.into(),
@@ -188,6 +191,7 @@ fn owner(request: &Request, selection: &VariantSelection) -> Result<OwnerRequest
                 config.watermark = Some(request.creator_text.as_ref().ok_or_else(|| invalid("creator settings missing"))?.text.clone());
             }
             Ok(OwnerRequest::Share { request: share::ShareRequest {
+                captions: None,
                 schema: share::REQUEST_SCHEMA.into(),
                 source_run_directory: request.project.video_run_directory.clone(),
                 artifact_id: request.project.master_artifact_id.clone(),

@@ -52,6 +52,8 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             "share native export requires Unix process-group runtime",
         ));
     }
+    let raw=serde_json::to_value(&request.configuration.values).map_err(|_|invalid("invalid share values"))?;
+    captioned::operation_shape(&raw)?;
     let operation: ShareOperation = serde_json::from_value(
         serde_json::to_value(&request.configuration.values)
             .map_err(|_| invalid("invalid share native values"))?,
@@ -59,7 +61,7 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
     .map_err(|_| invalid("invalid closed share native operation"))?;
     operation.validate()?;
     if operation.configuration()? != request.configuration
-        || request.inputs.len() != 1
+        || request.inputs.len() != 1 + captioned::inputs(&operation).len()
         || request.outputs.len() != 2
     {
         return Err(invalid(
@@ -108,6 +110,13 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             "share source differs from the exact accepted input",
         ));
     }
+    let selected_inputs=captioned::inputs(&operation);
+    for pin in &selected_inputs {
+        let actual=port(&request.inputs,pin.port,ArtifactKind::File,pin.role,pin.stream,pin.media)?;
+        if !request.inputs.iter().any(|value|value.port==pin.port&&value.artifact_id==pin.id)
+            ||identity(actual,pin.maximum)?!=(pin.sha.to_owned(),pin.bytes)
+        {return Err(invalid("share native caption SRT/font input differs from exact selected bytes"));}
+    }
     for out in [output, evidence] {
         require_absent(out)?;
         for input in [
@@ -118,6 +127,11 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             if out.starts_with(input) || input.starts_with(out) {
                 return Err(invalid("share candidate overlaps source or tools"));
             }
+        }
+    }
+    for out in [output,evidence] {
+        for input in selected_inputs.iter().map(|v|v.path).chain(captioned::protected(&operation.intent.payload.request)) {
+            if out.starts_with(input)||input.starts_with(out){return Err(invalid("share output overlaps selected caption evidence"));}
         }
     }
     crate::frame_io::ensure_parent(parent)?;
@@ -132,6 +146,16 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
     for input in [source,settings.ffmpeg.executable.as_path(),settings.ffprobe.executable.as_path()] {
         if work_parent.starts_with(input)||input.starts_with(&work_parent) {
             return Err(invalid("share retained work overlaps source or tools"));
+        }
+    }
+    for input in selected_inputs.iter().map(|v|v.path).chain(captioned::protected(&operation.intent.payload.request)) {
+        if work_parent.starts_with(input)||input.starts_with(&work_parent){return Err(invalid("share retained work overlaps selected caption evidence"));}
+    }
+    captioned::recheck(&operation,&token)?;
+    if let Some(cap)=&operation.intent.payload.captions {
+        let implementation=std::env::current_exe().map_err(|_|invalid("share renderer identity unavailable"))?;
+        if identity(&implementation,crate::video_assembly::MAXIMUM_TOOL_BYTES)?.0!=cap.renderer_sha256 {
+            return Err(invalid("caption-share renderer differs from the genuine preview implementation"));
         }
     }
     crate::video_assembly::require_storage(&work_parent,operation.working_bytes()?,settings.minimum_free_bytes)?;
@@ -153,6 +177,10 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             &token,
             settings.minimum_free_bytes,
         )?;
+        if let Some(cap)=&operation.intent.payload.captions {
+            copy_pinned_with_reserve(&cap.lyrics.srt_file,&root.join("captions.srt"),
+                &(cap.lyrics.srt_sha256.clone(),cap.lyrics.srt_byte_count),local::DOCUMENT_BYTES,&token,settings.minimum_free_bytes)?;
+        }
         let mut private_settings = settings.clone();
         private_settings.ffmpeg.executable = root.join("ffmpeg");
         private_settings.ffprobe.executable = root.join("ffprobe");
@@ -199,8 +227,17 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
                 "share source or tools changed before native report",
             ));
         }
+        captioned::recheck(&operation,&token)?;
+        for pin in &selected_inputs {
+            if identity(pin.path,pin.maximum)?!=(pin.sha.to_owned(),pin.bytes){return Err(invalid("share selected SRT/font changed during encode"));}
+        }
+        if let Some(cap)=&operation.intent.payload.captions {
+            if identity(&root.join("captions.srt"),local::DOCUMENT_BYTES)?!=(cap.lyrics.srt_sha256.clone(),cap.lyrics.srt_byte_count) {
+                return Err(invalid("share private SRT snapshot changed"));
+            }
+        }
         let report = ShareReport {
-            schema: "aniflow.share-video-report/v1".into(),
+            schema: captioned::report_schema(&operation.intent.payload.request).into(),
             operation: operation.clone(),
             provider_lock_sha256: request.provider_lock_sha256.clone(),
             output_sha256: pin.0,

@@ -206,3 +206,9 @@ review triggers, and lineage.
   straight-alpha profile shares existing native creator acceptance while the
   clean parent and text-v1 behavior remain retained. Source, structure and
   native technical evidence do not grant visual, authorship or publication approval.
+
+- [ADR-0043 — Reviewed caption sharing](../../decisions/ADR-0043-reviewed-caption-share.md)
+  remains proposed with null approval. The current genuine compositor is
+  frozen across all bounded share passes/retries directly from the accepted
+  master. Actual bytes/native evidence remain separate from final creative
+  quality and publication authority.

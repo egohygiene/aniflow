@@ -23,7 +23,7 @@ pub use runtime::{
     delivery_plan, delivery_report, delivery_resume, delivery_run, preview_plan, preview_resume,
     preview_run, preview_status, master_delivery_report, branded_delivery_report, observe_delivery,
 };
-pub(crate) use runtime::{delivery_run_at, preview_run_at};
+pub(crate) use runtime::{delivery_run_at, preview_run_at, current_delivery_operation};
 use std::path::Path;
 pub use types::*;
 pub const PROVIDER_ID: &str = "org.egohygiene.aniflow.caption-render";
@@ -287,7 +287,7 @@ pub(crate) fn observe_font(font: &CaptionFont) -> Result<(String, u64)> {
     Ok(observed)
 }
 impl CaptionOperation {
-    fn context(&self) -> Result<String> {
+    pub(crate) fn context(&self) -> Result<String> {
         if self.request.schema == branded::REQUEST_SCHEMA {
             return canonical_sha256(&("aniflow.caption-preview-context/v2", &self.renderer_sha256,
                 &self.request, &self.source, &self.lyrics, self.font_byte_count, &self.cues,
@@ -305,7 +305,7 @@ impl CaptionOperation {
             "drawtext-file-plain-cfr/1",
         ))
     }
-    fn validate(&self) -> Result<()> {
+    pub(crate) fn validate(&self) -> Result<()> {
         self.request.validate()?;
         branded::validate_operation(self)?;
         crate::provider::require_sha256(&self.renderer_sha256, "caption renderer implementation")?;

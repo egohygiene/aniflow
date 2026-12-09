@@ -158,6 +158,11 @@ fn delivery_operation(
     operation.validate()?;
     Ok(operation)
 }
+/// Reconstruct a current genuinely reviewed caption operation without rendering.
+/// Selected downstream encoders still own their own final native acceptance.
+pub(crate) fn current_delivery_operation(request: &CaptionDeliveryRequest, token: &CancellationToken) -> Result<CaptionOperation> {
+    delivery_operation(request, token)
+}
 pub fn preview_plan(
     request: &CaptionRunRequest,
     token: &CancellationToken,

@@ -25,6 +25,9 @@ pub(crate) fn check_source(a:&FinalVideoArtifact,c:&ShareConfiguration)->Result<
     Ok(())
 }
 pub(crate) fn filter(payload:&SharePayload)->Result<String> {
+    if let Some(captions)=&payload.captions {
+        return crate::video_assembly::media::captions::selected_filter(captions);
+    }
     let mut value=payload.geometry.filter(&payload.artifact.color_range)?;
     if let Some(w)=&payload.watermark {
         value.push(',');
@@ -33,6 +36,9 @@ pub(crate) fn filter(payload:&SharePayload)->Result<String> {
     Ok(value)
 }
 pub(crate) fn filter_identity(payload:&SharePayload)->Result<String> {
+    if let Some(captions)=&payload.captions {
+        return canonical_sha256(&("aniflow.share-filter-identity/v2",filter(payload)?,captions));
+    }
     canonical_sha256(&serde_json::json!({"schema":"aniflow.share-filter-identity/v1",
         "program":filter(payload)?,"watermark":payload.watermark.as_ref().map(|w|w.filter_sha256()),
         "width":payload.geometry.width,"height":payload.geometry.height}))
@@ -50,14 +56,15 @@ pub fn intent(request:&ShareRequest,token:&CancellationToken)->Result<ShareInten
         artifact.audio.as_ref().map(|a|a.interval.duration()).transpose().map_err(|_|invalid("invalid accepted audio duration"))?)?;
     let watermark=request.configuration.watermark.as_ref()
         .map(|s|crate::creator_watermark::text::bind(s,artifact.width,artifact.height,token)).transpose()?;
-    let mut payload=SharePayload{request:request.clone(),source,artifact,geometry,budget,watermark,filter_identity_sha256:String::new()};
+    let captions=captioned::capture(request,token)?;
+    let mut payload=SharePayload{request:request.clone(),source,artifact,geometry,budget,watermark,filter_identity_sha256:String::new(),captions};
     payload.filter_identity_sha256=filter_identity(&payload)?;
     final_video::recheck(&payload.source,&request.source_run_directory)?;
     crate::destination::cancelled(token)?;
-    Ok(ShareIntent{schema:"aniflow.share-video-intent/v1".into(),intent_sha256:canonical_sha256(&payload)?,payload})
+    Ok(ShareIntent{schema:captioned::intent_schema(request).into(),intent_sha256:canonical_sha256(&payload)?,payload})
 }
 pub fn recheck(expected:&ShareIntent,token:&CancellationToken)->Result<()> {
-    if expected.schema!="aniflow.share-video-intent/v1" || canonical_sha256(&expected.payload)?!=expected.intent_sha256
+    if expected.schema!=captioned::intent_schema(&expected.payload.request) || canonical_sha256(&expected.payload)?!=expected.intent_sha256
         || intent(&expected.payload.request,token)?!=*expected {
         return Err(invalid("share source, policy, tools, font, filters or accepted clock changed"));
     }
