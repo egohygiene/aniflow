@@ -185,3 +185,8 @@ review triggers, and lineage.
   remains proposed with null approval. Explicit v2 native parent and exact recipe/
   assembly/audio/word/timing/SRT joins supply only selected local integrity;
   old v1 boundaries and separate creative/metadata/publication gates remain.
+
+- [ADR-0046 — Conditional selected-header OTS verification](../../decisions/ADR-0046-selected-header-ots-verification.md)
+  remains proposed/null. Exact retained subject/operation/Merkle/header/hash
+  joins verify only against selected bytes; chain, UTC, identity and ownership
+  authority remain unestablished. No process/network/clock owner is added.
