@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: aniflow-roadmap
 title: aniflow Roadmap
 kind: architecture-document
-version: 0.1.41
+version: 0.1.42
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-10-28
+updated: 2026-12-09
 governed_by:
   - architecture-roadmap
 depends_on:
@@ -23,6 +23,50 @@ related:
   - aniflow-decisions
 supersedes: []
 ---
+
+# aniflow Roadmap
+
+## Active consolidated roadmap — December 9, 2026
+
+The maintainer-requested consolidation leaves **four open Aniflow issues**. They inherit all remaining requirements from the previous 18 issues, including 208 original unchecked criteria, narrative references, concrete workflow packets, comments and the complete predecessor ledger. The older issues are administratively closed with replacement links; their closure is not implementation, qualification or an approved feature disposition.
+
+| Order | Active issue | Scope | Superseded issue ownership |
+| --- | --- | --- | --- |
+| 1 | [#299 — Production workflow](https://github.com/egohygiene/aniflow/issues/299) | Managed setup/recovery, independent clean/branded/captioned/share finishing, audio/destination QC and publishing bundle | #248–255 |
+| Parallel optional work | [#300 — Quality and AI](https://github.com/egohygiene/aniflow/issues/300) | RIFE/restoration/color, selected model/advice profiles and the scoped reviewed-reference handoff | #256, #257, #267 |
+| Parallel optional work | [#301 — Creator provenance](https://github.com/egohygiene/aniflow/issues/301) | Private signing/key lifecycle, invisible watermark research and independent OTS trust/interoperability | #258–260 |
+| Final readiness | [#302 — Audit, installation and releases](https://github.com/egohygiene/aniflow/issues/302) | Real pilot/reviews, deep audit/fixes/checks, native compatibility/installer coverage, governance and software releases | #212, #261–263 |
+
+Prioritize concrete production implementation under #299. #300/#301 can proceed independently where no real profile, human decision or selected execution is required. Optional unselected AI/proofs do not block a clean manual-SRT/offline export. The reference-handoff acceptance permits the existing synthetic/fake-producer boundary; it does not require a production generator.
+
+Full software releases remain at the end after the Flow suite reaches the agreed readiness point. Final host/pilot/audit/compatibility/channel and actual version/tag/artifact/checksum/release obligations live in #302, coordinated with the existing [Flow #88](https://github.com/egohygiene/flow/issues/88) final sweep. A reduced issue count does not establish readiness.
+
+## Latest merged implementation source
+
+Drafts #288–298 were merged in numerical order. The implementation integration pin before this documentation refresh is [`4067fb25`](https://github.com/egohygiene/aniflow/commit/4067fb25cb5cac5131696325e104aa65023681c6), tree `ab3b331c9797a660bcbb92f1e0ad83286d20b8ac`. Every merge tree exactly matched its reviewed head.
+
+| PR | Source checkpoint | Verified merge |
+| --- | --- | --- |
+| [#288](https://github.com/egohygiene/aniflow/pull/288) | feat(proof): verify retained OTS against a selected header | [`f1112e4f`](https://github.com/egohygiene/aniflow/commit/f1112e4f6ef7dc6c8e55569c199f1a05fbac989f) |
+| [#289](https://github.com/egohygiene/aniflow/pull/289) | feat(rife): select managed dependencies for recovered chunks | [`ec7de443`](https://github.com/egohygiene/aniflow/commit/ec7de4437332dad19f558b6ba5eca88aeee3b015) |
+| [#290](https://github.com/egohygiene/aniflow/pull/290) | feat(bundle): compose selected current audio and destination goals | [`3c02ad61`](https://github.com/egohygiene/aniflow/commit/3c02ad6124e7a0b9a4f9922f228ccaa7e9c70f37) |
+| [#291](https://github.com/egohygiene/aniflow/pull/291) | feat(watermark): add pinned static PNG creator overlay | [`d1f785ab`](https://github.com/egohygiene/aniflow/commit/d1f785ab4f066537839ce766438517dc66122a70) |
+| [#292](https://github.com/egohygiene/aniflow/pull/292) | feat(share): encode reviewed captions directly under the size cap | [`6b93429d`](https://github.com/egohygiene/aniflow/commit/6b93429d4ceb03f7f885b85208181c6290c23834) |
+| [#293](https://github.com/egohygiene/aniflow/pull/293) | feat(video): execute full-master restoration and color candidates | [`4278f173`](https://github.com/egohygiene/aniflow/commit/4278f1733fda84d3b8ea1170b947aaa315b3875c) |
+| [#294](https://github.com/egohygiene/aniflow/pull/294) | feat(finishing): coordinate pinned PNG creator variants | [`8ef09ffe`](https://github.com/egohygiene/aniflow/commit/8ef09ffeeb9fe8f5d245d95a40d021e6313cb491) |
+| [#295](https://github.com/egohygiene/aniflow/pull/295) | feat(provenance): add bounded selected-calendar OTS candidates | [`9344add9`](https://github.com/egohygiene/aniflow/commit/9344add9ba8ee2c62fa8c5be4e8dd27b2610ac10) |
+| [#296](https://github.com/egohygiene/aniflow/pull/296) | fix(advisory): admit the complete text-provider provenance contract | [`6542560a`](https://github.com/egohygiene/aniflow/commit/6542560a4110f93884ef1ac6542f71c1183d454f) |
+| [#297](https://github.com/egohygiene/aniflow/pull/297) | feat(advisory): add reviewed sparse PNG vision notes | [`ec55643f`](https://github.com/egohygiene/aniflow/commit/ec55643f54591f48e280051a76d8508626a45c2c) |
+| [#298](https://github.com/egohygiene/aniflow/pull/298) | feat(provenance): verify public creator signatures over exact statement bytes | [`4067fb25`](https://github.com/egohygiene/aniflow/commit/4067fb25cb5cac5131696325e104aa65023681c6) |
+
+[The frozen source review packet](docs/validation/aniflow-source-sprint-2026-12-08.md) retains implemented profile boundaries, fixes, authored controls and evidence limits. Its earlier open/draft counts are historical; the four issues above are current task ownership.
+
+Compiler/build/tests/format/lint, official schema engines and actual native/media/model/OpenSSL/OTS/host qualification remain **NOT RUN** for the newly integrated sources. Existing historical receipts retain their exact dated scope; source merge and GitHub metadata do not promote them. No tag/release is created by this documentation update.
+
+## Historical roadmap snapshots
+
+The material below is preserved as dated source/design history. Older “current,” “open,” “draft,” version or qualification statements do not override the active issues and independently observed repository state above. Full documentation reconciliation remains in #302.
+
 
 > November 6, 2026 #113 source checkpoint: read-only final-video completion
 > projection, exact accepted-byte recheck and public-safe view are authored.
@@ -45,7 +89,6 @@ supersedes: []
 > #111 remains open for qualification; #64 check deferral and known failure remain.
 
 
-# aniflow Roadmap
 
 > December 6, 2026 #251 source checkpoint: a bounded read-only finite finishing
 > variant contract is authored under the existing finishing owner. Exact
@@ -54,7 +97,7 @@ supersedes: []
 > #252/#254 execution and native/consumer qualification remain open.
 > [Guide](docs/finishing-variants.md).
 
-## Current source and work order
+## October 28 source and work order (historical)
 
 The requested #24 hands-on demo continuation is saved in
 [draft PR #135](https://github.com/egohygiene/aniflow/pull/135) on
