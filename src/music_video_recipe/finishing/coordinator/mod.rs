@@ -3,6 +3,8 @@ mod runtime;
 mod storage;
 mod captions;
 mod share_captions;
+mod image;
+pub use image::{REQUEST_SCHEMA_V6,PLAN_SCHEMA_V6,STATUS_SCHEMA_V6};
 pub use share_captions::{REQUEST_SCHEMA_V5,PLAN_SCHEMA_V5,STATUS_SCHEMA_V5};
 mod parent;
 pub use parent::{accepted_parent, AcceptedParent};
@@ -45,6 +47,9 @@ pub struct Request {
     /// Explicit v3 clean-delivery policy; absent in every legacy serialized request.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub clean_delivery: Option<crate::destination::video::VideoExportConfiguration>,
+    /// Explicit v6 pinned PNG profile, absent in every legacy wire record.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creator_image: Option<creator_watermark::image::Configuration>,
 }
 impl Request {
     pub fn from_json_slice(bytes: &[u8]) -> Result<Self> {
@@ -65,6 +70,7 @@ impl Request {
                 !v.is_object() || !v["role"].is_string() || !v["audio"].is_string()
             }))
         { return Err(invalid("coordinator requires object records, string roles and explicit nullable settings")); }
+        image::shape(&shape)?;
         clean::shape(&shape)?;
         captions::shape(&shape)?;
         let value: Self = decode_json(bytes, "finishing coordinator request")
@@ -91,6 +97,7 @@ impl Request {
     }
     pub fn validate(&self) -> Result<()> {
         self.project.validate()?;
+        image::validate(self)?;
         clean::validate(self)?;
         captions::validate(self)?;
         let text = self.provider_executable.to_str().ok_or_else(|| invalid("provider path requires UTF-8"))?;
@@ -105,7 +112,7 @@ impl Request {
         }
         let marked = self.project.variants.iter().any(|v| matches!(v.role, VariantRole::Watermarked | VariantRole::WatermarkedShare | VariantRole::WatermarkedCaptioned | VariantRole::WatermarkedCaptionedShare));
         let sharing = self.project.variants.iter().any(|v| matches!(v.role, VariantRole::CleanShare | VariantRole::WatermarkedShare | VariantRole::CaptionedShare | VariantRole::WatermarkedCaptionedShare));
-        if marked {
+        if marked && self.schema != REQUEST_SCHEMA_V6 {
             let config = self.creator_text.as_ref().ok_or_else(|| invalid("marked variants require typed creator settings"))?;
             config.validate()?;
             if config.tools != self.project.delivery
@@ -128,6 +135,7 @@ impl Request {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum OwnerRequest {
     CreatorText { request: creator_watermark::Request },
+    CreatorImage { request: creator_watermark::image::Request },
     Share { request: share::ShareRequest },
     Caption { request: CaptionOwnerRequest },
     CleanDelivery { request: crate::destination::video::VideoExportRequest },
@@ -136,6 +144,7 @@ impl OwnerRequest {
     fn plan(&self, token: &CancellationToken) -> Result<PipelineV3Plan> {
         match self {
             Self::CreatorText { request } => creator_watermark::plan(request, token),
+            Self::CreatorImage { request } => creator_watermark::image::plan(request, token),
             Self::Share { request } => share::plan(request, token),
             Self::Caption { request } => crate::subtitle_delivery::delivery_plan(&request.native(), token),
             Self::CleanDelivery { request } => crate::destination::video::plan(request, token),
@@ -144,6 +153,7 @@ impl OwnerRequest {
     fn minimum_free_bytes(&self) -> u64 {
         match self {
             Self::CreatorText { request } => request.configuration.tools.minimum_free_bytes,
+            Self::CreatorImage { request } => request.configuration.tools.minimum_free_bytes,
             Self::Share { request } => request.configuration.tools.minimum_free_bytes,
             Self::Caption { request } => request.request.configuration.settings.minimum_free_bytes,
             Self::CleanDelivery { request } => request.configuration.tools.minimum_free_bytes,
@@ -178,6 +188,7 @@ fn owner(request: &Request, selection: &VariantSelection) -> Result<OwnerRequest
         VariantRole::Clean => Ok(OwnerRequest::CleanDelivery { request: clean::owner(request)? }),
         VariantRole::CaptionedShare | VariantRole::WatermarkedCaptionedShare => Ok(OwnerRequest::Share {request:share_captions::owner(request)?}),
         VariantRole::Captioned | VariantRole::WatermarkedCaptioned => Ok(OwnerRequest::Caption { request: captions::owner(request)? }),
+        VariantRole::Watermarked if request.schema==REQUEST_SCHEMA_V6 => Ok(OwnerRequest::CreatorImage { request:image::owner(request)? }),
         VariantRole::Watermarked => Ok(OwnerRequest::CreatorText { request: creator_watermark::Request {
             schema: creator_watermark::REQUEST_SCHEMA.into(),
             source_run_directory: request.project.video_run_directory.clone(),
@@ -230,6 +241,7 @@ pub(crate) fn current_plan(request: &Request, token: &CancellationToken) -> Resu
     let mut protected = vec![request.project.video_run_directory.as_path(), request.provider_executable.as_path(),
         request.project.delivery.ffmpeg.executable.as_path(), request.project.delivery.ffprobe.executable.as_path()];
     if let Some(c) = &request.creator_text { protected.push(c.text.font.file.as_path()); }
+    protected.extend(image::protected(request));
     protected.extend(captions::protected(request));
     for input in protected {
         let output = &request.project.output_directory;

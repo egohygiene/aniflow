@@ -26,7 +26,7 @@ fn request() -> Request {
             watermark_owner_configuration_sha256:Some(canonical_sha256(&creator).unwrap()),
             share:Some(variants::ShareSelection {owner_configuration_sha256:canonical_sha256(&share).unwrap(),
                 exclusive_maximum_bytes:share.policy.exclusive_maximum_bytes}),variants,
-        },creator_text:Some(creator),share:Some(share),caption_review:None,clean_delivery:None}
+        },creator_text:Some(creator),share:Some(share),caption_review:None,clean_delivery:None,creator_image:None}
 }
 #[test]
 fn only_explicit_native_roles_are_supported_and_no_clean_encode_is_invented() {
@@ -570,4 +570,134 @@ fn caption_share_wire_is_closed_and_old_native_share_request_bytes_stay_v1() {
     assert!(Request::from_json_slice(&canonical_json_bytes(&malformed).unwrap()).is_err());
     malformed=serde_json::to_value(&selected).unwrap();malformed["clean_delivery"]=json!(null);
     assert!(Request::from_json_slice(&canonical_json_bytes(&malformed).unwrap()).is_err());
+}
+
+fn image_request(with_clean:bool,with_share:bool)->Request {
+    let mut selected=if with_clean {clean_request(false)}else{request()};
+    selected.schema=REQUEST_SCHEMA_V6.into();selected.project.schema=variants::REQUEST_SCHEMA_V5.into();
+    selected.project.variants.retain(|v|v.role==VariantRole::Watermarked||v.role==VariantRole::Clean
+        ||(with_share&&v.role==VariantRole::CleanShare));
+    if !with_share {selected.share=None;selected.project.share=None;}
+    let mut config:creator_watermark::image::Configuration=serde_json::from_value(json!({
+        "schema":"aniflow.creator-image-configuration/v1","tools":selected.project.delivery,
+        "image":{"file":"/synthetic/creator-logo.png","sha256":"9".repeat(64),"width":512,"height":256,
+        "color_intent":"srgb","alpha_mode":"straight","style":{"position":"bottom_right","width_basis_points":2000,
+        "margin_x_width_basis_points":200,"margin_y_width_basis_points":200,"opacity_basis_points":10000}}
+    })).unwrap();
+    config.tools=selected.project.delivery.clone();
+    selected.project.watermark_owner_configuration_sha256=Some(canonical_sha256(&config).unwrap());
+    selected.creator_image=Some(config);selected.creator_text=None;selected
+}
+#[test]
+fn image_profile_selects_exact_native_owner_and_existing_generic_bundle_role() {
+    for clean in [false,true] {for share in [false,true] {
+        let selected=image_request(clean,share);selected.validate().unwrap();
+        let variant=selected.project.variants.iter().find(|v|v.role==VariantRole::Watermarked).unwrap();
+        let owner=owner(&selected,variant).unwrap();
+        let OwnerRequest::CreatorImage {request:native}=&owner else{panic!("explicit image owner")};
+        assert_eq!(native.configuration,selected.creator_image.clone().unwrap());
+        assert_eq!(native.source_run_directory,selected.project.video_run_directory);
+        assert_eq!(native.artifact_id,selected.project.master_artifact_id);assert_eq!(native.provider_executable,selected.provider_executable);
+        assert_eq!(native.schema,creator_watermark::image::REQUEST_SCHEMA);
+        assert_eq!(serde_json::to_value(&owner).unwrap()["kind"],"creator_image");
+        assert_eq!(serde_json::to_value(variant.role).unwrap(),"watermarked");
+        assert_eq!(captions::plan_schema(&selected),PLAN_SCHEMA_V6);assert_eq!(captions::status_schema(&selected),STATUS_SCHEMA_V6);
+        assert_eq!(Request::from_json_slice(&canonical_json_bytes(&selected).unwrap()).unwrap(),selected);
+    }}
+}
+#[test]
+fn every_legacy_coordinator_version_omits_and_refuses_image_extension_even_null() {
+    for legacy in [request(),caption_request(),clean_request(false),branded_caption_request(false),caption_share_request(false,false)] {
+        legacy.validate().unwrap();let mut wire=serde_json::to_value(&legacy).unwrap();
+        assert!(wire.get("creator_image").is_none());
+        assert_eq!(Request::from_json_slice(&canonical_json_bytes(&wire).unwrap()).unwrap(),legacy);
+        wire["creator_image"]=json!(null);assert!(Request::from_json_slice(&canonical_json_bytes(&wire).unwrap()).is_err());
+        let mut typed=legacy;typed.creator_image=image_request(false,false).creator_image;
+        assert!(typed.validate().is_err());
+    }
+}
+#[test]
+fn image_profile_rejects_stale_or_mixed_owner_identity_without_compositor_fallback() {
+    for case in 0..9 {
+        let mut selected=image_request(false,false);match case {
+            0=>selected.schema=REQUEST_SCHEMA_V5.into(),
+            1=>selected.project.schema=variants::REQUEST_SCHEMA.into(),
+            2=>selected.creator_image=None,
+            3=>selected.creator_text=request().creator_text,
+            4=>selected.project.watermark_owner_configuration_sha256=Some("d".repeat(64)),
+            5=>selected.creator_image.as_mut().unwrap().tools.maximum_output_bytes-=1,
+            6=>selected.project.variants[0].role=VariantRole::WatermarkedShare,
+            7=>selected.project.captions=caption_request().project.captions,
+            _=>selected.caption_review=caption_request().caption_review,
+        }
+        assert!(selected.validate().is_err(),"case {case}");
+    }
+}
+#[test]
+fn image_raw_shape_refuses_missing_null_positional_and_freeform_settings() {
+    let selected=image_request(false,false);let wire=serde_json::to_value(selected).unwrap();
+    for path in ["/creator_image","/creator_image/image","/creator_image/image/style","/creator_image/tools"] {
+        let mut changed=wire.clone();*changed.pointer_mut(path).unwrap()=json!([]);
+        assert!(Request::from_json_slice(&canonical_json_bytes(&changed).unwrap()).is_err(),"{path}");
+    }
+    for case in 0..5 {
+        let mut changed=wire.clone();match case {
+            0=>changed["creator_image"]=json!(null),
+            1=>changed["creator_image"]["image"]["alpha_mode"]=json!("premultiplied"),
+            2=>changed["creator_image"]["image"]["style"]["position"]=json!({"bottom_right":null}),
+            3=>changed["creator_image"]["filter"]=json!("private-filter-expression"),
+            _=>changed["caption_review"]=json!(null),
+        }
+        let err=Request::from_json_slice(&canonical_json_bytes(&changed).unwrap()).unwrap_err();
+        assert!(!err.to_string().contains("private-filter-expression"));
+    }
+}
+#[test]
+fn changing_only_image_settings_preserves_independent_clean_and_clean_share_owner_bytes() {
+    let original=image_request(true,true);
+    let owners=original.project.variants.iter().map(|v|owner(&original,v).unwrap()).collect::<Vec<_>>();
+    let mut changed=original.clone();changed.creator_image.as_mut().unwrap().image.style.opacity_basis_points=4500;
+    changed.project.watermark_owner_configuration_sha256=Some(canonical_sha256(changed.creator_image.as_ref().unwrap()).unwrap());
+    changed.validate().unwrap();
+    for (i,v)in changed.project.variants.iter().enumerate() {
+        let now=owner(&changed,v).unwrap();
+        assert_eq!(canonical_json_bytes(&now).unwrap()==canonical_json_bytes(&owners[i]).unwrap(),v.role!=VariantRole::Watermarked);
+    }
+    assert_eq!(original.project.video_run_directory,changed.project.video_run_directory);
+    assert_eq!(original.project.master_artifact_id,changed.project.master_artifact_id);
+}
+#[test]
+fn coordinator_and_output_protection_include_the_original_pinned_png() {
+    let request=image_request(false,false);
+    assert!(image::protected(&request).contains(&Path::new("/synthetic/creator-logo.png")));
+    assert!(storage::disjoint(Path::new("/synthetic/creator-logo.png"),&request).is_err());
+    assert!(storage::disjoint(Path::new("/synthetic/coordinator"),&request).is_ok());
+}
+#[test]
+fn image_project_requires_explicit_new_version_and_independent_supported_selection() {
+    let request=image_request(false,false);let project=request.project.clone();
+    assert_eq!(VariantProjectRequest::from_json_slice(&canonical_json_bytes(&project).unwrap()).unwrap(),project);
+    for case in 0..6 {
+        let mut changed=project.clone();match case {
+            0=>changed.schema="aniflow.finishing-variants-request/v6".into(),
+            1=>changed.variants[0].role=VariantRole::WatermarkedCaptioned,
+            2=>changed.variants[0].role=VariantRole::CaptionedShare,
+            3=>changed.delivery.delivery_crf=22,
+            4=>changed.watermark_owner_configuration_sha256=None,
+            _=>changed.captions=caption_request().project.captions,
+        }
+        assert!(changed.validate().is_err(),"case {case}");
+    }
+    let mut malformed=serde_json::to_value(&project).unwrap();malformed["delivery"]["delivery_metadata"]["mode"]=json!({"preserve":null});
+    assert!(VariantProjectRequest::from_json_slice(&canonical_json_bytes(&malformed).unwrap()).is_err());
+}
+#[test]
+fn image_native_bridge_refuses_cancelled_unaccepted_work_without_creating_a_run() {
+    let temporary=tempfile::tempdir().unwrap();let root=temporary.path().canonicalize().unwrap();
+    let selected=image_request(false,false);
+    let token=CancellationToken::default();token.cancel();
+    assert!(plan(&selected,&token).is_err());
+    assert_eq!(std::fs::read_dir(&root).unwrap().count(),0);
+    assert!(creator_watermark::image::plan(&image::owner(&selected).unwrap(),&token).is_err());
+    assert_eq!(std::fs::read_dir(root).unwrap().count(),0);
 }

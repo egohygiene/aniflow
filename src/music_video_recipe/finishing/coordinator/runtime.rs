@@ -52,6 +52,11 @@ fn completion(root: &Path, selected: &VariantPlan, token: &CancellationToken) ->
             }
             "destination_video"
         }
+        OwnerRequest::CreatorImage { request } => {
+            let report=creator_watermark::image::observe(root,token)?;
+            if report.operation.intent.payload.request!=*request {return Err(invalid("accepted image child is not this exact pinned PNG clean-master derivative"));}
+            "watermarked_delivery"
+        }
         OwnerRequest::CreatorText { request } => {
             let report = creator_watermark::observe(root, token)?;
             if report.operation.intent.payload.request != *request {
@@ -218,6 +223,10 @@ fn execute<F: FnMut(&PipelineV3RunProgress)>(root: &Path, plan: &Plan, token: &C
                 OwnerRequest::CleanDelivery { request } => {
                     if exists { crate::destination::video::resume(request.clone(), &child, token, &mut progress)?; }
                     else { crate::destination::video::run_at(request.clone(), &child, &selected.native_plan, token, &mut progress)?; }
+                }
+                OwnerRequest::CreatorImage { request } => {
+                    if exists {creator_watermark::image::resume(request.clone(),&child,token,&mut progress)?;}
+                    else {creator_watermark::image::run_at(request.clone(),&child,&selected.native_plan,token,&mut progress)?;}
                 }
                 OwnerRequest::CreatorText { request } => {
                     if exists { creator_watermark::resume(request.clone(), &child, token, &mut progress)?; }
