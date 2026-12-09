@@ -42,6 +42,7 @@ impl Request {
         if !crate::destination::identifier(&source.artifact_id)
             ||[&source.video_run_directory,&source.reference_run_directory,&source.provider_executable].iter().any(|p|!absolute(p))
             ||source.selected_sample_ordinals.is_empty()||source.selected_sample_ordinals.len()>8
+            ||source.selected_sample_ordinals.iter().any(|n|*n>255)
             ||source.selected_sample_ordinals.windows(2).any(|a|a[0]>=a[1])
         {return Err(invalid("vision needs normalized private inputs and1..8ordered unique selected samples"));}
         if let Some(review)=&self.review{review.validate()?;}
@@ -150,18 +151,23 @@ impl Packet {
             ||self.images.is_empty()||self.images.len()>8||self.full_movie_reviewed||self.omissions!=super::owner::omissions()
         {return Err(invalid("vision packet differs from its bounded explicit coverage"));}
         let period=self.record_packet.frame_rate.reciprocal().map_err(|_|invalid("vision record clock unavailable"))?;
-        let mut ids=std::collections::BTreeSet::new();
+        let mut ids=std::collections::BTreeSet::new();let mut total=0_u64;let mut previous=None;
         for image in &self.images {
+            total=total.checked_add(image.byte_count).filter(|n|*n<=16_777_216).ok_or_else(||invalid("vision packet raw aggregate exceeds16MiB"))?;
+            let pixels=u64::from(image.width).checked_mul(u64::from(image.height));
             crate::provider::require_sha256(&image.sha256,"selected vision PNG")?;
             crate::provider::require_sha256(&image.decoded_rgb24_sha256,"selected native RGB evidence")?;
             let expected=self.record_packet.selected_final_video_interval.start.checked_add(
                 period.checked_mul(image.final_frame_ordinal).map_err(|_|invalid("vision ordinal clock overflow"))?)
                 .map_err(|_|invalid("vision frame PTS overflow"))?;
             if !crate::destination::identifier(&image.image_id)||!ids.insert(&image.image_id)
-                ||image.final_frame_ordinal>=self.record_packet.frame_count||image.byte_count==0||image.width==0||image.height==0
+                ||image.final_frame_ordinal>=self.record_packet.frame_count||image.final_frame_ordinal>99_999
+                ||previous.is_some_and(|n|n>=image.final_frame_ordinal)||!(1..=8_388_608).contains(&image.byte_count)
+                ||image.width==0||image.height==0||pixels.is_none_or(|n|n>16_777_216)
                 ||image.final_pts!=expected||image.source_interval.start!=expected
                 ||image.source_interval.end!=expected.checked_add(period).map_err(|_|invalid("vision frame end overflow"))?
             {return Err(invalid("vision selected image identity/frame/PTS differs"));}
+            previous=Some(image.final_frame_ordinal);
         }
         Ok(())
     }

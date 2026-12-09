@@ -49,10 +49,11 @@ fn disabled_operation_never_reads_sources_model_host_or_creates_workspace(){
 #[test]
 fn changed_samples_clock_hash_or_coverage_cannot_pass_even_self_consistent_projection(){
     let p=packet();p.validate().unwrap();
-    for change in 0..4 {
+    for change in 0..6 {
         let mut changed=p.clone();
         match change{0=>changed.images[0].sha256="7".repeat(64),1=>changed.images[0].final_pts=R::new(1,30).unwrap(),
-            2=>changed.images.push(changed.images[0].clone()),_=>changed.full_movie_reviewed=true}
+            2=>changed.images.push(changed.images[0].clone()),3=>changed.full_movie_reviewed=true,
+            4=>changed.images[0].byte_count=8_388_609,_=>changed.images[0].width=16_777_217}
         if change!=0{changed.packet_sha256=owner::packet_hash(&changed).unwrap();}
         assert!(changed.validate().is_err());
     }
