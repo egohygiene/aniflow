@@ -22,7 +22,7 @@ impl Operation {
     }
     fn inventory(&self)->crate::ComponentInventory{
         crate::ComponentInventory{tools:vec![crate::ComponentIdentity{id:"openssl".into(),
-            version:self.request.openssl.version.clone(),sha256:self.request.openssl.sha256.clone()}],codecs:vec![],models:vec![]}
+            version:self.request.openssl.version.clone(),sha256:Some(self.request.openssl.sha256.clone())}],codecs:vec![],models:vec![]}
     }
     fn manifest(&self)->Result<crate::ProviderManifest>{
         let port=|name:&str,kind:&str,role:&str|json!({"name":name,"artifact_type":kind,"artifact_role":role,"stream_role":"attachment","cardinality":"one","immutable":true});

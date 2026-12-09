@@ -141,7 +141,7 @@ pub(crate) fn verify_report(report:&Report)->Result<()>{
         ||v.identity_scope!=IDENTITY_SCOPE||v.certificate_chain!="not_validated; certificate_is_only_the_selected_public_key_carrier"
         ||v.clock_authority!="local_wall_clock; not_trusted_timestamp"
         ||v.signing_time!="not_established; certificate_validity_is_checked_at_observation_only"
-        ||v.byte_scope!=BYTE_SCOPE||v.tool!=(crate::ComponentIdentity{id:"openssl".into(),version:r.openssl.version.clone(),sha256:r.openssl.sha256.clone()})||v.tool_version_line!=r.openssl_version_line
+        ||v.byte_scope!=BYTE_SCOPE||v.tool!=(crate::ComponentIdentity{id:"openssl".into(),version:r.openssl.version.clone(),sha256:Some(r.openssl.sha256.clone())})||v.tool_version_line!=r.openssl_version_line
         ||v.validity_policy!=r.validity||v.runtime_trust!=RUNTIME_TRUST||v.native_qualified||v.publication_authority!="none"
         ||v.not_before>=v.not_after
         ||v.certificate_time!=crypto::certificate_time(v.not_before,v.not_after,v.observed_at)

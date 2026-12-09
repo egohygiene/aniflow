@@ -115,7 +115,7 @@ pub(crate) fn verify_bound(
     let call=|arguments:Vec<OsString>|->Result<Vec<u8>>{
         let grouping=match policy{GroupPolicy::Own=>GroupPolicy::Own,GroupPolicy::Inherit=>GroupPolicy::Inherit};
         let value=run_openssl_isolated_guarded(&r.openssl,"openssl-creator-signature",&arguments,&config,token,
-            grouping,&root,r.limits.tool_timeout_milliseconds.min(control.remaining_milliseconds()?),DOCUMENT_BYTES,&guard)
+            grouping,&root,r.limits.tool_timeout_milliseconds.min(control.remaining_milliseconds()?),DOCUMENT_BYTES,&guard,&||control.check().is_err())
             .map_err(|error|error.map_tool(|_|invalid("fixed OpenSSL public verification command failed; no signature acceptance")))?;
         if !value.stderr.is_empty(){return Err(invalid("OpenSSL profile emitted unsupported diagnostics; no signature acceptance"));}
         Ok(value.stdout)
@@ -170,7 +170,7 @@ pub(crate) fn verify_bound(
         not_before,not_after,certificate_time:time,validity_policy:r.validity,revocation_state,revocation_policy_sha256,
         identity_scope:IDENTITY_SCOPE.into(),certificate_chain:"not_validated; certificate_is_only_the_selected_public_key_carrier".into(),
         signing_time:"not_established; certificate_validity_is_checked_at_observation_only".into(),byte_scope:BYTE_SCOPE.into(),
-        tool:crate::ComponentIdentity{id:"openssl".into(),version:r.openssl.version.clone(),sha256:r.openssl.sha256.clone()},
+        tool:crate::ComponentIdentity{id:"openssl".into(),version:r.openssl.version.clone(),sha256:Some(r.openssl.sha256.clone())},
         tool_version_line:r.openssl_version_line.clone(),runtime_trust:RUNTIME_TRUST.into(),native_qualified:false,publication_authority:"none".into()};
     control.check()?;Ok(result)
 }

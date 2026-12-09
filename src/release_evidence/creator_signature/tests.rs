@@ -188,3 +188,15 @@ fn native_output_parent_cannot_enter_independent_work_tree_and_missing_work_refu
     let mut r=r;r.verification_work_directory=r.verification_work_directory.join("missing");
     assert!(binding::capture(&r,&CancellationToken::default()).is_err());assert!(!r.verification_work_directory.exists());
 }
+
+#[test]
+fn existing_tool_hasher_checks_the_same_stop_callback_before_and_between_chunks(){
+    let (_temp,r)=fixture();
+    assert!(crate::audio_inspection::process::hash_regular_controlled(&r.openssl.executable,TOOL_BYTES,&||true).is_err());
+    let calls=std::cell::Cell::new(0usize);
+    let result=crate::audio_inspection::process::hash_regular_controlled(&r.openssl.executable,TOOL_BYTES,&||{
+        let count=calls.get()+1;calls.set(count);count>=3
+    });
+    assert!(result.is_err());assert!(calls.get()>=3);
+    assert_eq!(std::fs::read_dir(&r.verification_work_directory).unwrap().count(),0);
+}
