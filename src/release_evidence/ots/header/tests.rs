@@ -11,7 +11,7 @@ fn block_hash(bytes: &[u8]) -> String {
     // checks byte order and double hashing against a published Bitcoin value.
     let first = Sha256::digest(bytes);
     let second = Sha256::digest(first);
-    super::super::hex(&second.into_iter().rev().collect::<Vec<_>>())
+    super::super::hex(&second.iter().rev().copied().collect::<Vec<_>>())
 }
 fn selected(bytes: &[u8], height: u32, file: PathBuf) -> HeaderSelection {
     HeaderSelection { file, sha256: local::hash(bytes), bitcoin_block_hash: block_hash(bytes), height }

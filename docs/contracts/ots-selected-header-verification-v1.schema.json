@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/ots-selected-header-verification-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "request_sha256",
+    "receipt_sha256",
+    "subject_sha256",
+    "subject_byte_count",
+    "proof_sha256",
+    "proof_byte_count",
+    "proof_structure",
+    "subject_binding",
+    "header",
+    "header_binding",
+    "matched_paths",
+    "timestamp_state",
+    "chain_verification",
+    "ownership",
+    "producer_acceptance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.ots-selected-header-verification/v1"
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "receipt_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "subject_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "subject_byte_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 268435456
+    },
+    "proof_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "proof_byte_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1048576
+    },
+    "proof_structure": {
+      "enum": [
+        "parsed",
+        "unsupported"
+      ]
+    },
+    "subject_binding": {
+      "enum": [
+        "matches_expected_sha256",
+        "mismatch",
+        "not_assessed_unsupported"
+      ]
+    },
+    "header": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/headerObservation"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "header_binding": {
+      "enum": [
+        "no_header_selected",
+        "proof_unsupported",
+        "subject_mismatch",
+        "pending_calendar",
+        "no_bitcoin_attestation",
+        "no_attestation_at_selected_height",
+        "merkle_root_mismatch",
+        "matches_selected_header"
+      ]
+    },
+    "matched_paths": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/matchedPath"
+      }
+    },
+    "timestamp_state": {
+      "const": "not_verified_against_independently_trusted_chain"
+    },
+    "chain_verification": {
+      "const": "not_performed; selected_header_hash_and_height_are_operator_supplied; no_consensus_or_network_membership_check"
+    },
+    "ownership": {
+      "const": "not_established"
+    },
+    "producer_acceptance": {
+      "const": "not_reobserved; archival_bytes_only"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "header_binding": {
+            "const": "matches_selected_header"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "header": {
+            "type": "object"
+          },
+          "matched_paths": {
+            "minItems": 1
+          },
+          "proof_structure": {
+            "const": "parsed"
+          },
+          "subject_binding": {
+            "const": "matches_expected_sha256"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "matched_paths": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header_binding": {
+            "const": "no_header_selected"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "header": {
+            "type": "null"
+          },
+          "proof_structure": {
+            "const": "parsed"
+          },
+          "subject_binding": {
+            "const": "matches_expected_sha256"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header_binding": {
+            "const": "proof_unsupported"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "proof_structure": {
+            "const": "unsupported"
+          },
+          "subject_binding": {
+            "const": "not_assessed_unsupported"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header_binding": {
+            "const": "subject_mismatch"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "proof_structure": {
+            "const": "parsed"
+          },
+          "subject_binding": {
+            "const": "mismatch"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header_binding": {
+            "enum": [
+              "no_attestation_at_selected_height",
+              "merkle_root_mismatch"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "header": {
+            "type": "object"
+          },
+          "proof_structure": {
+            "const": "parsed"
+          },
+          "subject_binding": {
+            "const": "matches_expected_sha256"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header_binding": {
+            "enum": [
+              "pending_calendar",
+              "no_bitcoin_attestation"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "proof_structure": {
+            "const": "parsed"
+          },
+          "subject_binding": {
+            "const": "matches_expected_sha256"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "headerObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "byte_count",
+        "bitcoin_block_hash",
+        "selected_height",
+        "merkle_root_hex",
+        "merkle_root_sha256",
+        "header_time_unix_seconds"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "byte_count": {
+          "const": 80
+        },
+        "bitcoin_block_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "selected_height": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "merkle_root_hex": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "merkle_root_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "header_time_unix_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      }
+    },
+    "matchedPath": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_path_sha256",
+        "commitment_sha256"
+      ],
+      "properties": {
+        "operation_path_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "commitment_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}
