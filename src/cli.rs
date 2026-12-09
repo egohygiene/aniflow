@@ -59,6 +59,7 @@ mod final_audio_qc;
 mod final_lossless_qc;
 mod finishing;
 mod watermark;
+mod master_finishing;
 mod frame_review;
 mod gain_video;
 mod historical_import;
@@ -193,6 +194,11 @@ enum VideoCommands {
     SpatialCarrier {
         #[command(subcommand)]
         command: spatial_carrier::SpatialCarrierCommands,
+    },
+    /// Explicit full-duration restoration/color over a retained clean master.
+    MasterFinish {
+        #[command(subcommand)]
+        command: master_finishing::MasterFinishingCommands,
     },
     /// Selected visible creator text over one accepted clean master.
     Watermark {
@@ -1415,6 +1421,7 @@ impl Commands {
                 VideoCommands::Lyrics { command } => command.name(),
                 VideoCommands::Captions { command } => command.name(),
                 VideoCommands::Watermark { command } => command.name(),
+                VideoCommands::MasterFinish { command } => command.name(),
                 VideoCommands::Finishing { command } => command.name(),
                 VideoCommands::HistoricalImport { command } => command.name(),
                 VideoCommands::UpscaleStorageEstimate(_) => CommandName::VideoUpscaleStorageEstimate,
@@ -2610,6 +2617,7 @@ fn dispatch_video(command: VideoCommands, presentation: Presentation) -> Command
         VideoCommands::Lyrics { command } => video_lyrics::dispatch(command, presentation),
         VideoCommands::Captions { command } => captions::dispatch(command, presentation),
         VideoCommands::Watermark { command } => watermark::dispatch(command, presentation),
+        VideoCommands::MasterFinish { command } => master_finishing::dispatch(command, presentation),
         VideoCommands::Finishing { command } => finishing::dispatch(command, presentation),
         VideoCommands::HistoricalImport { command } => {
             historical_import::dispatch(command, presentation)
