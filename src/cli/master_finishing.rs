@@ -95,7 +95,7 @@ pub(super) fn dispatch(
             print_result(name, presentation, &value, || {
                 println!(
                     "Accepted restored archival bytes: {}; candidate: {}; final creative/platform review remains separate",
-                    value.output_bytes, value.candidate_path.display()
+                    value.report.output_bytes, value.candidate_path.display()
                 )
             })
         }

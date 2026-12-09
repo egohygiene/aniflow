@@ -276,3 +276,100 @@ fn require_filters(operation: &Operation, settings: &AssemblyConfiguration,
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    fn before() -> Observation {
+        let selection = StreamSelection {
+            video_stream: Some(0),
+            no_audio: true,
+            ..StreamSelection::default()
+        };
+        let inventory = json!({"streams":[{"index":0,"codec_type":"video","codec_name":"h264","time_base":"1/30","start_pts":0,"duration_ts":2,"r_frame_rate":"30/1","avg_frame_rate":"30/1","width":2,"height":2,"pix_fmt":"yuv420p"}],"format":{"tags":{}},"chapters":[],"programs":[]});
+        let decoded = json!({"frames":[{"stream_index":0,"pts":0,"pkt_dts":0,"duration":1,"key_frame":1},{"stream_index":0,"pts":1,"pkt_dts":1,"duration":1,"key_frame":0}]});
+        let packets = json!({"packets":[{"stream_index":0,"pts":0,"dts":0,"duration":1},{"stream_index":0,"pts":1,"dts":1,"duration":1}]});
+        let temporal = crate::temporal::from_probe_documents(
+            &"c".repeat(64),
+            1000,
+            &selection,
+            &inventory,
+            &[(0, decoded, packets)],
+        )
+        .unwrap();
+        Observation {
+            temporal,
+            inventory,
+            audio: None,
+            audio_frames: None,
+            video_geometry: super::super::geometry::SourceVideoGeometry {
+                coded_width: 2,
+                coded_height: 2,
+                display_width: 2,
+                display_height: 2,
+                crop_left: 0,
+                crop_right: 0,
+                crop_top: 0,
+                crop_bottom: 0,
+            },
+        }
+    }
+
+    #[test]
+    fn full_master_argv_encodes_ffv1_and_preserves_untrimmed_literal_source_clock() {
+        let op = crate::master_finishing::tests::fixture();
+        let source = Path::new("/synthetic/source $ literal/video.mp4");
+        let output = Path::new("/synthetic/candidate 音.mp4");
+        let args = arguments(&op, &op.intent.payload.request.configuration.tools,
+            source, output, &before()).unwrap();
+        let text: Vec<_> = args.iter().map(|arg| arg.to_str().unwrap()).collect();
+        assert_eq!(args.last().unwrap().as_os_str(), output.as_os_str());
+        assert_eq!(text.iter().filter(|arg| **arg == source.to_str().unwrap()).count(), 2);
+        for denied in ["-shortest","-t","-ss","-r","-start_at_zero","-af","-ar","-ac",
+            "-crf","-preset","-bf","libx264","yuv420p"] {
+            assert!(!text.contains(&denied));
+        }
+        for pair in [["-fps_mode:v","passthrough"],["-c:v","ffv1"],["-pix_fmt","+bgr0"],
+            ["-level:v","3"],["-slicecrc","1"],["-colorspace","rgb"],
+            ["-color_range","pc"],["-video_track_timescale","30"],["-an","-sn"]] {
+            assert!(text.windows(2).any(|window| window == pair));
+        }
+        assert!(text.windows(2).any(|window| window == ["-vf",op.intent.payload.filter.as_str()]));
+        assert_eq!(text.iter().filter(|arg| **arg == "-vf").count(),1);
+        assert!(text.windows(2).any(|window| window == ["-fs",op.output_limit().to_string().as_str()]));
+    }
+    #[test]
+    fn copied_aac_profile_keeps_packet_copy_and_exact_audio_movie_timescale() {
+        let op = crate::master_finishing::tests::fixture();
+        let mut observation = before();
+        observation.audio = Some(AudioFacts {
+            codec:"aac".into(),profile:"LC".into(),sample_rate:48000,channels:2,
+            channel_layout:"stereo".into(),extradata_size:2,extradata_sha256:"a".repeat(64),
+            packets:Vec::new(),
+        });
+        // Typed synthetic facts exercise argv composition only, not native/media acceptance.
+        let args = arguments(&op,&op.intent.payload.request.configuration.tools,
+            Path::new("/synthetic/source.mp4"),Path::new("/synthetic/output.mp4"),&observation).unwrap();
+        let text: Vec<_> = args.iter().map(|arg| arg.to_str().unwrap()).collect();
+        for pair in [["-c:a","copy"],["-map","1:1"],["-copypriorss:a","1"],["-movie_timescale","48000"]] {
+            assert!(text.windows(2).any(|window| window == pair));
+        }
+        assert!(!text.contains(&"-an") && !text.contains(&"-af"));
+    }
+    #[test]
+    fn fixed_encoder_slots_refuse_absent_or_ambiguous_programs() {
+        let mut missing = strings(&["-vf","selected","/synthetic/output.mp4"]);
+        assert!(replace_slot(&mut missing,"-c:v","ffv1").is_err());
+        assert!(remove_slot(&mut missing,"-crf").is_err());
+        let mut duplicate = strings(&["-c:v","a","-c:v","b","-crf","1","-crf","2"]);
+        assert!(replace_slot(&mut duplicate,"-c:v","ffv1").is_err());
+        assert!(remove_slot(&mut duplicate,"-crf").is_err());
+    }
+    #[test]
+    fn source_clock_and_playback_facts_cannot_be_substituted_by_a_candidate_label() {
+        let observation = before();
+        let artifact = crate::master_finishing::tests::fixture().intent.payload.artifact;
+        assert!(super::super::destination::source_matches(&observation,&artifact).is_err());
+    }
+}

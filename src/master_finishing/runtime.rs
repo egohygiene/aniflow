@@ -288,7 +288,7 @@ pub(crate) fn accepted(
                 .clone()
                 .ok_or_else(|| invalid("accepted master finishing metadata policy missing"))?
         || report.filter_sha256 != local::hash(report.operation.intent.payload.filter.as_bytes())
-        || report.candidate_path != media_path
+        || published_candidate(root, &report.output_artifact_id, &report.output_relative_path)? != media_path
         || report.precision_scope != profile::PRECISION_SCOPE
         || report.clean_parent_role != "retained_clean_archival_master; unchanged_bypass_control"
         || report.output_role != "restored_archival_candidate; not_approved_clean"
@@ -339,7 +339,20 @@ pub(crate) fn accepted(
     }
     Ok((plan, before, report, media_path))
 }
-pub fn observe(root: &Path, token: &CancellationToken) -> Result<Report> {
-    Ok(accepted(root, token)?.2)
+pub(super) fn published_candidate(root: &Path, artifact_id: &str, relative_path: &str) -> Result<PathBuf> {
+    if artifact_id != OUTPUT_ARTIFACT_ID || relative_path != OUTPUT_RELATIVE_PATH {
+        return Err(invalid("master finishing report must bind its stable published artifact identity"));
+    }
+    Ok(root.join(OUTPUT_RELATIVE_PATH))
 }
-
+pub fn observe(root: &Path, token: &CancellationToken) -> Result<Observation> {
+    let (_, native, report, candidate_path) = accepted(root, token)?;
+    let evidence = native.payload.outputs.iter()
+        .find(|entry| entry.id == "master_finishing_evidence")
+        .ok_or_else(|| invalid("accepted master finishing report identity missing"))?;
+    Ok(Observation {
+        schema: OBSERVATION_SCHEMA.into(), run_directory: root.to_path_buf(),
+        candidate_path, report_sha256: evidence.sha256.clone(),
+        report_bytes: evidence.byte_count, report,
+    })
+}

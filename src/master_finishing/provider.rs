@@ -62,6 +62,7 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
     if canonical != supplied { return Err(invalid("master finishing operation must use its exact object/string wire form")); }
     operation.validate()?;
     if operation.configuration()? != request.configuration
+        || request.stage_id != "master_finishing"
         || request.inputs.len() != 1
         || request.outputs.len() != 2
     {
@@ -218,7 +219,8 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             output_sha256: pin.0,
             output_bytes: pin.1,
             filter_sha256: local::hash(operation.intent.payload.filter.as_bytes()),
-            candidate_path: output.to_path_buf(),
+            output_artifact_id: OUTPUT_ARTIFACT_ID.into(),
+            output_relative_path: OUTPUT_RELATIVE_PATH.into(),
             precision_scope: profile::PRECISION_SCOPE.into(),
             clean_parent_role: "retained_clean_archival_master; unchanged_bypass_control".into(),
             output_role: "restored_archival_candidate; not_approved_clean".into(),

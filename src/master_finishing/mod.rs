@@ -22,6 +22,9 @@ pub const REQUEST_SCHEMA: &str = "aniflow.master-finishing-request/v1";
 pub const INTENT_SCHEMA: &str = "aniflow.master-finishing-intent/v1";
 pub const OPERATION_SCHEMA: &str = "aniflow.master-finishing-operation/v1";
 pub const REPORT_SCHEMA: &str = "aniflow.master-finishing-report/v1";
+pub const OBSERVATION_SCHEMA: &str = "aniflow.master-finishing-observation/v1";
+pub const OUTPUT_ARTIFACT_ID: &str = "restored_archival_candidate";
+pub const OUTPUT_RELATIVE_PATH: &str = "artifacts/master-finishing/candidate.mp4";
 pub(crate) const REPORT_BYTES: u64 = 67_108_864;
 
 pub(crate) fn invalid(message: &str) -> Error {
@@ -249,7 +252,8 @@ pub struct Report {
     pub output_sha256: String,
     pub output_bytes: u64,
     pub filter_sha256: String,
-    pub candidate_path: PathBuf,
+    pub output_artifact_id: String,
+    pub output_relative_path: String,
     pub precision_scope: String,
     pub clean_parent_role: String,
     pub output_role: String,
@@ -258,9 +262,22 @@ pub struct Report {
     pub publication_authority: String,
 }
 
+/// Current native observation, constructed only after exact workspace admission.
+/// Deserializing this shape never grants the acceptance supplied by observe().
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Observation {
+    pub schema: String,
+    pub run_directory: PathBuf,
+    pub candidate_path: PathBuf,
+    pub report_sha256: String,
+    pub report_bytes: u64,
+    pub report: Report,
+}
+
 pub(crate) fn read_document<T: serde::de::DeserializeOwned>(path: &std::path::Path) -> Result<T> {
     local::read_bounded(path, REPORT_BYTES)
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

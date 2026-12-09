@@ -41,7 +41,8 @@ impl Profile {
             }
         }
         let profile: Self = crate::provider::decode_json(
-            &crate::provider::canonical_json_bytes(value)?, "master finishing profile")?;
+            &crate::provider::canonical_json_bytes(value)?, "master finishing profile")
+            .map_err(|_| invalid("master finishing profile does not match its closed numeric contract"))?;
         profile.validate()?; Ok(profile)
     }
     pub fn validate(&self) -> Result<()> {
