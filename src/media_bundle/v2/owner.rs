@@ -86,7 +86,7 @@ fn sidecar(selection: &ReviewedSrtSelection, parent: &AcceptedParent, token: &Ca
     }
     let exports = rendering.delivery.exports.iter().filter(|e| e.format == crate::timed_text::TimedTextFormat::Srt)
         .collect::<Vec<_>>();
-    if exports.len() != 1 || exports[0].filename != "lyrics.srt"
+    if exports.len() != 1 || rendering.srt_byte_count == 0 || exports[0].filename != "lyrics.srt"
         || rendering.srt_file != output.join("lyrics.srt")
         || exports[0].sha256 != rendering.srt_sha256 || exports[0].byte_count != rendering.srt_byte_count
         || crate::frame_io::identity(&rendering.srt_file, crate::timed_text::MAX_EVIDENCE_BYTES)?
