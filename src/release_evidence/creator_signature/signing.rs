@@ -78,8 +78,7 @@ pub(super) fn key_pin(key:&ExistingKey,control:&WorkControl<'_>)->Result<()> {
         let parent=key.file.parent().ok_or_else(||invalid("private key parent missing"))?;
         ensure_canonical_directory(parent)?;
         let directory=std::fs::symlink_metadata(parent).map_err(|_|invalid("private key directory unavailable"))?;
-        // POSIX geteuid has no preconditions and returns only the current UID.
-        let uid=unsafe {nix::libc::geteuid()};
+        let uid=nix::unistd::geteuid().as_raw();
         if !m.is_file()||m.file_type().is_symlink()||m.nlink()!=1||m.uid()!=uid||m.mode()&0o077!=0
             ||directory.uid()!=uid||directory.mode()&0o077!=0||m.len()==0||m.len()>16_384
         {return Err(invalid("private key requires a current-user-owned single regular file and private owner-only directory"));}
