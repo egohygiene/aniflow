@@ -1,0 +1,81 @@
+{
+  "schema": "aniflow.caption-request/v4",
+  "video_run_directory": "/synthetic/accepted-master",
+  "artifact_id": "lossless_master",
+  "lyrics_run_directory": "/synthetic/reviewed-lyrics",
+  "lyrics_delivery_directory": "/synthetic/reviewed-srt",
+  "configuration": {
+    "schema": "aniflow.caption-configuration/v2",
+    "mode": "burn_in",
+    "settings": {
+      "schema": "aniflow.video-assembly-configuration/v1",
+      "ffmpeg": {
+        "executable": "/synthetic/tools/ffmpeg",
+        "version": "8.0.1",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "ffprobe": {
+        "executable": "/synthetic/tools/ffprobe",
+        "version": "8.0.1",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "delivery_crf": 18,
+      "preset": "medium",
+      "delivery_metadata": {
+        "schema": "aniflow.delivery-metadata-policy/v1",
+        "mode": "preserve",
+        "approved": {}
+      }
+    },
+    "font": {
+      "file": "/synthetic/fonts/captions.ttf",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "style": {
+      "font_size": 40,
+      "bottom_margin": 32,
+      "foreground": "ffffff",
+      "box_color": "000000",
+      "box_opacity": 180
+    },
+    "preview_cue_indices": []
+  },
+  "creator_image": {
+    "schema": "aniflow.creator-image-configuration/v1",
+    "tools": {
+      "schema": "aniflow.video-assembly-configuration/v1",
+      "ffmpeg": {
+        "executable": "/synthetic/tools/ffmpeg",
+        "version": "8.0.1",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "ffprobe": {
+        "executable": "/synthetic/tools/ffprobe",
+        "version": "8.0.1",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "delivery_crf": 18,
+      "preset": "medium",
+      "delivery_metadata": {
+        "schema": "aniflow.delivery-metadata-policy/v1",
+        "mode": "preserve",
+        "approved": {}
+      }
+    },
+    "image": {
+      "file": "/synthetic/creator-logo.png",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "width": 512,
+      "height": 256,
+      "color_intent": "srgb",
+      "alpha_mode": "straight",
+      "style": {
+        "position": "top_right",
+        "width_basis_points": 2000,
+        "margin_x_width_basis_points": 200,
+        "margin_y_width_basis_points": 200,
+        "opacity_basis_points": 10000
+      }
+    }
+  }
+}

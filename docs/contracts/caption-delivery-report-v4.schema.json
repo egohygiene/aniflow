@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/caption-delivery-report-v4.schema.json",
+  "$comment": "Explicit PNG plus reviewed-SRT/exact-font profile. Rust rederives all asset/source/tool/clock/filter/review identities. Static layout is not shaping or creative approval. Compiler, schema-engine and native controls NOT RUN; no release qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "operation",
+    "provider_lock_sha256",
+    "media",
+    "review_scope",
+    "lyrics_video_audio_binding",
+    "native_qualified",
+    "creative_approval",
+    "publication_authority"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.caption-delivery-report/v4"
+    },
+    "operation": {
+      "$ref": "caption-operation-v4.schema.json"
+    },
+    "provider_lock_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_sha256",
+        "output_sha256",
+        "output_byte_count",
+        "width",
+        "height",
+        "frame_count",
+        "frame_rate",
+        "video_interval",
+        "playback",
+        "video_packets_preserved",
+        "pixel_policy",
+        "authored_subtitle_track",
+        "full_decode_observed"
+      ],
+      "properties": {
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "output_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "output_byte_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "frame_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "frame_rate": {
+          "$ref": "caption-delivery-report-v3.schema.json#/$defs/r_rational_4303de46f9767a26"
+        },
+        "video_interval": {
+          "$ref": "caption-delivery-report-v3.schema.json#/$defs/r_range_acc282f72f572b01"
+        },
+        "playback": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "video_codec",
+            "pixel_format",
+            "color_primaries",
+            "color_transfer",
+            "color_matrix",
+            "color_range",
+            "sample_aspect_ratio",
+            "orientation_degrees",
+            "faststart",
+            "audio"
+          ],
+          "properties": {
+            "video_codec": {
+              "const": "h264"
+            },
+            "pixel_format": {
+              "const": "yuv420p"
+            },
+            "color_primaries": {
+              "const": "bt709"
+            },
+            "color_transfer": {
+              "const": "bt709"
+            },
+            "color_matrix": {
+              "const": "bt709"
+            },
+            "color_range": {
+              "const": "tv"
+            },
+            "sample_aspect_ratio": {
+              "const": "1:1"
+            },
+            "orientation_degrees": {
+              "const": 0
+            },
+            "faststart": {
+              "const": true
+            },
+            "audio": {
+              "anyOf": [
+                {
+                  "$ref": "caption-delivery-report-v3.schema.json#/$defs/r_audio_e9f0764a9d759fe4"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "video_packets_preserved": {
+          "const": false
+        },
+        "pixel_policy": {
+          "const": "direct_archival_master_sRGB_PNG_then_supplied_captions_single_H264_encode; original_frame_identity_not_asserted"
+        },
+        "authored_subtitle_track": {
+          "const": false
+        },
+        "full_decode_observed": {
+          "const": true
+        }
+      }
+    },
+    "review_scope": {
+      "const": "supplied_preview_declaration_authorizes_candidate_generation_only; full_delivery_creative_review_not_performed"
+    },
+    "lyrics_video_audio_binding": {
+      "const": "operator_declared; not established_by_PCM_to_compressed_audio_analysis"
+    },
+    "native_qualified": {
+      "const": false
+    },
+    "creative_approval": {
+      "const": "not_performed"
+    },
+    "publication_authority": {
+      "const": "none"
+    }
+  },
+  "title": "caption-delivery-report v4"
+}

@@ -19,7 +19,7 @@ pub struct BrandedCaptionBinding {
     pub caption_font_facts: FontFacts,
     pub layout_policy: String,
 }
-fn selected_characters(cues: &[CaptionCue]) -> Result<String> {
+pub(super) fn selected_characters(cues: &[CaptionCue]) -> Result<String> {
     if cues.is_empty() || cues.iter().any(|cue| cue.text.lines().count() != 1 || cue.text.contains(['\n','\r'])) {
         return Err(invalid("combined captions initially require single-line cues; no silent wrapping or cropping"));
     }
@@ -56,7 +56,7 @@ pub(crate) fn validate_request(request: &CaptionRequest) -> Result<()> {
     }
     Ok(())
 }
-fn font_facts(request: &CaptionRequest, cues: &[CaptionCue]) -> Result<FontFacts> {
+pub(super) fn font_facts(request: &CaptionRequest, cues: &[CaptionCue]) -> Result<FontFacts> {
     use std::io::Read as _;
     let observed = observe_font(&request.configuration.font)?;
     let mut bytes = Vec::new();
@@ -121,17 +121,21 @@ pub(crate) fn recheck(operation: &CaptionOperation, token: &CancellationToken) -
     Ok(())
 }
 pub(crate) fn preview_schema(operation: &CaptionOperation) -> &'static str {
+    if operation.request.schema == super::image::REQUEST_SCHEMA { return "aniflow.caption-preview-report/v4"; }
     if operation.request.schema == REQUEST_SCHEMA {"aniflow.caption-preview-report/v3"}
     else if operation.is_archival_master_profile() {"aniflow.caption-preview-report/v2"} else {"aniflow.caption-preview-report/v1"}
 }
 pub(crate) fn preview_completion_schema(operation: &CaptionOperation) -> &'static str {
+    if operation.request.schema == super::image::REQUEST_SCHEMA { return "aniflow.caption-preview-completion/v4"; }
     if operation.request.schema == REQUEST_SCHEMA {"aniflow.caption-preview-completion/v3"}
     else if operation.is_archival_master_profile() {"aniflow.caption-preview-completion/v2"} else {"aniflow.caption-preview-completion/v1"}
 }
 pub(crate) fn delivery_schema(operation: &CaptionOperation) -> &'static str {
+    if operation.request.schema == super::image::REQUEST_SCHEMA { return super::image::DELIVERY_SCHEMA; }
     if operation.request.schema == REQUEST_SCHEMA {DELIVERY_SCHEMA} else if operation.is_archival_master_profile() {MASTER_DELIVERY_SCHEMA} else {"aniflow.caption-delivery-report/v1"}
 }
 pub(crate) fn wrapper_schema(operation: &CaptionOperation) -> &'static str {
+    if operation.request.schema == super::image::REQUEST_SCHEMA { return super::image::REPORT_SCHEMA; }
     if operation.request.schema == REQUEST_SCHEMA {REPORT_SCHEMA} else {MASTER_REPORT_SCHEMA}
 }
 #[cfg(test)]
@@ -139,6 +143,7 @@ mod tests;
 
 pub(crate) fn operation_shape(value: &serde_json::Value) -> Result<()> {
     request_shape(&value["request"])?;
+    super::image::operation_shape(value)?;
     if value.get("schema").and_then(serde_json::Value::as_str) != Some(OPERATION_SCHEMA) {
         if value.get("creator_text").is_some() { return Err(invalid("legacy caption operation JSON cannot contain combined bindings, even null")); }
     } else if !value["creator_text"].is_object() || !value["creator_text"]["creator"].is_object()

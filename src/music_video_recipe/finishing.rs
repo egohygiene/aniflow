@@ -221,6 +221,7 @@ fn caption_request(request: &FinishingRequest) -> Result<CaptionRunRequest> {
     Ok(CaptionRunRequest {
         provider_executable: request.provider_executable.clone(),
         request: CaptionRequest {
+            creator_image: None,
             creator_text: None,
             schema: "aniflow.caption-request/v1".into(),
             video_run_directory: request.video_run_directory.clone(),

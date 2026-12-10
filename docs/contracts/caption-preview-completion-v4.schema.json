@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/caption-preview-completion-v4.schema.json",
+  "$comment": "Explicit PNG plus reviewed-SRT/exact-font profile. Rust rederives all asset/source/tool/clock/filter/review identities. Static layout is not shaping or creative approval. Compiler, schema-engine and native controls NOT RUN; no release qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "binding",
+    "frames_directory",
+    "report"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.caption-preview-completion/v4"
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_directory",
+        "report_sha256",
+        "context_sha256",
+        "subject_sha256"
+      ],
+      "properties": {
+        "run_directory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "report_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "context_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "subject_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "frames_directory": {
+      "type": "string",
+      "minLength": 1
+    },
+    "report": {
+      "$ref": "caption-preview-report-v4.schema.json"
+    }
+  },
+  "title": "caption-preview-completion v4"
+}

@@ -1,0 +1,285 @@
+{
+  "$comment": "Explicit PNG plus reviewed-SRT/exact-font profile. Rust rederives all asset/source/tool/clock/filter/review identities. Static layout is not shaping or creative approval. Compiler, schema-engine and native controls NOT RUN; no release qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "project_sha256",
+    "payload"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.finishing-variants-plan/v6"
+    },
+    "project_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "accepted_completion_id",
+        "original_source",
+        "archival_master",
+        "components",
+        "captions_binding_sha256",
+        "variants",
+        "compatible_encode_groups",
+        "retained_outputs_upper_bound_bytes",
+        "peak_working_bytes",
+        "free_space_observed",
+        "extraction_or_upscale_requested",
+        "execution_available",
+        "acceptance_scope"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "finishing-variants-request-v6.schema.json"
+        },
+        "accepted_completion_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "original_source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "artifact_type",
+            "sha256",
+            "byte_count",
+            "file_count"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "artifact_type": {
+              "type": "string",
+              "pattern": "^video/"
+            },
+            "sha256": {
+              "$ref": "finishing-variants-plan-v5.schema.json#/$defs/clean_0158_music_video_intent_v1_schema_json"
+            },
+            "byte_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "file_count": {
+              "const": 1
+            }
+          }
+        },
+        "archival_master": {
+          "allOf": [
+            {
+              "$ref": "finishing-variants-plan-v5.schema.json#/$defs/clean_0159_final_video_handoff_v1_schema_json"
+            },
+            {
+              "properties": {
+                "variant": {
+                  "const": "clean_archival_master"
+                }
+              }
+            }
+          ]
+        },
+        "components": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256",
+              "byte_count"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^/",
+                "not": {
+                  "pattern": "(^|/)\\.\\.?(/|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                }
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "byte_count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "captions_binding_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "selection",
+              "media_binding_sha256",
+              "output_binding_sha256",
+              "encode_group_sha256",
+              "filter_chain_sha256",
+              "pass_count",
+              "pass_filter_chain_sha256",
+              "retained_output_upper_bound_bytes",
+              "actual_final_bytes",
+              "actual_final_sha256",
+              "steps"
+            ],
+            "properties": {
+              "selection": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "role",
+                  "required",
+                  "output_path",
+                  "destinations",
+                  "audio"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[a-z][a-z0-9_-]*$"
+                  },
+                  "role": {
+                    "enum": [
+                      "watermarked_captioned",
+                      "watermarked",
+                      "clean",
+                      "clean_share"
+                    ]
+                  },
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "output_path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240,
+                    "pattern": "^(?!.*(?:^|/)(?:\\.{1,2}|[Cc][Oo][Nn](?:\\.[^/]*)?|[Pp][Rr][Nn](?:\\.[^/]*)?|[Aa][Uu][Xx](?:\\.[^/]*)?|[Nn][Uu][Ll](?:\\.[^/]*)?|[Cc][Oo][Mm][1-9](?:\\.[^/]*)?|[Ll][Pp][Tt][1-9](?:\\.[^/]*)?)(?:/|$))(?!.*[ .](?:/|$))[A-Za-z0-9 ._-]+(?:/[A-Za-z0-9 ._-]+)*\\.mp4$"
+                  },
+                  "destinations": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "tiktok"
+                      ]
+                    },
+                    "maxItems": 1,
+                    "uniqueItems": true
+                  },
+                  "audio": {
+                    "enum": [
+                      "preserve_exact",
+                      "require_silent_source"
+                    ]
+                  }
+                }
+              },
+              "media_binding_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "output_binding_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "encode_group_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "filter_chain_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "pass_count": {
+                "enum": [
+                  1,
+                  2
+                ]
+              },
+              "pass_filter_chain_sha256": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 2,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "retained_output_upper_bound_bytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actual_final_bytes": {
+                "type": "null"
+              },
+              "actual_final_sha256": {
+                "type": "null"
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 9,
+                "maxItems": 9,
+                "items": {
+                  "$ref": "finishing-variants-plan-v5.schema.json#/$defs/clean_0167_finishing_variants_plan_v1_schema_json"
+                }
+              }
+            }
+          }
+        },
+        "compatible_encode_groups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "finishing-variants-plan-v5.schema.json#/$defs/clean_0168_finishing_variants_plan_v1_schema_json"
+          }
+        },
+        "retained_outputs_upper_bound_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "peak_working_bytes": {
+          "type": "null"
+        },
+        "free_space_observed": {
+          "const": false
+        },
+        "extraction_or_upscale_requested": {
+          "const": false
+        },
+        "execution_available": {
+          "const": false
+        },
+        "acceptance_scope": {
+          "const": "read_only_intent_only; groups_are_not_native_reuse; no_output_review_or_publication_acceptance"
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-variants-plan-v6.schema.json",
+  "title": "PNG-caption finite declaration plan v6"
+}

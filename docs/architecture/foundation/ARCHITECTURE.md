@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.67
+version: 0.1.68
 status: draft
 owners:
   - egohygiene
@@ -1439,3 +1439,15 @@ accepted variants retain exact source/SRT/font/style/review/native/output bindin
 no automatic words/timing/creative approval, transcription or new render engine
 is introduced. See [scope](../../master-caption-composition.md) and proposed
 [ADR-0037](../../decisions/ADR-0037-master-caption-composition.md).
+
+## Explicit PNG plus reviewed captions (#299)
+
+Caption v4, master-report v3, coordinator v7 and project v6 compose the existing
+pinned PNG asset/decode/color owner with the supplied-SRT/exact-font caption
+preview/delivery owner. One current combined preview and supplied declaration
+bind the fixed graph; one final encode reads the clean FFV1 parent. Native
+ports, storage admission, source/clock/audio/metadata checks and v3 status/resume
+remain with existing owners. Legacy extension presence is refused, even null.
+See [usage](../../png-master-captions.md) and the proposed, unratified
+[ADR-0052](../../decisions/ADR-0052-png-master-captions.md).
+Source implementation is not executed compiler/native/creative qualification.

@@ -4,7 +4,7 @@ use crate::subtitle_delivery::{CaptionFont, CaptionMode, CaptionStyle};
 use serde_json::json;
 fn request() -> CaptionRequest {
     let tools = crate::destination::video::share::tests::operation().intent.payload.request.configuration.tools;
-    CaptionRequest {
+    CaptionRequest { creator_image:None,
         creator_text: None,
         schema: MASTER_REQUEST_SCHEMA.into(), video_run_directory: "/synthetic/master".into(),
         artifact_id: "lossless_master".into(), lyrics_run_directory: "/synthetic/lyrics".into(),

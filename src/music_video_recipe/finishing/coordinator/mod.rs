@@ -4,6 +4,8 @@ mod storage;
 mod captions;
 mod share_captions;
 mod image;
+mod image_captions;
+pub use image_captions::{REQUEST_SCHEMA_V7,PLAN_SCHEMA_V7,STATUS_SCHEMA_V7};
 pub use image::{REQUEST_SCHEMA_V6,PLAN_SCHEMA_V6,STATUS_SCHEMA_V6};
 pub use share_captions::{REQUEST_SCHEMA_V5,PLAN_SCHEMA_V5,STATUS_SCHEMA_V5};
 mod parent;
@@ -112,7 +114,7 @@ impl Request {
         }
         let marked = self.project.variants.iter().any(|v| matches!(v.role, VariantRole::Watermarked | VariantRole::WatermarkedShare | VariantRole::WatermarkedCaptioned | VariantRole::WatermarkedCaptionedShare));
         let sharing = self.project.variants.iter().any(|v| matches!(v.role, VariantRole::CleanShare | VariantRole::WatermarkedShare | VariantRole::CaptionedShare | VariantRole::WatermarkedCaptionedShare));
-        if marked && self.schema != REQUEST_SCHEMA_V6 {
+        if marked && !matches!(self.schema.as_str(), REQUEST_SCHEMA_V6 | REQUEST_SCHEMA_V7) {
             let config = self.creator_text.as_ref().ok_or_else(|| invalid("marked variants require typed creator settings"))?;
             config.validate()?;
             if config.tools != self.project.delivery
@@ -188,7 +190,7 @@ fn owner(request: &Request, selection: &VariantSelection) -> Result<OwnerRequest
         VariantRole::Clean => Ok(OwnerRequest::CleanDelivery { request: clean::owner(request)? }),
         VariantRole::CaptionedShare | VariantRole::WatermarkedCaptionedShare => Ok(OwnerRequest::Share {request:share_captions::owner(request)?}),
         VariantRole::Captioned | VariantRole::WatermarkedCaptioned => Ok(OwnerRequest::Caption { request: captions::owner(request)? }),
-        VariantRole::Watermarked if request.schema==REQUEST_SCHEMA_V6 => Ok(OwnerRequest::CreatorImage { request:image::owner(request)? }),
+        VariantRole::Watermarked if matches!(request.schema.as_str(), REQUEST_SCHEMA_V6 | REQUEST_SCHEMA_V7) => Ok(OwnerRequest::CreatorImage { request:image::owner(request)? }),
         VariantRole::Watermarked => Ok(OwnerRequest::CreatorText { request: creator_watermark::Request {
             schema: creator_watermark::REQUEST_SCHEMA.into(),
             source_run_directory: request.project.video_run_directory.clone(),

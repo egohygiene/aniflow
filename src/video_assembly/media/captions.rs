@@ -103,7 +103,10 @@ fn write_filter(operation: &CaptionOperation, root: &Path, suffix: &str) -> Resu
             return Err(refused("caption text snapshot changed"));
         }
     }
-    let script = format!("{}{}", selected_filter(operation)?, suffix);
+    let base = selected_filter(operation)?;
+    let script = if operation.creator_image.is_some() && !suffix.is_empty() {
+        format!("{base};[caption_image]{}[caption_preview]", suffix.trim_start_matches(','))
+    } else { format!("{base}{suffix}") };
     let path = root.join(format!(
         "filter-{}.txt",
         crate::destination::local::hash(script.as_bytes())
@@ -147,6 +150,15 @@ pub(crate) fn preview(
             "-i",
         ]);
         args.push(source.as_os_str().to_owned());
+        if let Some(binding) = &operation.creator_image {
+            // Keep input numbering equal to the delivery master/audio pair.
+            args.extend(strings(&["-protocol_whitelist", "file,pipe", "-noautorotate", "-i"]));
+            args.push(source.as_os_str().to_owned());
+            let shape = &binding.logo.payload.settings;
+            args.extend(strings(&["-filter_complex_threads", "1", "-protocol_whitelist", "file,pipe",
+                "-f", "rawvideo", "-pixel_format", "rgba", "-video_size", &format!("{}x{}", shape.width, shape.height),
+                "-framerate", "1", "-i", crate::creator_watermark::image::asset::RAW_FILENAME]));
+        }
         args.extend(strings(&[
             "-map",
             "0:v:0",
@@ -155,6 +167,14 @@ pub(crate) fn preview(
             "-dn",
             "-filter_script:v",
         ]));
+        if operation.creator_image.is_some() {
+            let map = args.windows(2).position(|v| v[0].as_os_str() == std::ffi::OsStr::new("-map") && v[1].as_os_str() == std::ffi::OsStr::new("0:v:0"))
+                .ok_or_else(|| refused("PNG caption preview picture map missing"))?;
+            args[map + 1] = "[caption_preview]".into();
+            let slot = args.iter().position(|v| v.as_os_str() == std::ffi::OsStr::new("-filter_script:v"))
+                .ok_or_else(|| refused("PNG caption preview filter slot missing"))?;
+            args[slot] = "-filter_complex_script".into();
+        }
         args.push(script.as_os_str().to_owned());
         args.extend(strings(&[
             "-frames:v",
@@ -194,6 +214,7 @@ pub(crate) fn preview(
 /// The existing geometry/delivery owner supplies RGB→BT709 conversion. The
 /// exact same selected program is used for preview and the one final encode.
 pub(crate) fn selected_filter(operation: &CaptionOperation) -> Result<String> {
+    if operation.creator_image.is_some() { return crate::subtitle_delivery::image::filter(operation); }
     let captions = filter(operation);
     if !operation.is_archival_master_profile() { return Ok(captions); }
     if let Some(binding) = &operation.creator_text {
@@ -243,7 +264,10 @@ fn master_arguments(operation: &CaptionOperation, settings: &AssemblyConfigurati
     if filters.len() != 1 || filters[0] + 1 >= args.len() {
         return Err(refused("caption master requires one fixed delivery filter slot"));
     }
-    args[filters[0] + 1] = selected_filter(operation)?.into();
+    if let Some(binding) = &operation.creator_image {
+        super::creator_watermark::compose_bound_image_arguments(&mut args, &binding.logo, filters[0],
+            selected_filter(operation)?, "[caption_image]")?;
+    } else { args[filters[0] + 1] = selected_filter(operation)?.into(); }
     args.pop().ok_or_else(|| refused("caption master output slot unavailable"))?;
     crate::delivery_metadata::append_arguments(&mut args,
         settings.delivery_metadata.as_ref().ok_or_else(|| refused("caption master metadata policy unavailable"))?,
@@ -499,7 +523,9 @@ fn deliver_observed(
         video_interval: interval,
         playback,
         video_packets_preserved: copied,
-        pixel_policy: if operation.creator_text.is_some() {
+        pixel_policy: if operation.creator_image.is_some() {
+            crate::subtitle_delivery::image::PIXEL_POLICY
+        } else if operation.creator_text.is_some() {
             crate::subtitle_delivery::branded::PIXEL_POLICY
         } else if operation.is_archival_master_profile() {
             crate::subtitle_delivery::master::MASTER_PIXEL_POLICY

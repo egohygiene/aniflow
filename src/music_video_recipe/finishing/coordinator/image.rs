@@ -4,6 +4,7 @@ pub const REQUEST_SCHEMA_V6:&str="aniflow.finishing-coordinator-request/v6";
 pub const PLAN_SCHEMA_V6:&str="aniflow.finishing-coordinator-plan/v6";
 pub const STATUS_SCHEMA_V6:&str="aniflow.finishing-coordinator-status/v6";
 pub(super) fn validate(request:&Request)->Result<()> {
+    if request.schema==REQUEST_SCHEMA_V7 { return image_captions::validate(request); }
     if request.schema!=REQUEST_SCHEMA_V6 {
         if request.creator_image.is_some(){return Err(invalid("creator image requires explicit coordinator v6"));}
         return Ok(());
@@ -30,6 +31,7 @@ pub(super) fn owner(request:&Request)->Result<creator_watermark::image::Request>
     selected.validate()?;Ok(selected)
 }
 pub(super) fn shape(value:&serde_json::Value)->Result<()> {
+    if value["schema"].as_str()==Some(REQUEST_SCHEMA_V7) { return image_captions::shape(value); }
     if value["schema"].as_str()!=Some(REQUEST_SCHEMA_V6) {
         if value.get("creator_image").is_some(){return Err(invalid("legacy coordinator JSON cannot contain creator_image, including null"));}
         return Ok(());

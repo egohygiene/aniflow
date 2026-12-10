@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.12
+version: 0.1.13
 status: draft
 owners:
   - egohygiene
@@ -238,3 +238,10 @@ review triggers, and lineage.
 ## Public creator signature verification (#258)
 
 [ADR-0049](../../decisions/ADR-0049-creator-signature-verification.md) is proposed with null approval. The fixed public-only verifier signs no bytes itself and independently reexecutes actual OpenSSL verification; self-declared identity, chain trust, local revocation policy and signing time remain distinct. Nine contracts/20 controls are authored; all executable qualification is deferred. See [usage](../../creator-signature-verification.md) and [validation scope](../../validation/aniflow-258-creator-signature.md).
+
+## PNG master-caption composition (#299)
+
+[ADR-0052](../../decisions/ADR-0052-png-master-captions.md) remains proposed with
+null approval. New versioned finite profiles reuse the existing logo and caption
+owners with one exact combined preview and one master-derived encode. No native,
+creative, source-identity or publishing approval follows from source changes.

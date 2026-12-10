@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/caption-request-v4.schema.json",
+  "$comment": "Explicit PNG plus reviewed-SRT/exact-font profile. Rust rederives all asset/source/tool/clock/filter/review identities. Static layout is not shaping or creative approval. Compiler, schema-engine and native controls NOT RUN; no release qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "video_run_directory",
+    "artifact_id",
+    "lyrics_run_directory",
+    "lyrics_delivery_directory",
+    "configuration",
+    "creator_image"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.caption-request/v4"
+    },
+    "video_run_directory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/",
+      "not": {
+        "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+      }
+    },
+    "artifact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "lyrics_run_directory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/",
+      "not": {
+        "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+      }
+    },
+    "lyrics_delivery_directory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/",
+      "not": {
+        "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+      }
+    },
+    "configuration": {
+      "$ref": "caption-request-v3.schema.json#/$defs/r_caption_configuration_v2_schema_json__ebf149ff4bdf852d"
+    },
+    "creator_image": {
+      "$ref": "creator-image-request-v1.schema.json#/$defs/configuration"
+    }
+  },
+  "title": "PNG-logo and reviewed captions request v4"
+}

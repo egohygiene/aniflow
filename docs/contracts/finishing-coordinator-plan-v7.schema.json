@@ -1,0 +1,225 @@
+{
+  "$comment": "Explicit PNG plus reviewed-SRT/exact-font profile. Rust rederives all asset/source/tool/clock/filter/review identities. Static layout is not shaping or creative approval. Compiler, schema-engine and native controls NOT RUN; no release qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "coordination_sha256",
+    "payload"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.finishing-coordinator-plan/v7"
+    },
+    "coordination_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$",
+      "not": {
+        "pattern": "[^a-f0-9]"
+      }
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "declared",
+        "parent_binding_sha256",
+        "variants"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "finishing-coordinator-request-v7.schema.json"
+        },
+        "declared": {
+          "$ref": "finishing-variants-plan-v6.schema.json"
+        },
+        "parent_binding_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "not": {
+            "pattern": "[^a-f0-9]"
+          }
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "selection",
+              "binding_sha256",
+              "owner",
+              "native_plan"
+            ],
+            "properties": {
+              "selection": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "role",
+                  "required",
+                  "output_path",
+                  "destinations",
+                  "audio"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[a-z][a-z0-9_-]*$"
+                  },
+                  "role": {
+                    "enum": [
+                      "watermarked_captioned",
+                      "watermarked",
+                      "clean",
+                      "clean_share"
+                    ]
+                  },
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "output_path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240,
+                    "pattern": "^(?!.*(?:^|/)(?:\\.{1,2}|[Cc][Oo][Nn](?:\\.[^/]*)?|[Pp][Rr][Nn](?:\\.[^/]*)?|[Aa][Uu][Xx](?:\\.[^/]*)?|[Nn][Uu][Ll](?:\\.[^/]*)?|[Cc][Oo][Mm][1-9](?:\\.[^/]*)?|[Ll][Pp][Tt][1-9](?:\\.[^/]*)?)(?:/|$))(?!.*[ .](?:/|$))[A-Za-z0-9 ._-]+(?:/[A-Za-z0-9 ._-]+)*\\.mp4$"
+                  },
+                  "destinations": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "tiktok"
+                      ]
+                    },
+                    "maxItems": 1,
+                    "uniqueItems": true
+                  },
+                  "audio": {
+                    "enum": [
+                      "preserve_exact",
+                      "require_silent_source"
+                    ]
+                  }
+                }
+              },
+              "binding_sha256": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64,
+                "pattern": "^[a-f0-9]{64}$",
+                "not": {
+                  "pattern": "[^a-f0-9]"
+                }
+              },
+              "owner": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "request"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "creator_image"
+                      },
+                      "request": {
+                        "$ref": "finishing-coordinator-plan-v6.schema.json#/$defs/creator_image_request"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "request"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "share"
+                      },
+                      "request": {
+                        "$ref": "finishing-coordinator-plan-v6.schema.json#/$defs/clean_0048_finishing_coordinator_plan_v2_schema_json"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "request"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "clean_delivery"
+                      },
+                      "request": {
+                        "$ref": "finishing-coordinator-plan-v6.schema.json#/$defs/clean_0169_destination_video_request_v1_schema_json"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "request"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "caption"
+                      },
+                      "request": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "request",
+                          "preview_run_directory",
+                          "declaration",
+                          "provider_executable"
+                        ],
+                        "properties": {
+                          "request": {
+                            "$ref": "caption-request-v4.schema.json"
+                          },
+                          "preview_run_directory": {
+                            "$ref": "finishing-coordinator-request-v6.schema.json#/$defs/clean_0042_finishing_coordinator_request_v2_schema_json"
+                          },
+                          "declaration": {
+                            "$ref": "caption-operation-v3.schema.json#/$defs/r_review_5b095bca735dbea0"
+                          },
+                          "provider_executable": {
+                            "$ref": "finishing-coordinator-request-v6.schema.json#/$defs/clean_0042_finishing_coordinator_request_v2_schema_json"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "native_plan": {
+                "$ref": "finishing-coordinator-plan-v6.schema.json#/$defs/clean_0050_finishing_coordinator_plan_v2_schema_json"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-coordinator-plan-v7.schema.json",
+  "title": "Reviewed PNG-caption coordinator plan v7"
+}

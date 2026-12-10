@@ -1,0 +1,141 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "project",
+    "creator_text",
+    "share",
+    "provider_executable",
+    "creator_image",
+    "caption_review"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.finishing-coordinator-request/v7"
+    },
+    "project": {
+      "$ref": "finishing-variants-request-v6.schema.json"
+    },
+    "creator_text": {
+      "type": "null"
+    },
+    "share": {
+      "$ref": "finishing-coordinator-request-v6.schema.json#/$defs/clean_0029_finishing_coordinator_request_v2_schema_json"
+    },
+    "provider_executable": {
+      "$ref": "finishing-coordinator-request-v6.schema.json#/$defs/clean_0042_finishing_coordinator_request_v2_schema_json"
+    },
+    "creator_image": {
+      "$ref": "finishing-coordinator-request-v6.schema.json#/$defs/creator_image_configuration"
+    },
+    "clean_delivery": {
+      "allOf": [
+        {
+          "$ref": "finishing-coordinator-request-v6.schema.json#/$defs/clean_0043_destination_video_configuration_v1_schema_json"
+        },
+        {
+          "properties": {
+            "geometry": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "const": "exact_aspect"
+                }
+              }
+            },
+            "allow_upscale": {
+              "const": false
+            }
+          }
+        }
+      ]
+    },
+    "caption_review": {
+      "$ref": "finishing-coordinator-request-v4.schema.json#/$defs/clean_0048_finishing_coordinator_request_v2_schema_json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "project": {
+            "properties": {
+              "variants": {
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "role"
+                  ],
+                  "properties": {
+                    "role": {
+                      "const": "clean"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "variants"
+            ]
+          }
+        },
+        "required": [
+          "project"
+        ]
+      },
+      "then": {
+        "required": [
+          "clean_delivery"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "clean_delivery"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "project": {
+            "properties": {
+              "variants": {
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "role"
+                  ],
+                  "properties": {
+                    "role": {
+                      "const": "clean_share"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "variants"
+            ]
+          }
+        },
+        "required": [
+          "project"
+        ]
+      },
+      "then": {
+        "properties": {
+          "share": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-coordinator-request-v7.schema.json",
+  "$comment": "Explicit PNG plus reviewed-SRT/exact-font profile. Rust rederives all asset/source/tool/clock/filter/review identities. Static layout is not shaping or creative approval. Compiler, schema-engine and native controls NOT RUN; no release qualification.",
+  "title": "Reviewed PNG-caption coordinator v7"
+}

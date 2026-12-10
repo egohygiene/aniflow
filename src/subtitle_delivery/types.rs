@@ -51,6 +51,9 @@ pub struct CaptionRequest {
     /// Present only in the explicitly selected direct-master branded v3 profile.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub creator_text: Option<crate::creator_watermark::Configuration>,
+    /// Only the explicitly versioned PNG-caption v4 profile.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creator_image: Option<crate::creator_watermark::image::Configuration>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -98,6 +101,8 @@ pub struct CaptionOperation {
     pub declaration: Option<ManualReview>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub creator_text: Option<super::branded::BrandedCaptionBinding>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creator_image: Option<super::image::PngCaptionBinding>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

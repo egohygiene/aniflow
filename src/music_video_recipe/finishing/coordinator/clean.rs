@@ -15,10 +15,10 @@ pub(super) fn validate(request: &Request) -> Result<()> {
                 return Err(invalid("clean delivery requires explicit coordinator v3; legacy requests remain unchanged"));
             }
         }
-        REQUEST_SCHEMA_V4 | REQUEST_SCHEMA_V5 | REQUEST_SCHEMA_V6 if !selected => {
+        REQUEST_SCHEMA_V4 | REQUEST_SCHEMA_V5 | REQUEST_SCHEMA_V6 | REQUEST_SCHEMA_V7 if !selected => {
             if request.clean_delivery.is_some() { return Err(invalid("unselected clean delivery settings cannot be adopted by combined coordination")); }
         }
-        REQUEST_SCHEMA_V3 | REQUEST_SCHEMA_V4 | REQUEST_SCHEMA_V5 | REQUEST_SCHEMA_V6 => {
+        REQUEST_SCHEMA_V3 | REQUEST_SCHEMA_V4 | REQUEST_SCHEMA_V5 | REQUEST_SCHEMA_V6 | REQUEST_SCHEMA_V7 => {
             let config = request.clean_delivery.as_ref()
                 .ok_or_else(|| invalid("coordinator v3 requires an explicit clean-delivery configuration"))?;
             config.validate()?;
@@ -61,7 +61,7 @@ pub(super) fn owner(request: &Request) -> Result<VideoExportRequest> {
 /// records and string enums before delegating to the existing native parser.
 pub(super) fn shape(value: &serde_json::Value) -> Result<()> {
     let version = value.get("schema").and_then(serde_json::Value::as_str);
-    let combined = matches!(version,Some(REQUEST_SCHEMA_V4|REQUEST_SCHEMA_V5|REQUEST_SCHEMA_V6));
+    let combined = matches!(version,Some(REQUEST_SCHEMA_V4|REQUEST_SCHEMA_V5|REQUEST_SCHEMA_V6|REQUEST_SCHEMA_V7));
     let clean_selected = value["project"]["variants"].as_array().is_some_and(|rows|
         rows.iter().any(|row| row["role"].as_str() == Some("clean")));
     if version != Some(REQUEST_SCHEMA_V3) && !(combined && clean_selected) {
