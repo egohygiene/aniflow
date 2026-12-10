@@ -16,6 +16,7 @@ pub mod advice;
 pub mod native_policy;
 pub mod cache;
 pub mod remaining;
+mod target;
 
 pub const REPORT_SCHEMA: &str = "aniflow.managed-source-storage-preflight/v1";
 const TOOL_COPY_ALLOWANCE: u64 = 134_217_728;
@@ -180,7 +181,19 @@ fn available_probe(configuration: &ManagedMusicVideoConfiguration) -> Result<Opt
 /// Compose the managed selection with the existing explicit operator observer.
 /// Only the fixed source-upscale profile is represented; no selected processing
 /// step is silently omitted, and no configuration/fingerprint is rewritten.
-pub fn observe(request: &Request, catalog: &ManagedCatalog, token: &CancellationToken) -> Result<Report> {
+pub fn observe(request:&Request,catalog:&ManagedCatalog,token:&CancellationToken)->Result<Report>{
+    if request.configuration.upscale_target.is_some(){
+        let started=Instant::now();
+        if let Some(report)=target::observe_without_neural(request,token)?{return Ok(report);}
+        let elapsed=u64::try_from(started.elapsed().as_millis()).map_err(|_|configuration("target observation elapsed overflow"))?;
+        let mut selected=request.clone();
+        selected.scan.maximum_elapsed_milliseconds=request.scan.maximum_elapsed_milliseconds.checked_sub(elapsed)
+            .filter(|left|*left>0).ok_or_else(||configuration("target observation exhausted source scan deadline"))?;
+        return observe_selected(&selected,catalog,token);
+    }
+    observe_selected(request,catalog,token)
+}
+fn observe_selected(request: &Request, catalog: &ManagedCatalog, token: &CancellationToken) -> Result<Report> {
     check(token)?;
     request.scan.validate()?;
     let settings = &request.configuration;

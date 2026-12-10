@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-source-preparation-lifecycle-v1.schema.json",
-  "$comment": "Current local retention/package-byte observation only. No transport, cleanup, native/GPU/media qualification or release authority.",
+  "$comment": "A source-bound target bypass with no selected RIFE has zero neural lifecycle dependencies. Actual owner readback and exact native configuration remain authoritative; no cleanup or native qualification follows.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -23,7 +23,7 @@
     },
     "dependencies": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "maxItems": 2,
       "items": {
         "type": "object",

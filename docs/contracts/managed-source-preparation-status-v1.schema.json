@@ -133,6 +133,9 @@
     },
     "native_qualified": {
       "const": false
+    },
+    "target_bypass": {
+      "$ref": "managed-target-bypass-binding-v1.schema.json"
     }
   }
 }

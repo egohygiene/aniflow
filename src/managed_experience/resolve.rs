@@ -623,6 +623,19 @@ fn resolve_manual(
 }
 
 /// Use the exact same per-selection effective options as actual execution.
+/// No source probe or speculative neural file lookup before a target decision.
+pub fn plan_unobserved_source_dependencies(catalog:&ManagedCatalog,
+    configuration:&ManagedMusicVideoConfiguration)->Result<ManagedExperiencePlan>{
+    if configuration.upscale_target.is_none(){return plan_source_dependencies(catalog,configuration);}
+    configuration.validate()?;catalog.validate()?;
+    let mut tools=vec![];
+    if let Some(rife)=&configuration.interpolation{tools.push(plan_tool(catalog,&rife.tools,ManagedProvider::Rife)?);}
+    Ok(ManagedExperiencePlan{schema:MANAGED_EXPERIENCE_PLAN_SCHEMA.into(),
+        cache_directory:root(&configuration.tools)?,offline:configuration.tools.offline,
+        no_download:configuration.tools.no_download,ready:false,tools,
+        next_action:"Target geometry is unresolved; explicit preparation observes source admission before selecting neural assets. No probe or acquisition occurred.".into(),
+        native_qualification:"unestablished; target/source/media/model/native acceptance remains separate".into()})
+}
 pub fn plan_source_dependencies(
     catalog: &ManagedCatalog,
     configuration: &ManagedMusicVideoConfiguration,
@@ -762,15 +775,15 @@ pub fn plan_source_preview(
     configuration.validate()?;
     let source_video = absolute(source.to_path_buf())?;
     let (source_sha256, source_bytes) = crate::frame_io::identity(&source_video, 68_719_476_736)?;
-    let dependencies = plan_source_dependencies(catalog, configuration)?;
+    let dependencies = plan_unobserved_source_dependencies(catalog, configuration)?;
     let mut ordered_effects = vec![
         "acquire only selected missing verified managed dependencies when network is allowed"
             .to_owned(),
         "extract source-bound RGB PNGs into a fresh run".to_owned(),
         "import exact indexed frames".to_owned(),
         format!(
-            "Upscayl spatial processing at requested {}x, Vulkan device0, bounded {}-frame checkpoints",
-            configuration.output_scale, configuration.frames_per_chunk
+            "Conditional spatial target {:?}; otherwise {}x on selected GPU {}, bounded {}-frame checkpoints",
+            configuration.upscale_target,configuration.output_scale,configuration.upscayl_gpu_id, configuration.frames_per_chunk
         ),
     ];
     if configuration.interpolation.is_some() {
