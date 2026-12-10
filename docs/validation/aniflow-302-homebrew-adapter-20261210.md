@@ -14,3 +14,8 @@ Mac/model/media/CI commands are **NOT RUN**. Exact source blob readback,
 JSON syntax and unrelated Git tree/mode preservation are limited inspections.
 No release assets, formula output, tap, tag or publication were produced.
 The distribution channel remains unavailable, and ADR-0055 is proposed/null.
+
+Limited source readback also aligns the machine envelope enum with all four new
+preparation commands. All450 Rust source files were inspected for CommandName /
+VideoCommands consumers; no additional internal exhaustive owner was found.
+This is a literal/source inspection, not a compiler or test result.
