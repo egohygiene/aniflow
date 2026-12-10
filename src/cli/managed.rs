@@ -115,6 +115,13 @@ pub(super) struct ManagedSourceArguments {
     /// Requested spatial scale; managed preset defaults to four.
     #[arg(long)]
     output_scale: Option<u8>,
+    #[arg(long)]target_width:Option<u32>,
+    #[arg(long)]target_height:Option<u32>,
+    #[arg(long,value_parser=["exact","minimum"])]target_mode:Option<String>,
+    /// Explicit true/false; never implies a supported 1x or downscale.
+    #[arg(long)]force_reprocess:Option<bool>,
+    #[arg(long,conflicts_with_all=["target_width","target_height","target_mode","force_reprocess"])]
+    no_upscale_target:bool,
     /// Explicit Vulkan device index; this is not a GPU readiness observation.
     #[arg(long)]
     upscayl_gpu_id: Option<u32>,
@@ -178,6 +185,8 @@ impl ManagedSourceArguments {
             || self.ffmpeg_executable.is_some()
             || self.ffprobe_executable.is_some()
             || self.output_scale.is_some()
+            || self.target_width.is_some()||self.target_height.is_some()||self.target_mode.is_some()
+            || self.force_reprocess.is_some()||self.no_upscale_target
             || self.upscayl_gpu_id.is_some()
             || self.upscayl_tile_size.is_some()
             || self.maximum_working_bytes.is_some()
@@ -220,7 +229,25 @@ impl ManagedSourceArguments {
         if let Some(path) = &self.ffprobe_executable {
             configuration.ffprobe = Some(path.clone());
         }
+        if self.no_upscale_target{configuration.upscale_target=None;}
+        let target_changed=self.target_width.is_some()||self.target_height.is_some()
+            ||self.target_mode.is_some()||self.force_reprocess.is_some();
+        if target_changed{
+            use aniflow::upscale_target::{UpscaleTargetMode,UpscaleTargetPolicy,UPSCALE_TARGET_POLICY_SCHEMA_V1};
+            let old=configuration.upscale_target.as_ref();
+            let width=self.target_width.or(old.map(|p|p.width)).ok_or_else(||Error::new(ErrorCategory::Configuration,"target width and height are required"))?;
+            let height=self.target_height.or(old.map(|p|p.height)).ok_or_else(||Error::new(ErrorCategory::Configuration,"target width and height are required"))?;
+            let mode=match self.target_mode.as_deref(){
+                Some("exact")=>UpscaleTargetMode::Exact,Some("minimum")=>UpscaleTargetMode::Minimum,
+                Some(_)=>return Err(Error::new(ErrorCategory::Configuration,"target mode must be exact or minimum")),
+                None=>old.map(|p|p.mode).unwrap_or(UpscaleTargetMode::Exact),
+            };
+            configuration.upscale_target=Some(UpscaleTargetPolicy{schema:UPSCALE_TARGET_POLICY_SCHEMA_V1.into(),width,height,mode,
+                force_reprocess:self.force_reprocess.or(old.map(|p|p.force_reprocess)).unwrap_or(false)});
+        }
         if let Some(scale) = self.output_scale {
+            if configuration.upscale_target.is_some(){return Err(Error::new(ErrorCategory::Configuration,
+                "choose a target policy or --no-upscale-target with an explicit output scale"));}
             configuration.output_scale = scale;
         }
         if let Some(value) = self.upscayl_gpu_id { configuration.upscayl_gpu_id = value; }
@@ -842,5 +869,27 @@ mod source_pixel_policy {
         assert!(settings.resume_overrides_present());
         let old=serde_json::to_value(ManagedMusicVideoConfiguration::default()).unwrap();
         assert!(old.get("maximum_source_pixels").is_none());
+    }
+}
+
+#[cfg(test)]
+mod managed_target_policy{
+    use super::*;
+    #[test]fn target_flags_are_explicit_resume_changes_and_keep_legacy_default_shape(){
+        let parsed=Cli::try_parse_from(["aniflow","video","prepare-source","resolve","--request","request.json",
+            "--target-width","3840","--target-height","2160","--target-mode","minimum","--force-reprocess","false"]).unwrap();
+        let Commands::Video{command:VideoCommands::PrepareSource{
+            command:source_preparation::Commands::Resolve{settings,..}
+        }}=parsed.command else{panic!("expected managed source resolution");};
+        let effective=settings.apply(ManagedMusicVideoConfiguration::default()).unwrap();
+        assert_eq!(effective.upscale_target.as_ref().unwrap().width,3840);
+        assert!(settings.resume_overrides_present());assert!(effective.interpolation.is_none());
+        assert!(serde_json::to_value(ManagedMusicVideoConfiguration::default()).unwrap().get("upscale_target").is_none());
+    }
+    #[test]fn incomplete_or_conflicting_target_selection_refuses(){
+        let width_only=ManagedSourceArguments{target_width:Some(3840),..Default::default()};
+        assert!(width_only.apply(ManagedMusicVideoConfiguration::default()).is_err());
+        let conflict=ManagedSourceArguments{target_width:Some(3840),target_height:Some(2160),output_scale:Some(2),..Default::default()};
+        assert!(conflict.apply(ManagedMusicVideoConfiguration::default()).is_err());
     }
 }

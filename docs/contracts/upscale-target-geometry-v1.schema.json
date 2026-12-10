@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/upscale-target-geometry-v1.schema.json",
+  "$comment": "Pure geometry projection only; source/index/frame identities and native acceptance remain separate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "reason",
+    "effective_width",
+    "effective_height",
+    "output_scale"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "disabled",
+        "already_target",
+        "above_target",
+        "execute"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "effective_width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "effective_height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "output_scale": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 2,
+      "maximum": 4
+    }
+  }
+}
