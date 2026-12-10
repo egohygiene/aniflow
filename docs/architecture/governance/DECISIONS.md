@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.17
+version: 0.1.18
 status: draft
 owners:
   - egohygiene
@@ -273,3 +273,10 @@ requirements or grant another channel's authority.
 approval. Explicit profile v2 reuses existing native acceptance and exact
 timing/audio owners. Source authoring does not establish LUT/color usefulness,
 compiler/native qualification, creative approval or publication authority.
+
+## Existing-key signing proposal (#301)
+
+[ADR-0057](../../decisions/ADR-0057-existing-key-signing.md) remains proposed
+with null approval. The explicit private caller request reuses the independent
+public verifier and fixed tool owner; no credential setup, native/key/crypto
+qualification, trusted identity/time or publication approval is inferred.

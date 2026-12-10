@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/creator-signing-request-v1.schema.json",
+  "title": "Explicit existing-key signing request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verification",
+    "key",
+    "signing_work_directory"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.creator-signing-request/v1"
+    },
+    "verification": {
+      "allOf": [
+        {
+          "$ref": "creator-signature-request-v1.schema.json"
+        },
+        {
+          "properties": {
+            "signature_sha256": {
+              "const": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "validity": {
+              "const": "require_current"
+            }
+          }
+        }
+      ]
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(?:^|/)\\.{1,2}(?:/|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "signing_work_directory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/",
+      "not": {
+        "pattern": "(?:^|/)\\.{1,2}(?:/|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+      }
+    }
+  },
+  "$comment": "Private caller input only. No Serialize/Debug implementation. Owner-only current-user single-file unencrypted PKCS8, disjoint paths, fresh output and current key/certificate/subject/policy checks apply at runtime. The zero hash is an explicit future-signature sentinel, never verification evidence."
+}

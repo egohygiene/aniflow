@@ -28,7 +28,7 @@ walkdir = "2.5"
 zip = { version = "=2.4.2", default-features = false, features = ["deflate"] }
 
 [target.'cfg(unix)'.dependencies]
-nix = { version = "0.31", features = ["signal", "process", "fs", "event"] }
+nix = { version = "0.31", features = ["signal", "process", "fs", "event", "user"] }
 
 [profile.release]
 lto = "thin"

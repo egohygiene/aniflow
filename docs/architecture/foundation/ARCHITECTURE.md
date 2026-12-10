@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.75
+version: 0.1.76
 status: draft
 owners:
   - egohygiene
@@ -1523,3 +1523,14 @@ rechecks both original and snapshot. Output clock/audio/metadata/native
 acceptance and human review retain their existing owners. Profile v1 keeps
 its previous shape and refuses LUT extensions. See [scope](../../master-lut.md)
 and proposed, unratified [ADR-0056](../../decisions/ADR-0056-pinned-master-lut.md).
+
+## Explicit existing-key signing (#301)
+
+A separate private request selects an existing credential for fixed-tool
+signing. The existing public statement and independent verifier retain byte,
+certificate, policy and identity interpretation. Credentials have no serialized
+result or native provider representation and are never copied into retained
+work. Both candidate and fresh final signature are independently verified under
+one deadline; credential setup/chain identity and trust remain separate owners.
+See [scope](../../creator-existing-key-signing.md) and proposed
+[ADR-0057](../../decisions/ADR-0057-existing-key-signing.md).

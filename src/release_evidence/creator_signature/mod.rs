@@ -1,10 +1,12 @@
 //! Exact public statement bytes plus independently verified detached RSA-PSS.
-//! No private key, credential generation/import, C2PA or trusted identity owner.
+//! Public verification is credential-free. Explicit existing-key signing uses
+//! a separate nonserializable private request; no setup, C2PA or identity authority.
 mod types;
 mod binding;
 mod crypto;
 mod native;
 mod runtime;
+pub mod signing;
 pub use types::*;
 pub use binding::{prepare,write_statement};
 pub use crypto::verify;

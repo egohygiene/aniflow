@@ -3,7 +3,7 @@
 This optional profile prepares exact public statement bytes and independently
 verifies a detached signature with an explicitly selected existing OpenSSL 3
 tool. It changes no media bytes and grants no creative, ownership, publishing,
-certificate-chain or C2PA approval. Issue #258 remains open.
+certificate-chain or C2PA approval. Consolidated owner #301 retains the remaining scope.
 
 ## Prepare, sign separately, then verify
 
@@ -26,9 +26,8 @@ certificate-chain or C2PA approval. Issue #258 remains open.
    parents. Statement bytes use the existing aniflow canonical JSON algorithm.
    The signature covers those exact bytes, including creator/key/certificate,
    algorithm, release/version and every selected media/sidecar digest/count.
-4. Sign that exact statement externally with an existing RSA3072 credential using
-   PSS, SHA256, MGF1-SHA256 and a 32-byte salt. aniflow has no sign, key generation,
-   import, keychain, passphrase or credential-discovery command in this profile.
+4. Sign that exact statement externally, or explicitly use the separate\n   [existing-key source profile](creator-existing-key-signing.md). External signing\n   uses an existing RSA3072 credential with
+   PSS, SHA256, MGF1-SHA256 and a 32-byte salt. The public verification profile has no private credentials. Credential generation,\n   import, keychain, passphrase and discovery remain separate unfinished work.
    A signature over a digest string, reformatted JSON or earlier file is different.
 5. Assemble the public statement, one canonical DER certificate, raw 384-byte
    detached signature and corresponding completed public subject files. Obtain

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/creator-signing-result-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "signature_sha256",
+    "signature_byte_count",
+    "verification"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.creator-signing-result/v1"
+    },
+    "signature_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature_byte_count": {
+      "const": 384
+    },
+    "verification": {
+      "$ref": "creator-signature-verification-v1.schema.json"
+    }
+  }
+}
