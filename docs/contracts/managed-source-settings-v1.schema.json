@@ -1,0 +1,621 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-source-settings-v1.schema.json",
+  "$comment": "Closed authored preparation contracts. Rust owns exact path/digest/current-file/default/selection binding and resource cross-fields. Native processing, capability and release qualification are not performed or implied.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-music-video/v1"
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cache_directory": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^/",
+              "not": {
+                "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offline": {
+          "type": "boolean"
+        },
+        "no_download": {
+          "type": "boolean"
+        },
+        "upscayl": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "executable": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^/",
+                  "not": {
+                    "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model_directory": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^/",
+                  "not": {
+                    "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model_param": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^/",
+                  "not": {
+                    "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model_weights": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^/",
+                  "not": {
+                    "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "version": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "rife": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "executable": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^/",
+                  "not": {
+                    "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model_directory": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^/",
+                  "not": {
+                    "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model_param": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^/",
+                  "not": {
+                    "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model_weights": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^/",
+                  "not": {
+                    "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "version": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "source_selection": {
+      "$ref": "temporal-inspection-v1.schema.json#/$defs/selection"
+    },
+    "ffmpeg": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ffprobe": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "output_scale": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 4
+    },
+    "interpolation": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schema": {
+              "const": "aniflow.managed-rife/v1"
+            },
+            "tools": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "cache_directory": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "pattern": "^/",
+                      "not": {
+                        "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "offline": {
+                  "type": "boolean"
+                },
+                "no_download": {
+                  "type": "boolean"
+                },
+                "upscayl": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "executable": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "pattern": "^/",
+                          "not": {
+                            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "model_directory": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "pattern": "^/",
+                          "not": {
+                            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "model_param": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "pattern": "^/",
+                          "not": {
+                            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "model_weights": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "pattern": "^/",
+                          "not": {
+                            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "version": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "rife": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "executable": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "pattern": "^/",
+                          "not": {
+                            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "model_directory": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "pattern": "^/",
+                          "not": {
+                            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "model_param": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "pattern": "^/",
+                          "not": {
+                            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "model_weights": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "pattern": "^/",
+                          "not": {
+                            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "version": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "host": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "operating_system",
+                "architecture",
+                "total_memory_mib",
+                "available_memory_mib"
+              ],
+              "properties": {
+                "operating_system": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "architecture": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "total_memory_mib": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "available_memory_mib": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "device_id": {
+              "type": "integer",
+              "minimum": -1,
+              "maximum": 15
+            },
+            "preset": {
+              "enum": [
+                "conservative",
+                "balanced",
+                "quality"
+              ]
+            }
+          },
+          "required": [
+            "schema",
+            "host"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "delivery_crf": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 51
+    },
+    "preset": {
+      "enum": [
+        "slow",
+        "medium",
+        "fast"
+      ]
+    },
+    "maximum_source_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1099511627776
+    },
+    "maximum_video_output_bytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 1099511627776
+    },
+    "maximum_capture_bytes": {
+      "type": "integer",
+      "minimum": 65536,
+      "maximum": 67108864
+    },
+    "maximum_output_frame_bytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 268435456
+    },
+    "maximum_output_pixels": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 134217728
+    },
+    "maximum_input_frame_bytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 67108864
+    },
+    "maximum_frames": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "maximum_total_frame_bytes": {
+      "type": "integer",
+      "minimum": 1048576,
+      "maximum": 1099511627776
+    },
+    "frames_per_chunk": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 256
+    },
+    "chunk_timeout_milliseconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 21600000
+    },
+    "maximum_working_bytes": {
+      "type": "integer",
+      "minimum": 1048576,
+      "maximum": 17592186044416
+    },
+    "minimum_free_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1099511627776
+    }
+  },
+  "required": [
+    "schema"
+  ]
+}

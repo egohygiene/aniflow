@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-source-preparation-request-v1.schema.json",
+  "$comment": "Closed authored preparation contracts. Rust owns exact path/digest/current-file/default/selection binding and resource cross-fields. Native processing, capability and release qualification are not performed or implied.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-source-preparation-request/v1"
+    },
+    "source_video": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/",
+      "not": {
+        "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+      }
+    },
+    "configuration": {
+      "$ref": "managed-source-settings-v1.schema.json"
+    },
+    "allow_download": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "schema",
+    "source_video",
+    "configuration"
+  ]
+}

@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.69
+version: 0.1.70
 status: draft
 owners:
   - egohygiene
@@ -1462,3 +1462,13 @@ precedes final native/byte acceptance. Clean siblings keep independent owners.
 See [usage](../../png-share-video.md) and proposed, unratified
 [ADR-0053](../../decisions/ADR-0053-png-share-video.md).
 Source changes establish no compiler/native/creative or release qualification.
+
+## Frozen managed source preparation (#299)
+
+The public managed preparation owner composes existing resolver, package-store
+retention and source builders without processing media. It freezes default
+paths and exact source/tool/model/native-configuration bytes for later Flow
+consumption; read-only planning and current recheck have no acquisition or
+native-probe effects. Actual media admission/execution/status/resume stay in
+existing owners. See [the preparation boundary](../../managed-source-preparation.md)
+and proposed [ADR-0054](../../decisions/ADR-0054-frozen-managed-source-preparation.md).

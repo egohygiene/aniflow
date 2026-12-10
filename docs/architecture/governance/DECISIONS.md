@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.14
+version: 0.1.15
 status: draft
 owners:
   - egohygiene
@@ -252,3 +252,10 @@ creative, source-identity or publishing approval follows from source changes.
 PNG-native input/decode records join the existing fixed share graph and final
 exclusive-byte owner through explicit versions. All execution remains deferred;
 source integration gives no native matrix, final review or publication authority.
+
+## Frozen managed source preparation (#299)
+
+[ADR-0054](../../decisions/ADR-0054-frozen-managed-source-preparation.md) remains
+proposed with null approval. Managed resolution freezes ordinary native source
+settings before an independently approved run; source preparation has no native,
+creative, release or publication authority. All execution remains deferred.
