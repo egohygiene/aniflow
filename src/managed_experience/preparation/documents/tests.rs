@@ -1,4 +1,5 @@
-//! Authored local packet controls only; no media/native run.
+//! Authored local packet controls; only synthetic Unix version-banner shims.
+#![cfg(unix)]
 use super::*;
 fn packet()->(tempfile::TempDir,Prepared,Report) {
     let (temporary,prepared)=super::super::tests::prepared();

@@ -37,3 +37,12 @@ Upscayl Vulkan profile. RIFE is a separately selected optional stage.
 
 Source and synthetic protocol controls are authored, **NOT RUN**. Compiler,
 tests, native host/media/model and release checks remain deferred to Flow #88.
+
+## Automatic prerequisite gate on execution
+
+Explicit managed preparation and source-entry execution now invoke the same
+observer before any managed asset acquisition. The later native recipe is
+checked against those exact pins; replacing either executable during model
+preparation refuses instead of accepting its new hash with a stale banner.
+Ordinary plans and retained status/lifecycle never invoke this gate. The
+native runtime still checks actual tool versions and media on execution.

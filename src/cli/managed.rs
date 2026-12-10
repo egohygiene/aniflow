@@ -387,6 +387,11 @@ pub(super) fn prepare_source(
         .map_err(|failure| failure.error)?;
         return Ok(None);
     }
+    // Only explicit preparation/run observes native banners; plans remain
+    // read/hash-only even when all managed assets are already installed.
+    let prerequisites = if plan { None } else {
+        Some(managed::prerequisites::require_compatible(configuration, cancellation)?)
+    };
     // Pin local mandatory tools before any managed network request.
     managed::local_ffmpeg_pin(configuration.ffmpeg.as_deref(), "ffmpeg")?;
     managed::local_ffmpeg_pin(configuration.ffprobe.as_deref(), "ffprobe")?;
@@ -412,6 +417,10 @@ pub(super) fn prepare_source(
         })
         .transpose()?;
     let native = managed::build_source(configuration, &upscayl, rife.as_ref())?;
+    if let Some(prerequisites) = &prerequisites {
+        managed::prerequisites::require_same_tools(prerequisites,
+            &native.extraction.ffmpeg, &native.extraction.ffprobe)?;
+    }
     if !plan {
         let bytes = serde_json::to_vec(&native).map_err(|_| {
             Error::new(

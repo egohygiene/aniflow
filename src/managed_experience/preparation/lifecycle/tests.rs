@@ -1,4 +1,5 @@
-//! Synthetic managed-store lifecycle controls; no native executable or network.
+//! Synthetic managed-store lifecycle controls; version-only Unix shims, no media/model/network.
+#![cfg(unix)]
 use super::*;
 use crate::toolchain::managed::*;
 use sha2::{Digest,Sha256};
