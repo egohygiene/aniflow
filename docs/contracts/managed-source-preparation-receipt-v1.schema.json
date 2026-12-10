@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-source-preparation-receipt-v1.schema.json",
+  "$comment": "Private source preparation only. Rust checks exact marker/membership/current source/configuration/dependency identities. No native/media/release qualification follows.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "request_sha256",
+    "source_sha256",
+    "configuration_sha256",
+    "configuration_bytes",
+    "prepared_sha256",
+    "prepared_bytes",
+    "media_processing_performed",
+    "native_qualified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-source-preparation-receipt/v1"
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "configuration_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2097152
+    },
+    "prepared_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "prepared_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2097152
+    },
+    "media_processing_performed": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    }
+  }
+}

@@ -526,9 +526,9 @@
             },
             "preset": {
               "enum": [
+                "auto",
                 "conservative",
-                "balanced",
-                "quality"
+                "balanced"
               ]
             }
           },

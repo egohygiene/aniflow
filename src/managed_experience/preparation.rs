@@ -1,5 +1,6 @@
 //! Explicit managed preparation freezes ordinary source recipes, never media.
 //! Declarations and exact local bytes remain separate from native qualification.
+pub mod documents;
 use super::*;
 use crate::provider::{canonical_json_bytes, canonical_sha256, require_sha256};
 use crate::toolchain::managed::{ManagedCatalog, ManagedControl, ManagedDownloader, ManagedProvider};
@@ -10,7 +11,7 @@ use std::path::{Path, PathBuf};
 pub const REQUEST_SCHEMA:&str="aniflow.managed-source-preparation-request/v1";
 pub const PLAN_SCHEMA:&str="aniflow.managed-source-preparation-plan/v1";
 pub const PREPARED_SCHEMA:&str="aniflow.managed-source-prepared/v1";
-pub const DOCUMENT_BYTES:u64=4_194_304;
+pub const DOCUMENT_BYTES:u64=2_097_152;
 fn invalid(message:&str)->Error {Error::new(ErrorCategory::Input,message)}
 fn stopped(token:&CancellationToken)->Result<()> {
     if token.is_cancelled(){Err(Error::new(ErrorCategory::Execution,"managed preparation cancelled"))}else{Ok(())}
@@ -164,7 +165,7 @@ fn effective_matches(request:&Request,effective:&ManagedMusicVideoConfiguration)
 }
 impl Prepared {
     pub fn from_json_slice(bytes:&[u8])->Result<Self> {
-        if bytes.len() as u64>DOCUMENT_BYTES{return Err(invalid("prepared source document exceeds4MiB"));}
+        if bytes.len() as u64>DOCUMENT_BYTES{return Err(invalid("prepared source document exceeds2MiB"));}
         let result:Self=crate::provider::decode_json(bytes,"prepared source")?;
         result.validate()?;Ok(result)
     }
@@ -228,4 +229,4 @@ pub fn prepare(request:&Request,catalog:&ManagedCatalog,downloader:&dyn ManagedD
     prepared.recheck(&selected.cancellation)?;Ok(prepared)
 }
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
