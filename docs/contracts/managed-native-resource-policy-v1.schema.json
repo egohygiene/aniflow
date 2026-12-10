@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-native-resource-policy-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "configuration_sha256",
+    "stages",
+    "source_observed",
+    "selected_partition_supported",
+    "workspace_declared_allowance_bytes",
+    "validator_temporary_allowance_bytes",
+    "selected_gpu_id",
+    "selected_tile_size",
+    "maximum_source_pixels",
+    "maximum_output_pixels",
+    "findings",
+    "observed_native_peak",
+    "cache_capacity_compared",
+    "future_repeated_failure_bytes_bounded"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-native-resource-policy/v1"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "stages": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "native_lower_bound_bytes",
+          "declared_upper_allowance_bytes",
+          "maximum_working_bytes",
+          "lower_bound_fits_policy",
+          "upper_allowance_fits_policy",
+          "interpretation"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "extraction",
+              "upscale_recovery",
+              "assembly"
+            ]
+          },
+          "native_lower_bound_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "declared_upper_allowance_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maximum_working_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lower_bound_fits_policy": {
+            "type": "boolean"
+          },
+          "upper_allowance_fits_policy": {
+            "type": "boolean"
+          },
+          "interpretation": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        }
+      }
+    },
+    "source_observed": {
+      "type": "boolean"
+    },
+    "selected_partition_supported": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "workspace_declared_allowance_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "validator_temporary_allowance_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "selected_gpu_id": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255
+    },
+    "selected_tile_size": {
+      "type": "integer",
+      "minimum": 32,
+      "maximum": 4096
+    },
+    "maximum_source_pixels": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 33554432
+    },
+    "maximum_output_pixels": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 134217728
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "next_action"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "native_partition_refused",
+              "native_working_limit_impossible",
+              "native_upper_allowance_exceeds_policy"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "information",
+              "warning",
+              "blocker"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "next_action": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        }
+      }
+    },
+    "observed_native_peak": {
+      "const": false
+    },
+    "cache_capacity_compared": {
+      "const": false
+    },
+    "future_repeated_failure_bytes_bounded": {
+      "const": false
+    }
+  }
+}

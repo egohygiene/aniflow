@@ -15,7 +15,7 @@ would not enable CPU. RIFE's distinct-1CPU support is not spatial upscaling.
 
 ## Actual CPU-capable candidate
 
-Official xin ntao/Real-ESRGAN v0.3.0 source at
+Official xinntao/Real-ESRGAN v0.3.0 source at
 [fa4c8a03](https://github.com/xinntao/Real-ESRGAN/tree/fa4c8a03ae3dbc9ea6ed471a6ab5da94ac15c2ea)
 uses PyTorch and supports an explicit CPU device in
 [RealESRGANer](https://github.com/xinntao/Real-ESRGAN/blob/fa4c8a03ae3dbc9ea6ed471a6ab5da94ac15c2ea/realesrgan/utils.py#L49).

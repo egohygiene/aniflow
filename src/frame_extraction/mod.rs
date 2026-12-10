@@ -205,23 +205,29 @@ pub(crate) fn observe_components(
 /// Conservative source/tool/observation admission before geometry is known.
 /// Native extraction separately admits the observed PNG envelope before writing
 /// frames. Configured frame ceilings are not an invented allocation estimate.
-pub(crate) fn checked_working_bytes(
-    settings: &FrameExtractionConfiguration,
-    source_bytes: u64,
-    tool_bytes: u64,
-) -> Result<u64> {
+/// Fixed native terms; PNG materialization remains a separate native guard.
+pub(crate) fn working_allowance(source_bytes:u64,tool_bytes:u64,maximum_capture_bytes:u64)->Result<u64> {
     let terms = [
         (source_bytes, 3),
         (tool_bytes, 2),
         (FRAME_EXTRACTION_MAXIMUM_INDEX_BYTES, 4),
         (FRAME_EXTRACTION_MAXIMUM_REPORT_BYTES, 4),
-        (settings.maximum_capture_bytes as u64, 12),
+        (maximum_capture_bytes, 12),
     ];
     let bytes = terms.into_iter().try_fold(0_u64, |sum, (size, count)| {
         size.checked_mul(count)
             .and_then(|value| sum.checked_add(value))
             .ok_or_else(|| invalid("frame extraction working-data bound overflow"))
     })?;
+    Ok(bytes)
+}
+
+pub(crate) fn checked_working_bytes(
+    settings: &FrameExtractionConfiguration,
+    source_bytes: u64,
+    tool_bytes: u64,
+) -> Result<u64> {
+    let bytes = working_allowance(source_bytes, tool_bytes, settings.maximum_capture_bytes as u64)?;
     if bytes > settings.maximum_working_bytes {
         return Err(invalid(
             "frame extraction source/tool snapshots and observations exceed maximum_working_bytes",

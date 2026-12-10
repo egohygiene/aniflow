@@ -627,22 +627,19 @@ pub(crate) fn admit_source(
     }
 }
 
-pub(crate) fn checked_working_bytes(
-    settings: &AssemblyConfiguration,
-    source_bytes: u64,
-    frame_bytes: u64,
-    tool_bytes: u64,
-) -> Result<u64> {
+/// Shared native admission arithmetic; quantities remain caller declarations.
+pub(crate) fn working_allowance(source_bytes:u64,frame_bytes:u64,tool_bytes:u64,
+    maximum_output_bytes:u64,maximum_capture_bytes:u64)->Result<u64> {
     // Includes stage candidates, accepted copies, snapshots used by native
     // validation, retained reports and bounded capture buffers. These are
     // admission bounds, not operating-system reservations.
     let terms = [
         (source_bytes, 3),
         (frame_bytes, 2),
-        (settings.maximum_output_bytes, 6),
+        (maximum_output_bytes, 6),
         (tool_bytes, 2),
         (ASSEMBLY_MAXIMUM_REPORT_BYTES, 8),
-        (settings.maximum_capture_bytes as u64, 12),
+        (maximum_capture_bytes, 12),
     ];
     let bytes = terms.into_iter().try_fold(0_u64, |total, (value, count)| {
         value
@@ -650,6 +647,17 @@ pub(crate) fn checked_working_bytes(
             .and_then(|value| total.checked_add(value))
             .ok_or_else(|| invalid("assembly working-data bound overflow"))
     })?;
+    Ok(bytes)
+}
+
+pub(crate) fn checked_working_bytes(
+    settings: &AssemblyConfiguration,
+    source_bytes: u64,
+    frame_bytes: u64,
+    tool_bytes: u64,
+) -> Result<u64> {
+    let bytes = working_allowance(source_bytes, frame_bytes, tool_bytes,
+        settings.maximum_output_bytes, settings.maximum_capture_bytes as u64)?;
     if bytes > settings.maximum_working_bytes {
         return Err(invalid(
             "assembly candidates, accepted copies, snapshots and observations exceed maximum_working_bytes",
@@ -713,6 +721,12 @@ pub(crate) fn native_validation_settings(
     }
 }
 
+pub(crate) fn validator_storage_allowance(maximum_source_bytes:u64,maximum_output_bytes:u64)->Result<u64> {
+    maximum_source_bytes.max(maximum_output_bytes).checked_mul(2)
+        .and_then(|bytes|bytes.checked_add(3*ASSEMBLY_MAXIMUM_REPORT_BYTES))
+        .ok_or_else(||invalid("native validator temporary storage bound overflow"))
+}
+
 pub(crate) fn require_validator_storage(settings: &AssemblyConfiguration) -> Result<()> {
     // The existing validator owns temporary snapshots outside this run root.
     // Observe that volume independently; neither check reserves filesystem space.
@@ -720,12 +734,7 @@ pub(crate) fn require_validator_storage(settings: &AssemblyConfiguration) -> Res
         .canonicalize()
         .map_err(|_| invalid("native validator temporary directory is unavailable"))?;
     ensure_canonical_directory(&temporary)?;
-    let required = settings
-        .maximum_source_bytes
-        .max(settings.maximum_output_bytes)
-        .checked_mul(2)
-        .and_then(|bytes| bytes.checked_add(3 * ASSEMBLY_MAXIMUM_REPORT_BYTES))
-        .ok_or_else(|| invalid("native validator temporary storage bound overflow"))?;
+    let required = validator_storage_allowance(settings.maximum_source_bytes, settings.maximum_output_bytes)?;
     require_storage(&temporary, required, settings.minimum_free_bytes)
 }
 

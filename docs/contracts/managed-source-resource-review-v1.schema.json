@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-source-resource-review-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "inspection",
+    "native_policy",
+    "capacity_observation",
+    "capacity_comparison",
+    "diagnostics",
+    "processing_authorized",
+    "output_reuse_authorized",
+    "configuration_changed",
+    "native_qualified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-source-resource-review/v1"
+    },
+    "inspection": {
+      "$ref": "managed-source-inspection-v1.schema.json"
+    },
+    "native_policy": {
+      "$ref": "managed-native-resource-policy-v1.schema.json"
+    },
+    "capacity_observation": {
+      "anyOf": [
+        {
+          "$ref": "filesystem-storage-observation-v1.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "capacity_comparison": {
+      "anyOf": [
+        {
+          "$ref": "filesystem-storage-comparison-v1.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "diagnostics": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "string",
+        "maxLength": 2048
+      }
+    },
+    "processing_authorized": {
+      "const": false
+    },
+    "output_reuse_authorized": {
+      "const": false
+    },
+    "configuration_changed": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    }
+  }
+}

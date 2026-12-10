@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.83
+version: 0.1.84
 status: draft
 owners:
   - egohygiene
@@ -1606,3 +1606,17 @@ uses no source media or transport and retains failure evidence. A completed
 16x16 test does not qualify a full source, GPU/RAM capacity, perceptual quality
 or production/release acceptance. CPU alternatives remain separate from the
 Vulkan profile; no silent device, model or algorithm substitution is added.
+
+## Shared native resource envelopes (Flow171 P4)
+
+The explicit resource-review owner joins source observations with the same
+native extraction, recovery, assembly and validator storage arithmetic used by
+execution. Zero unknown-variable costs provide an admission lower bound;
+selected accepted-file/component ceilings provide a distinct declared envelope.
+A lower bound above the configured working policy is a concrete blocker,
+without assuming PNG compression or changing caps. Workspace and native
+validator temporary roles use fresh grouped filesystem observations, preserving
+shared-device, pool, concurrent-use and reservation limits. Cache and repeated
+future failures remain separate. Source/import versus output pixel policies
+lower consistently into native owners; legacy default configuration shape is
+preserved. No new media runner, resource authority or automatic mutation is added.

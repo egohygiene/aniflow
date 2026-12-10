@@ -3,6 +3,14 @@ use super::*;
 use aniflow::managed_experience::preparation::{self,documents};
 #[derive(Debug,Subcommand)]
 pub(super) enum Commands {
+    /// Source-derived native budget review, including separate validator temporary storage.
+    Resources {
+        #[arg(long)] request:PathBuf,
+        #[arg(long)] output_directory:PathBuf,
+        #[arg(long,default_value_t=120_000)] preflight_timeout_milliseconds:u64,
+        #[arg(long,default_value_t=67_108_864)] preflight_capture_bytes:u64,
+        #[command(flatten)] settings:managed::ManagedSourceArguments,
+    },
     /// Explicit tiny inference with already-prepared native settings; no source video or downloads.
     GpuProbe {
         #[arg(long)] configuration:PathBuf,
@@ -40,6 +48,7 @@ pub(super) enum Commands {
 }
 impl Commands {
     pub(super) fn name(&self)->CommandName {match self {
+        Self::Resources{..}=>CommandName::VideoPrepareSourceResources,
         Self::GpuProbe{..}=>CommandName::VideoPrepareSourceGpuProbe,
         Self::FfmpegPlan=>CommandName::VideoPrepareSourceFfmpegPlan,
         Self::FfmpegSetup{..}=>CommandName::VideoPrepareSourceFfmpegSetup,
@@ -65,6 +74,35 @@ fn effective(path:&Path,settings:&managed::ManagedSourceArguments)->Result<prepa
 pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResult<()> {
     let name=command.name();let token=cli_cancellation_token()?;
     match command {
+        Commands::Resources{request:path,output_directory,preflight_timeout_milliseconds,preflight_capture_bytes,settings}=>{
+            let selected=effective(&path,&settings)?;
+            let request=aniflow::managed_experience::preflight::Request {
+                source_video:selected.source_video,output_directory:absolute_delivery_path(output_directory)?,
+                configuration:selected.configuration,scan:aniflow::managed_experience::preflight::ScanOptions {
+                    maximum_elapsed_milliseconds:preflight_timeout_milliseconds,maximum_capture_bytes:preflight_capture_bytes,
+                },
+            };
+            let report=aniflow::managed_experience::preflight::native_policy::observe(&request,
+                &aniflow::toolchain::managed::bundled_catalog()?,&token)?;
+            print_result(name,presentation,&report,||{
+                for stage in &report.native_policy.stages {
+                    println!("{}: native lower {} bytes; selected-ceiling allowance {} bytes; work policy {} bytes",
+                        stage.role,stage.native_lower_bound_bytes,stage.declared_upper_allowance_bytes,stage.maximum_working_bytes);
+                }
+                for finding in report.inspection.advice.findings.iter().chain(&report.native_policy.findings) {
+                    println!("{:?} {}: {} {}",finding.severity,finding.code,finding.message,finding.next_action);
+                }
+                if let Some(capacity)=&report.capacity_comparison {
+                    for filesystem in &capacity.filesystems {
+                        println!("{} roles {:?}: declared requirement {} bytes; available {} bytes; planning fits {}",
+                            filesystem.filesystem_id,filesystem.roles,filesystem.required_free_bytes,
+                            filesystem.observed_available_bytes,filesystem.planning_fits);
+                    }
+                }
+                for diagnostic in &report.diagnostics {println!("{diagnostic}");}
+                println!("No setting change, disk reservation, model acquisition, native peak measurement or processing/reuse authorization.");
+            })
+        }
         Commands::GpuProbe{configuration,output_directory,timeout_milliseconds,plan}=>{
             let bytes=read_bounded_configuration(&configuration,"native source recipe",131_072)?;
             let source:aniflow::music_video_recipe::SourceMusicVideoConfiguration=serde_json::from_slice(&bytes)
@@ -105,7 +143,7 @@ pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResul
                     maximum_capture_bytes:preflight_capture_bytes,
                     maximum_video_frames:selected.configuration.maximum_frames as usize,
                     maximum_observations:1_000_000,
-                    maximum_source_pixels:8_400_000,
+                    maximum_source_pixels:selected.configuration.maximum_source_pixels,
                 },
             };
             let report=aniflow::temporal::read_only::compatibility::observe(&request,&token)?;

@@ -132,7 +132,27 @@ pub(super) fn disk_budget(
     component_bytes: u64,
 ) -> Result<RecoveryDiskBudget> {
     settings.validate()?;
-    let (frames_per_unit, maximum_frames) = match settings.execution {
+    declared_disk_budget(&DiskPolicy {
+        execution:settings.execution.clone(),maximum_input_frame_bytes:settings.import.maximum_frame_bytes,
+        maximum_output_frame_bytes:settings.maximum_output_frame_bytes,
+        maximum_working_bytes:settings.maximum_working_bytes,minimum_free_bytes:settings.minimum_free_bytes,
+    },frame_count,source_bytes,index_bytes,frame_bytes,component_bytes)
+}
+
+pub(crate) struct DiskPolicy {
+    pub execution:super::UpscaylExecutionPolicy,
+    pub maximum_input_frame_bytes:u64,pub maximum_output_frame_bytes:u64,
+    pub maximum_working_bytes:u64,pub minimum_free_bytes:u64,
+}
+pub(crate) fn declared_disk_budget(policy:&DiskPolicy,frame_count:u64,source_bytes:u64,
+    index_bytes:u64,frame_bytes:u64,component_bytes:u64)->Result<RecoveryDiskBudget> {
+    super::validate_resource_policy(policy.maximum_output_frame_bytes,1,
+        policy.maximum_working_bytes,policy.minimum_free_bytes)?;
+    if !(1024..=67_108_864).contains(&policy.maximum_input_frame_bytes)
+        ||policy.execution.frames_per_chunk().is_some_and(|frames|!(2..=256).contains(&frames)) {
+        return Err(invalid("declared recovery policy exceeds native finite frame/chunk bounds"));
+    }
+    let (frames_per_unit, maximum_frames) = match policy.execution {
         UpscaylExecutionPolicy::PerFrame => (1, UPSCAYL_MAXIMUM_FRAMES as u64),
         UpscaylExecutionPolicy::BoundedChunk {
             frames_per_chunk, ..
@@ -150,14 +170,14 @@ pub(super) fn disk_budget(
         )));
     }
     let units = frame_count.div_ceil(frames_per_unit);
-    let output_copies = mul(mul(frame_count, settings.maximum_output_frame_bytes)?, 3)?;
+    let output_copies = mul(mul(frame_count, policy.maximum_output_frame_bytes)?, 3)?;
     let metadata = checkpoint_metadata_bound(frame_count, frames_per_unit)?;
     let component_copies = mul(component_bytes, 2)?;
     let scratch = mul(
         frames_per_unit,
         sum(&[
-            settings.import.maximum_frame_bytes,
-            settings.maximum_output_frame_bytes,
+            policy.maximum_input_frame_bytes,
+            policy.maximum_output_frame_bytes,
         ])?,
     )?;
     let reports = mul(4, UPSCAYL_MAXIMUM_REPORT_BYTES)?;
@@ -170,9 +190,9 @@ pub(super) fn disk_budget(
         output_candidates_and_accepted_copies_bound_bytes:output_copies,append_only_metadata_bound_bytes:metadata,
         simultaneous_component_copies_bound_bytes:component_copies,active_png_scratch_bound_bytes:scratch,
         shared_reports_bound_bytes:reports,additional_disk_bound_bytes:additional,working_bound_bytes:working,
-        maximum_working_bytes:settings.maximum_working_bytes,fits_working_policy:working<=settings.maximum_working_bytes,
-        minimum_free_bytes:settings.minimum_free_bytes,available_bytes_observed:None,
-        required_free_including_margin_bytes:sum(&[additional,settings.minimum_free_bytes])?,fits_available_storage:None,
+        maximum_working_bytes:policy.maximum_working_bytes,fits_working_policy:working<=policy.maximum_working_bytes,
+        minimum_free_bytes:policy.minimum_free_bytes,available_bytes_observed:None,
+        required_free_including_margin_bytes:sum(&[additional,policy.minimum_free_bytes])?,fits_available_storage:None,
         reservation_or_quota:false,
         retry_scope:"fresh serial run with bounded active scratch and one retained failed component snapshot; repeated explicit failures can retain additional scratch without a finite lifetime bound. Observe existing occupancy and next-operation free space on each resume; no automatic retry or deletion".into(),
     })
