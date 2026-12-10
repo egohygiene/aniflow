@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/read-only-source-compatibility-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "state",
+    "source_path",
+    "ffprobe",
+    "observation",
+    "diagnostics",
+    "coded_geometry_checked",
+    "selected_audio_packet_profile_checked",
+    "decoded_pcm_acceptance_performed",
+    "source_snapshot_created",
+    "conversion_performed",
+    "processing_authorized",
+    "native_qualified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.read-only-source-compatibility/v1"
+    },
+    "state": {
+      "enum": [
+        "profile_observed",
+        "refused",
+        "unavailable"
+      ]
+    },
+    "source_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ffprobe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "executable": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "const": "8.0.1"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "observation": {
+      "anyOf": [
+        {
+          "$ref": "read-only-source-inspection-v1.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "diagnostics": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "detail",
+          "next_action"
+        ],
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "next_action": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        }
+      }
+    },
+    "coded_geometry_checked": {
+      "type": "boolean"
+    },
+    "selected_audio_packet_profile_checked": {
+      "type": "boolean"
+    },
+    "decoded_pcm_acceptance_performed": {
+      "const": false
+    },
+    "source_snapshot_created": {
+      "const": false
+    },
+    "conversion_performed": {
+      "const": false
+    },
+    "processing_authorized": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    }
+  }
+}

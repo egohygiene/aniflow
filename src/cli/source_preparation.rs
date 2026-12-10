@@ -3,6 +3,13 @@ use super::*;
 use aniflow::managed_experience::preparation::{self,documents};
 #[derive(Debug,Subcommand)]
 pub(super) enum Commands {
+    /// Observe native source color/timing/coded-geometry/AAC profiles without extraction.
+    Compatibility {
+        #[arg(long)] request:PathBuf,
+        #[arg(long,default_value_t=120_000)] preflight_timeout_milliseconds:u64,
+        #[arg(long,default_value_t=67_108_864)] preflight_capture_bytes:u64,
+        #[command(flatten)] settings:managed::ManagedSourceArguments,
+    },
     /// Explicit read-only source/storage observation and advice; no acquisition or upscale.
     Inspect {
         #[arg(long)] request:PathBuf,
@@ -22,6 +29,7 @@ pub(super) enum Commands {
 }
 impl Commands {
     pub(super) fn name(&self)->CommandName {match self {
+        Self::Compatibility{..}=>CommandName::VideoPrepareSourceCompatibility,
         Self::Inspect{..}=>CommandName::VideoPrepareSourceInspect,
         Self::Doctor{..}=>CommandName::VideoPrepareSourceDoctor,
         Self::Resolve{..}=>CommandName::VideoPrepareSourceResolve,
@@ -43,6 +51,31 @@ fn effective(path:&Path,settings:&managed::ManagedSourceArguments)->Result<prepa
 pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResult<()> {
     let name=command.name();let token=cli_cancellation_token()?;
     match command {
+        Commands::Compatibility{request:path,preflight_timeout_milliseconds,preflight_capture_bytes,settings}=>{
+            let selected=effective(&path,&settings)?;
+            let ffprobe=aniflow::managed_experience::local_ffmpeg_pin(selected.configuration.ffprobe.as_deref(),"ffprobe")?;
+            let ffprobe=aniflow::audio_inspection::AudioToolPin {
+                executable:ffprobe.executable.canonicalize()
+                    .map_err(|_|Error::new(ErrorCategory::Dependency,"selected FFprobe cannot be resolved"))?,..ffprobe
+            };
+            let request=aniflow::temporal::read_only::Request {
+                source_video:selected.source_video,ffprobe,selection:selected.configuration.source_selection,
+                limits:aniflow::temporal::read_only::Limits {
+                    maximum_source_bytes:selected.configuration.maximum_source_bytes,
+                    timeout_milliseconds:preflight_timeout_milliseconds,
+                    maximum_capture_bytes:preflight_capture_bytes,
+                    maximum_video_frames:selected.configuration.maximum_frames as usize,
+                    maximum_observations:1_000_000,
+                    maximum_source_pixels:8_400_000,
+                },
+            };
+            let report=aniflow::temporal::read_only::compatibility::observe(&request,&token)?;
+            print_result(name,presentation,&report,||{
+                println!("Native source profile observation: {:?}",report.state);
+                for diagnostic in &report.diagnostics {println!("{} {}",diagnostic.detail,diagnostic.next_action);}
+                println!("Original unchanged; no extraction, conversion, model acquisition or processing permission.");
+            })
+        }
         Commands::Inspect{request:path,output_directory,preflight_timeout_milliseconds,preflight_capture_bytes,settings}=>{
             let selected=effective(&path,&settings)?;
             let input=aniflow::managed_experience::preflight::Request {

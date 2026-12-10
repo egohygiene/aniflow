@@ -13,6 +13,8 @@ use std::ffi::OsString;
 use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, Instant};
 
+pub mod compatibility;
+
 pub const REPORT_SCHEMA: &str = "aniflow.read-only-source-inspection/v1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -145,6 +147,7 @@ struct Budget {
     maximum_capture_bytes: u64,
     captured_bytes: u64,
     invocations: u64,
+    maximum_invocations: u64,
 }
 impl Budget {
     fn check(&self, token: &CancellationToken) -> Result<()> {
@@ -166,7 +169,7 @@ impl Budget {
     }
     fn run(&mut self, pin: &AudioToolPin, args: &[OsString], token: &CancellationToken) -> Result<Vec<u8>> {
         self.check(token)?;
-        if self.invocations >= 6 {
+        if self.invocations >= self.maximum_invocations {
             return Err(media("read-only source probe invocation limit exceeded"));
         }
         let remaining = self.maximum_capture_bytes.checked_sub(self.captured_bytes)
@@ -289,12 +292,16 @@ fn rows<'a>(document: &'a Value, name: &str, limit: usize) -> Result<&'a Vec<Val
 /// The deadline is cooperative around kernel reads/parsing and requests the
 /// existing process owner's stop/wait; it is not a hard OS sandbox guarantee.
 pub fn inspect(request: &Request, token: &CancellationToken) -> Result<Report> {
+    inspect_profile(request, token, false)
+}
+fn inspect_profile(request: &Request, token: &CancellationToken, complete: bool) -> Result<Report> {
     request.validate()?;
     let mut budget = Budget {
         started: Instant::now(),
         deadline: Duration::from_millis(request.limits.timeout_milliseconds),
         maximum_capture_bytes: request.limits.maximum_capture_bytes,
         captured_bytes: 0, invocations: 0,
+        maximum_invocations: if complete { 7 } else { 6 },
     };
     budget.check(token)?;
     require_probe_file(&request.ffprobe.executable)?;
@@ -314,7 +321,10 @@ pub fn inspect(request: &Request, token: &CancellationToken) -> Result<Report> {
     {
         return Err(Error::new(ErrorCategory::State, "FFprobe banner differs from exact pinned 8.0.1"));
     }
-    let inventory = budget.document(request, None, &["-show_streams", "-show_format"], token)?;
+    let inventory_options = if complete {
+        vec!["-show_streams", "-show_format", "-show_data_hash", "sha256"]
+    } else { vec!["-show_streams", "-show_format"] };
+    let inventory = budget.document(request, None, &inventory_options, token)?;
     rows(&inventory, "streams", 64)?;
     if inventory.get("format").and_then(|f| f.get("format_name")).and_then(Value::as_str)
         != Some("mov,mp4,m4a,3gp,3g2,mj2")
@@ -329,7 +339,11 @@ pub fn inspect(request: &Request, token: &CancellationToken) -> Result<Report> {
     let video = selected.video.ok_or_else(|| media("source inspection requires moving video"))?;
     crate::video_assembly::media::validate_read_only_source_inventory(
         &initial, &inventory, request.limits.maximum_source_pixels,
-    ).map_err(|_| media("source inventory is outside the existing bounded extraction profile"))?;
+    ).map_err(|error| media(&format!("source inventory refused by native extraction profile: {}", error.message())))?;
+    if complete {
+        crate::video_assembly::media::validate_read_only_audio_inventory(&initial, &inventory)
+            .map_err(|error| media(&format!("source audio declarations refused: {}", error.message())))?;
+    }
     budget.check(token)?;
     let mut observations = Vec::new();
     let mut observed_rows = 0_usize;
@@ -344,12 +358,33 @@ pub fn inspect(request: &Request, token: &CancellationToken) -> Result<Report> {
         observed_rows = observed_rows.checked_add(count)
             .filter(|total| *total <= request.limits.maximum_observations)
             .ok_or_else(|| media("aggregate source frame/packet limit exceeded"))?;
-        let packets = budget.document(request, Some(index), &[
-            "-show_packets", "-show_entries", "packet=stream_index,pts,dts,duration",
-        ], token)?;
+        let packet_options = if complete {
+            vec!["-show_packets", "-show_data_hash", "sha256", "-show_entries",
+                "packet=stream_index,pts,dts,duration,size,flags,data_hash:packet_side_data"]
+        } else { vec!["-show_packets", "-show_entries", "packet=stream_index,pts,dts,duration"] };
+        let packets = budget.document(request, Some(index), &packet_options, token)?;
         observed_rows = observed_rows.checked_add(rows(&packets, "packets", request.limits.maximum_observations)?.len())
             .filter(|total| *total <= request.limits.maximum_observations)
             .ok_or_else(|| media("aggregate source frame/packet limit exceeded"))?;
+        if complete && index == video {
+            let selected_stream = inventory["streams"].as_array()
+                .and_then(|streams| streams.iter().find(|stream| stream["index"].as_u64() == Some(u64::from(index))))
+                .ok_or_else(|| media("selected video stream disappeared"))?;
+            let coded = if selected_stream["codec_name"].as_str() == Some("h264") {
+                let coded = budget.document(request, Some(index), &[
+                    "-apply_cropping", "0", "-show_frames", "-show_streams", "-show_entries",
+                    "frame=stream_index,pts,pkt_dts,duration,pkt_duration,key_frame,nb_samples,width,height,pix_fmt,sample_aspect_ratio,color_range,color_space,color_primaries,color_transfer,interlaced_frame,crop_top,crop_bottom,crop_left,crop_right:frame_side_data:stream=index,codec_name,width,height,coded_width,coded_height,pix_fmt,sample_aspect_ratio,color_range,color_space,color_primaries,color_transfer",
+                ], token)?;
+                observed_rows = observed_rows.checked_add(rows(&coded, "frames", frame_limit)?.len())
+                    .filter(|total| *total <= request.limits.maximum_observations)
+                    .ok_or_else(|| media("aggregate coded/display frame/packet limit exceeded"))?;
+                rows(&coded, "streams", 64)?;
+                coded
+            } else { frames.clone() };
+            crate::video_assembly::media::validate_read_only_source_geometry(
+                &inventory, index, &frames, &coded, request.limits.maximum_source_pixels,
+            ).map_err(|error| media(&format!("source coded/display geometry refused: {}", error.message())))?;
+        }
         observations.push((index, frames, packets));
         budget.check(token)?;
     }
@@ -361,7 +396,11 @@ pub fn inspect(request: &Request, token: &CancellationToken) -> Result<Report> {
         .ok_or_else(|| media("source inspection lacks selected video frames"))?;
     let (width, height) = crate::video_assembly::media::validate_read_only_source_profile(
         &temporal, &inventory, &frames.1, request.limits.maximum_source_pixels,
-    ).map_err(|_| media("source is outside the existing bounded extraction profile"))?;
+    ).map_err(|error| media(&format!("source profile refused by native extraction checks: {}", error.message())))?;
+    if complete {
+        crate::video_assembly::media::validate_read_only_audio_packets(&temporal, &inventory, &observations)
+            .map_err(|error| media(&format!("source audio packet profile refused: {}", error.message())))?;
+    }
     budget.check(token)?;
     let timeline = temporal.video_timeline().map_err(|_| media("source video clock is unavailable"))?;
     let period = timeline.frame_period.ok_or_else(|| media("source video clock is not constant"))?;

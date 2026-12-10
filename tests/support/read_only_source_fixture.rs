@@ -10,6 +10,7 @@ use std::path::PathBuf;
 pub enum Mode {
     Valid, ValidAudio, BadVersion, MalformedInventory, WrongFormat, OversizedGeometry,
     VariableClock, Flood, Diagnostic, Busy, MutateSource,
+    Hdr, Alpha, Rotation, UnsupportedAudio,
 }
 
 pub struct Fixture {
@@ -30,7 +31,7 @@ impl Fixture {
         Self { root, source, probe }
     }
     pub fn pin(&self, mode: Mode) -> AudioToolPin {
-        let raw: Value = serde_json::from_str(if matches!(mode, Mode::ValidAudio) {
+        let raw: Value = serde_json::from_str(if matches!(mode, Mode::ValidAudio | Mode::UnsupportedAudio) {
             include_str!("../fixtures/temporal/synchronized-audio-video.json")
         } else {
             include_str!("../fixtures/temporal/cfr-integer-30.json")
@@ -52,6 +53,13 @@ impl Fixture {
         if matches!(mode, Mode::OversizedGeometry) {
             inventory["streams"][0]["coded_width"] = 100_000.into();
             inventory["streams"][0]["coded_height"] = 100_000.into();
+        }
+        match mode {
+            Mode::Hdr => inventory["streams"][0]["color_transfer"] = "smpte2084".into(),
+            Mode::Alpha => inventory["streams"][0]["pix_fmt"] = "rgba".into(),
+            Mode::Rotation => inventory["streams"][0]["tags"] = json!({"rotate":"90"}),
+            Mode::UnsupportedAudio => inventory["streams"][1]["codec_name"] = "opus".into(),
+            _ => {}
         }
         let mut frames = raw["observations"][0]["frames"].clone();
         for frame in frames["frames"].as_array_mut().unwrap() {
@@ -84,20 +92,23 @@ impl Fixture {
         let mutate = if matches!(mode, Mode::MutateSource) {
             format!("printf '%s' changed > {}\n", quote(self.source.to_str().unwrap()))
         } else { String::new() };
-        let frame_response = if matches!(mode, Mode::ValidAudio) {
+        let frame_response = if matches!(mode, Mode::ValidAudio | Mode::UnsupportedAudio) {
             format!("case \" $* \" in *' -select_streams 8 '*) printf '%s' {};; *) printf '%s' {};; esac",
                 quote(&serde_json::to_string(&raw["observations"][1]["frames"]).unwrap()),
                 quote(&serde_json::to_string(&frames).unwrap()))
         } else {
             format!("printf '%s' {}", quote(&serde_json::to_string(&frames).unwrap()))
         };
-        let packet_response = if matches!(mode, Mode::ValidAudio) {
+        let packet_response = if matches!(mode, Mode::ValidAudio | Mode::UnsupportedAudio) {
             format!("case \" $* \" in *' -select_streams 8 '*) printf '%s' {};; *) printf '%s' {};; esac",
                 quote(&serde_json::to_string(&raw["observations"][1]["packets"]).unwrap()),
                 quote(&serde_json::to_string(&packets).unwrap()))
         } else {
             format!("printf '%s' {}", quote(&serde_json::to_string(&packets).unwrap()))
         };
+        let mut coded = frames.clone();
+        coded["streams"] = inventory["streams"].clone();
+        let coded_response = format!("printf '%s' {}", quote(&serde_json::to_string(&coded).unwrap()));
         let script = format!(
             "#!/bin/sh\n\
              test -z \"${{HOME+x}}\" || exit 91\n\
@@ -108,7 +119,8 @@ impl Fixture {
              case \" $* \" in *' -f mov '*) ;; *) exit 94;; esac\n\
              case \" $* \" in *' -enable_drefs 0 '*) ;; *) exit 95;; esac\n\
              case \" $* \" in *' -use_absolute_path 0 '*) ;; *) exit 96;; esac\n\
-             case \" $* \" in *' -show_streams '*)\n\
+             case \" $* \" in *' -apply_cropping 0 '*) {coded_response};;\n\
+             *' -show_streams '*)\n\
                case \" $* \" in *' -nofind_stream_info '*) ;; *) exit 97;; esac\n\
                printf '%s' {};;\n\
              *' -show_frames '*) {frame_response};;\n\
@@ -127,8 +139,8 @@ impl Fixture {
         Request {
             source_video: self.source.clone(), ffprobe: self.pin(mode),
             selection: serde_json::from_value(json!({
-                "video_stream": 7, "audio_stream": if matches!(mode, Mode::ValidAudio) { Some(8) } else { None },
-                "no_audio": !matches!(mode, Mode::ValidAudio),
+                "video_stream": 7, "audio_stream": if matches!(mode, Mode::ValidAudio | Mode::UnsupportedAudio) { Some(8) } else { None },
+                "no_audio": !matches!(mode, Mode::ValidAudio | Mode::UnsupportedAudio),
                 "discard_streams": [],
             })).unwrap(),
             limits: Limits::default(),

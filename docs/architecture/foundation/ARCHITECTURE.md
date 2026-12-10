@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.80
+version: 0.1.81
 status: draft
 owners:
   - egohygiene
@@ -1572,3 +1572,13 @@ produce actionable typed findings, without estimating a measured encoded size,
 raising limits or claiming full source/GPU/native admission. Incomplete source,
 filesystem, cache and retry observations remain explicit. Ordinary plans retain
 their original effects and shape; inspection requires an actual selected probe.
+
+## Complete read-only source compatibility (Flow171 P1)
+
+An explicit compatibility observer extends the existing bounded source observer
+with the native owner's coded/display geometry and selected AAC declaration/
+packet checks. Native execution and observation share the same pure validators.
+A separate versioned result retains observed, refused and unavailable states;
+original legacy observation calls stay unchanged. Refusals retain useful native
+reasons, while cancellation, stale-tool and deadline/state errors remain errors.
+No conversion, source mutation, snapshot or media/output acceptance is implied.
