@@ -352,3 +352,38 @@ fn combined_inspection_keeps_storage_v1_and_never_claims_native_admission() {
     assert!(report.advice.findings.iter().any(|finding| finding.code == "source_admission_pending"));
     assert!(report.advice.findings.iter().any(|finding| finding.code == "native_gpu_and_codec_checks_pending"));
 }
+
+#[test]
+fn native_resource_review_catches_work_policy_refusal_before_png_extraction() {
+    let fixture=Fixture::new();
+    let mut selected=request(&fixture,Mode::Valid);
+    selected.configuration.maximum_working_bytes=1_048_576;
+    let before=fixture.inventory();
+    let report=preflight::native_policy::observe(&selected,&catalog(),&CancellationToken::default()).unwrap();
+    assert!(report.native_policy.findings.iter().any(|finding|
+        finding.code=="native_working_limit_impossible"));
+    assert!(!report.processing_authorized&&!report.output_reuse_authorized&&!report.configuration_changed);
+    assert!(!report.native_policy.observed_native_peak);
+    assert_eq!(before,fixture.inventory());
+}
+#[test]
+fn native_resource_policy_refuses_configuration_drift_after_inspection() {
+    let fixture=Fixture::new();let selected=request(&fixture,Mode::Valid);
+    let inspected=preflight::advice::observe(&selected,&catalog(),&CancellationToken::default()).unwrap();
+    let mut changed=selected.configuration;changed.maximum_video_output_bytes*=2;
+    assert!(preflight::native_policy::assess(&changed,&inspected).is_err());
+}
+#[test]
+fn native_resource_review_keeps_temporary_volume_and_reuse_scope_explicit() {
+    let fixture=Fixture::new();let selected=request(&fixture,Mode::Valid);
+    let report=preflight::native_policy::observe(&selected,&catalog(),&CancellationToken::default()).unwrap();
+    assert_eq!(report.native_policy.stages.len(),3);
+    assert!(report.native_policy.validator_temporary_allowance_bytes>0);
+    assert!(!report.native_policy.cache_capacity_compared&&!report.native_policy.future_repeated_failure_bytes_bounded);
+    if let Some(capacity)=&report.capacity_comparison {
+        let roles=capacity.filesystems.iter().flat_map(|filesystem|filesystem.roles.iter()).collect::<Vec<_>>();
+        assert!(roles.iter().any(|role|role.as_str()=="native_validator_tmp")
+            ||capacity.unavailable_roles.iter().any(|role|role=="native_validator_tmp"));
+        assert!(!capacity.processing_authorized);
+    }
+}

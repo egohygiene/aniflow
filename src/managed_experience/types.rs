@@ -117,6 +117,8 @@ pub struct ManagedMusicVideoConfiguration {
     pub maximum_output_frame_bytes: u64,
     #[serde(default = "output_pixels")]
     pub maximum_output_pixels: u64,
+    #[serde(default = "source_pixels", skip_serializing_if = "default_source_pixels")]
+    pub maximum_source_pixels: u64,
     #[serde(default = "input_frame_bytes")]
     pub maximum_input_frame_bytes: u64,
     #[serde(default = "maximum_frames")]
@@ -151,6 +153,7 @@ impl Default for ManagedMusicVideoConfiguration {
             maximum_capture_bytes: capture_bytes(),
             maximum_output_frame_bytes: output_frame_bytes(),
             maximum_output_pixels: output_pixels(),
+            maximum_source_pixels: source_pixels(),
             maximum_input_frame_bytes: input_frame_bytes(),
             maximum_frames: maximum_frames(),
             maximum_total_frame_bytes: working_bytes(),
@@ -200,6 +203,8 @@ fn output_frame_bytes() -> u64 {
 fn output_pixels() -> u64 {
     134_217_728
 }
+fn source_pixels() -> u64 { 8_400_000 }
+fn default_source_pixels(value:&u64)->bool { *value==source_pixels() }
 fn input_frame_bytes() -> u64 {
     67_108_864
 }
@@ -277,6 +282,7 @@ impl ManagedMusicVideoConfiguration {
             || !(1024..=67_108_864).contains(&self.maximum_input_frame_bytes)
             || !(1024..=268_435_456).contains(&self.maximum_output_frame_bytes)
             || !(1..=134_217_728).contains(&self.maximum_output_pixels)
+            || !(1..=33_554_432).contains(&self.maximum_source_pixels)
             || !(1_048_576..=1_099_511_627_776).contains(&self.maximum_total_frame_bytes)
             || !(1_048_576..=17_592_186_044_416).contains(&self.maximum_working_bytes)
             || self.minimum_free_bytes > 1_099_511_627_776

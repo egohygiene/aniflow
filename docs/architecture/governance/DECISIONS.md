@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.18
+version: 0.1.19
 status: draft
 owners:
   - egohygiene
@@ -280,3 +280,12 @@ compiler/native qualification, creative approval or publication authority.
 with null approval. The explicit private caller request reuses the independent
 public verifier and fixed tool owner; no credential setup, native/key/crypto
 qualification, trusted identity/time or publication approval is inferred.
+
+## Managed readiness proposal (Flow171 P1–P4)
+
+[ADR-0058](../../decisions/ADR-0058-managed-source-readiness.md) is proposed with
+null approval. Explicit full source/native-resource/tiny-inference observations
+reuse existing owners; source-build assets establish no installation, host,
+quality or release readiness. The selected codec build carries separate GPL
+requirements. Source integration does not ratify the proposal or finish the
+retained CPU candidate and native acceptance requirements.

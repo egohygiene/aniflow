@@ -138,6 +138,9 @@ pub(super) struct ManagedSourceArguments {
     /// Maximum requested output pixels per frame; does not qualify the native GPU.
     #[arg(long)]
     maximum_output_pixels: Option<u64>,
+    /// Separate source/extraction/import pixel cap.
+    #[arg(long)]
+    maximum_source_pixels: Option<u64>,
     #[arg(long)]
     maximum_input_frame_bytes: Option<u64>,
     #[arg(long)]
@@ -184,6 +187,7 @@ impl ManagedSourceArguments {
             || self.minimum_free_bytes.is_some()
             || self.maximum_output_frame_bytes.is_some()
             || self.maximum_output_pixels.is_some()
+            || self.maximum_source_pixels.is_some()
             || self.maximum_input_frame_bytes.is_some()
             || self.maximum_frames.is_some()
             || self.maximum_total_frame_bytes.is_some()
@@ -242,6 +246,7 @@ impl ManagedSourceArguments {
         if let Some(value) = self.maximum_output_pixels {
             configuration.maximum_output_pixels = value;
         }
+        if let Some(value) = self.maximum_source_pixels { configuration.maximum_source_pixels = value; }
         if let Some(value) = self.maximum_input_frame_bytes {
             configuration.maximum_input_frame_bytes = value;
         }
@@ -396,6 +401,11 @@ pub(super) fn prepare_source(
         })
         .map_err(|failure| failure.error)?;
         return Ok(None);
+    }
+    if !plan {
+        // Apply the existing bounded source identity and cache/source separation
+        // guards before an explicit run can acquire managed assets.
+        managed::plan_source_preview(source, configuration, &catalog)?;
     }
     // Only explicit preparation/run observes native banners; plans remain
     // read/hash-only even when all managed assets are already installed.
@@ -812,5 +822,25 @@ mod managed_gpu_policy {
         }
         assert!(Cli::try_parse_from(["aniflow","video","prepare-source","resolve",
             "--request","request.json","--upscayl-gpu-id","-1"]).is_err());
+    }
+}
+
+#[cfg(test)]
+mod source_pixel_policy {
+    use super::*;
+    #[test]
+    fn source_pixel_policy_is_distinct_and_does_not_rewrite_resume() {
+        let parsed=Cli::try_parse_from(["aniflow","video","prepare-source","resolve",
+            "--request","request.json","--maximum-source-pixels","33554432",
+            "--maximum-output-pixels","134217728"]).unwrap();
+        let Commands::Video {command:VideoCommands::PrepareSource {
+            command:source_preparation::Commands::Resolve {settings,..}
+        }}=parsed.command else {panic!("expected source resolution");};
+        let value=settings.apply(ManagedMusicVideoConfiguration::default()).unwrap();
+        assert_eq!(value.maximum_source_pixels,33_554_432);
+        assert_eq!(value.maximum_output_pixels,134_217_728);
+        assert!(settings.resume_overrides_present());
+        let old=serde_json::to_value(ManagedMusicVideoConfiguration::default()).unwrap();
+        assert!(old.get("maximum_source_pixels").is_none());
     }
 }

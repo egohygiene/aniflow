@@ -9,6 +9,7 @@ pub mod progress;
 mod provider;
 pub mod native_probe;
 pub mod resources;
+pub(crate) use resources::{DiskPolicy,declared_disk_budget};
 pub mod storage_preflight;
 pub mod remaining;
 pub mod operator_preflight;

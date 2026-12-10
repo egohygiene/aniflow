@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 pub mod advice;
+pub mod native_policy;
 
 pub const REPORT_SCHEMA: &str = "aniflow.managed-source-storage-preflight/v1";
 const TOOL_COPY_ALLOWANCE: u64 = 134_217_728;
@@ -192,7 +193,7 @@ pub fn observe(request: &Request, catalog: &ManagedCatalog, token: &Cancellation
         maximum_video_frames: usize::try_from(settings.maximum_frames)
             .map_err(|_| configuration("managed frame limit cannot be represented on this host"))?,
         maximum_observations: 1_000_000,
-        maximum_source_pixels: settings.maximum_output_pixels,
+        maximum_source_pixels: settings.maximum_source_pixels,
     };
     source_limits.validate().map_err(|_| configuration("selected settings exceed the bounded source observer profile"))?;
     read_only::validate_selection_intent(&settings.source_selection)?;
