@@ -50,3 +50,12 @@ copy. New archive/staging/root-metadata demand is distinct from already-present
 occupancy. Separate cache subpaths are observed and cross-device rename demand
 is a blocker. This does not acquire, repair, delete, reserve or infer GPU/native
 readiness. This extension is proposed, not ratified or executed qualification.
+
+## Source target bypass and native frame check
+
+An observed managed bypass carries no neural pins. Its native policy-only
+mode reuses actual indexed/accepted-frame target decisions and refuses an
+execute mismatch without fallback. Source observation never replaces native
+frame/clock/decoded acceptance. The source Rust tool field becomes optional;
+ordinary JSON/default behavior remains unchanged. This remains a proposed,
+unexecuted implementation boundary; no policy or native release is ratified.
