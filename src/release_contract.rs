@@ -292,6 +292,7 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("managed-source-preparation-lifecycle-v1",include_bytes!("../docs/contracts/managed-source-preparation-lifecycle-v1.schema.json")),
             schema("managed-source-preparation-request-v1",include_bytes!("../docs/contracts/managed-source-preparation-request-v1.schema.json")),
             schema("managed-source-settings-v1",include_bytes!("../docs/contracts/managed-source-settings-v1.schema.json")),
             schema("managed-source-preparation-status-v1",include_bytes!("../docs/contracts/managed-source-preparation-status-v1.schema.json")),

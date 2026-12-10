@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.71
+version: 0.1.72
 status: draft
 owners:
   - egohygiene
@@ -1480,3 +1480,11 @@ existing bounded local I/O, with its exact receipt written last. Pinned status
 reobserves source/dependencies/configuration/member identities and refuses stale,
 partial, linked, public or extra members. The thin CLI/source descriptor exposes
 plan/run/status only; ordinary media execution keeps separate authority.
+
+### Current retained preparation closure
+
+Readback joins captured managed identity and configuration retention through
+the original store receipt/membership/all-file verifier, including license and
+runtime members. It does not select today's catalog/active package or mutate
+references. Manual dependencies remain outside managed lifecycle authority.
+The ordinary native configuration retains its131072-byte interface bound.

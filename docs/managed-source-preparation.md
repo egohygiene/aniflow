@@ -56,3 +56,23 @@ a partial packet stays incomplete. Cancellation/failure may retain selected
 managed cache/retention work without granting run acceptance. Preparation has
 no resume command; inspect a complete exact packet or explicitly choose a new
 output for another preparation.
+
+## Retained managed packages
+
+```text
+aniflow --output json video prepare-source lifecycle --directory /private/new-preparation --receipt-sha256 EXACT_RETURNED_MARKER_SHA256
+```
+
+Current status also checks the existing managed-store ownership, original
+package receipt/identity, complete member closure (including licenses) and the
+configuration-scoped retention reference. It uses the captured package identity,
+without selecting today's active model or compiled catalog. A changed license,
+runtime, receipt or missing reference invalidates readback. An unrelated new
+active version does not rewrite the frozen preparation. Manual files stay
+external and receive no managed cleanup authority.
+
+The native configuration is bounded by its existing131072-byte input contract;
+the private prepared document remains bounded to2MiB. Explicit lifecycle release
+is still the existing managed owner's operation, appropriate only after every
+matching packet and run is reconciled. Status never repairs, reacquires,
+reactivates, deletes or grants native qualification.

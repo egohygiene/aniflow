@@ -257,6 +257,20 @@ impl ManagedStore {
         Ok(installed)
     }
 
+    /// Reobserve an exact retained package identity without selecting today's
+    /// catalog/default. The original receipt/membership/file verifier stays the
+    /// authority; this neither acquires nor releases any lifecycle reference.
+    pub fn inspect_retained(&self,expected:&ManagedIdentity,run_id:&str)->crate::Result<InstalledManagedPackage> {
+        identifier(&expected.package_id)?;identifier(run_id)?;
+        let has_reference=|refs:ManagedReferences|refs.retained.iter().any(|entry|
+            entry.package_id==expected.package_id&&entry.run_id==run_id);
+        if !has_reference(self.references()?){return Err(dependency("frozen configuration retention is missing; do not adopt or repair it implicitly"));}
+        let installed=self.observed(&expected.package_id)?;
+        if installed.receipt.identity()!=*expected||!has_reference(self.references()?) {
+            return Err(dependency("retained package identity/reference changed during observation"));
+        }
+        Ok(installed)
+    }
     /// This read-only operation neither creates the root nor starts transport.
     pub fn plan(
         &self,

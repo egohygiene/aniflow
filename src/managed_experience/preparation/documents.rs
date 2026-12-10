@@ -145,5 +145,19 @@ pub fn observe(pin:&Pin,token:&CancellationToken)->Result<Report> {
         prepared:document(&pin.directory.join(MEMBERS[1]),&data),state:"prepared_unqualified".into(),
         current_bytes_observed:true,media_processing_performed:false,native_qualified:false})
 }
+/// Inspect managed retention only after the exact complete packet is current.
+pub fn lifecycle(pin:&Pin,token:&CancellationToken)->Result<super::lifecycle::Report> {
+    let before=observe(pin,token)?;
+    let bytes=read(&before.prepared.path,DOCUMENT_BYTES)?;
+    if (crate::destination::local::hash(&bytes),bytes.len() as u64)!=(before.prepared.sha256.clone(),before.prepared.byte_count) {
+        return Err(invalid("prepared lifecycle input changed"));
+    }
+    let prepared=Prepared::from_json_slice(&bytes)?;
+    let report=super::lifecycle::observe(&prepared,token)?;
+    if canonical_sha256(&observe(pin,token)?)?!=canonical_sha256(&before)? {
+        return Err(invalid("preparation changed during lifecycle readback"));
+    }
+    Ok(report)
+}
 #[cfg(test)]
 mod tests;

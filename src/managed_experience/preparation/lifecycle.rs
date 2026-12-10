@@ -1,0 +1,56 @@
+//! Exact retained dependency observation, never default selection or cleanup.
+use super::*;
+use crate::toolchain::managed::{ManagedIdentity,ManagedStore};
+pub const SCHEMA:&str="aniflow.managed-source-preparation-lifecycle/v1";
+#[derive(Debug,Clone,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Dependency {
+    pub provider:String,pub ownership:String,pub identity:Option<ManagedIdentity>,
+    pub retention_reference:Option<String>,pub current_retention_observed:bool,
+}
+#[derive(Debug,Clone,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Report {
+    pub schema:String,pub configuration_sha256:String,pub dependencies:Vec<Dependency>,
+    pub policy:String,pub acquisition_performed:bool,pub cleanup_authority:bool,pub native_qualified:bool,
+}
+pub(super) fn check(prepared:&Prepared,token:&CancellationToken)->Result<Report> {
+    prepared.validate()?;
+    let mut dependencies=Vec::new();
+    let mut inspect=|provider:&str,options:&ManagedOptions,tool:&ResolvedManagedTool|->Result<()> {
+        stopped(token)?;
+        let identity=match (&tool.package_id,&tool.package_sha256,&tool.catalog_revision) {
+            (None,None,None)=>{
+                if !tool.installation_roots.is_empty()||!tool.runtime_files.is_empty(){return Err(invalid("manual dependencies cannot claim managed lifecycle roots"));}
+                None
+            }
+            (Some(id),Some(sha),Some(revision))=>Some(ManagedIdentity {package_id:id.clone(),package_sha256:sha.clone(),catalog_revision:revision.clone()}),
+            _=>return Err(invalid("partial managed dependency identity")),
+        };
+        let reference=if let Some(identity)=&identity {
+            let root=options.cache_directory.as_ref().ok_or_else(||invalid("retained managed cache is not frozen"))?;
+            let store=ManagedStore::new(root)?;
+            let reference=format!("configuration-{}",prepared.configuration_sha256);
+            let current=store.inspect_retained(identity,&reference)?;
+            if tool.installation_roots!=vec![root.clone(),current.root] {
+                return Err(invalid("frozen managed lifecycle roots differ from exact retained package"));
+            }
+            Some(reference)
+        }else{None};
+        dependencies.push(Dependency {provider:provider.into(),
+            ownership:if identity.is_some(){"managed_retained_configuration"}else{"manual_external"}.into(),
+            current_retention_observed:identity.is_some(),identity,retention_reference:reference});
+        Ok(())
+    };
+    inspect("upscayl",&prepared.effective.tools,&prepared.upscayl)?;
+    if let (Some(config),Some(tool))=(&prepared.effective.interpolation,&prepared.rife){inspect("rife",&config.tools,tool)?;}
+    stopped(token)?;
+    Ok(Report {schema:SCHEMA.into(),configuration_sha256:prepared.configuration_sha256.clone(),dependencies,
+        policy:"configuration_scoped; explicit lifecycle release only after all matching runs/packets are reconciled".into(),
+        acquisition_performed:false,cleanup_authority:false,native_qualified:false})
+}
+pub fn observe(prepared:&Prepared,token:&CancellationToken)->Result<Report> {
+    prepared.recheck(token)?;check(prepared,token)
+}
+#[cfg(test)]
+mod tests;
