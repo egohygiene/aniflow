@@ -613,6 +613,18 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 1099511627776
+    },
+    "upscayl_gpu_id": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255,
+      "default": 0
+    },
+    "upscayl_tile_size": {
+      "type": "integer",
+      "minimum": 32,
+      "maximum": 4096,
+      "default": 32
     }
   },
   "required": [

@@ -3,6 +3,13 @@ use super::*;
 use aniflow::managed_experience::preparation::{self,documents};
 #[derive(Debug,Subcommand)]
 pub(super) enum Commands {
+    /// Explicit tiny inference with already-prepared native settings; no source video or downloads.
+    GpuProbe {
+        #[arg(long)] configuration:PathBuf,
+        #[arg(long)] output_directory:PathBuf,
+        #[arg(long,default_value_t=120_000)] timeout_milliseconds:u64,
+        #[arg(long)] plan:bool,
+    },
     /// Describe the pinned FFmpeg source recipe; no install, download or tool probe.
     FfmpegPlan,
     /// Write inert recipe assets into a fresh private folder; never run Homebrew.
@@ -33,6 +40,7 @@ pub(super) enum Commands {
 }
 impl Commands {
     pub(super) fn name(&self)->CommandName {match self {
+        Self::GpuProbe{..}=>CommandName::VideoPrepareSourceGpuProbe,
         Self::FfmpegPlan=>CommandName::VideoPrepareSourceFfmpegPlan,
         Self::FfmpegSetup{..}=>CommandName::VideoPrepareSourceFfmpegSetup,
         Self::Compatibility{..}=>CommandName::VideoPrepareSourceCompatibility,
@@ -57,6 +65,23 @@ fn effective(path:&Path,settings:&managed::ManagedSourceArguments)->Result<prepa
 pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResult<()> {
     let name=command.name();let token=cli_cancellation_token()?;
     match command {
+        Commands::GpuProbe{configuration,output_directory,timeout_milliseconds,plan}=>{
+            let bytes=read_bounded_configuration(&configuration,"native source recipe",131_072)?;
+            let source:aniflow::music_video_recipe::SourceMusicVideoConfiguration=serde_json::from_slice(&bytes)
+                .map_err(|_|Error::new(ErrorCategory::Configuration,"exact native source recipe required"))?;
+            let request=aniflow::upscayl_recovery::native_probe::Request {
+                schema:aniflow::upscayl_recovery::native_probe::REQUEST_SCHEMA.into(),
+                configuration:aniflow::upscayl_recovery::native_probe::from_source_configuration(&source)?,
+                output_directory:absolute_delivery_path(output_directory)?,timeout_milliseconds,
+            };
+            if plan {
+                let report=aniflow::upscayl_recovery::native_probe::plan(&request,&token)?;
+                print_result(name,presentation,&report,||println!("Native probe plan: GPU {}, tile {}; no inference or acquisition",report.selected_gpu_id,report.selected_tile_size))
+            } else {
+                let report=aniflow::upscayl_recovery::native_probe::run(&request,&token)?;
+                print_result(name,presentation,&report,||println!("Tiny synthetic inference completed on selected device {}; actual video and creative qualification remain pending",report.plan.selected_gpu_id))
+            }
+        }
         Commands::FfmpegPlan=>{
             let report=aniflow::toolchain::ffmpeg_source_setup::plan();
             print_result(name,presentation,&report,||println!("Pinned FFmpeg{} source recipe; GPL build; no installation or native qualification",report.required_version))

@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/upscayl-native-probe-plan-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "configuration_sha256",
+    "operating_system",
+    "architecture",
+    "observed_macos_product_version",
+    "selected_gpu_id",
+    "selected_tile_size",
+    "input_width",
+    "input_height",
+    "output_width",
+    "output_height",
+    "component_bytes_observed",
+    "declared_working_allowance_bytes",
+    "maximum_probe_working_bytes",
+    "minimum_free_bytes",
+    "workspace_capacity_observed",
+    "workspace_planning_fits",
+    "maximum_elapsed_milliseconds",
+    "source_media_used",
+    "acquisition_performed",
+    "native_process_started",
+    "gpu_hardware_identity_observed",
+    "native_qualified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.upscayl-native-probe-plan/v1"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "operating_system": {
+      "type": "string"
+    },
+    "architecture": {
+      "type": "string"
+    },
+    "observed_macos_product_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "selected_gpu_id": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255
+    },
+    "selected_tile_size": {
+      "type": "integer",
+      "minimum": 32,
+      "maximum": 4096
+    },
+    "input_width": {
+      "const": 16
+    },
+    "input_height": {
+      "const": 16
+    },
+    "output_width": {
+      "enum": [
+        32,
+        48,
+        64
+      ]
+    },
+    "output_height": {
+      "enum": [
+        32,
+        48,
+        64
+      ]
+    },
+    "component_bytes_observed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "declared_working_allowance_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483648
+    },
+    "maximum_probe_working_bytes": {
+      "const": 2147483648
+    },
+    "minimum_free_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "workspace_capacity_observed": {
+      "type": "boolean"
+    },
+    "workspace_planning_fits": {
+      "type": "boolean"
+    },
+    "maximum_elapsed_milliseconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 300000
+    },
+    "source_media_used": {
+      "const": false
+    },
+    "acquisition_performed": {
+      "const": false
+    },
+    "native_process_started": {
+      "const": false
+    },
+    "gpu_hardware_identity_observed": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    }
+  }
+}

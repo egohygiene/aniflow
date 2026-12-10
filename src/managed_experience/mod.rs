@@ -14,4 +14,5 @@ pub use builders::{
     source_validator_storage_admission,
 };
 pub use resolve::*;
+pub(crate) use resolve::macos_product_version;
 pub use types::*;

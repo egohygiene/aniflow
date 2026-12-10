@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/upscayl-native-probe-report-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "plan",
+    "directory",
+    "input_png_sha256",
+    "output_png_sha256",
+    "output_png_byte_count",
+    "input_decoded_rgb24_sha256",
+    "output_decoded_rgb24_sha256",
+    "processor_elapsed_milliseconds",
+    "probe_completed",
+    "native_process_started",
+    "source_media_used",
+    "native_qualified",
+    "production_processing_authorized"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.upscayl-native-probe-report/v1"
+    },
+    "plan": {
+      "$ref": "upscayl-native-probe-plan-v1.schema.json"
+    },
+    "directory": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_png_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "output_png_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "input_decoded_rgb24_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "output_decoded_rgb24_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "output_png_byte_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8388608
+    },
+    "processor_elapsed_milliseconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "probe_completed": {
+      "const": true
+    },
+    "native_process_started": {
+      "const": true
+    },
+    "source_media_used": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    },
+    "production_processing_authorized": {
+      "const": false
+    }
+  }
+}

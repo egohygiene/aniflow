@@ -697,10 +697,7 @@ pub fn retain_native_configuration(
     Ok(Some(reference))
 }
 
-fn check_host_compatibility(package: &ManagedPackage) -> Result<()> {
-    if package.platform.os != "macos" {
-        return Ok(());
-    }
+pub(crate) fn macos_product_version() -> Result<String> {
     let bytes = std::fs::read_to_string("/System/Library/CoreServices/SystemVersion.plist")
         .map_err(|_| {
             dependency("cannot observe macOS ProductVersion before managed acquisition")
@@ -713,10 +710,15 @@ fn check_host_compatibility(package: &ManagedPackage) -> Result<()> {
         .and_then(|node| node.next_sibling_element())
         .and_then(|node| node.text())
         .ok_or_else(|| dependency("macOS ProductVersion is absent"))?;
-    let major = version
-        .split('.')
-        .next()
-        .and_then(|value| value.parse::<u32>().ok())
+    Ok(version.to_owned())
+}
+
+fn check_host_compatibility(package: &ManagedPackage) -> Result<()> {
+    if package.platform.os != "macos" {
+        return Ok(());
+    }
+    let version = macos_product_version()?;
+    let major = version.split('.').next().and_then(|value| value.parse::<u32>().ok())
         .ok_or_else(|| dependency("invalid observed macOS version"))?;
     let minimum = match package.provider {
         ManagedProvider::Upscayl => {
