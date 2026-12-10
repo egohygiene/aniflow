@@ -34,3 +34,19 @@ The commands and controls are authored source, **NOT RUN**. Compilation,
 CLI execution, model/native/Mac qualification and releases remain deferred.
 See [preparation](managed-source-preparation.md) and
 [managed commands](managed-tool-commands.md).
+
+## Explicit pixel and file limits
+
+`--maximum-output-pixels` now overrides the existing project setting through
+`resolve`, `plan`, `run` and the managed source-entry flags. Its supported range
+is 1 through 134,217,728 pixels per requested frame. It is separate from
+`--maximum-output-frame-bytes`, `--maximum-video-output-bytes`,
+`--maximum-total-frame-bytes` and `--maximum-working-bytes`. None is a storage
+reservation or GPU capability observation. The video-output default is
+536,870,912 bytes per generated video; long lossless masters may exceed it.
+
+The default 4x scale multiplies width and height, producing 16x the input pixel
+count. Select `--output-scale 2` explicitly for 2x dimensions. No limit flag
+silently changes that scale, the model, quality or audio. Resume keeps the
+exact retained configuration and refuses a changed pixel policy. The authored
+precedence/boundary controls remain NOT RUN under the final sweep deferral.
