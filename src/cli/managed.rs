@@ -129,6 +129,9 @@ pub(super) struct ManagedSourceArguments {
     /// Caller-selected PNG cap; exceeding it fails safely instead of truncating.
     #[arg(long)]
     maximum_output_frame_bytes: Option<u64>,
+    /// Maximum requested output pixels per frame; does not qualify the native GPU.
+    #[arg(long)]
+    maximum_output_pixels: Option<u64>,
     #[arg(long)]
     maximum_input_frame_bytes: Option<u64>,
     #[arg(long)]
@@ -172,6 +175,7 @@ impl ManagedSourceArguments {
             || self.maximum_capture_bytes.is_some()
             || self.minimum_free_bytes.is_some()
             || self.maximum_output_frame_bytes.is_some()
+            || self.maximum_output_pixels.is_some()
             || self.maximum_input_frame_bytes.is_some()
             || self.maximum_frames.is_some()
             || self.maximum_total_frame_bytes.is_some()
@@ -224,6 +228,9 @@ impl ManagedSourceArguments {
         }
         if let Some(value) = self.maximum_output_frame_bytes {
             configuration.maximum_output_frame_bytes = value;
+        }
+        if let Some(value) = self.maximum_output_pixels {
+            configuration.maximum_output_pixels = value;
         }
         if let Some(value) = self.maximum_input_frame_bytes {
             configuration.maximum_input_frame_bytes = value;
@@ -724,5 +731,39 @@ mod tests {
         assert!(!args.resume_overrides_present());
         args.dependencies.upscayl_model = Some("anime".to_owned());
         assert!(args.resume_overrides_present());
+    }
+}
+
+#[cfg(test)]
+mod output_pixel_policy {
+    use super::*;
+
+    #[test]
+    fn explicit_pixel_limit_overrides_project_and_counts_as_a_resume_change() {
+        let parsed = Cli::try_parse_from([
+            "aniflow", "video", "prepare-source", "resolve", "--request", "request.json",
+            "--maximum-output-pixels", "8294400",
+        ]).unwrap();
+        let Commands::Video { command: VideoCommands::PrepareSource {
+            command: source_preparation::Commands::Resolve { settings, .. }
+        }} = parsed.command else { panic!("expected source resolution"); };
+        let mut project = ManagedMusicVideoConfiguration::default();
+        project.maximum_output_pixels = 33_177_600;
+        let effective = settings.apply(project).unwrap();
+        assert_eq!(effective.maximum_output_pixels, 8_294_400);
+        assert!(settings.present());
+        assert!(settings.resume_overrides_present());
+        assert_eq!(effective.output_scale, 4);
+        assert!(effective.interpolation.is_none());
+    }
+
+    #[test]
+    fn invalid_pixel_limit_is_refused_without_observing_source_or_tools() {
+        for limit in [0, 134_217_729] {
+            let settings = ManagedSourceArguments {
+                maximum_output_pixels: Some(limit), ..Default::default()
+            };
+            assert!(settings.apply(ManagedMusicVideoConfiguration::default()).is_err());
+        }
     }
 }

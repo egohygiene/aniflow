@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.76
+version: 0.1.77
 status: draft
 owners:
   - egohygiene
@@ -1534,3 +1534,11 @@ work. Both candidate and fresh final signature are independently verified under
 one deadline; credential setup/chain identity and trust remain separate owners.
 See [scope](../../creator-existing-key-signing.md) and proposed
 [ADR-0057](../../decisions/ADR-0057-existing-key-signing.md).
+
+## Managed output geometry policy (Flow #171 P4)
+
+The thin managed CLI exposes the existing output-pixel policy alongside byte,
+frame and workspace limits. Flags lower through the same managed configuration
+and native validation owners; no device capability or geometry conversion is
+inferred. Changing this policy is a configuration change and cannot rewrite a
+retained run on resume. The managed default remains 4x in each dimension.
