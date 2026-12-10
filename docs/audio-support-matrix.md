@@ -8,6 +8,33 @@ receipts and machine-readable matrix below retain their original scope; they
 are not qualification evidence for this extension. See the current profile
 rows and [native signal guide](audio-signal-analysis.md#native-source-amplitude-profile-80).
 
+## Current optional profile inventory — December 10, 2026
+
+Consolidated owner [#300](https://github.com/egohygiene/aniflow/issues/300).
+This source inventory distinguishes implemented profiles, authored protocol
+controls, historical receipts and current native/model qualification. None of
+the rows below is a fresh executed pass. The older receipts below retain their
+original exact subject and host; their dates do not qualify today's build.
+
+| Lane | Current source profile / owner | Explicit input, device and dependency boundary | Acquisition, privacy and resource boundary | Current completion gap |
+| --- | --- | --- | --- | --- |
+| Separation | [Demucs adapter](offline-demucs.md), Demucs4.0.1 | CPU, htdemucs_6s local bag/checkpoint, immutable bounded PCM16 WAV; complete44.1kHz stereo stem candidates | Explicit separately prepared Python/PyTorch/Torchaudio/FFmpeg; no download/cloud fallback; finite source/child/storage declaration | Actual current model/host, listening/usefulness, native cancellation/recovery and dependency/license review |
+| Stem lineage | [provider-neutral lineage](audio-stem-lineage.md) | Accepted complete source/separation evidence,1–8 PCM16 stems, explicit selected stem/channel/full-clock relation | No separator invocation in lineage consumption; retained source and identities; no implicit resampling or trimming | Current intended-host/evidence and downstream qualification; lineage is not separation quality |
+| Transcription | [whisper.cpp1.8.7](../providers/audio-transcription/README.md) | Supplied pinned tiny.en, English, CPU, mono16kHz PCM16 WAV | No install/download, isolated tool/model/source snapshots; ≤120s child and bounded captures; candidate segment text/times | Real model accuracy/usefulness and native/resource/recovery qualification; manual supplied SRT remains the base |
+| Reviewed-text alignment | [PocketSphinx5.1.1](../providers/audio-alignment/README.md) | Supplied en-us acoustic files/dictionary, reviewed ASCII English words, mono16kHz PCM16 WAV | Seven acoustic files≤64MiB; dictionary≤16MiB; ≤512tokens; bounded120s child; no language-model fallback | Actual alignment/timing review; historical cancellation-cause/start-marker and universal-reaping limits remain unresolved |
+| MIDI candidates | [Basic Pitch0.4.0](../providers/audio-midi/README.md) | Explicit ONNX model/runtime/adapter pins, CPU, mono22,050Hz PCM16 WAV≤120s | Isolated Python/distribution inventory; no implicit model acquisition/resampling; independent candidate MIDI export/loss report | Real notes/model/host/resources/usefulness qualification; activations are not calibrated confidence or artist-authored MIDI |
+| Record-only text advice | Existing [AMV advisory](sampled-vision-advisory.md) and local runtime | One supplied local Ollama model/runtime digest, finite context/output/deadline; structured source citations | Explicit selection; one call; no model pull/paid fallback; no mutation/publishing authority | Real backend/model identity, offline/egress, usefulness and resource observations; text evidence is not hearing audio |
+| Sampled vision advice | [reviewed sampled-image owner](sampled-vision-advisory.md) |1–8 accepted current reference PNGs, exact frame/PTS/hashes and genuine sharing declaration; actual vision capability | ≤8MiB/image,16MiB aggregate,32MiB complete chat; local service explicitly selected; no full movie/audio/lyric upload | Actual selected image model/host/privacy/resources and grounding/usefulness; sparse frames do not review a whole film |
+| Reviewed reference handoff | [checkout-only lab](../experiments/reference-frame-handoff/README.md) | Existing reference identities; finite private request, wholly synthetic returned clip/fake producer permitted | Explicit upload/spending records remain private; retry/state/source admission already authored; no real provider call required for this lab | Execute the scoped synthetic controls and record usefulness; production generation remains a separate selection |
+| RIFE | [serial midpoint provider](../providers/rife/README.md) | rife-ncnn-vulkan, rife-v4.6; explicit CPU/Vulkan device and observed RAM;2x midpoint profile | Explicit managed/supplied pinned assets, bounded chunks and exact clocks; no default interpolation/CPU fallback from GPU selection | Real native/model/device/motion/cut/tile/audio/cancellation/recovery qualification |
+| Master restoration/color | [existing master finishing](master-finishing.md), [pinned LUT draft](master-lut.md) | Spatial denoise/deband/sharpen + numeric color; new explicit SDR .cube v2 candidate retains original clocks/AAC | Existing accepted-parent renderer; pinned finite asset; clean parent remains bypass; no automatic look/normalization | Actual color/texture/glyph review; automatic balance/look, OCIO/HDR/other precision and temporal profiles remain unfinished |
+
+The new LUT source is in [draft #312](https://github.com/egohygiene/aniflow/pull/312);
+its presence in this review stack is not inclusion in main or runtime support.
+Current code/license/model terms and native supported-host claims need their
+actual exact-subject review. No optional lane has a fabricated maintainer
+defer/no-go, and a disabled flag is not an availability completion decision.
+
 ## Historical #51 reconciliation
 
 The [#13 audio roadmap](https://github.com/egohygiene/aniflow/issues/13)
