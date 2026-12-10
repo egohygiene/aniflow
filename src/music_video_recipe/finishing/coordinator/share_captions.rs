@@ -40,7 +40,7 @@ pub(super) fn validate(request:&Request)->Result<()> {
 pub(super) fn owner(request:&Request)->Result<share::ShareRequest> {
     validate(request)?;
     let review=request.caption_review.as_ref().ok_or_else(||invalid("caption-share preview missing"))?;
-    let result=share::ShareRequest {schema:share::REQUEST_SCHEMA_V2.into(),
+    let result=share::ShareRequest {creator_image:None,schema:share::REQUEST_SCHEMA_V2.into(),
         source_run_directory:request.project.video_run_directory.clone(),artifact_id:request.project.master_artifact_id.clone(),
         output_name:"share.mp4".into(),configuration:request.share.clone().ok_or_else(||invalid("share settings missing"))?,
         provider_executable:request.provider_executable.clone(),

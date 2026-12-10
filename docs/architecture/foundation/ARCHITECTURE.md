@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.68
+version: 0.1.69
 status: draft
 owners:
   - egohygiene
@@ -1451,3 +1451,14 @@ remain with existing owners. Legacy extension presence is refused, even null.
 See [usage](../../png-master-captions.md) and the proposed, unratified
 [ADR-0052](../../decisions/ADR-0052-png-master-captions.md).
 Source implementation is not executed compiler/native/creative qualification.
+
+## Pinned PNG share composition (#299)
+
+Share v3, coordinator v8 and project v7 bind the existing PNG asset/decode/color
+owner to the existing bounded two-pass/retry/final-byte share owner. One master
+and one private RGBA snapshot feed the identical selected graph in both passes.
+Winning complete PNG decode facts are explicit; every selected finish/mux
+precedes final native/byte acceptance. Clean siblings keep independent owners.
+See [usage](../../png-share-video.md) and proposed, unratified
+[ADR-0053](../../decisions/ADR-0053-png-share-video.md).
+Source changes establish no compiler/native/creative or release qualification.

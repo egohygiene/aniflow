@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/share-video-request-v3.schema.json",
+  "description": "Separate complete share derivative. The cap is exclusive decimal bytes. Rust additionally checks UTF-8 byte/path/portable filename rules, policy relationships and exact current source/tool/font bindings. 192000 bps is only a copied-AAC planning reserve; no AAC conversion is authorized.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source_run_directory",
+    "artifact_id",
+    "output_name",
+    "configuration",
+    "provider_executable",
+    "creator_image"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.share-video-request/v3"
+    },
+    "source_run_directory": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/",
+      "not": {
+        "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "artifact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "output_name": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 240,
+      "pattern": "^[^.].*\\.mp4$",
+      "not": {
+        "pattern": "[\\u0000-\\u001f\\u007f-\\u009f/\\\\:]"
+      }
+    },
+    "configuration": {
+      "allOf": [
+        {
+          "$ref": "share-video-request-v1.schema.json#/$defs/configuration"
+        },
+        {
+          "properties": {
+            "watermark": {
+              "type": "null"
+            },
+            "policy": {
+              "properties": {
+                "exclusive_maximum_bytes": {
+                  "type": "integer",
+                  "minimum": 1000000,
+                  "maximum": 105000000
+                }
+              }
+            },
+            "tools": {
+              "properties": {
+                "delivery_crf": {
+                  "const": 18
+                },
+                "preset": {
+                  "const": "medium"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "provider_executable": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/",
+      "not": {
+        "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "creator_image": {
+      "$ref": "creator-image-request-v1.schema.json#/$defs/configuration"
+    }
+  },
+  "$comment": "Explicit pinned PNG share profile. Existing owners enforce complete native/temporal/metadata/decode observations and final exclusive bytes after all selected rendering. Rust additionally rederives exact source/tool/asset/clock/pass/retry identities. Source inspection supplies no schema-engine, compiler, native, visual or release qualification; all execution NOT RUN.",
+  "title": "Pinned PNG sharing request v3"
+}

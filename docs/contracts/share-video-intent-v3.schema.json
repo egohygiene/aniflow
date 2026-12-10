@@ -1,0 +1,61 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "intent_sha256",
+    "payload"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.share-video-intent/v3"
+    },
+    "intent_sha256": {
+      "$ref": "share-video-operation-v1.schema.json#/$defs/sha256"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "source",
+        "artifact",
+        "geometry",
+        "budget",
+        "watermark",
+        "filter_identity_sha256",
+        "creator_image"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "share-video-request-v3.schema.json"
+        },
+        "source": {
+          "$ref": "share-video-operation-v1.schema.json#/$defs/import_docs_contracts_final_video_handoff_v1_schema_json"
+        },
+        "artifact": {
+          "$ref": "share-video-operation-v1.schema.json#/$defs/import_docs_contracts_final_video_handoff_v1_schema_json___defs_artifact"
+        },
+        "geometry": {
+          "$ref": "share-video-operation-v1.schema.json#/$defs/geometry"
+        },
+        "budget": {
+          "$ref": "share-video-operation-v1.schema.json#/$defs/budget"
+        },
+        "watermark": {
+          "type": "null"
+        },
+        "filter_identity_sha256": {
+          "$ref": "share-video-operation-v1.schema.json#/$defs/sha256"
+        },
+        "creator_image": {
+          "$ref": "creator-image-binding-v1.schema.json"
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/share-video-intent-v3.schema.json",
+  "title": "Pinned PNG sharing intent v3",
+  "$comment": "Explicit pinned PNG share profile. Existing owners enforce complete native/temporal/metadata/decode observations and final exclusive bytes after all selected rendering. Rust additionally rederives exact source/tool/asset/clock/pass/retry identities. Source inspection supplies no schema-engine, compiler, native, visual or release qualification; all execution NOT RUN."
+}

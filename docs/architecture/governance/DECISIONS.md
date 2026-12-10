@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.13
+version: 0.1.14
 status: draft
 owners:
   - egohygiene
@@ -245,3 +245,10 @@ review triggers, and lineage.
 null approval. New versioned finite profiles reuse the existing logo and caption
 owners with one exact combined preview and one master-derived encode. No native,
 creative, source-identity or publishing approval follows from source changes.
+
+## PNG share composition (#299)
+
+[ADR-0053](../../decisions/ADR-0053-png-share-video.md) remains proposed/null.
+PNG-native input/decode records join the existing fixed share graph and final
+exclusive-byte owner through explicit versions. All execution remains deferred;
+source integration gives no native matrix, final review or publication authority.

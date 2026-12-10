@@ -25,6 +25,7 @@ pub(crate) fn check_source(a:&FinalVideoArtifact,c:&ShareConfiguration)->Result<
     Ok(())
 }
 pub(crate) fn filter(payload:&SharePayload)->Result<String> {
+    if let Some(image)=&payload.creator_image { return super::image::filter(image); }
     if let Some(captions)=&payload.captions {
         return crate::video_assembly::media::captions::selected_filter(captions);
     }
@@ -36,6 +37,9 @@ pub(crate) fn filter(payload:&SharePayload)->Result<String> {
     Ok(value)
 }
 pub(crate) fn filter_identity(payload:&SharePayload)->Result<String> {
+    if let Some(image)=&payload.creator_image {
+        return canonical_sha256(&("aniflow.share-filter-identity/v3",filter(payload)?,image));
+    }
     if let Some(captions)=&payload.captions {
         return canonical_sha256(&("aniflow.share-filter-identity/v2",filter(payload)?,captions));
     }
@@ -57,7 +61,8 @@ pub fn intent(request:&ShareRequest,token:&CancellationToken)->Result<ShareInten
     let watermark=request.configuration.watermark.as_ref()
         .map(|s|crate::creator_watermark::text::bind(s,artifact.width,artifact.height,token)).transpose()?;
     let captions=captioned::capture(request,token)?;
-    let mut payload=SharePayload{request:request.clone(),source,artifact,geometry,budget,watermark,filter_identity_sha256:String::new(),captions};
+    let creator_image=super::image::capture(request,&artifact,token)?;
+    let mut payload=SharePayload{request:request.clone(),source,artifact,geometry,budget,watermark,filter_identity_sha256:String::new(),captions,creator_image};
     payload.filter_identity_sha256=filter_identity(&payload)?;
     final_video::recheck(&payload.source,&request.source_run_directory)?;
     crate::destination::cancelled(token)?;

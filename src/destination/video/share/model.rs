@@ -106,6 +106,9 @@ pub struct ShareRequest {
     /// Only the explicit reviewed-caption v2 profile carries this selection.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub captions: Option<super::captioned::CaptionSelection>,
+    /// Pinned image branding only in explicit share v3.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creator_image: Option<crate::creator_watermark::image::Configuration>,
 }
 impl ShareRequest {
     pub fn from_json_slice(bytes: &[u8]) -> Result<Self> {
@@ -116,6 +119,7 @@ impl ShareRequest {
             return Err(invalid("share requires object request/configuration records"));
         }
         super::captioned::request_shape(&shape)?;
+        super::image::request_shape(&shape)?;
         let config=&shape["configuration"];
         let objects=[&config["tools"], &config["tools"]["ffmpeg"], &config["tools"]["ffprobe"],
             &config["policy"], &config["policy"]["audio"], &config["tools"]["delivery_metadata"],
@@ -140,6 +144,7 @@ impl ShareRequest {
     pub fn validate(&self) -> Result<()> {
         self.configuration.validate()?;
         super::captioned::validate_request(self)?;
+        super::image::validate_request(self)?;
         let mut paths=vec![self.source_run_directory.as_path(),self.provider_executable.as_path(),
             self.configuration.tools.ffmpeg.executable.as_path(),self.configuration.tools.ffprobe.executable.as_path()];
         if let Some(w)=&self.configuration.watermark {paths.push(w.font.file.as_path());}
@@ -150,7 +155,7 @@ impl ShareRequest {
                 return Err(invalid("share paths cannot contain traversal, dot segments or controls"));
             }
         }
-        if !matches!(self.schema.as_str(), REQUEST_SCHEMA | super::captioned::REQUEST_SCHEMA_V2) || self.artifact_id.is_empty() || self.artifact_id.len() > 64
+        if !matches!(self.schema.as_str(), REQUEST_SCHEMA | super::captioned::REQUEST_SCHEMA_V2 | super::image::REQUEST_SCHEMA_V3) || self.artifact_id.is_empty() || self.artifact_id.len() > 64
             || !self.source_run_directory.is_absolute() || !self.provider_executable.is_absolute()
             || self.output_name.is_empty() || self.output_name.len() > 240
             || self.output_name.chars().any(char::is_control)
@@ -187,6 +192,8 @@ pub struct SharePayload {
     pub filter_identity_sha256: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub captions: Option<crate::subtitle_delivery::CaptionOperation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creator_image: Option<crate::creator_watermark::image::ImageBinding>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -230,6 +237,8 @@ pub struct ShareReport {
     pub media: super::super::VideoExportMedia,
     pub attempts: Vec<ShareAttempt>,
     pub observed_copied_audio_payload_bytes: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creator_image_decode: Option<crate::creator_watermark::image::DecodedImage>,
     pub quality_approval: String,
     pub publication_authority: String,
 }
