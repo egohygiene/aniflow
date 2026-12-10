@@ -47,7 +47,7 @@
     },
     "diagnostics": {
       "type": "array",
-      "maxItems": 1,
+      "maxItems": 4,
       "items": {
         "type": "string",
         "maxLength": 2048
@@ -64,6 +64,9 @@
     },
     "native_qualified": {
       "const": false
+    },
+    "managed_cache": {
+      "$ref": "managed-cache-demand-v1.schema.json"
     }
   }
 }

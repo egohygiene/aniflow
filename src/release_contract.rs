@@ -293,6 +293,7 @@ pub fn describe() -> ReleaseContract {
         ],
         schemas: vec![
             schema("managed-native-resource-policy-v1",include_bytes!("../docs/contracts/managed-native-resource-policy-v1.schema.json")),
+            schema("managed-cache-demand-v1",include_bytes!("../docs/contracts/managed-cache-demand-v1.schema.json")),
             schema("managed-source-resource-review-v1",include_bytes!("../docs/contracts/managed-source-resource-review-v1.schema.json")),
             schema("upscayl-native-probe-request-v1",include_bytes!("../docs/contracts/upscayl-native-probe-request-v1.schema.json")),
             schema("upscayl-native-probe-plan-v1",include_bytes!("../docs/contracts/upscayl-native-probe-plan-v1.schema.json")),
