@@ -36,6 +36,13 @@ def main():
             child.add_argument("--output", type=Path, required=True)
         if name in {"guard", "publish"}:
             child.add_argument("--candidate-run", required=name == "publish")
+    homebrew = commands.add_parser("homebrew")
+    homebrew.add_argument("--version", required=True)
+    homebrew.add_argument("--source-revision", required=True)
+    homebrew.add_argument("--bundle", type=Path, required=True)
+    homebrew.add_argument("--output", type=Path, required=True)
+    homebrew.add_argument("--target", action="append", choices=[
+        "aarch64-apple-darwin", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu"])
     args = parser.parse_args()
     try:
         if args.operation in {"check", "plan"}:
@@ -46,6 +53,9 @@ def main():
             result = plan.verify_candidate(args.version, args.source_revision)
             if args.bundle:
                 result = bundle.verify_bundle(args.bundle, args.version, args.source_revision)
+        elif args.operation == "homebrew":
+            from release.homebrew import generate, TARGETS
+            result = generate(args.bundle, args.version, args.source_revision, args.output, args.target or TARGETS)
         elif args.operation == "guard":
             from release.remote import guard
             result = guard(args.version, args.source_revision, args.candidate_run)

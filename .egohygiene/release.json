@@ -17,15 +17,17 @@
     "format": "keep-a-changelog/1.1",
     "unreleased_heading": "Unreleased"
   },
-  "components": [{
-    "id": "aniflow",
-    "kind": "crate",
-    "version_authority": {
-      "kind": "cargo-manifest",
-      "path": "Cargo.toml",
-      "selector": "package.version"
+  "components": [
+    {
+      "id": "aniflow",
+      "kind": "crate",
+      "version_authority": {
+        "kind": "cargo-manifest",
+        "path": "Cargo.toml",
+        "selector": "package.version"
+      }
     }
-  }],
+  ],
   "delivery": {
     "channels": [
       {
@@ -42,7 +44,7 @@
       {
         "kind": "internal-distribution",
         "state": "unavailable",
-        "notes": "Homebrew, installers and other package-manager channels are not configured; each needs a separately reviewed repository-owned adapter."
+        "notes": "A repository-owned Homebrew adapter is authored in scripts/release/homebrew.py and consumes the existing verified signed bundle. No tap, formula publication, Homebrew execution or native qualification is established. Homebrew and other package-manager channels remain unavailable pending their reviewed final release gates."
       }
     ]
   },

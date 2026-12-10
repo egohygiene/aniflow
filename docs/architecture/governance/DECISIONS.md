@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.15
+version: 0.1.16
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-11-10
+updated: 2026-12-10
 governed_by:
   - architecture-decisions
 depends_on:
@@ -259,3 +259,10 @@ source integration gives no native matrix, final review or publication authority
 proposed with null approval. Managed resolution freezes ordinary native source
 settings before an independently approved run; source preparation has no native,
 creative, release or publication authority. All execution remains deferred.
+
+## Homebrew adapter (#302)
+
+[ADR-0055](../../decisions/ADR-0055-homebrew-release-adapter.md) remains proposed
+with null approval. A reviewed adapter consumes the existing verified signed
+release bundle; source generation does not publish, qualify native/runtime
+requirements or grant another channel's authority.

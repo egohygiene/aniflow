@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/homebrew-adapter-v1.schema.json",
+  "$comment": "An adapter record is not an authenticated proof. The existing signed-bundle owner must execute verification before generation; publication and native qualification remain separate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "repository",
+    "version",
+    "source_revision",
+    "verified_bundle",
+    "bundle_checksums_sha256",
+    "assets",
+    "formula_sha256",
+    "runtime_requirement",
+    "publication_performed",
+    "homebrew_executed",
+    "native_qualification_established"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.homebrew-adapter/v1"
+    },
+    "repository": {
+      "const": "egohygiene/aniflow"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "source_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "verified_bundle": {
+      "type": "object"
+    },
+    "bundle_checksums_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target",
+          "archive",
+          "archive_sha256",
+          "executable_sha256",
+          "descriptor_sha256",
+          "source_revision",
+          "byte_count"
+        ],
+        "properties": {
+          "target": {
+            "enum": [
+              "aarch64-apple-darwin",
+              "x86_64-apple-darwin",
+              "x86_64-unknown-linux-gnu"
+            ]
+          },
+          "archive": {
+            "type": "string"
+          },
+          "archive_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "executable_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "descriptor_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "byte_count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "formula_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "runtime_requirement": {
+      "type": "string"
+    },
+    "publication_performed": {
+      "const": false
+    },
+    "homebrew_executed": {
+      "const": false
+    },
+    "native_qualification_established": {
+      "const": false
+    }
+  }
+}

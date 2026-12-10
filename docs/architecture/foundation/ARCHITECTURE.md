@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.72
+version: 0.1.73
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-11-13
+updated: 2026-12-10
 governed_by:
   - architecture-architecture
 depends_on:
@@ -23,6 +23,22 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Homebrew release adapter
+
+The repository-owned release adapter derives a reviewable Homebrew formula and
+exact target/archive/executable/descriptor inventory from the existing verified
+signed bundle. It neither builds/downloads assets nor selects a second product
+version, publishes a tap or changes channel availability. Native release,
+checksum/inventory, signature and source-bound descriptor owners remain the
+gates. Selected Mac architectures and Linux x86_64 stay explicit.
+
+The formula retains native contracts and installs the packaged executable;
+models, manual tool paths, XDG caches and project runs remain outside the keg.
+There is no post-install model/network activity or unqualified floating FFmpeg
+dependency. Exact FFmpeg/ffprobe8.0.1, selected GPU/model/native behavior and
+publisher qualification remain separate. See proposed [ADR-0055](../../decisions/ADR-0055-homebrew-release-adapter.md).
+
 
 ## Selected managed external dependencies (#248)
 
