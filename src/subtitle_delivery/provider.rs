@@ -31,7 +31,7 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
     if !cfg!(unix)
         || invocation.configuration != operation.configuration()?
         || invocation.stage_id != work.stage()
-        || invocation.inputs.len() != 3 + usize::from(operation.creator_text.is_some())
+        || invocation.inputs.len() != 3 + usize::from(operation.creator_text.is_some()) + usize::from(operation.creator_image.is_some())
         || invocation.outputs.len() != 2
     {
         return Err(invalid(
@@ -86,6 +86,10 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
     )?;
     let creator_font = if operation.creator_text.is_some() {
         Some(input("creator_font", "caption_creator_font", "application/octet-stream",
+            crate::ArtifactRole::Intermediate, crate::StreamRole::Attachment)?)
+    } else { None };
+    let creator_logo = if operation.creator_image.is_some() {
+        Some(input("creator_logo", "caption_creator_logo", "image/png",
             crate::ArtifactRole::Intermediate, crate::StreamRole::Attachment)?)
     } else { None };
     let output = |port: &str,
@@ -178,6 +182,11 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
             }
         }
     }
+    if let Some(logo) = creator_logo {
+        for output in [media, evidence] {
+            if output.starts_with(logo) || logo.starts_with(output) { return Err(invalid("caption outputs overlap selected PNG")); }
+        }
+    }
     let mut expected = vec![
         (
             operation.source.artifact.sha256.clone(),
@@ -203,7 +212,13 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
         expected.push((binding.creator.payload.settings.font.sha256.clone(),binding.creator.font_byte_count()));
         bounds.push(crate::creator_watermark::text::MAXIMUM_FONT_BYTES);
     }
+    if let Some(binding) = &operation.creator_image {
+        sources.push(creator_logo.ok_or_else(|| invalid("PNG caption input missing"))?);
+        expected.push((binding.logo.payload.settings.sha256.clone(), binding.logo.payload.byte_count));
+        bounds.push(crate::creator_watermark::image::MAXIMUM_IMAGE_BYTES);
+    }
     branded::recheck(&operation, &token)?;
+    image::recheck(&operation, &token)?;
     for i in 0..sources.len() {
         if identity(sources[i], bounds[i])? != expected[i] {
             return Err(invalid("caption input bytes changed"));
@@ -222,6 +237,7 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
     if operation.is_archival_master_profile() {
         let mut selected = vec![source, srt, font, settings.ffmpeg.executable.as_path(), settings.ffprobe.executable.as_path(), renderer.as_path()];
         selected.extend(creator_font);
+        selected.extend(creator_logo);
         for source in selected {
             if private_parent.starts_with(source) || source.starts_with(&private_parent) {
                 return Err(invalid("caption retained work overlaps selected inputs"));
@@ -271,6 +287,11 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
         if let Some(binding) = &operation.creator_text {
             crate::creator_watermark::text::materialize(&binding.creator, &root, &token, settings.minimum_free_bytes)?;
             snapshots.push(root.join(crate::creator_watermark::text::FONT_FILENAME));
+        }
+        if let Some(binding) = &operation.creator_image {
+            crate::creator_watermark::image::asset::materialize(&binding.logo, &root, &token, settings.minimum_free_bytes)?;
+            snapshots.push(root.join(crate::creator_watermark::image::asset::IMAGE_FILENAME));
+            image::decoded_image(&operation, &native, &root, &token)?;
         }
         for i in 0..3 {
             copy_selected(&operation, sources[i], &snapshots[i], &expected[i], bounds[i], &token)?;
@@ -341,6 +362,10 @@ pub(crate) fn execute_invocation(invocation: &crate::ProviderInvocationRequest) 
             }
         }
         branded::recheck(&operation, &token)?;
+        image::recheck(&operation, &token)?;
+        if let Some(binding) = &operation.creator_image {
+            crate::creator_watermark::image::asset::verify_materialized(&binding.logo, &root, &token)?;
+        }
         if let Some(binding) = &operation.creator_text {
             crate::creator_watermark::text::verify_materialized(&binding.creator, &root, &token)?;
         }

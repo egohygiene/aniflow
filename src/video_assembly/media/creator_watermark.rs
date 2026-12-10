@@ -75,17 +75,21 @@ fn arguments(
 
 /// Select the finite logo graph without changing the two original master inputs.
 fn compose_image_arguments(args:&mut Vec<OsString>,binding:&image::ImageBinding,filter_slot:usize)->Result<()> {
+    compose_bound_image_arguments(args, binding, filter_slot, image::filter(binding)?, "[creator_image]")
+}
+/// Internal fixed-program composition; callers derive the graph from validated typed owners.
+pub(crate) fn compose_bound_image_arguments(args:&mut Vec<OsString>,binding:&image::ImageBinding,filter_slot:usize,program:String,label:&str)->Result<()> {
     if args.iter().filter(|v|v.as_os_str()==std::ffi::OsStr::new("-i")).count()!=2
         || args.get(filter_slot).is_none_or(|v|v.as_os_str()!=std::ffi::OsStr::new("-vf"))
         || filter_slot+1>=args.len() {
         return Err(refused("PNG overlay requires the fixed master and metadata/audio source input pair"));
     }
     args[filter_slot]="-filter_complex".into();
-    args[filter_slot+1]=image::filter(binding)?.into();
+    args[filter_slot+1]=program.into();
     let map=args.windows(2).position(|v|v[0].as_os_str()==std::ffi::OsStr::new("-map")
         && v[1].as_os_str()==std::ffi::OsStr::new("0:v:0"))
         .ok_or_else(||refused("PNG overlay requires the fixed original picture mapping"))?;
-    args[map+1]="[creator_image]".into();
+    args[map+1]=label.into();
     let shape=&binding.payload.settings;
     args.splice(map..map,strings(&["-filter_complex_threads","1","-protocol_whitelist","file,pipe",
         "-f","rawvideo","-pixel_format","rgba","-video_size",&format!("{}x{}",shape.width,shape.height),
@@ -277,7 +281,7 @@ fn require_drawtext(settings: &AssemblyConfiguration, scratch: &Path, token: &Ca
     Ok(())
 }
 
-fn require_image_filters(settings:&AssemblyConfiguration,scratch:&Path,token:&CancellationToken)->Result<()> {
+pub(crate) fn require_image_filters(settings:&AssemblyConfiguration,scratch:&Path,token:&CancellationToken)->Result<()> {
     let bytes=run(&settings.ffmpeg,"ffmpeg",&strings(&["-hide_banner","-loglevel","error","-filters"]),settings,scratch,token)?;
     let listing=std::str::from_utf8(&bytes).map_err(|_|refused("FFmpeg filter listing is not UTF-8"))?;
     for (name,ports) in [("format","V->V"),("zscale","V->V"),("scale","V->V"),("colorchannelmixer","V->V"),("overlay","VV->V")] {
@@ -290,7 +294,11 @@ fn require_image_filters(settings:&AssemblyConfiguration,scratch:&Path,token:&Ca
     Ok(())
 }
 fn decode_image(op:&image::Operation,settings:&AssemblyConfiguration,scratch:&Path,token:&CancellationToken)->Result<image::DecodedImage> {
-    let logo=&op.intent.payload.image.payload;
+    decode_image_binding(&op.intent.payload.image, settings, scratch, token)
+}
+pub(crate) fn decode_image_binding(binding:&image::ImageBinding,settings:&AssemblyConfiguration,scratch:&Path,token:&CancellationToken)->Result<image::DecodedImage> {
+    binding.validate()?;
+    let logo=&binding.payload;
     let output=scratch.join(image::asset::RAW_FILENAME);
     crate::frame_io::require_absent(&output)?;
     let expected=u64::from(logo.settings.width)*u64::from(logo.settings.height)*4;
@@ -306,7 +314,7 @@ fn decode_image(op:&image::Operation,settings:&AssemblyConfiguration,scratch:&Pa
     guard.check()?;
     let pin=crate::frame_io::identity(&output,expected)?;
     if pin.1!=expected {return Err(refused("PNG did not decode one complete declared RGBA8 picture"));}
-    image::asset::verify_materialized(&op.intent.payload.image,scratch,token)?;
+    image::asset::verify_materialized(binding,scratch,token)?;
     Ok(image::DecodedImage {source_sha256:logo.settings.sha256.clone(),rgba_sha256:pin.0,rgba_byte_count:pin.1,
         width:logo.settings.width,height:logo.settings.height,pixel_format:"rgba".into(),
         alpha_mode:"straight".into(),color_intent:"explicit_srgb_declaration".into()})

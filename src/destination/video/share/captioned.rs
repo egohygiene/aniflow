@@ -41,7 +41,8 @@ pub(crate) fn validate_request(request:&ShareRequest)->Result<()> {
     let selected=request.captions.as_ref().ok_or_else(||invalid("caption share v2 requires explicit current preview and caption selection"))?;
     selected.request.validate()?;
     selected.declaration.validate()?;
-    if !selected.request.is_archival_master_profile()
+    if !matches!(selected.request.schema.as_str(), caption::MASTER_REQUEST_SCHEMA | caption::BRANDED_REQUEST_SCHEMA)
+        || !selected.request.is_archival_master_profile()
         || selected.request.video_run_directory!=request.source_run_directory
         || selected.request.artifact_id!=request.artifact_id
         || selected.request.configuration.settings!=request.configuration.tools

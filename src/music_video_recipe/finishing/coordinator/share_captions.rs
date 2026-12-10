@@ -13,7 +13,7 @@ pub(super) fn combined(request:&Request)->Result<bool> {
 pub(super) fn native_caption(request:&Request)->Result<CaptionRequest> {
     let combined=combined(request)?;
     let selected=request.project.captions.as_ref().ok_or_else(||invalid("caption-share settings missing"))?;
-    Ok(CaptionRequest {schema:if combined {caption::BRANDED_REQUEST_SCHEMA}else{caption::MASTER_REQUEST_SCHEMA}.into(),
+    Ok(CaptionRequest {creator_image:None,schema:if combined {caption::BRANDED_REQUEST_SCHEMA}else{caption::MASTER_REQUEST_SCHEMA}.into(),
         video_run_directory:request.project.video_run_directory.clone(),artifact_id:request.project.master_artifact_id.clone(),
         lyrics_run_directory:selected.lyrics_run_directory.clone(),lyrics_delivery_directory:selected.lyrics_delivery_directory.clone(),
         configuration:selected.configuration.clone(),creator_text:if combined {request.creator_text.clone()}else{None}})

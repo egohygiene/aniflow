@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/caption-operation-v4.schema.json",
+  "$comment": "Explicit PNG plus reviewed-SRT/exact-font profile. Rust rederives all asset/source/tool/clock/filter/review identities. Static layout is not shaping or creative approval. Compiler, schema-engine and native controls NOT RUN; no release qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "work",
+    "renderer_sha256",
+    "request",
+    "source",
+    "lyrics",
+    "font_byte_count",
+    "cues",
+    "preview_ordinals",
+    "preview",
+    "declaration",
+    "creator_image"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.caption-operation/v4"
+    },
+    "work": {
+      "enum": [
+        "preview",
+        "deliver"
+      ]
+    },
+    "renderer_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "request": {
+      "$ref": "caption-request-v4.schema.json"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completion_id",
+        "plan_sha256",
+        "run_manifest_sha256",
+        "artifact"
+      ],
+      "properties": {
+        "completion_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "plan_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "run_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "artifact": {
+          "$ref": "caption-operation-v3.schema.json#/$defs/r_artifact_2e7de68b9adba750"
+        }
+      }
+    },
+    "lyrics": {
+      "$ref": "caption-operation-v3.schema.json#/$defs/r_eviewed_lyrics_rendering_v1_schema_json__8cc4f8379407197a"
+    },
+    "font_byte_count": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 16777216
+    },
+    "cues": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "first_frame",
+          "end_frame"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "allOf": [
+              {
+                "not": {
+                  "pattern": "[\\r\\n]"
+                }
+              }
+            ]
+          },
+          "first_frame": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999
+          },
+          "end_frame": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          }
+        }
+      }
+    },
+    "preview_ordinals": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 99999
+      }
+    },
+    "preview": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "run_directory",
+            "report_sha256",
+            "context_sha256",
+            "subject_sha256"
+          ],
+          "properties": {
+            "run_directory": {
+              "type": "string",
+              "minLength": 1
+            },
+            "report_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "context_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "subject_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "declaration": {
+      "anyOf": [
+        {
+          "$ref": "caption-operation-v3.schema.json#/$defs/r_review_5b095bca735dbea0"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "creator_image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "logo",
+        "caption_font_facts",
+        "layout_policy",
+        "filter_program_sha256"
+      ],
+      "properties": {
+        "logo": {
+          "$ref": "creator-image-binding-v1.schema.json"
+        },
+        "caption_font_facts": {
+          "$ref": "caption-operation-v3.schema.json#/$defs/combined_caption_font_facts"
+        },
+        "layout_policy": {
+          "const": "top_static_RGBA8_PNG_then_bottom_single_line_captions; static_font_metrics; minimum_16px_gap; genuine_combined_preview_required"
+        },
+        "filter_program_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "work": {
+            "const": "preview"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "preview": {
+            "type": "null"
+          },
+          "declaration": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "preview": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run_directory",
+              "report_sha256",
+              "context_sha256",
+              "subject_sha256"
+            ],
+            "properties": {
+              "run_directory": {
+                "type": "string",
+                "minLength": 1
+              },
+              "report_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "context_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "subject_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "declaration": {
+            "allOf": [
+              {
+                "$ref": "caption-operation-v3.schema.json#/$defs/r_review_5b095bca735dbea0"
+              },
+              {
+                "properties": {
+                  "decision": {
+                    "const": "approve"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "title": "Pinned PNG-caption operation v4"
+}

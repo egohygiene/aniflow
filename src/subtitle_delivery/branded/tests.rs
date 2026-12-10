@@ -77,7 +77,7 @@ fn fixture() -> (tempfile::TempDir, CaptionRequest, FinalVideoArtifact, Vec<Capt
     settings.delivery_crf=18; settings.preset="medium".into();
     let mut text=creator_watermark::text::TextSettings::incompris(CaptionFont {file:creator,sha256:local::hash(&font)});
     text.style.position=Position::TopRight;
-    let request=CaptionRequest {
+    let request=CaptionRequest { creator_image:None,
         schema:REQUEST_SCHEMA.into(),video_run_directory:directory.join("accepted"),
         artifact_id:"lossless_master".into(),lyrics_run_directory:directory.join("lyrics"),
         lyrics_delivery_directory:directory.join("delivery"),

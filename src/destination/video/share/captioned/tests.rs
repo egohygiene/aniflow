@@ -97,7 +97,7 @@ pub(crate) fn operation(combined:bool)->(tempfile::TempDir,ShareOperation) {
         text.style.position=crate::creator_watermark::text::Position::TopRight;
         Some(crate::creator_watermark::Configuration {schema:"aniflow.creator-text-configuration/v1".into(),tools:settings.clone(),text})
     }else{None};
-    let request=CaptionRequest {schema:if combined {caption::BRANDED_REQUEST_SCHEMA}else{caption::MASTER_REQUEST_SCHEMA}.into(),
+    let request=CaptionRequest { creator_image:None,schema:if combined {caption::BRANDED_REQUEST_SCHEMA}else{caption::MASTER_REQUEST_SCHEMA}.into(),
         video_run_directory:p.request.source_run_directory.clone(),artifact_id:p.request.artifact_id.clone(),
         lyrics_run_directory:directory.join("lyrics-run"),lyrics_delivery_directory:directory.join("lyrics-delivery"),
         configuration:CaptionConfiguration {schema:caption::MASTER_CONFIGURATION_SCHEMA.into(),mode:CaptionMode::BurnIn,settings,
@@ -105,7 +105,7 @@ pub(crate) fn operation(combined:bool)->(tempfile::TempDir,ShareOperation) {
         creator_text:creator};
     let cues=vec![CaptionCue {id:document.cues[0].id.clone(),text:document.cues[0].text.clone(),first_frame:0,end_frame:24}];
     let branding=caption::branded::capture(&request,&p.artifact,&cues,&CancellationToken::default()).unwrap();
-    let mut cap=CaptionOperation {schema:if combined {caption::BRANDED_OPERATION_SCHEMA}else{caption::MASTER_OPERATION_SCHEMA}.into(),work:CaptionWork::Deliver,
+    let mut cap=CaptionOperation { creator_image:None,schema:if combined {caption::BRANDED_OPERATION_SCHEMA}else{caption::MASTER_OPERATION_SCHEMA}.into(),work:CaptionWork::Deliver,
         renderer_sha256:"f".repeat(64),request:request.clone(),source:CaptionSource {completion_id:p.source.completion_id.clone(),
             plan_sha256:p.source.plan_sha256.clone(),run_manifest_sha256:p.source.run_manifest_sha256.clone(),artifact:p.artifact.clone()},
         lyrics,font_byte_count:font.len() as u64,cues,preview_ordinals:vec![11],preview:None,declaration:None,creator_text:branding};

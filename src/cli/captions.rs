@@ -28,6 +28,11 @@ impl CaptionArguments {
             creator.tools.ffmpeg.executable = absolute_delivery_path(creator.tools.ffmpeg.executable.clone())?;
             creator.tools.ffprobe.executable = absolute_delivery_path(creator.tools.ffprobe.executable.clone())?;
         }
+        if let Some(creator) = &mut request.creator_image {
+            creator.image.file = absolute_delivery_path(creator.image.file.clone())?;
+            creator.tools.ffmpeg.executable = absolute_delivery_path(creator.tools.ffmpeg.executable.clone())?;
+            creator.tools.ffprobe.executable = absolute_delivery_path(creator.tools.ffprobe.executable.clone())?;
+        }
         Ok(CaptionRunRequest {
             request,
             provider_executable: std::env::current_exe().map_err(|_| {
