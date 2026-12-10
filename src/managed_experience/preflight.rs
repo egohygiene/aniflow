@@ -12,6 +12,8 @@ use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
+pub mod advice;
+
 pub const REPORT_SCHEMA: &str = "aniflow.managed-source-storage-preflight/v1";
 const TOOL_COPY_ALLOWANCE: u64 = 134_217_728;
 
@@ -276,7 +278,7 @@ pub fn observe(request: &Request, catalog: &ManagedCatalog, token: &Cancellation
         let scale = u64::from(settings.output_scale);
         let requested_pixels = mul(mul(u64::from(source.width), u64::from(source.height))?, mul(scale, scale)?)?;
         if requested_pixels > settings.maximum_output_pixels {
-            return Err(configuration("observed requested output geometry exceeds the selected managed output-pixel policy"));
+            return Err(configuration("observed requested output geometry exceeds --maximum-output-pixels; select a supported lower --output-scale or explicitly review the pixel policy and GPU/storage requirements"));
         }
     }
     Ok(Report {

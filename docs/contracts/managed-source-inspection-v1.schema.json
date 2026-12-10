@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-source-inspection-v1.schema.json",
+  "title": "Managed source observation with planning advice",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "storage",
+    "advice"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-source-inspection/v1"
+    },
+    "storage": {
+      "$ref": "managed-source-storage-preflight-v1.schema.json"
+    },
+    "advice": {
+      "$ref": "managed-source-planning-advice-v1.schema.json"
+    }
+  }
+}

@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.79
+version: 0.1.80
 status: draft
 owners:
   - egohygiene
@@ -1561,3 +1561,14 @@ retain exactly the observed FFmpeg/ffprobe paths, required versions and byte
 pins. Read/hash-only planning and current retained status/lifecycle do not
 acquire a native effect. This fails early on wrong actual versions while
 preserving later native admission and host/media/GPU qualification owners.
+
+## Managed source inspection and planning advice (Flow #171 P1/P3/P4)
+
+An explicit inspection command composes the existing read-only source/storage
+observer with a pure advisory projection, in a separate versioned wrapper.
+The unchanged v1 storage report and exact settings identity remain visible.
+Geometry, RGB24 reference bytes, PNG allowances and grouped capacity shortfalls
+produce actionable typed findings, without estimating a measured encoded size,
+raising limits or claiming full source/GPU/native admission. Incomplete source,
+filesystem, cache and retry observations remain explicit. Ordinary plans retain
+their original effects and shape; inspection requires an actual selected probe.

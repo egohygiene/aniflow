@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-source-planning-advice-v1.schema.json",
+  "title": "Managed source planning advice",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "configuration_sha256",
+    "storage_report_sha256",
+    "source_observed",
+    "geometry",
+    "findings",
+    "configuration_changed",
+    "processing_authorized",
+    "output_reuse_authorized",
+    "native_qualified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-source-planning-advice/v1"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "storage_report_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_observed": {
+      "type": "boolean"
+    },
+    "geometry": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requested_width",
+            "requested_height",
+            "frame_count",
+            "requested_pixels_per_frame",
+            "uncompressed_rgb24_video_bytes",
+            "input_png_planning_bytes_per_frame",
+            "output_png_planning_bytes_per_frame",
+            "extracted_png_planning_bytes",
+            "upscaled_png_planning_bytes",
+            "video_output_limit_bytes",
+            "actual_encoded_size_measured"
+          ],
+          "properties": {
+            "requested_width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "requested_height": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "frame_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "requested_pixels_per_frame": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "uncompressed_rgb24_video_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "input_png_planning_bytes_per_frame": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "output_png_planning_bytes_per_frame": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "extracted_png_planning_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "upscaled_png_planning_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "video_output_limit_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "actual_encoded_size_measured": {
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "next_action"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "requested_pixel_limit",
+              "unsupported_temporal_profile",
+              "input_frame_allowance",
+              "output_frame_allowance",
+              "extracted_frame_set_allowance",
+              "upscaled_frame_set_allowance",
+              "video_limit_below_raw_reference",
+              "source_observation_unavailable",
+              "workspace_capacity_shortfall",
+              "filesystem_observation_incomplete",
+              "selected_dependencies_pending",
+              "source_admission_pending",
+              "native_gpu_and_codec_checks_pending",
+              "independent_cache_and_retry_costs"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "information",
+              "warning",
+              "blocker"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "next_action": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        }
+      }
+    },
+    "configuration_changed": {
+      "const": false
+    },
+    "processing_authorized": {
+      "const": false
+    },
+    "output_reuse_authorized": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    }
+  }
+}
