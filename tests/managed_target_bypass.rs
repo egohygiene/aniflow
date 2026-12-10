@@ -40,7 +40,7 @@ fn empty()->ManagedCatalog{ManagedCatalog{schema:MANAGED_CATALOG_SCHEMA.into(),r
     let fixture=Fixture::new();let request=selected(&fixture);let before=fixture.inventory();
     let prepared=preparation::prepare(&request,&empty(),&NoTransport,&ManagedControl::default()).unwrap();
     assert!(prepared.upscayl.is_none()&&prepared.target_bypass.is_some()&&prepared.retention_references.is_empty());
-    assert!(matches!(prepared.native_configuration.recipe.upscale,aniflow::music_video_recipe::MusicVideoUpscale::Disabled{..}));
+    assert!(matches!(prepared.native_configuration.recipe.upscale,aniflow::music_video_recipe::MusicVideoUpscale::TargetBypass{..}));
     assert!(!request.configuration.tools.cache_directory.as_ref().unwrap().exists());
     prepared.recheck(&CancellationToken::default()).unwrap();assert_eq!(fixture.inventory(),before);
     let output=fixture.source.parent().unwrap().join("packet");

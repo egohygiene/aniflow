@@ -29,7 +29,7 @@ extraction/import/assembly/validator costs and the original source remains.
 
 Neural execution lowers into the established native target_resolution mode.
 The [conditional preparation handoff](managed-target-bypass.md) now observes
-source before neural selection and can freeze an explicit disabled neural step
+source before neural selection and can freeze a policy-only target bypass, rechecked against actual accepted frames,
 when the source already meets/exceeds the target, without model acquisition.
 Source schema/CLI/math/storage controls are authored, NOT RUN. Actual Mac/
 model/media/storage/quality acceptance remains in the final pass.

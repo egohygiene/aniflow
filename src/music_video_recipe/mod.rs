@@ -98,6 +98,10 @@ impl MusicVideoConfiguration {
         match &self.upscale {
             MusicVideoUpscale::Disabled { reason: why } => reason(why)?,
             MusicVideoUpscale::Upscayl { configuration } => configuration.validate()?,
+            MusicVideoUpscale::TargetBypass{policy}=>{
+                policy.validate()?;
+                if policy.force_reprocess{return Err(invalid("policy-only target bypass cannot force neural work"));}
+            }
             MusicVideoUpscale::TargetResolution {
                 policy,
                 configuration,
@@ -181,7 +185,15 @@ impl MusicVideoIntent {
                     ));
                 }
             }
-            (MusicVideoUpscale::TargetResolution { .. }, None) | (_, Some(_)) => {
+            (MusicVideoUpscale::TargetBypass{policy},Some(resolution))=>{
+                resolution.decision.validate()?;
+                if resolution.input_phase!=MusicVideoTargetInputPhase::OriginalInput
+                    ||resolution.decision.policy.as_ref()!=Some(policy)
+                    ||resolution.resources!=resolution.decision.bypass_resources()?{
+                    return Err(state("recipe bypass intent does not bind its actual original frames/target"));
+                }
+            }
+            (MusicVideoUpscale::TargetResolution { .. }|MusicVideoUpscale::TargetBypass{..}, None) | (_, Some(_)) => {
                 return Err(state(
                     "recipe intent target decision does not match its selected mode",
                 ));
@@ -481,7 +493,7 @@ pub fn plan(request: &MusicVideoRequest, token: &CancellationToken) -> Result<Mu
             reason: Some("awaiting accepted prepared frames".to_owned()),
             plan: None,
         },
-        MusicVideoUpscale::TargetResolution { .. } => {
+        MusicVideoUpscale::TargetResolution { .. }|MusicVideoUpscale::TargetBypass{..} => {
             let resolution = target_resolution
                 .as_ref()
                 .ok_or_else(|| state("target plan lost its original input decision"))?;

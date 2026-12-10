@@ -269,11 +269,8 @@ impl UpscaleTargetDecision {
         Ok(Some(resolved))
     }
 
-    pub fn resources(
-        &self,
-        settings: &UpscaylRecoveryConfiguration,
-    ) -> Result<UpscaleTargetResources> {
-        let resolved = self.resolved_configuration(settings)?;
+    fn geometry_resources(&self)->Result<UpscaleTargetResources>{
+        self.validate()?;
         let pixels = u64::from(self.effective_width) * u64::from(self.effective_height);
         let rgb = pixels
             .checked_mul(3)
@@ -281,7 +278,7 @@ impl UpscaleTargetDecision {
         let total = rgb
             .checked_mul(self.input.frame_count)
             .ok_or_else(|| invalid("target total RGB byte arithmetic overflow"))?;
-        let mut resources = UpscaleTargetResources {
+        let resources = UpscaleTargetResources {
             frame_count: self.input.frame_count,
             input_pixels_per_frame: u64::from(self.input.width) * u64::from(self.input.height),
             effective_pixels_per_frame: pixels,
@@ -294,6 +291,20 @@ impl UpscaleTargetDecision {
             minimum_free_bytes: None,
             memory_limit_enforced: false,
         };
+
+        Ok(resources)
+    }
+    /// No neural settings/pins are needed for an actual identity-bound bypass.
+    pub fn bypass_resources(&self)->Result<UpscaleTargetResources>{
+        if self.output_scale.is_some(){return Err(invalid("policy-only bypass cannot execute neural work"));}
+        self.geometry_resources()
+    }
+    pub fn resources(
+        &self,
+        settings: &UpscaylRecoveryConfiguration,
+    ) -> Result<UpscaleTargetResources> {
+        let resolved = self.resolved_configuration(settings)?;
+        let mut resources=self.geometry_resources()?;
         if let Some(settings) = resolved {
             let native = u64::from(settings.model.native_scale);
             resources.native_intermediate_pixels_per_frame = Some(

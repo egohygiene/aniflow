@@ -11,12 +11,10 @@ fn observe(
     input_phase: MusicVideoTargetInputPhase,
     token: &CancellationToken,
 ) -> Result<Option<MusicVideoTargetResolution>> {
-    let MusicVideoUpscale::TargetResolution {
-        policy,
-        configuration,
-    } = &request.configuration.upscale
-    else {
-        return Ok(None);
+    let (policy,configuration)=match &request.configuration.upscale{
+        MusicVideoUpscale::TargetResolution{policy,configuration}=>(policy,Some(configuration)),
+        MusicVideoUpscale::TargetBypass{policy}=>(policy,None),
+        _=>return Ok(None),
     };
     let bounds = request.configuration.import();
     let input = upscale_target::observe_input(
@@ -27,7 +25,11 @@ fn observe(
         token,
     )?;
     let decision = upscale_target::decide(&input, Some(policy))?;
-    let resources = decision.resources(configuration)?;
+    let resources=match configuration{
+        Some(configuration)=>decision.resources(configuration)?,
+        None=>decision.bypass_resources().map_err(|_|state(
+            "frozen target bypass does not match actual accepted frame geometry; preserve this run and select a new explicit neural preparation"))?,
+    };
     let required_components = if decision.status == UpscaleTargetStatus::Execute {
         [
             "upscayl",
@@ -142,6 +144,12 @@ pub(super) fn configuration(
 ) -> Result<Option<UpscaylRecoveryConfiguration>> {
     match &request.configuration.upscale {
         MusicVideoUpscale::Disabled { .. } => Ok(None),
+        MusicVideoUpscale::TargetBypass{policy}=>{
+            let observed=resolution.ok_or_else(||state("policy-only bypass requires actual current frame observation"))?;
+            if observed.decision.policy.as_ref()!=Some(policy){return Err(state("bypass target policy differs"));}
+            observed.decision.bypass_resources()?;
+            Ok(None)
+        }
         MusicVideoUpscale::Upscayl { configuration } => Ok(Some(configuration.clone())),
         MusicVideoUpscale::TargetResolution {
             policy,

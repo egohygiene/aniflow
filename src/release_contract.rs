@@ -296,6 +296,7 @@ pub fn describe() -> ReleaseContract {
             schema("managed-cache-demand-v1",include_bytes!("../docs/contracts/managed-cache-demand-v1.schema.json")),
             schema("upscale-target-geometry-v1",include_bytes!("../docs/contracts/upscale-target-geometry-v1.schema.json")),
             schema("managed-target-bypass-binding-v1",include_bytes!("../docs/contracts/managed-target-bypass-binding-v1.schema.json")),
+            schema("music-video-target-bypass-mode-v1",include_bytes!("../providers/music-video-recipe/target-bypass.schema.json")),
             schema("managed-resume-resource-request-v1",include_bytes!("../docs/contracts/managed-resume-resource-request-v1.schema.json")),
             schema("managed-resume-resource-review-v1",include_bytes!("../docs/contracts/managed-resume-resource-review-v1.schema.json")),
             schema("managed-source-resource-review-v1",include_bytes!("../docs/contracts/managed-source-resource-review-v1.schema.json")),

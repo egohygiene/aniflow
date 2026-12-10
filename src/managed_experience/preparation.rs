@@ -192,9 +192,10 @@ impl Prepared {
             (Some(tool),None)=>selected_tool(&self.effective.tools.upscayl,tool)?,
             (None,Some(binding))=>{
                 binding.validate(&self.request,&self.effective,&self.source)?;
-                if !matches!(&self.native_configuration.recipe.upscale,crate::music_video_recipe::MusicVideoUpscale::Disabled{..})
+                if !matches!(&self.native_configuration.recipe.upscale,crate::music_video_recipe::MusicVideoUpscale::TargetBypass{policy}
+                        if Some(policy)==self.effective.upscale_target.as_ref())
                     ||self.native_configuration.extraction.ffprobe!=binding.ffprobe{
-                    return Err(invalid("target bypass must retain its exact source probe and disabled neural operation"));
+                    return Err(invalid("target bypass must retain its exact source probe and policy-only neural bypass"));
                 }
             }
             _=>return Err(invalid("prepared source must select exactly one neural dependency set or observed target bypass")),

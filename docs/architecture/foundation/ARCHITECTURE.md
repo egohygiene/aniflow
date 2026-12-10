@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.88
+version: 0.1.89
 status: draft
 owners:
   - egohygiene
@@ -29,7 +29,9 @@ supersedes: []
 Explicit preparation observes mandatory tool versions and the bounded source
 profile before deciding whether the existing target policy needs neural work.
 An observed bypass binds source, probe, policy and report identities and lowers
-to the established disabled neural step. It creates no invented model pins.
+to a policy-only target bypass rechecked by the existing target owner against
+actual original/accepted prepared frames. A mismatched execute decision refuses
+without neural fallback. It creates no invented model pins.
 Selected RIFE and mandatory extraction/import/assembly remain independently
 admitted. Retained readback hashes the exact frozen selection without probes
 or default reselection; native run/status/resume retains complete acceptance.

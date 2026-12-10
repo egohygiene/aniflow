@@ -88,7 +88,7 @@ fn build_source_selected(options:&ManagedMusicVideoConfiguration,upscayl:Option<
     }else{
         if bypass.is_none(){return Err(resolve::configuration("missing selected neural configuration or observed target bypass"));}
         let policy=options.upscale_target.as_ref().ok_or_else(||resolve::configuration("missing bypass target policy"))?;
-        json!({"mode":"disabled","reason":format!("Observed source target bypass; policy {}",crate::provider::canonical_sha256(policy)?)})
+        json!({"mode":"target_bypass","policy":policy})
     };
     let interpolation = match (&options.interpolation, rife) {
         (Some(settings), Some(tool)) => Some(build_rife(settings, tool)?),

@@ -9,8 +9,9 @@ the target. Unsupported source/target/forced-exact1x cases refuse.
 A bypass does not look up, open, acquire, install or retain Upscayl/model files.
 The prepared record has upscayl:null and an explicit target_bypass binding of
 source/probe/policy/report identities and observed geometry. No model digest or
-future frame/index identity is invented. Native lowering uses the existing
-disabled neural step with a target-policy-bound reason; extraction, frame
+future frame/index identity is invented. Native lowering retains a policy-only target_bypass operation. The existing
+target owner rechecks actual indexed and accepted prepared frame identities;
+if they need neural work, the frozen bypass refuses without fallback. Extraction, frame
 import, selected RIFE, audio/clock preservation and final assembly still use
 their existing validation owners. RIFE is resolved/retained only when explicitly
 selected. A bypass is not passthrough of unsupported input or a finished video.
