@@ -9,10 +9,10 @@ snapshots and current retained-plan/report readback. Existing PNG decode and
 fixed-argv owners are reused. Coordinator v7/project v6 selects the new family
 without adopting a legacy text/plain review. Clean master/siblings are retained.
 
-Eight authored controls cover closed versioned wire shapes, selected tools/
+Ten authored controls cover closed versioned wire shapes, selected tools/
 metadata/top placement, layout clipping/line wrapping, graph assets/text-file
 isolation, stale style/program, changed PNG, silent-master admission and exact
-third-input/copied-audio argv. They are NOT RUN and supply no observed result.
+third-input/copied-audio argv and finite coordinator selection/review refusal. They are NOT RUN and supply no observed result.
 
 Limited inspection: all 529 baseline Rust source files were read for caption
 request/operation/observation consumers. The observed extra legacy constructor

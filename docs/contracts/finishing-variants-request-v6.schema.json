@@ -95,7 +95,7 @@
           }
         },
         "configuration": {
-          "$ref": "finishing-variants-request-v3.schema.json#/$defs/r_caption_configuration_v2_schema_json__ebf149ff4bdf852d"
+          "$ref": "caption-configuration-v2.schema.json"
         }
       }
     },

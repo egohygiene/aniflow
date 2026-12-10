@@ -727,3 +727,33 @@ fn synthetic_image_example_binds_complete_typed_configuration_without_native_cla
     assert!(selected.creator_text.is_none()&&selected.caption_review.is_none());
     assert_eq!(selected.project.variants[0].role,VariantRole::Watermarked);
 }
+
+#[test]
+fn png_caption_family_selects_the_v4_owner_and_its_exact_supplied_preview() {
+    let mut selected=image_request(false,false);
+    let captioned=caption_request();
+    selected.schema=REQUEST_SCHEMA_V7.into();selected.project.schema=variants::REQUEST_SCHEMA_V6.into();
+    selected.project.captions=captioned.project.captions;selected.caption_review=captioned.caption_review;
+    selected.project.variants[0].role=VariantRole::WatermarkedCaptioned;
+    let image=selected.creator_image.as_mut().unwrap();image.image.style.position=creator_watermark::text::Position::TopRight;
+    selected.project.watermark_owner_configuration_sha256=Some(canonical_sha256(image).unwrap());
+    selected.validate().unwrap();
+    let OwnerRequest::Caption {request:native}=owner(&selected,&selected.project.variants[0]).unwrap() else{panic!()};
+    assert_eq!(native.request.schema,crate::subtitle_delivery::PNG_REQUEST_SCHEMA);
+    assert_eq!(native.request.creator_image,selected.creator_image);
+    assert!(native.request.creator_text.is_none());
+    assert_eq!(native.declaration,selected.caption_review.as_ref().unwrap().declaration);
+    assert_eq!(Request::from_json_slice(&canonical_json_bytes(&selected).unwrap()).unwrap(),selected);
+    assert_eq!(captions::plan_schema(&selected),PLAN_SCHEMA_V7);
+}
+#[test]
+fn png_caption_family_never_infers_an_approval_or_accepts_a_bottom_logo() {
+    let mut selected=image_request(false,false);
+    let captioned=caption_request();
+    selected.schema=REQUEST_SCHEMA_V7.into();selected.project.schema=variants::REQUEST_SCHEMA_V6.into();
+    selected.project.captions=captioned.project.captions;
+    selected.project.variants[0].role=VariantRole::WatermarkedCaptioned;
+    assert!(selected.validate().is_err());
+    selected.caption_review=captioned.caption_review;
+    assert!(selected.validate().is_err());
+}

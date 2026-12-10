@@ -2,7 +2,7 @@
 
 This is the explicit caption request v4 / operation v4 / master-report v3
 profile. It extends the existing caption owner and native media adapters.
-Its source, contracts and eight focused controls are authored; compilation,
+Its source, contracts and ten focused controls are authored; compilation,
 schema engines, tests and native rendering are **NOT RUN** for this checkpoint.
 
 Select a currently accepted clean FFV1 RGB/BT709 archival master, a reviewed
