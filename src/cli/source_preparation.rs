@@ -3,6 +3,10 @@ use super::*;
 use aniflow::managed_experience::preparation::{self,documents};
 #[derive(Debug,Subcommand)]
 pub(super) enum Commands {
+    /// Describe the pinned FFmpeg source recipe; no install, download or tool probe.
+    FfmpegPlan,
+    /// Write inert recipe assets into a fresh private folder; never run Homebrew.
+    FfmpegSetup {#[arg(long)] output_directory:PathBuf},
     /// Observe native source color/timing/coded-geometry/AAC profiles without extraction.
     Compatibility {
         #[arg(long)] request:PathBuf,
@@ -29,6 +33,8 @@ pub(super) enum Commands {
 }
 impl Commands {
     pub(super) fn name(&self)->CommandName {match self {
+        Self::FfmpegPlan=>CommandName::VideoPrepareSourceFfmpegPlan,
+        Self::FfmpegSetup{..}=>CommandName::VideoPrepareSourceFfmpegSetup,
         Self::Compatibility{..}=>CommandName::VideoPrepareSourceCompatibility,
         Self::Inspect{..}=>CommandName::VideoPrepareSourceInspect,
         Self::Doctor{..}=>CommandName::VideoPrepareSourceDoctor,
@@ -51,6 +57,14 @@ fn effective(path:&Path,settings:&managed::ManagedSourceArguments)->Result<prepa
 pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResult<()> {
     let name=command.name();let token=cli_cancellation_token()?;
     match command {
+        Commands::FfmpegPlan=>{
+            let report=aniflow::toolchain::ffmpeg_source_setup::plan();
+            print_result(name,presentation,&report,||println!("Pinned FFmpeg{} source recipe; GPL build; no installation or native qualification",report.required_version))
+        }
+        Commands::FfmpegSetup{output_directory}=>{
+            let report=aniflow::toolchain::ffmpeg_source_setup::prepare(&absolute_delivery_path(output_directory)?,&token)?;
+            print_result(name,presentation,&report,||println!("Inert FFmpeg setup packet: {}; review README before any external build",report.directory.display()))
+        }
         Commands::Compatibility{request:path,preflight_timeout_milliseconds,preflight_capture_bytes,settings}=>{
             let selected=effective(&path,&settings)?;
             let ffprobe=aniflow::managed_experience::local_ffmpeg_pin(selected.configuration.ffprobe.as_deref(),"ffprobe")?;

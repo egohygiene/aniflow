@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.81
+version: 0.1.82
 status: draft
 owners:
   - egohygiene
@@ -1582,3 +1582,14 @@ A separate versioned result retains observed, refused and unavailable states;
 original legacy observation calls stay unchanged. Refusals retain useful native
 reasons, while cancellation, stale-tool and deadline/state errors remain errors.
 No conversion, source mutation, snapshot or media/output acceptance is implied.
+
+## Pinned FFmpeg source provisioning (Flow171 P2)
+
+An inert source-setup owner describes and materializes a compiled pinned macOS
+recipe, independent of model acquisition and media execution. It writes only
+fresh private formula/manifest/guide assets and a final receipt. External build
+and installation remain separately selected operations; observed output tool
+pins must return through the existing doctor/capability/native setup owners.
+GPL codec build license/provenance stays distinct from the Rust tool license.
+No moving package, tag name, source recipe or banner alone establishes host,
+ABI, media, publisher or release qualification.

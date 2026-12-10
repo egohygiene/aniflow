@@ -9,6 +9,7 @@
 //! Separately selected [`managed`] acquisition prepares verified external paths
 //! before setup; its network/store effects never occur during read-only plans.
 
+pub mod ffmpeg_source_setup;
 mod inspect;
 pub mod managed;
 pub mod managed_runtime;

@@ -48,6 +48,8 @@ pub enum CommandName {
     VideoAssembleFrames,
     /// Source-entry and indexed-entry recipes share the command; result schemas distinguish them.
     VideoMusicVideo,
+    VideoPrepareSourceFfmpegPlan,
+    VideoPrepareSourceFfmpegSetup,
     VideoPrepareSourceCompatibility,
     VideoPrepareSourceInspect,
     VideoPrepareSourceDoctor,
@@ -329,6 +331,8 @@ impl fmt::Display for CommandName {
             Self::VideoUpscalePreview => "video_upscale_preview",
             Self::VideoAssembleFrames => "video_assemble_frames",
             Self::VideoMusicVideo => "video_music_video",
+            Self::VideoPrepareSourceFfmpegPlan=>"video_prepare_source_ffmpeg_plan",
+            Self::VideoPrepareSourceFfmpegSetup=>"video_prepare_source_ffmpeg_setup",
             Self::VideoPrepareSourceCompatibility=>"video_prepare_source_compatibility",
             Self::VideoPrepareSourceInspect=>"video_prepare_source_inspect",
             Self::VideoPrepareSourceDoctor=>"video_prepare_source_doctor",

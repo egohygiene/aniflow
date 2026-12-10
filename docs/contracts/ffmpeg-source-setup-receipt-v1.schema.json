@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/ffmpeg-source-setup-receipt-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "directory",
+    "plan",
+    "files",
+    "completed",
+    "build_performed",
+    "installation_performed"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.ffmpeg-source-setup-receipt/v1"
+    },
+    "directory": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plan": {
+      "$ref": "ffmpeg-source-setup-plan-v1.schema.json"
+    },
+    "files": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "filename",
+          "sha256",
+          "byte_count"
+        ],
+        "properties": {
+          "filename": {
+            "enum": [
+              "aniflow-ffmpeg@8.0.1.rb",
+              "source-manifest.json",
+              "README.md"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1048576
+          }
+        }
+      }
+    },
+    "completed": {
+      "const": true
+    },
+    "build_performed": {
+      "const": false
+    },
+    "installation_performed": {
+      "const": false
+    }
+  }
+}
