@@ -292,6 +292,13 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("master-finishing-request-v2",include_bytes!("../docs/contracts/master-finishing-request-v2.schema.json")),
+            schema("master-finishing-intent-v2",include_bytes!("../docs/contracts/master-finishing-intent-v2.schema.json")),
+            schema("master-finishing-operation-v2",include_bytes!("../docs/contracts/master-finishing-operation-v2.schema.json")),
+            schema("master-finishing-report-v2",include_bytes!("../docs/contracts/master-finishing-report-v2.schema.json")),
+            schema("master-finishing-observation-v2",include_bytes!("../docs/contracts/master-finishing-observation-v2.schema.json")),
+            schema("creator-signing-request-v1",include_bytes!("../docs/contracts/creator-signing-request-v1.schema.json")),
+            schema("creator-signing-result-v1",include_bytes!("../docs/contracts/creator-signing-result-v1.schema.json")),
             schema("managed-source-preparation-lifecycle-v1",include_bytes!("../docs/contracts/managed-source-preparation-lifecycle-v1.schema.json")),
             schema("managed-source-preparation-request-v1",include_bytes!("../docs/contracts/managed-source-preparation-request-v1.schema.json")),
             schema("managed-source-settings-v1",include_bytes!("../docs/contracts/managed-source-settings-v1.schema.json")),

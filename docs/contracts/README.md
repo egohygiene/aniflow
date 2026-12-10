@@ -1880,3 +1880,20 @@ See [usage](../creator-signature-verification.md) and [source validation scope](
 - [aniflow.creator-signature-status/v1](creator-signature-status-v1.schema.json)
 
 Synthetic examples: [prepare](examples/creator-signature-prepare-request-v1.example.json), [statement](examples/creator-signature-statement-v1.example.json), [verify](examples/creator-signature-request-v1.example.json). All hashes and files are placeholders; no key, certificate, signature or native acceptance is supplied.
+
+## First-group source contracts — December10,2026
+
+Explicit master LUT uses separate v2
+[request](master-finishing-request-v2.schema.json),
+[intent](master-finishing-intent-v2.schema.json),
+[operation](master-finishing-operation-v2.schema.json),
+[report](master-finishing-report-v2.schema.json) and
+[observation](master-finishing-observation-v2.schema.json) contracts; v1 bytes
+remain unchanged. Existing-key signing has separate private
+[request](creator-signing-request-v1.schema.json) and public
+[result](creator-signing-result-v1.schema.json) contracts.
+
+The side-effect-free release-contract inventory hashes these exact embedded
+source schemas. Discovery establishes no installed/native/model/key/crypto or
+release qualification. The private signing request has no Serialize/Debug
+implementation and is never a public manifest or generic provider payload.
