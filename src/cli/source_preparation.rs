@@ -3,13 +3,16 @@ use super::*;
 use aniflow::managed_experience::preparation::{self,documents};
 #[derive(Debug,Subcommand)]
 pub(super) enum Commands {
-    Plan {#[arg(long)] request:PathBuf},
-    Run {#[arg(long)] request:PathBuf,#[arg(long)] output_directory:PathBuf},
+    /// Resolve user/project/explicit settings without observing media or dependencies.
+    Resolve {#[arg(long)] request:PathBuf,#[command(flatten)] settings:managed::ManagedSourceArguments},
+    Plan {#[arg(long)] request:PathBuf,#[command(flatten)] settings:managed::ManagedSourceArguments},
+    Run {#[arg(long)] request:PathBuf,#[arg(long)] output_directory:PathBuf,#[command(flatten)] settings:managed::ManagedSourceArguments},
     Status {#[arg(long)] directory:PathBuf,#[arg(long)] receipt_sha256:String},
     Lifecycle {#[arg(long)] directory:PathBuf,#[arg(long)] receipt_sha256:String},
 }
 impl Commands {
     pub(super) fn name(&self)->CommandName {match self {
+        Self::Resolve{..}=>CommandName::VideoPrepareSourceResolve,
         Self::Plan{..}=>CommandName::VideoPrepareSourcePlan,
         Self::Run{..}=>CommandName::VideoPrepareSourceRun,
         Self::Status{..}=>CommandName::VideoPrepareSourceStatus,
@@ -19,17 +22,27 @@ impl Commands {
 fn request(path:&Path)->Result<preparation::Request> {
     preparation::Request::from_json_slice(&read_bounded_configuration(path,"managed source preparation",262_144)?)
 }
+fn effective(path:&Path,settings:&managed::ManagedSourceArguments)->Result<preparation::Request> {
+    let mut value=request(path)?;
+    value.configuration=settings.apply(value.configuration)?;
+    value.validate()?;
+    Ok(value)
+}
 pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResult<()> {
     let name=command.name();let token=cli_cancellation_token()?;
     match command {
-        Commands::Plan{request:path}=>{
-            let value=preparation::plan(&request(&path)?,&aniflow::toolchain::managed::bundled_catalog()?,&token)?;
+        Commands::Resolve{request:path,settings}=>{
+            let value=effective(&path,&settings)?;
+            print_result(name,presentation,&value,||println!("{}",serde_json::to_string_pretty(&value).expect("serializable resolved request")))
+        }
+        Commands::Plan{request:path,settings}=>{
+            let value=preparation::plan(&effective(&path,&settings)?,&aniflow::toolchain::managed::bundled_catalog()?,&token)?;
             print_result(name,presentation,&value,||println!("Managed dependencies ready: {}; source identity only; no media probe",value.dependencies.ready))
         }
-        Commands::Run{request:path,output_directory}=>{
+        Commands::Run{request:path,output_directory,settings}=>{
             let output=absolute_delivery_path(output_directory)?;
             let control=managed::managed_control(&token,presentation);
-            let value=documents::prepare_to(&request(&path)?,&aniflow::toolchain::managed::bundled_catalog()?,
+            let value=documents::prepare_to(&effective(&path,&settings)?,&aniflow::toolchain::managed::bundled_catalog()?,
                 &aniflow::toolchain::managed::HttpsDownloader,&control,&output)?;
             print_result(name,presentation,&value,||println!("Prepared configuration: {}; marker {}; native qualification pending",
                 value.configuration.path.display(),value.artifact.receipt_sha256))
@@ -66,5 +79,59 @@ mod request_bounds {
         let raw=format!("{}{}", " ".repeat(65_536), r#"{"schema":"aniflow.managed-source-preparation-request/v1","source_video":"/private/source.mp4","configuration":{"schema":"aniflow.managed-music-video/v1"}}"#);
         std::fs::write(&file,raw).unwrap();
         assert!(request(&file).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod effective_settings {
+    use super::*;
+    fn selected(arguments:&[&str])->managed::ManagedSourceArguments {
+        let mut argv=vec!["aniflow","video","prepare-source","resolve","--request","request.json"];
+        argv.extend_from_slice(arguments);
+        let parsed=Cli::try_parse_from(argv).unwrap();
+        let Commands::Video {command:VideoCommands::PrepareSource {
+            command:source_preparation::Commands::Resolve {settings,..}
+        }}=parsed.command else {panic!("expected source resolution");};
+        settings
+    }
+    #[test]
+    fn resolution_needs_no_existing_source_or_dependencies_and_keeps_offline_sticky() {
+        let directory=tempfile::tempdir().unwrap();
+        let file=directory.path().join("request.json");
+        std::fs::write(&file,r#"{"schema":"aniflow.managed-source-preparation-request/v1","source_video":"/missing/movie.mp4","allow_download":true,"configuration":{"schema":"aniflow.managed-music-video/v1","output_scale":2,"tools":{"offline":true}}}"#).unwrap();
+        let result=effective(&file,&selected(&["--output-scale","3"])).unwrap();
+        assert_eq!(result.configuration.output_scale,3);
+        assert!(result.configuration.tools.offline);
+        assert!(result.allow_download);
+        assert!(result.configuration.interpolation.is_none());
+    }
+    #[test]
+    fn user_project_and_flags_use_the_existing_role_precedence() {
+        let directory=tempfile::tempdir().unwrap();
+        let user=directory.path().join("user.json");
+        let file=directory.path().join("request.json");
+        std::fs::write(&user,r#"{"schema":"aniflow.managed-options/v1","options":{"upscayl":{"model_param":"/user/a.param","model_weights":"/user/a.bin"},"no_download":true}}"#).unwrap();
+        std::fs::write(&file,r#"{"schema":"aniflow.managed-source-preparation-request/v1","source_video":"/missing/movie.mp4","configuration":{"schema":"aniflow.managed-music-video/v1","tools":{"upscayl":{"executable":"/project/upscayl","version":"2.15.0"}}}}"#).unwrap();
+        let result=effective(&file,&selected(&["--managed-user-configuration",user.to_str().unwrap(),"--upscayl-model-directory","/explicit/models"])).unwrap();
+        let options=&result.configuration.tools;
+        assert!(options.no_download);
+        assert_eq!(options.upscayl.executable.as_deref(),Some(Path::new("/project/upscayl")));
+        assert_eq!(options.upscayl.model_directory.as_deref(),Some(Path::new("/explicit/models")));
+        assert!(options.upscayl.model_param.is_none());
+        assert!(options.upscayl.model_weights.is_none());
+    }
+    #[test]
+    fn current_readback_does_not_accept_new_configuration_flags() {
+        for operation in ["status","lifecycle"] {
+            assert!(Cli::try_parse_from(["aniflow","video","prepare-source",operation,"--directory","packet","--receipt-sha256",&"a".repeat(64),"--output-scale","3"]).is_err());
+        }
+    }
+    #[test]
+    fn unsupported_effective_policy_is_refused_before_planning() {
+        let directory=tempfile::tempdir().unwrap();
+        let file=directory.path().join("request.json");
+        std::fs::write(&file,r#"{"schema":"aniflow.managed-source-preparation-request/v1","source_video":"/missing/movie.mp4","configuration":{"schema":"aniflow.managed-music-video/v1"}}"#).unwrap();
+        assert!(effective(&file,&selected(&["--output-scale","1"])).is_err());
+        assert!(effective(&file,&selected(&["--managed-user-configuration","/missing/options.json"])).is_err());
     }
 }

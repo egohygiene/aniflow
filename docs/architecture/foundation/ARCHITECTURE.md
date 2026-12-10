@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.73
+version: 0.1.74
 status: draft
 owners:
   - egohygiene
@@ -1504,3 +1504,12 @@ the original store receipt/membership/all-file verifier, including license and
 runtime members. It does not select today's catalog/active package or mutate
 references. Manual dependencies remain outside managed lifecycle authority.
 The ordinary native configuration retains its131072-byte interface bound.
+
+## Managed preparation configuration delivery (#299)
+
+The preparation CLI composes the existing managed configuration precedence
+before passing the same resolved request to plan or explicit preparation.
+A separate resolution entry reads only the request and an explicitly selected
+user-defaults file. It observes no source, package, tool or model and grants no
+acquisition or execution authority. Status and lifecycle consume retained
+identity unchanged. See [configuration delivery](../../managed-source-settings.md).
