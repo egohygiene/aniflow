@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.77
+version: 0.1.78
 status: draft
 owners:
   - egohygiene
@@ -1542,3 +1542,13 @@ frame and workspace limits. Flags lower through the same managed configuration
 and native validation owners; no device capability or geometry conversion is
 inferred. Changing this policy is a configuration change and cannot rewrite a
 retained run on resume. The managed default remains 4x in each dimension.
+
+## Explicit managed prerequisite observation (Flow #171 P2/P3)
+
+A separate read-only doctor observes exactly the selected FFmpeg and ffprobe
+version banners through the existing bounded clean-environment process owner.
+It retains byte pins and typed unavailable, failed, mismatch or compatible
+states under one finite deadline. It observes no source, model or GPU and
+creates no application workspace or transport. Read/hash-only plans and
+retained packet status keep their existing effects and authority. A matching
+banner is a prerequisite observation, not native media or host qualification.

@@ -3,6 +3,8 @@ use super::*;
 use aniflow::managed_experience::preparation::{self,documents};
 #[derive(Debug,Subcommand)]
 pub(super) enum Commands {
+    /// Observe only selected FFmpeg/ffprobe version banners; no source scan or download.
+    Doctor {#[arg(long)] request:PathBuf,#[command(flatten)] settings:managed::ManagedSourceArguments},
     /// Resolve user/project/explicit settings without observing media or dependencies.
     Resolve {#[arg(long)] request:PathBuf,#[command(flatten)] settings:managed::ManagedSourceArguments},
     Plan {#[arg(long)] request:PathBuf,#[command(flatten)] settings:managed::ManagedSourceArguments},
@@ -12,6 +14,7 @@ pub(super) enum Commands {
 }
 impl Commands {
     pub(super) fn name(&self)->CommandName {match self {
+        Self::Doctor{..}=>CommandName::VideoPrepareSourceDoctor,
         Self::Resolve{..}=>CommandName::VideoPrepareSourceResolve,
         Self::Plan{..}=>CommandName::VideoPrepareSourcePlan,
         Self::Run{..}=>CommandName::VideoPrepareSourceRun,
@@ -31,6 +34,15 @@ fn effective(path:&Path,settings:&managed::ManagedSourceArguments)->Result<prepa
 pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResult<()> {
     let name=command.name();let token=cli_cancellation_token()?;
     match command {
+        Commands::Doctor{request:path,settings}=>{
+            let selected=effective(&path,&settings)?;
+            let report=aniflow::managed_experience::prerequisites::observe(&selected.configuration,&token)?;
+            print_result(name,presentation,&report,||{
+                println!("Exact FFmpeg/ffprobe prerequisites compatible: {}",report.all_tools_compatible);
+                for tool in &report.tools {println!("{}: {:?}; {}",tool.role,tool.state,tool.diagnostic);}
+                println!("No source scan, GPU qualification, model acquisition or output creation.");
+            })
+        }
         Commands::Resolve{request:path,settings}=>{
             let value=effective(&path,&settings)?;
             print_result(name,presentation,&value,||println!("{}",serde_json::to_string_pretty(&value).expect("serializable resolved request")))

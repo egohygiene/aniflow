@@ -4,6 +4,7 @@
 //! bytes in the ordinary source recipe and native stage configurations.
 mod builders;
 pub mod preflight;
+pub mod prerequisites;
 pub mod preparation;
 pub mod recovered_chunks;
 mod resolve;
