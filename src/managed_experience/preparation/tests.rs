@@ -1,4 +1,5 @@
-//! Authored local synthetic preparation controls; NOT RUN, no native executables.
+//! Authored synthetic preparation controls; NOT RUN. Unix version-only shims
+//! exercise prerequisite protocol; no real FFmpeg/media/model execution.
 use super::*;
 use crate::toolchain::managed::{bundled_catalog,ManagedArtifact};
 struct NoTransport;
@@ -14,6 +15,10 @@ pub(crate) fn fixture()->(tempfile::TempDir,Request) {
     }
     #[cfg(unix)] {
         use std::os::unix::fs::PermissionsExt;
+        for name in ["ffmpeg","ffprobe"] {
+            let script=format!("#!/bin/sh\n[ \"$#\" -eq 1 ] && [ \"$1\" = -version ] || exit 19\nprintf '%s\\n' '{name} version 8.0.1'\n");
+            std::fs::write(root.join(name),script).unwrap();
+        }
         for name in ["ffmpeg","ffprobe","upscayl-bin"]{
             std::fs::set_permissions(root.join(name),std::fs::Permissions::from_mode(0o755)).unwrap();
         }
@@ -27,6 +32,7 @@ pub(crate) fn fixture()->(tempfile::TempDir,Request) {
     })).unwrap();
     (temporary,Request {schema:REQUEST_SCHEMA.into(),source_video:root.join("source.mp4"),configuration,allow_download:false})
 }
+#[cfg(unix)]
 pub(crate) fn prepared()->(tempfile::TempDir,Prepared) {
     let (root,request)=fixture();let result=prepare(&request,&bundled_catalog().unwrap(),&NoTransport,&ManagedControl::default()).unwrap();
     (root,result)
@@ -38,6 +44,7 @@ fn read_only_plan_hashes_source_but_creates_neither_store_nor_media() {
     assert!(!plan.media_probe_performed&&!plan.media_processing_performed&&!plan.native_qualified);
     assert!(!request.configuration.tools.cache_directory.unwrap().exists());
 }
+#[cfg(unix)]
 #[test]
 fn manual_preparation_freezes_native_recipe_without_processing_or_transport() {
     let (_root,result)=prepared();result.recheck(&CancellationToken::default()).unwrap();
@@ -46,6 +53,7 @@ fn manual_preparation_freezes_native_recipe_without_processing_or_transport() {
     assert!(result.retention_references.is_empty());
     assert!(!result.effective.tools.cache_directory.as_ref().unwrap().exists());
 }
+#[cfg(unix)]
 #[test]
 fn changed_source_and_mandatory_or_model_bytes_refuse_reuse() {
     for which in 0..4 {
@@ -56,6 +64,7 @@ fn changed_source_and_mandatory_or_model_bytes_refuse_reuse() {
         assert!(result.recheck(&CancellationToken::default()).is_err());
     }
 }
+#[cfg(unix)]
 #[test]
 fn changed_effective_scale_or_explicit_model_selection_is_not_a_compatible_preparation() {
     let (_root,result)=prepared();let mut changed=result.clone();changed.effective.output_scale=4;
@@ -83,4 +92,30 @@ fn request_identity_captures_download_selection_and_cancellation_stops_preparati
     let token=CancellationToken::default();token.cancel();
     let control=ManagedControl {cancellation:token,..ManagedControl::default()};
     assert!(prepare(&request,&bundled_catalog().unwrap(),&NoTransport,&control).is_err());
+}
+
+#[cfg(unix)]
+#[test]
+fn wrong_actual_version_refuses_before_any_model_transport_or_prepared_output() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let (_root, mut request) = fixture();
+    let ffmpeg = request.configuration.ffmpeg.as_ref().unwrap();
+    std::fs::write(ffmpeg, b"#!/bin/sh\nprintf '%s\\n' 'ffmpeg version 8.0.2'\n").unwrap();
+    std::fs::set_permissions(ffmpeg, std::fs::Permissions::from_mode(0o755)).unwrap();
+    request.allow_download = true;
+    request.configuration.tools.offline = false;
+    request.configuration.tools.no_download = false;
+    request.configuration.tools.upscayl = ManagedToolOptions::default();
+    let result = prepare(&request, &bundled_catalog().unwrap(), &NoTransport, &ManagedControl::default());
+    assert_eq!(result.unwrap_err().category(), ErrorCategory::Dependency);
+    assert!(!request.configuration.tools.cache_directory.as_ref().unwrap().exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn plans_do_not_execute_even_a_wrong_or_non_native_version_tool() {
+    let (_root, request) = fixture();
+    std::fs::write(request.configuration.ffmpeg.as_ref().unwrap(), b"not an executable image").unwrap();
+    let report = plan(&request, &bundled_catalog().unwrap(), &CancellationToken::default()).unwrap();
+    assert!(!report.media_probe_performed && !report.native_qualified);
 }

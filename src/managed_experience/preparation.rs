@@ -211,14 +211,22 @@ pub fn prepare(request:&Request,catalog:&ManagedCatalog,downloader:&dyn ManagedD
     control:&ManagedControl)->Result<Prepared>
 {
     control.check()?;
+    request.validate()?;
+    let prerequisites=super::prerequisites::require_compatible(&request.configuration,&control.cancellation)?;
     let before=plan(request,catalog,&control.cancellation)?;
-    // Mandatory local tools are pinned before any selected network request.
+    // Observe exact versions before any selected network request, then keep
+    // the frozen recipe bound to those same executable paths and bytes.
     let effective=freeze(&request.configuration)?;
+    super::prerequisites::require_same_tools(&prerequisites,
+        &local_ffmpeg_pin(effective.ffmpeg.as_deref(),"ffmpeg")?,
+        &local_ffmpeg_pin(effective.ffprobe.as_deref(),"ffprobe")?)?;
     let mut selected=control.clone();selected.offline|=!request.allow_download;
     let upscayl=resolve_tool(catalog,&effective.tools,ManagedProvider::Upscayl,downloader,&selected)?;
     let rife=effective.interpolation.as_ref().map(|r|
         resolve_tool(catalog,&r.tools,ManagedProvider::Rife,downloader,&selected)).transpose()?;
     let native_configuration=build_source(&effective,&upscayl,rife.as_ref())?;
+    super::prerequisites::require_same_tools(&prerequisites,
+        &native_configuration.extraction.ffmpeg,&native_configuration.extraction.ffprobe)?;
     let bytes=canonical_json_bytes(&native_configuration)?;
     let mut retention_references=Vec::new();
     if let Some(value)=retain_native_configuration(&effective.tools,&upscayl,&bytes)? {retention_references.push(value);}

@@ -2,16 +2,19 @@
 
 The public `managed_experience::preparation` owner plans and prepares exact
 source-video settings using the existing managed resolver, package store and
-ordinary source recipe. It starts no extraction, inference, encode or native
-capability probe. Its six controls are authored and **NOT RUN**.
+ordinary source recipe. Explicit preparation now observes the two exact
+FFmpeg/ffprobe version banners before acquisition; it starts no extraction,
+inference, encode or native capability probe. Controls are authored, **NOT RUN**.
 
 The request selects an absolute source path, the existing managed music-video
 configuration and an explicit `allow_download` boolean (default false).
 Read-only planning hashes the bounded source and reports dependency readiness.
 It creates no cache/store/run or output. Actual preparation may acquire only
 selected missing assets when both the request and runtime control permit it;
-offline/no-download policies still win. Invalid mandatory local FFmpeg paths
-refuse before any acquisition. Explicit manual roles remain outside managed
+offline/no-download policies still win. Missing, unlaunchable or wrong-version
+mandatory FFmpeg/ffprobe selections refuse before any acquisition. Both must
+report exact 8.0.1; later native admission still checks current tools, codecs
+and selected media. The lowered recipe must retain the exact observed pins. Explicit manual roles remain outside managed
 lifecycle ownership.
 
 Preparation freezes local FFmpeg/ffprobe paths, cache locations, exact selected
@@ -76,3 +79,15 @@ the private prepared document remains bounded to2MiB. Explicit lifecycle release
 is still the existing managed owner's operation, appropriate only after every
 matching packet and run is reconciled. Status never repairs, reacquires,
 reactivates, deletes or grants native qualification.
+
+## Early prerequisites on explicit run paths
+
+Both explicit preparation and the managed `video music-video` execution path
+use the [prerequisite owner](managed-source-prerequisites.md) before model
+transport. `resolve`, `plan`, retained status and lifecycle do not execute
+version probes. A matching banner does not qualify media, filters or GPU.
+
+The synthetic preparation fixture now uses Unix version-only shims; existing
+packet/lifecycle execution fixtures are explicitly Unix-scoped. Request-shape
+and pure planning controls retain their independent scope. No newly authored
+or changed control has been run; no Windows native qualification is inferred.
