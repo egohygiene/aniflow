@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/ffmpeg-source-setup-plan-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "required_version",
+    "ffmpeg",
+    "x264",
+    "ffmpeg_tag_object",
+    "supported_formula_os",
+    "selected_license_profile",
+    "formula_sha256",
+    "requires_explicit_external_build",
+    "download_performed",
+    "compiler_invoked",
+    "installed_binary_pins_available",
+    "native_qualified",
+    "published_release"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.ffmpeg-source-setup-plan/v1"
+    },
+    "required_version": {
+      "const": "8.0.1"
+    },
+    "ffmpeg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "revision",
+        "license"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "license": {
+          "type": "string"
+        }
+      }
+    },
+    "x264": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "revision",
+        "license"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "license": {
+          "type": "string"
+        }
+      }
+    },
+    "ffmpeg_tag_object": {
+      "const": "d22ecc4f6f3fca77b3e71b18641ceddb25973e97"
+    },
+    "supported_formula_os": {
+      "const": [
+        "macos"
+      ]
+    },
+    "selected_license_profile": {
+      "const": "GPL-2.0-or-later"
+    },
+    "formula_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "requires_explicit_external_build": {
+      "const": true
+    },
+    "download_performed": {
+      "const": false
+    },
+    "compiler_invoked": {
+      "const": false
+    },
+    "installed_binary_pins_available": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    },
+    "published_release": {
+      "const": false
+    }
+  }
+}

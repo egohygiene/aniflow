@@ -1,0 +1,26 @@
+{
+  "schema": "aniflow.ffmpeg-source-manifest/v1",
+  "ffmpeg": {
+    "version": "8.0.1",
+    "repository": "https://github.com/FFmpeg/FFmpeg.git",
+    "tag": "n8.0.1",
+    "tag_object": "d22ecc4f6f3fca77b3e71b18641ceddb25973e97",
+    "commit": "894da5ca7d742e4429ffb2af534fcda0103ef593",
+    "upstream_license": "LGPL-2.1-or-later with optional GPL components"
+  },
+  "x264": {
+    "repository": "https://github.com/mirror/x264.git",
+    "commit": "31e19f92f00c7003fa115047ce50978bc98c3a0d",
+    "license": "GPL-2.0-or-later"
+  },
+  "selected_build_license": "GPL-2.0-or-later",
+  "selected_profile": "core extraction, FFV1 master and libx264 delivery; no optional caption/font/OCIO/AI capability claim",
+  "optional_autodetection": false,
+  "network_protocols_enabled": false,
+  "source_transport": "exact Git revisions; no invented binary or archive SHA256",
+  "tag_signature_verified": false,
+  "actual_binary_sha256": null,
+  "bit_identical_build_claimed": false,
+  "native_qualified": false,
+  "published_tap": false
+}

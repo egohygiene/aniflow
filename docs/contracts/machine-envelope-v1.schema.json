@@ -282,7 +282,9 @@
         "delivery_creator_signature_sign",
         "video_prepare_source_doctor",
         "video_prepare_source_inspect",
-        "video_prepare_source_compatibility"
+        "video_prepare_source_compatibility",
+        "video_prepare_source_ffmpeg_plan",
+        "video_prepare_source_ffmpeg_setup"
       ]
     },
     "status": {
