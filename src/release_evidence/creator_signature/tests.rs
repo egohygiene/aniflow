@@ -218,3 +218,52 @@ fn known_declared_selection_limits_and_membership_refuse_before_any_later_media_
     s.subjects[0].byte_count=750;r.statement_sha256=local::hash(&canonical_json_bytes(&s).unwrap());r.subjects[0].id="wrong-order".into();
     assert!(binding::validate_selection(&r,&s).unwrap_err().message().contains("order/ID"));
 }
+
+#[test]
+fn private_signing_is_separate_and_requires_a_fresh_current_policy_template() {
+    let (_temp,mut r)=fixture();
+    r.signature_sha256="0".repeat(64);
+    let root=r.verification_work_directory.parent().unwrap().to_path_buf();
+    r.signature_file=root.join("signed-output/signature.bin");
+    let request=serde_json::json!({"schema":signing::SIGN_REQUEST_SCHEMA,
+        "verification":r,"key":{"file":root.join("keys/private.pem"),"sha256":"d".repeat(64)},
+        "signing_work_directory":root.join("sign-work")});
+    assert!(signing::SigningRequest::from_json_slice(&canonical_json_bytes(&request).unwrap()).is_ok());
+    for (pointer,value) in [("/verification/validity",serde_json::json!("archival_math_only")),
+        ("/verification/signature_sha256",serde_json::json!("a".repeat(64))),
+        ("/key/passphrase",serde_json::json!("never accepted")),
+        ("/key/generate",serde_json::json!(true))] {
+        let mut bad=request.clone();
+        if let Some(v)=bad.pointer_mut(pointer){*v=value;}else{bad["key"][pointer.rsplit('/').next().unwrap()]=value;}
+        assert!(signing::SigningRequest::from_json_slice(&canonical_json_bytes(&bad).unwrap()).is_err());
+    }
+}
+#[test]
+fn key_admission_refuses_public_permissions_links_and_changed_bytes_without_crypto() {
+    use std::os::unix::fs::PermissionsExt;
+    let (temp,r)=fixture();let root=temp.path().canonicalize().unwrap();
+    let directory=root.join("keys");std::fs::create_dir(&directory).unwrap();
+    std::fs::set_permissions(&directory,std::fs::Permissions::from_mode(0o700)).unwrap();
+    let file=directory.join("private.pem");let bytes=b"-----BEGIN PRIVATE KEY-----\nnot-a-real-key\n-----END PRIVATE KEY-----\n";
+    std::fs::write(&file,bytes).unwrap();std::fs::set_permissions(&file,std::fs::Permissions::from_mode(0o600)).unwrap();
+    let key=signing::ExistingKey{file:file.clone(),sha256:local::hash(bytes)};
+    let token=CancellationToken::default();let control=WorkControl::new(&r,&token);
+    signing::key_pin(&key,&control).unwrap();
+    std::fs::set_permissions(&file,std::fs::Permissions::from_mode(0o644)).unwrap();
+    assert!(signing::key_pin(&key,&control).is_err());
+    std::fs::set_permissions(&file,std::fs::Permissions::from_mode(0o600)).unwrap();
+    std::fs::hard_link(&file,directory.join("alias.pem")).unwrap();
+    assert!(signing::key_pin(&key,&control).is_err());
+    std::fs::remove_file(directory.join("alias.pem")).unwrap();
+    std::fs::write(&file,b"changed inert input").unwrap();
+    assert!(signing::key_pin(&key,&control).is_err());
+}
+#[test]
+fn signing_argv_contains_only_the_selected_path_and_fixed_pss_profile() {
+    let key=Path::new("/private/key name;literal.pem");
+    let values=signing::signature_arguments(key);
+    assert_eq!(values[3].as_os_str(),key.as_os_str());
+    assert_eq!(values.iter().filter(|v|v.as_os_str()==std::ffi::OsStr::new("-sign")).count(),1);
+    assert_eq!(values.last().unwrap().as_os_str(),std::ffi::OsStr::new("statement.json"));
+    assert!(!values.iter().any(|v|v.as_os_str()==std::ffi::OsStr::new("-out")));
+}

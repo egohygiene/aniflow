@@ -278,7 +278,8 @@
         "video_prepare_source_run",
         "video_prepare_source_status",
         "video_prepare_source_lifecycle",
-        "video_prepare_source_resolve"
+        "video_prepare_source_resolve",
+        "delivery_creator_signature_sign"
       ]
     },
     "status": {

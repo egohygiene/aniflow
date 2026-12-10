@@ -12,6 +12,7 @@ pub const MACHINE_SCHEMA_VERSION: u32 = 1;
 #[serde(rename_all = "snake_case")]
 #[non_exhaustive]
 pub enum CommandName {
+    DeliveryCreatorSignatureSign,
     DeliveryCreatorSignaturePrepare,
     DeliveryCreatorSignaturePlan,
     DeliveryCreatorSignatureVerify,
@@ -290,6 +291,7 @@ pub enum CommandName {
 impl fmt::Display for CommandName {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let name = match self {
+            Self::DeliveryCreatorSignatureSign => "delivery_creator_signature_sign",
             Self::DeliveryCreatorSignaturePrepare => "delivery_creator_signature_prepare",
             Self::DeliveryCreatorSignaturePlan => "delivery_creator_signature_plan",
             Self::DeliveryCreatorSignatureVerify => "delivery_creator_signature_verify",

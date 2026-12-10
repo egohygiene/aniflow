@@ -1,8 +1,10 @@
-//! Thin public signature preparation/verification; never credentials or signing.
+//! Thin explicit signing and independent verification; credential setup remains separate.
 use super::*;
 use aniflow::release_evidence::creator_signature::{self as signature,PrepareRequest,Request};
 #[derive(Debug,Subcommand)]
 pub(super) enum SignatureCommands{
+    /// Sign with one explicitly selected existing private PKCS8 key; never discover or create credentials.
+    Sign{#[arg(long)] request:PathBuf},
     /// Write exact canonical public statement bytes from explicitly public retained subjects.
     Prepare{#[arg(long)] request:PathBuf,#[arg(long)] statement:PathBuf},
     /// Bind actual current public input bytes into an existing Pipeline v3 plan; no OpenSSL execution.
@@ -17,7 +19,8 @@ pub(super) enum SignatureCommands{
 }
 impl SignatureCommands{
     pub(super) fn name(&self)->CommandName{
-        match self{Self::Prepare{..}=>CommandName::DeliveryCreatorSignaturePrepare,
+        match self{Self::Sign{..}=>CommandName::DeliveryCreatorSignatureSign,
+            Self::Prepare{..}=>CommandName::DeliveryCreatorSignaturePrepare,
             Self::Plan{..}=>CommandName::DeliveryCreatorSignaturePlan,Self::Verify{..}=>CommandName::DeliveryCreatorSignatureVerify,
             Self::Run{..}=>CommandName::DeliveryCreatorSignatureRun,Self::Resume{..}=>CommandName::DeliveryCreatorSignatureResume,
             Self::Status{..}=>CommandName::DeliveryCreatorSignatureStatus}
@@ -30,6 +33,12 @@ fn read(path:&Path)->Result<Request>{
 pub(super) fn dispatch(command:SignatureCommands,presentation:Presentation)->CommandResult<()>{
     let name=command.name();let token=cli_cancellation_token()?;
     match command{
+        SignatureCommands::Sign{request}=>{
+            let value=signature::signing::SigningRequest::from_json_slice(
+                &read_bounded_configuration(&request,"private existing-key signing request",65_536)?)?;
+            let result=signature::signing::sign(&value,&token)?;
+            print_result(name,presentation,&result,||println!("Detached signature independently verified: {}; key identity remains self-declared.",result.signature_sha256))
+        }
         SignatureCommands::Prepare{request,statement}=>{
             let r=PrepareRequest::from_json_slice(&read_bounded_configuration(&request,"creator signature preparation request",65_536)?)?;
             let value=signature::write_statement(&r,&absolute_delivery_path(statement)?,&token)?;
@@ -66,8 +75,8 @@ pub(super) fn dispatch(command:SignatureCommands,presentation:Presentation)->Com
 mod tests{
     use super::*;
     #[test]
-    fn explicit_public_only_commands_do_not_offer_private_signing(){
-        for (action,command) in [("plan",CommandName::DeliveryCreatorSignaturePlan),("verify",CommandName::DeliveryCreatorSignatureVerify)]{
+    fn public_verification_and_existing_key_signing_require_explicit_requests(){
+        for (action,command) in [("plan",CommandName::DeliveryCreatorSignaturePlan),("verify",CommandName::DeliveryCreatorSignatureVerify),("sign",CommandName::DeliveryCreatorSignatureSign)]{
             assert!(Cli::try_parse_from(["aniflow","delivery","creator-signature",action]).is_err());
             assert_eq!(Cli::try_parse_from(["aniflow","delivery","creator-signature",action,"--request","proof.json"]).unwrap().command.name(),command);
         }
