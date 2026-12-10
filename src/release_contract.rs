@@ -122,6 +122,16 @@ pub fn describe() -> ReleaseContract {
         inventory_scope: "initial_flow_profiles; other native commands remain independently available",
         profiles: vec![
             Profile {
+                id:"managed-source-preparation-v1",input:"selected managed settings and source file identity",
+                output:"private pinned ordinary native recipe; no media or native qualification",
+                plan_argv:&["--output","json","video","prepare-source","plan","--request","{configuration}"],
+                run_argv:&["--output","json","video","prepare-source","run","--request","{configuration}","--output-directory","{output_parent}"],
+                status_argv:&["--output","json","video","prepare-source","status","--directory","{preparation}","--receipt-sha256","{receipt_sha256}"],
+                resume_argv:&[],
+                acceptance_argv:&["--output","json","video","prepare-source","status","--directory","{preparation}","--receipt-sha256","{receipt_sha256}"],
+                requirements:&["explicit selected acquisition policy","exact current source/tool/model/native configuration pins","ordinary native source admission and separate qualification"],source_mutation:false,
+            },
+            Profile {
                 id: "music-video-source-v1",
                 input: "source video + aniflow.source-music-video-recipe/v1",
                 output: "accepted master and delivery with original rational timeline",
@@ -282,6 +292,10 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("managed-source-preparation-request-v1",include_bytes!("../docs/contracts/managed-source-preparation-request-v1.schema.json")),
+            schema("managed-source-settings-v1",include_bytes!("../docs/contracts/managed-source-settings-v1.schema.json")),
+            schema("managed-source-preparation-status-v1",include_bytes!("../docs/contracts/managed-source-preparation-status-v1.schema.json")),
+            schema("managed-source-preparation-receipt-v1",include_bytes!("../docs/contracts/managed-source-preparation-receipt-v1.schema.json")),
             schema(
                 "machine-envelope-v1",
                 include_bytes!("../docs/contracts/machine-envelope-v1.schema.json"),

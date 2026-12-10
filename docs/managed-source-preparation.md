@@ -33,3 +33,26 @@ settings source contracts. The following checkpoint adds durable exact private
 configuration/receipt files and CLI delivery; the next adds selected lifecycle
 readback. Flow consumes those structured records rather than importing Aniflow
 Rust source. Homebrew and actual Mac/model testing remain later work.
+
+## Durable packet and CLI
+
+These commands are authored; current compiler/native execution is NOT RUN.
+
+```text
+aniflow --output json video prepare-source plan --request /private/preparation-request.json
+aniflow --output json video prepare-source run --request /private/preparation-request.json --output-directory /private/new-preparation
+aniflow --output json video prepare-source status --directory /private/new-preparation --receipt-sha256 EXACT_RETURNED_MARKER_SHA256
+```
+
+The output's parent must already exist. The new packet contains exactly
+configuration.json, prepared.json and a receipt.json completion marker written
+last. The ordinary native configuration file is the handoff to Flow. Its real
+path/hash/length and the independently pinned marker appear in the status
+record. Status rereads all three files plus the frozen source/dependency bytes.
+Each document is bounded to2MiB. On Unix all members must remain singly linked
+and private, and the directory must remain private. Linked, changed, extra,
+missing or public members refuse. Existing output is never adopted or replaced;
+a partial packet stays incomplete. Cancellation/failure may retain selected
+managed cache/retention work without granting run acceptance. Preparation has
+no resume command; inspect a complete exact packet or explicitly choose a new
+output for another preparation.

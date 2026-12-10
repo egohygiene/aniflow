@@ -67,6 +67,7 @@ mod historical_import;
 mod managed;
 mod managed_preflight;
 mod managed_commands;
+mod source_preparation;
 mod metadata_remux;
 mod publishing;
 mod recovered;
@@ -153,6 +154,8 @@ enum TemporalCommands {
 
 #[derive(Debug, Subcommand)]
 enum VideoCommands {
+    /// Freeze selected managed source dependencies/configuration without processing video.
+    PrepareSource { #[command(subcommand)] command:source_preparation::Commands },
     /// Copy explicitly selected accepted finishing variants into a fresh local bundle.
     Bundle { #[command(subcommand)] command:media_bundle::BundleCommands },
     /// Coordinate only the explicitly selected native finishing descendants.
@@ -1408,6 +1411,7 @@ impl Commands {
             Self::Diagnostics { command } => command.name(),
             Self::Delivery { command } => command.name(),
             Self::Video { command } => match command {
+                VideoCommands::PrepareSource {command}=>command.name(),
                 VideoCommands::InterpolationPlan { .. } => CommandName::VideoInterpolationPlan,
                 VideoCommands::FrameSelectionPlan { .. } => CommandName::VideoFrameSelectionPlan,
                 VideoCommands::ImportFrames { .. } => CommandName::VideoImportFrames,
@@ -2612,6 +2616,7 @@ fn music_video_entry_arguments(
 
 fn dispatch_video(command: VideoCommands, presentation: Presentation) -> CommandResult<()> {
     match command {
+        VideoCommands::PrepareSource {command}=>source_preparation::dispatch(command,presentation),
         VideoCommands::UpscaleStorageEstimate(arguments) => storage_preflight::dispatch(arguments, presentation),
         VideoCommands::UpscaleStorageRemaining(arguments) => storage_remaining::dispatch(arguments, presentation),
         VideoCommands::UpscaleStoragePreflight(arguments) => operator_preflight::dispatch(arguments, presentation),

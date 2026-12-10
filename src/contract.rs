@@ -47,6 +47,9 @@ pub enum CommandName {
     VideoAssembleFrames,
     /// Source-entry and indexed-entry recipes share the command; result schemas distinguish them.
     VideoMusicVideo,
+    VideoPrepareSourcePlan,
+    VideoPrepareSourceRun,
+    VideoPrepareSourceStatus,
     /// Inspect either recipe entry form using its immutable intent schema.
     VideoMusicVideoStatus,
     VideoCompletion,
@@ -319,6 +322,9 @@ impl fmt::Display for CommandName {
             Self::VideoUpscalePreview => "video_upscale_preview",
             Self::VideoAssembleFrames => "video_assemble_frames",
             Self::VideoMusicVideo => "video_music_video",
+            Self::VideoPrepareSourcePlan=>"video_prepare_source_plan",
+            Self::VideoPrepareSourceRun=>"video_prepare_source_run",
+            Self::VideoPrepareSourceStatus=>"video_prepare_source_status",
             Self::VideoMusicVideoStatus => "video_music_video_status",
             Self::VideoCompletion => "video_completion",
             Self::VideoVariantsPlan => "video_variants_plan",

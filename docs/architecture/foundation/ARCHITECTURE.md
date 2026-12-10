@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.70
+version: 0.1.71
 status: draft
 owners:
   - egohygiene
@@ -1472,3 +1472,11 @@ consumption; read-only planning and current recheck have no acquisition or
 native-probe effects. Actual media admission/execution/status/resume stay in
 existing owners. See [the preparation boundary](../../managed-source-preparation.md)
 and proposed [ADR-0054](../../decisions/ADR-0054-frozen-managed-source-preparation.md).
+
+### Durable managed preparation delivery
+
+The preparation owner materializes a fresh private three-member packet through
+existing bounded local I/O, with its exact receipt written last. Pinned status
+reobserves source/dependencies/configuration/member identities and refuses stale,
+partial, linked, public or extra members. The thin CLI/source descriptor exposes
+plan/run/status only; ordinary media execution keeps separate authority.
