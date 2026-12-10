@@ -97,6 +97,8 @@ pub struct ManagedMusicVideoConfiguration {
     pub ffprobe: Option<PathBuf>,
     #[serde(default = "output_scale")]
     pub output_scale: u8,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub upscale_target:Option<crate::upscale_target::UpscaleTargetPolicy>,
     #[serde(default, skip_serializing_if = "default_gpu")]
     pub upscayl_gpu_id: u32,
     #[serde(default = "tile_size", skip_serializing_if = "default_tile")]
@@ -143,6 +145,7 @@ impl Default for ManagedMusicVideoConfiguration {
             ffmpeg: None,
             ffprobe: None,
             output_scale: output_scale(),
+            upscale_target:None,
             upscayl_gpu_id: 0,
             upscayl_tile_size: tile_size(),
             interpolation: None,
@@ -271,6 +274,7 @@ pub struct ResolvedManagedTool {
 
 impl ManagedMusicVideoConfiguration {
     pub fn validate(&self) -> crate::Result<()> {
+        if let Some(policy)=&self.upscale_target{policy.validate()?;}
         use super::resolve::configuration;
         if self.schema != MANAGED_MUSIC_VIDEO_SCHEMA
             || !(2..=4).contains(&self.output_scale)

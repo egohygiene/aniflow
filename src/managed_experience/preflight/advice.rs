@@ -73,10 +73,11 @@ pub fn assess(configuration: &ManagedMusicVideoConfiguration, report: &StorageRe
     let geometry = match (&report.operator.source_observation, &report.operator.declared_estimate) {
         (Some(source), Some(estimate)) => {
             let facts = &estimate.geometry;
+            let scale=report.selected.target_geometry.as_ref().and_then(|t|t.output_scale).unwrap_or(configuration.output_scale);
             if facts.frame_count != source.frame_count
                 || facts.input_width != source.width || facts.input_height != source.height
-                || source.width.checked_mul(u32::from(configuration.output_scale)) != Some(facts.requested_width)
-                || source.height.checked_mul(u32::from(configuration.output_scale)) != Some(facts.requested_height) {
+                || source.width.checked_mul(u32::from(scale)) != Some(facts.requested_width)
+                || source.height.checked_mul(u32::from(scale)) != Some(facts.requested_height) {
                 return Err(invalid("source and declared requested geometry differ in planning advice"));
             }
             let pixels = mul(u64::from(facts.requested_width), u64::from(facts.requested_height))?;
@@ -124,6 +125,12 @@ pub fn assess(configuration: &ManagedMusicVideoConfiguration, report: &StorageRe
                 video_output_limit_bytes: configuration.maximum_video_output_bytes,
                 actual_encoded_size_measured: false,
             })
+        }
+        (Some(_),None) if report.selected.target_geometry.as_ref().is_some_and(|target|target.output_scale.is_none())=>{
+            finding(&mut findings,"observed_target_bypass",Severity::Information,
+                "Observed source geometry meets/exceeds the selected target; no neural estimate is generated. Native resource review retains extraction/import/assembly costs.".into(),
+                "Preserve exact source/target/configuration identity; full source/native acceptance still runs.");
+            None
         }
         (None, None) => {
             finding(&mut findings, "source_observation_unavailable", Severity::Warning,
