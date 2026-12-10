@@ -1,6 +1,7 @@
 //! Explicit managed preparation freezes ordinary source recipes, never media.
 //! Declarations and exact local bytes remain separate from native qualification.
 pub mod documents;
+pub mod lifecycle;
 use super::*;
 use crate::provider::{canonical_json_bytes, canonical_sha256, require_sha256};
 use crate::toolchain::managed::{ManagedCatalog, ManagedControl, ManagedDownloader, ManagedProvider};
@@ -178,6 +179,7 @@ impl Prepared {
             ||self.source.byte_count>self.request.configuration.maximum_source_bytes
             ||self.configuration_sha256!=canonical_sha256(&self.native_configuration)?
             ||self.native_configuration.schema!="aniflow.source-music-video-recipe/v1"
+            ||canonical_json_bytes(&self.native_configuration)?.len()>131_072
             ||self.rife.is_some()!=self.effective.interpolation.is_some()
             ||self.media_processing_performed||self.native_qualified||self.retention_references.len()>2
             ||canonical_json_bytes(self)?.len() as u64>DOCUMENT_BYTES
@@ -199,6 +201,7 @@ impl Prepared {
         if let Some(tool)=&self.rife {current_tool(tool,token)?;}
         let native=build_source(&self.effective,&self.upscayl,self.rife.as_ref())?;
         if canonical_sha256(&native)?!=self.configuration_sha256{return Err(invalid("prepared native recipe or FFmpeg bytes changed"));}
+        lifecycle::check(self,token)?;
         if source(&self.request,token)?!=self.source{return Err(invalid("source changed during prepared readback"));}
         stopped(token)
     }

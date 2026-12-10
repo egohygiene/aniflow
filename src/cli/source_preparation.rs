@@ -6,12 +6,14 @@ pub(super) enum Commands {
     Plan {#[arg(long)] request:PathBuf},
     Run {#[arg(long)] request:PathBuf,#[arg(long)] output_directory:PathBuf},
     Status {#[arg(long)] directory:PathBuf,#[arg(long)] receipt_sha256:String},
+    Lifecycle {#[arg(long)] directory:PathBuf,#[arg(long)] receipt_sha256:String},
 }
 impl Commands {
     pub(super) fn name(&self)->CommandName {match self {
         Self::Plan{..}=>CommandName::VideoPrepareSourcePlan,
         Self::Run{..}=>CommandName::VideoPrepareSourceRun,
         Self::Status{..}=>CommandName::VideoPrepareSourceStatus,
+        Self::Lifecycle{..}=>CommandName::VideoPrepareSourceLifecycle,
     }}
 }
 fn request(path:&Path)->Result<preparation::Request> {
@@ -31,6 +33,10 @@ pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResul
                 &aniflow::toolchain::managed::HttpsDownloader,&control,&output)?;
             print_result(name,presentation,&value,||println!("Prepared configuration: {}; marker {}; native qualification pending",
                 value.configuration.path.display(),value.artifact.receipt_sha256))
+        }
+        Commands::Lifecycle{directory,receipt_sha256}=>{
+            let value=documents::lifecycle(&documents::Pin {directory:absolute_delivery_path(directory)?,receipt_sha256},&token)?;
+            print_result(name,presentation,&value,||println!("{} exact dependency roles; no acquisition or cleanup authority",value.dependencies.len()))
         }
         Commands::Status{directory,receipt_sha256}=>{
             let value=documents::observe(&documents::Pin {directory:absolute_delivery_path(directory)?,receipt_sha256},&token)?;
