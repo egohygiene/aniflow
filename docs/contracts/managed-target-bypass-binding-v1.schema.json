@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-target-bypass-binding-v1.schema.json",
+  "$comment": "Source-bound declaration/packet and geometry record; no future frame/index identities or native decoded acceptance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_sha256",
+    "source_byte_count",
+    "width",
+    "height",
+    "frame_count",
+    "ffprobe",
+    "policy_sha256",
+    "source_profile_report_sha256",
+    "decision",
+    "decoded_pcm_acceptance_performed"
+  ],
+  "properties": {
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_byte_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "frame_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "ffprobe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "executable": {
+          "type": "string",
+          "maxLength": 4096,
+          "pattern": "^/"
+        },
+        "version": {
+          "const": "8.0.1"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_profile_report_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "decision": {
+      "$ref": "upscale-target-geometry-v1.schema.json"
+    },
+    "decoded_pcm_acceptance_performed": {
+      "const": false
+    }
+  }
+}

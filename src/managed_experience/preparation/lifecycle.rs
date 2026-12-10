@@ -42,7 +42,7 @@ pub(super) fn check(prepared:&Prepared,token:&CancellationToken)->Result<Report>
             current_retention_observed:identity.is_some(),identity,retention_reference:reference});
         Ok(())
     };
-    inspect("upscayl",&prepared.effective.tools,&prepared.upscayl)?;
+    if let Some(tool)=&prepared.upscayl{inspect("upscayl",&prepared.effective.tools,tool)?;}
     if let (Some(config),Some(tool))=(&prepared.effective.interpolation,&prepared.rife){inspect("rife",&config.tools,tool)?;}
     stopped(token)?;
     Ok(Report {schema:SCHEMA.into(),configuration_sha256:prepared.configuration_sha256.clone(),dependencies,

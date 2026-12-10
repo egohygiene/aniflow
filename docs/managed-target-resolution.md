@@ -27,8 +27,9 @@ digests. Accepted-frame/native target decisions still occur in the existing
 recipe. A bypass has no neural estimate; native resource review retains
 extraction/import/assembly/validator costs and the original source remains.
 
-This checkpoint lowers into the established native target_resolution mode.
-Conditional managed acquisition is a separate following checkpoint; until it
-is integrated, preparation still resolves the selected neural dependencies.
+Neural execution lowers into the established native target_resolution mode.
+The [conditional preparation handoff](managed-target-bypass.md) now observes
+source before neural selection and can freeze an explicit disabled neural step
+when the source already meets/exceeds the target, without model acquisition.
 Source schema/CLI/math/storage controls are authored, NOT RUN. Actual Mac/
 model/media/storage/quality acceptance remains in the final pass.

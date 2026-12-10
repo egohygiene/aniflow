@@ -127,6 +127,13 @@ pub fn assess(configuration: &ManagedMusicVideoConfiguration, report: &StorageRe
             })
         }
         (Some(_),None) if report.selected.target_geometry.as_ref().is_some_and(|target|target.output_scale.is_none())=>{
+            let target=report.selected.target_geometry.as_ref().expect("guarded target");
+            let pixels=mul(u64::from(target.effective_width),u64::from(target.effective_height))?;
+            if pixels>configuration.maximum_output_pixels{
+                finding(&mut findings,"bypass_assembly_pixel_limit",Severity::Blocker,
+                    format!("Preserved source geometry has {pixels} pixels, above the selected assembly output policy."),
+                    "Review explicit source/output pixel limits; bypass does not silently resize or relax assembly admission.");
+            }
             finding(&mut findings,"observed_target_bypass",Severity::Information,
                 "Observed source geometry meets/exceeds the selected target; no neural estimate is generated. Native resource review retains extraction/import/assembly costs.".into(),
                 "Preserve exact source/target/configuration identity; full source/native acceptance still runs.");
@@ -162,9 +169,11 @@ pub fn assess(configuration: &ManagedMusicVideoConfiguration, report: &StorageRe
     finding(&mut findings, "source_admission_pending", Severity::Information,
         "Timing/storage observations do not establish the full native source profile. Current extraction requires supported MP4/MOV timing, even unrotated square-pixel progressive geometry, explicitly tagged opaque 8-bit BT.709 SDR and supported selected audio.".into(),
         "Inspect actual native admission diagnostics. Unsupported HDR/VFR/rotation/audio needs a separately selected evidence-preserving conversion; never relabel the original to bypass a check.");
+    if !report.selected.target_geometry.as_ref().is_some_and(|target|target.output_scale.is_none()){
     finding(&mut findings, "native_gpu_and_codec_checks_pending", Severity::Information,
         "The current Upscayl profile requires a working Vulkan GPU; file presence, dimensions and version banners do not prove GPU/codec/filter readiness. Automatic CPU fallback is unavailable.".into(),
         "Use the explicit prerequisite doctor, then the separately selected bounded native pilot on a supported host before the full video.");
+    }
     finding(&mut findings, "independent_cache_and_retry_costs", Severity::Information,
         "Managed cache acquisition, repeated retained failures and optional finishing may add costs outside the observed workspace calculation.".into(),
         "Review cache filesystem and selected workflow/retry occupancy separately. These estimates do not authorize cleanup or reuse.");

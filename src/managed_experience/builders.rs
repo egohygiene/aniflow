@@ -57,14 +57,39 @@ pub fn build_source(
     upscayl: &ResolvedManagedTool,
     rife: Option<&ResolvedManagedTool>,
 ) -> Result<SourceMusicVideoConfiguration> {
+    build_source_selected(options,Some(upscayl),rife,None)
+}
+/// Lower a source-bound target bypass without resolving or fabricating neural pins.
+pub fn build_source_bypass(options:&ManagedMusicVideoConfiguration,decision:&crate::upscale_target::GeometryDecision,
+    rife:Option<&ResolvedManagedTool>)->Result<SourceMusicVideoConfiguration>{
+    let policy=options.upscale_target.as_ref().ok_or_else(||resolve::configuration("target bypass requires an explicit policy"))?;
+    if decision.output_scale.is_some()
+        ||crate::upscale_target::decide_geometry(decision.effective_width,decision.effective_height,Some(policy))?!=*decision{
+        return Err(resolve::configuration("target bypass must preserve an observed already/above-target source"));
+    }
+    build_source_selected(options,None,rife,Some(decision))
+}
+fn build_source_selected(options:&ManagedMusicVideoConfiguration,upscayl:Option<&ResolvedManagedTool>,
+    rife:Option<&ResolvedManagedTool>,bypass:Option<&crate::upscale_target::GeometryDecision>)->Result<SourceMusicVideoConfiguration>{
     options.validate()?;
     let ffmpeg = local_ffmpeg_pin(options.ffmpeg.as_deref(), "ffmpeg")?;
     let ffprobe = local_ffmpeg_pin(options.ffprobe.as_deref(), "ffprobe")?;
     let import = json!({"schema":"aniflow.frame-import-configuration/v1","ffmpeg":ffmpeg,"maximum_source_bytes":options.maximum_source_bytes,"maximum_frame_bytes":options.maximum_input_frame_bytes,"maximum_pixels":options.maximum_source_pixels,"maximum_total_frame_bytes":options.maximum_total_frame_bytes});
+    let selected_upscale=if let Some(upscayl)=upscayl{
     let mut upscale = json!({"schema":"aniflow.upscayl-recovery-configuration/v1","import":import,"upscayl":{"executable":upscayl.executable,"version":native_version(upscayl,"upscayl"),"sha256":upscayl.executable_sha256},"model":{"name":upscayl.model_id,"native_scale":upscayl.model_scale,"param":{"path":upscayl.param_path,"sha256":upscayl.param_sha256},"weights":{"path":upscayl.weights_path,"sha256":upscayl.weights_sha256}},"output_scale":options.output_scale,"gpu_id":options.upscayl_gpu_id,"tile_size":options.upscayl_tile_size,"execution":{"mode":"bounded_chunk","frames_per_chunk":options.frames_per_chunk,"timeout_milliseconds":options.chunk_timeout_milliseconds},"maximum_working_bytes":options.maximum_working_bytes,"minimum_free_bytes":options.minimum_free_bytes,"maximum_output_frame_bytes":options.maximum_output_frame_bytes,"maximum_output_pixels":options.maximum_output_pixels});
     if !runtime(upscayl).is_null() {
         upscale["managed_runtime"] = runtime(upscayl);
     }
+
+    if let Some(policy)=&options.upscale_target{
+        json!({"mode":"target_resolution","policy":policy,"configuration":upscale})
+    }else{json!({"mode":"upscayl","configuration":upscale})}
+
+    }else{
+        if bypass.is_none(){return Err(resolve::configuration("missing selected neural configuration or observed target bypass"));}
+        let policy=options.upscale_target.as_ref().ok_or_else(||resolve::configuration("missing bypass target policy"))?;
+        json!({"mode":"disabled","reason":format!("Observed source target bypass; policy {}",crate::provider::canonical_sha256(policy)?)})
+    };
     let interpolation = match (&options.interpolation, rife) {
         (Some(settings), Some(tool)) => Some(build_rife(settings, tool)?),
         (None, None) => None,
@@ -74,9 +99,6 @@ pub fn build_source(
             ));
         }
     };
-    let selected_upscale=if let Some(policy)=&options.upscale_target{
-        json!({"mode":"target_resolution","policy":policy,"configuration":upscale})
-    }else{json!({"mode":"upscayl","configuration":upscale})};
     let value = decode::<SourceMusicVideoConfiguration>(
         json!({"schema":"aniflow.source-music-video-recipe/v1","extraction":{"schema":"aniflow.frame-extraction-configuration/v1","ffmpeg":ffmpeg,"ffprobe":ffprobe,"source_selection":options.source_selection,"maximum_source_bytes":options.maximum_source_bytes,"maximum_capture_bytes":options.maximum_capture_bytes,"maximum_frames":options.maximum_frames,"maximum_frame_bytes":options.maximum_input_frame_bytes,"maximum_pixels":options.maximum_source_pixels,"maximum_total_frame_bytes":options.maximum_total_frame_bytes,"maximum_working_bytes":options.maximum_working_bytes,"minimum_free_bytes":options.minimum_free_bytes},"recipe":{"schema":"aniflow.music-video-recipe/v1","repair":{"mode":"disabled","reason":"No frame repair selected in the managed source preset.","import":import},"upscale":selected_upscale,"assembly":{"schema":"aniflow.video-assembly-configuration/v1","ffmpeg":ffmpeg,"ffprobe":ffprobe,"delivery_crf":options.delivery_crf,"maximum_output_bytes":options.maximum_video_output_bytes,"maximum_source_bytes":options.maximum_source_bytes,"maximum_capture_bytes":options.maximum_capture_bytes,"maximum_frame_bytes":options.maximum_output_frame_bytes,"maximum_pixels":options.maximum_output_pixels,"maximum_total_frame_bytes":options.maximum_total_frame_bytes,"preset":options.preset,"maximum_working_bytes":options.maximum_working_bytes,"minimum_free_bytes":options.minimum_free_bytes},"interpolation_run":interpolation}}),
     )?;

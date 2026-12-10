@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.87
+version: 0.1.88
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,22 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Conditional managed dependency selection
+
+Explicit preparation observes mandatory tool versions and the bounded source
+profile before deciding whether the existing target policy needs neural work.
+An observed bypass binds source, probe, policy and report identities and lowers
+to the established disabled neural step. It creates no invented model pins.
+Selected RIFE and mandatory extraction/import/assembly remain independently
+admitted. Retained readback hashes the exact frozen selection without probes
+or default reselection; native run/status/resume retains complete acceptance.
+
+Plans leave target geometry unresolved and do not open speculative spatial
+assets. Current cache/resource review omits unneeded neural demand only after
+an observed bypass; unknown geometry cannot become readiness or acquisition
+authority. The prepared Rust tool field is optional; ordinary JSON tool objects
+and serialization are retained while the new bypass carries an explicit binding.
 
 ## Managed target selection
 
