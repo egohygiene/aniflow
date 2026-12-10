@@ -17,7 +17,7 @@ impl Commands {
     }}
 }
 fn request(path:&Path)->Result<preparation::Request> {
-    preparation::Request::from_json_slice(&read_audio_configuration(path,"managed source preparation")?)
+    preparation::Request::from_json_slice(&read_bounded_configuration(path,"managed source preparation",262_144)?)
 }
 pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResult<()> {
     let name=command.name();let token=cli_cancellation_token()?;
@@ -54,5 +54,17 @@ mod tests {
         assert!(Cli::try_parse_from(["aniflow","video","prepare-source","run","--request","request.json"]).is_err());
         assert!(Cli::try_parse_from(["aniflow","video","prepare-source","status","--directory","packet"]).is_err());
         assert!(Cli::try_parse_from(["aniflow","video","prepare-source","status","--directory","packet","--receipt-sha256",&"a".repeat(64)]).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod request_bounds {
+    use super::*;
+    #[test]
+    fn preparation_reader_uses_its_own_256_kib_contract() {
+        let temporary=tempfile::tempdir().unwrap();let file=temporary.path().join("request.json");
+        let raw=format!("{}{}", " ".repeat(65_536), r#"{"schema":"aniflow.managed-source-preparation-request/v1","source_video":"/private/source.mp4","configuration":{"schema":"aniflow.managed-music-video/v1"}}"#);
+        std::fs::write(&file,raw).unwrap();
+        assert!(request(&file).is_ok());
     }
 }

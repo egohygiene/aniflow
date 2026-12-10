@@ -16,6 +16,10 @@ No release assets, formula output, tap, tag or publication were produced.
 The distribution channel remains unavailable, and ADR-0055 is proposed/null.
 
 Limited source readback also aligns the machine envelope enum with all four new
-preparation commands. All450 Rust source files were inspected for CommandName /
+preparation commands. All453 baseline Rust source files were inspected for CommandName /
 VideoCommands consumers; no additional internal exhaustive owner was found.
 This is a literal/source inspection, not a compiler or test result.
+
+The preparation CLI uses the existing bounded reader with its actual256KiB
+request contract, rather than the unrelated64KiB audio configuration limit.
+A padded-request control is authored; it is NOT RUN.
