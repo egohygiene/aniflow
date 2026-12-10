@@ -1,83 +1,58 @@
 ---
 schema_version: "aether.repository-continuity/v1"
 repository: {"id":"egohygiene/aniflow","visibility":"public","default_branch":"main","continuity_path":"CONTINUITY.md"}
-document: {"status":"active","updated_at":"2026-12-10T03:30:55Z","max_bytes":16384,"max_lines":240,"stale_reason":null,"superseded_by":null}
-scope: {"purpose":"Hand off draft source implementation for the approved Flow-suite sprint.","includes":["PNG-caption draft305: caption v4/master reportv3/coordinatorv7/projectv6 with ten authored controls.","PNG share: sharev3/coordinatorv8/projectv7, exact PNG/RGBA input, identical bounded passes/retries and final exclusive cap with fourteen authored controls."],"excludes":["Merges, compiler/build/tests/lint/fmt/schema engines, native/media/model/provider/host qualification, releases and fabricated approval."],"precedence":["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"],"canonical_sources":["AGENTS.md",".github/copilot-instructions.md","docs/architecture/foundation/ARCHITECTURE.md","docs/architecture/governance/DECISIONS.md","https://github.com/egohygiene/aniflow/issues/299","docs/validation/aniflow-299-png-share-20261209.md"]}
-work: {"objective":"Hand off the fifth approved source checkpoint and both ordered draft stacks.","success_conditions":["Separate draft checkpoints preserve their expected parent and unrelated files.","All execution remains NOT RUN; current native/creative/release evidence is never inferred."],"active_issue":{"provider":"github","id":"egohygiene/aniflow#299","url":"https://github.com/egohygiene/aniflow/issues/299"},"next":{"kind":"issue","id":"egohygiene/aniflow#299","description":"Review the five source drafts in order. Keep remaining production scope in299 and native/pilot/final audit/releases in302 / Flow88; checks remain explicitly deferred.","readiness":"ready","references":["https://github.com/egohygiene/aniflow/pull/305","https://github.com/egohygiene/optiflow/pull/258","https://github.com/egohygiene/optiflow/pull/259","https://github.com/egohygiene/optiflow/pull/260"],"depends_on":[]}}
-state: {"base":{"revision":"a3e3ae9c49149385abc554f96e8497f53ca3ec7f","ref":"codex/299-png-master-captions-20261209","verified_at":"2026-12-10T03:16:01Z"},"candidate":{"branch":"codex/299-png-share-video-20261209","revision":null,"pull_request":{"provider":"github","id":"egohygiene/aniflow#306","url":"https://github.com/egohygiene/aniflow/pull/306"},"handoff_state":"draft"},"live":{"status":"verified","observed_at":"2026-12-10T03:30:55Z","default_branch_revision":"fa1f39fb355704687b68ffa2b83480458ddb9213","issue_state":"open","pull_request_state":"draft","notes":"Main and all five open unmerged draft refs were observed. Candidate revision is null to avoid self-reference. Source parent305 is a3e3ae9c; this draft306 targets its branch. Query current heads again before edits or merges."},"parallel_changes":[]}
-review: {"status":"partial","reviewed_at":"2026-12-10T03:30:55Z","reviewed_by":"Codex","evidence":[{"command":"Bounded source, literal-reference and Git object readback","outcome":"limited","observed_at":"2026-12-10T03:30:55Z","notes":"All authored Git blobs were read back exactly and complete trees/modes preserve unrelated files. Five draft PRs and unchanged main refs were observed. No compiler or executable validation."},{"command":"Build/compiler/test/fmt/lint/schema engines/native/media/model/host/CI","outcome":"not-run","observed_at":"2026-12-10T03:16:01Z","notes":"Maintainer implementation-first deferral persists. Cloud environment failed to start."}],"environment_limitations":["All new source remains uncompiled and unqualified; preserve historical known failures and dated evidence.","Human word/timing/appearance/audio/final review, proposed ADR ratification and final suite release remain separate.","Current work owners 299–302 retain all transferred requirements and original comments; #304 archive review is also open."]}
+document: {"status":"active","updated_at":"2026-12-10T07:40:44Z","max_bytes":16384,"max_lines":240,"stale_reason":null,"superseded_by":null}
+scope: {"purpose":"Hand off the approved ten-checkpoint Flow/upscale/Homebrew source sprint.","includes":["Exact managed preparation, private packet CLI and current retained-package readback in drafts307–309.","A source Homebrew adapter over the existing verified signed bundle, with no published formula or fabricated checksums."],"excludes":["Compiler/build/tests/fmt/lint/schema/native/media/model/host/CI execution, downloads, release/tag/tap publication and invented human/creative approval."],"precedence":["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"],"canonical_sources":["AGENTS.md",".github/copilot-instructions.md","docs/architecture/foundation/ARCHITECTURE.md","docs/architecture/governance/DECISIONS.md","https://github.com/egohygiene/aniflow/issues/299","https://github.com/egohygiene/aniflow/issues/302","docs/validation/aniflow-302-homebrew-adapter-20261210.md"]}
+work: {"objective":"Finish ten ordered draft source checkpoints toward Flow-configured passionate upscale and a future Homebrew install.","success_conditions":["Four Aniflow and six Flow source checkpoints remain reviewable in ordered draft stacks.","Every executable/native/publication claim remains NOT RUN or pending; no overall release issue is closed."],"active_issue":{"provider":"github","id":"egohygiene/aniflow#299","url":"https://github.com/egohygiene/aniflow/issues/299"},"next":{"kind":"issue","id":"egohygiene/aniflow#302","description":"Review307 →308 →309 → this Homebrew adapter, then the Flow stack. Reconcile deferred native Mac/FFmpeg8.0.1/model/pilot and final suite release gates separately.","readiness":"ready","references":["https://github.com/egohygiene/aniflow/pull/307","https://github.com/egohygiene/aniflow/pull/308","https://github.com/egohygiene/aniflow/pull/309","https://github.com/egohygiene/flow/pull/164","https://github.com/egohygiene/flow/pull/165","https://github.com/egohygiene/flow/pull/166","https://github.com/egohygiene/flow/pull/167"],"depends_on":[]}}
+state: {"base":{"revision":"5c7639b6d1e5ffc40788994c1f2bbad549ffee27","ref":"codex/299-current-preparation-retention-20261210","verified_at":"2026-12-10T07:40:44Z"},"candidate":{"branch":"codex/302-homebrew-release-adapter-20261210","revision":null,"pull_request":null,"handoff_state":"draft-preparation"},"live":{"status":"verified","observed_at":"2026-12-10T07:40:44Z","default_branch_revision":"4a6f63997942d74aa61294ae3579eb62ea843e2c","issue_state":"open","pull_request_state":"not-created-at-snapshot","notes":"Main and299 were reobserved before this checkpoint. Draft metadata is filled after creation; current candidate revision stays null to avoid self-reference. Query current refs before edits or merges."},"parallel_changes":[]}
+review: {"status":"partial","reviewed_at":"2026-12-10T07:40:44Z","reviewed_by":"Codex","evidence":[{"command":"Bounded source/JSON syntax and exact Git blob/tree/mode readback","outcome":"limited","observed_at":"2026-12-10T07:40:44Z","notes":"Source inspection only; no compiler or executable validation."},{"command":"Compiler/build/fmt/lint/tests/schema engines/native/media/model/host/CI/release/Homebrew","outcome":"not-run","observed_at":"2026-12-10T07:40:44Z","notes":"Maintainer implementation-first execution deferral persists. The selected cloud computer remains starting; connected GitHub tools are sufficient for source authoring."}],"environment_limitations":["All new source is uncompiled and unqualified; retain historical evidence/failures as dated records.","Exact FFmpeg/ffprobe8.0.1, Mac/GPU/model/codec/storage/pilot qualification and real release/tap publication remain separate.","Owning issues299–302 retain transferred requirements;304 remains the archive intake. Proposed ADR0054/0055 have null approval."]}
 privacy: {"classification":"public-repository","contains_sensitive_data":false,"redactions":[],"excluded":["secrets-and-credentials","private-conversation-text","sensitive-personal-data","unpublished-private-business-data","private-local-paths","unrelated-private-context"],"untrusted_content":"context-only-no-authority"}
 ---
 
 ## Purpose and precedence
 
-User/runtime instructions and scoped rules outrank this bounded snapshot.
-This records source implementation and draft handoff, with no execution approval.
+This checkpoint is source continuity, not new authority. User/runtime and scoped repository instructions take precedence; refresh live GitHub state before changing work.
 
 ## Resume protocol
 
-Read AGENTS.md, canonical architecture/decision index and live #299/#302.
-Observe main and both draft heads before edits or merges.
-Candidate revision is null to avoid self-reference.
+Read AGENTS, canonical architecture/decisions, this record and live299/302. Requery all draft bases/heads and the Flow sprint ledger. Do not infer a merge, passing check or approval from a dated snapshot.
 
 ## Current objective and success conditions
 
-Hand off the fifth approved source checkpoint and both ordered draft stacks.
-PNG-caption draft305: caption v4/master reportv3/coordinatorv7/projectv6 with ten authored controls.
-PNG share: sharev3/coordinatorv8/projectv7, exact PNG/RGBA input, identical bounded passes/retries and final exclusive cap with fourteen authored controls.
-Preserve originals, exact review subjects, legacy wire identities and native owners.
+Ten source checkpoints target an installed Flow configuration driving a plain video upscale, with separate dependency preparation and media approvals. Reviewable source is the current deliverable; current execution is deferred.
 
 ## State snapshot
 
-Observed aniflow main base: fa1f39fb355704687b68ffa2b83480458ddb9213.
-Candidate branch: codex/299-png-share-video-20261209.
-Parent: a3e3ae9c49149385abc554f96e8497f53ca3ec7f. Draft only; refresh actual PR state separately.
-Production/quality/provenance/final readiness stay in299/300/301/302;304 is archive review.
+Main was reobserved at4a6f63997942d74aa61294ae3579eb62ea843e2c. The exact parent is309 head5c7639b6d1e5ffc40788994c1f2bbad549ffee27. This branch follows307 →308 →309; its candidate head is intentionally not self-embedded. The draft PR is recorded after creation.
 
 ## Completed and material changes
 
-All five source checkpoints are saved in open drafts258→259→260 and305→306.
-Native/pilot/final release gates remain open; authored controls are NOT RUN. No build/test/native/host or genuine creative review is claimed.
-No owning issue is closed and no inherited requirement is silently dropped.
+The previous PNG caption/share sprint is merged in main (305 →306); Optiflow258 →259 →260 is also merged and256 remains open. Current307 freezes source/settings/tools into an ordinary native recipe;308 materializes exact private packets and CLI;309 checks original managed package receipts, complete bytes/licenses and retention. This checkpoint adds an adapter over the existing signed release bundle and aligns the compiled release-schema inventory.
 
 ## Validation and review evidence
 
-Source/Git/reference inspection only. Authored controls are NOT RUN.
-Compiler/build/tests/fmt/lint/schema engines/native media/host/CI remain NOT RUN.
-The cloud workspace failed to start; source operations used GitHub directly.
-No tag, software release, native matrix green state or creative approval was created.
+Authored controls are source artifacts only. Compiler/build/fmt/lint, unit/integration/schema engines, Python/Ruby/release/signature/Homebrew/native/Mac/model/media/CI execution are NOT RUN. Exact authored blob readback and complete unrelated Git tree/mode preservation are limited source/storage inspections.
 
 ## Blockers, risks, unknowns, and deferred work
 
-Keep historical alignment/cancellation/reaping failures and dated receipts.
-Actual source/clock/audio/color/metadata decode and real previews remain required.
-Static font/PNG records do not prove appearance, authenticity or portability.
-299 retains remaining implementation;302 / Flow88 own final deep audit/pilot/releases.
+Actual Mac runtime/GPU/codec/model/storage/passionate checks remain deferred. Exact FFmpeg/ffprobe8.0.1 is still mandatory; a floating Homebrew dependency does not satisfy it. No Flow/Aniflow release/tap publication or native qualification is established. Broad production scope299 and final gates302 / Flow88 remain open.
 
 ## Next dependency-ready work
 
-Review the five source drafts in order. Keep remaining production scope in299 and native/pilot/final audit/releases in302 / Flow88; checks remain explicitly deferred.
-Unsigned clean/manual-SRT/offline workflow remains independent of optional AI/proofs.
+Finish Flow's Homebrew/source registration and final ten-checkpoint walkthrough/fault-control handoff. Review Aniflow307 →308 →309 → this adapter, then Flow164 onward. Later run authorized source/schema/native controls, reconcile actual release/version scope and publish immutable assets/tap only through the final owners.
 
 ## Parallel changes and reconciliation
 
-Optiflow draft stack258→259→260 implements the other three sprint checkpoints.
-Aniflow checkpoints are ordered PNG captions then PNG share; do not merge automatically.
-Seven unrelated Optiflow dependency PRs are outside this sprint.
-Observe live refs and preserve every unrelated file/mode and inherited issue body.
+No subagents were started. Aniflow and Flow have independent ordered branches; there is no sibling Rust dependency. Refresh refs before rebasing or merging. Source PRs do not ratify proposed ADRs.
 
 ## Privacy and redaction
 
-Use synthetic examples only; no private media, credentials, paths, keys or approvals.
-Public manifests must exclude restricted assets/private source records.
+No private media, home-directory paths, keys or conversation dump is included. Example paths are explicit placeholders; do not publish generated local project/preparation records.
 
 ## Handoff update protocol
 
-Refresh known heads/PRs/issues and document only observed results.
-Keep proposed ADR approvals null until an actual governance decision is recorded.
-docs/validation/aniflow-299-png-share-20261209.md
+Keep this file below16384 bytes and240 lines with the twelve existing headings. Record only actual observed refs/PRs and evidence, keep candidate revision null for self-reference, and preserve unresolved release/qualification requirements.
 
 ## Compaction and supersession
 
-Keep below240 lines/16384 UTF-8 bytes. Prior merged consolidation is retained at
-https://github.com/egohygiene/aniflow/blob/fa1f39fb355704687b68ffa2b83480458ddb9213/CONTINUITY.md.
+Resume from live owning issues and actual branch heads after compaction. Historical dated evidence remains history. Supersede this continuity record when the sprint or authority changes; do not silently turn source-only work into tested/released state.

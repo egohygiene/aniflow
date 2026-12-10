@@ -205,3 +205,33 @@ Reference contracts: [Aether](https://github.com/egohygiene/aether/blob/8a2a3d08
 [Relay lifecycle](https://github.com/egohygiene/relay/blob/04bd32c8ef492418f47d6df6faee425d6888f341/SEMANTIC_RELEASE.md),
 [Relay binary profile](https://github.com/egohygiene/relay/blob/04bd32c8ef492418f47d6df6faee425d6888f341/RELEASE_PROFILES.md),
 [GitHub signature verification](https://cli.github.com/manual/gh_attestation_verify).
+
+## Authored Homebrew adapter
+
+Current compiler, release, signature, Homebrew and native execution is **NOT
+RUN**. No formula is published and no install command is advertised as working.
+
+After the existing final release gates produce an actual verified signed bundle,
+the explicit adapter source is:
+
+```sh
+python3 scripts/release.py homebrew --version vACTUAL_VERSION --source-revision ACTUAL_SOURCE_SHA --bundle /absolute/verified-bundle --output /absolute/new-homebrew-adapter
+```
+
+Replace both identity placeholders. The adapter itself invokes the existing
+bundle/signature verification owner, then rechecks the selected current
+archives/build/member/descriptor identities. It writes a new aniflow.rb and
+homebrew-adapter.json outside the checkout, without changing the signed bundle.
+Use repeated --target to select a reviewed nonempty subset of the three native
+targets; missing assets are an error, never a guessed URL/hash.
+
+The formula retains contracts under libexec and pkgshare, supports the actual
+selected Mac/Linux architectures, and has a descriptor-only Homebrew test.
+It performs no post-install model/native work. XDG managed assets and retained
+projects must stay outside the keg. Exact FFmpeg/ffprobe8.0.1 remains a separate
+runtime requirement; the moving Homebrew ffmpeg formula is not substituted.
+
+A reviewed tap repository/PR, asset availability and identity, Homebrew audit/
+install/test, actual native Mac/GPU/codec/model checks, upgrade/rollback and
+suite registration remain in #302 / Flow #78/#88. Adapter generation does not
+complete them. See [the adapter guide](homebrew-adapter.md).

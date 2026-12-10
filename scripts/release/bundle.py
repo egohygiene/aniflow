@@ -44,11 +44,19 @@ def validate_release_contract(data, version, repository=ROOT):
     profiles = contract["profiles"]
     require(profiles and len(profiles) <= 256 and len({p["id"] for p in profiles}) == len(profiles),
             "duplicate or absent native profiles")
-    require(any(p["id"] == "music-video-source-v1" and p["source_mutation"] is False for p in profiles),
-            "initial Flow profile missing")
+    required_profiles = {"music-video-source-v1", "managed-source-preparation-v1"}
+    require(required_profiles <= {p["id"] for p in profiles if p["source_mutation"] is False},
+            "required exact Flow source/preparation profiles missing")
     schemas = contract["schemas"]
+    # Exact compiled public inventory, distinct from the larger archived schema set.
     required = {"machine-envelope-v1", "source-music-video-plan-v1", "source-music-video-outcome-v1",
-                "source-music-video-status-v1", "final-video-handoff-v1"}
+                "source-music-video-status-v1", "final-video-handoff-v1",
+                "managed-source-preparation-lifecycle-v1", "managed-source-preparation-request-v1",
+                "managed-source-settings-v1", "managed-source-preparation-status-v1",
+                "managed-source-preparation-receipt-v1", "audio-delivery-policy-v1",
+                "audio-policy-check-request-v1", "audio-policy-assessment-v1",
+                "audio-processing-plan-v1", "audio-processing-handoff-v1",
+                "audio-gain-request-v1", "gain-video-request-v1"}
     require({s["name"] for s in schemas} == required and len(schemas) == len(required), "contract schema inventory drift")
     for schema in schemas:
         require(schema["sha256"] == digest(regular_bytes(repository / "docs/contracts" / (schema["name"] + ".schema.json"))),
