@@ -13,6 +13,7 @@ pub mod recipe_lyrics;
 pub mod recovered;
 mod source;
 mod source_handoff;
+pub(crate) mod remaining_storage;
 mod source_types;
 pub mod stages;
 mod target;

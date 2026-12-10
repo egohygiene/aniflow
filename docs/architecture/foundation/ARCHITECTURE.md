@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.85
+version: 0.1.86
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,17 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Managed resume capacity composition
+
+Current preparation observation supplies the immutable source/recipe selection.
+The recipe owner resolves its accepted extraction and prepared-frame seam; the
+native remaining-work owner alone can issue single-use checkpoint credit.
+Managed delivery combines that volatile credit with current filesystem samples
+and native copy/scratch/report/final assembly allowances. It does not authorize
+reuse, reclaim a writer, repair state, retry or delete existing work. Declared
+accepted-copy placement remains conditional, independent of sampled role roots.
+Native resume retains its own complete current compatibility/admission checks.
 
 ## Managed capacity composition
 
