@@ -9,6 +9,7 @@ fn selected_profile() -> profile::Profile {
         schema: profile::SCHEMA.into(),
         processing_precision: profile::PRECISION.into(),
         spatial: None,
+        lut3d: None,
         color: Some(profile::ColorAdjust {
             brightness_thousandths: -25,
             contrast_thousandths: 1050,
@@ -338,4 +339,44 @@ fn native_attempt_locations_do_not_become_the_published_candidate_locator() {
     ] {
         assert!(runtime::published_candidate(root, id, path).is_err());
     }
+}
+
+#[test]
+fn selected_lut_requires_v2_and_uses_only_a_fixed_private_filter_locator() {
+    let mut p=selected_profile();
+    p.schema=profile::SCHEMA_LUT.into();p.processing_precision=profile::PRECISION_LUT.into();
+    p.lut3d=Some(lut::CubeLut {file:"/private/look name;literal.cube".into(),sha256:"a".repeat(64),byte_count:512,size:2});
+    let filter=p.filter().unwrap();
+    assert!(filter.contains("format=pix_fmts=gbrp16le,lut3d=file=look.cube:interp=tetrahedral"));
+    assert!(!filter.contains("/private/")&&!filter.contains("literal"));
+    assert_eq!(p.precision_scope(),profile::LUT_PRECISION_SCOPE);
+    let mut legacy=serde_json::to_value(selected_profile()).unwrap();
+    legacy["lut3d"]=serde_json::Value::Null;
+    assert!(profile::Profile::from_value(&legacy).is_err());
+    p.schema=profile::SCHEMA.into();
+    assert!(p.validate().is_err());
+}
+
+#[test]
+fn lut_request_and_native_lock_have_their_own_versions() {
+    let mut operation=fixture();
+    let p=&mut operation.intent.payload;
+    let profile=&mut p.request.configuration.profile;
+    profile.schema=profile::SCHEMA_LUT.into();
+    profile.processing_precision=profile::PRECISION_LUT.into();
+    profile.lut3d=Some(lut::CubeLut {file:"/synthetic/look.cube".into(),sha256:"a".repeat(64),byte_count:512,size:2});
+    assert!(p.request.validate().is_err());
+    p.request.schema="aniflow.master-finishing-request/v2".into();
+    p.request.configuration.schema="aniflow.master-finishing-configuration/v2".into();
+    p.profile_sha256=p.request.configuration.profile.identity_sha256().unwrap();
+    p.filter=p.request.configuration.profile.filter().unwrap();
+    operation.intent.schema="aniflow.master-finishing-intent/v2".into();
+    operation.intent.intent_sha256=canonical_sha256(&operation.intent.payload).unwrap();
+    operation.schema="aniflow.master-finishing-operation/v2".into();
+    operation.validate().unwrap();
+    assert_eq!(operation.reference().id,"aniflow.master-finishing-operation/v2");
+    let effective=operation.configuration().unwrap();
+    assert_ne!(effective.effective_configuration_sha256,fixture().configuration().unwrap().effective_configuration_sha256);
+    operation.schema=OPERATION_SCHEMA.into();
+    assert!(operation.validate().is_err());
 }

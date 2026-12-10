@@ -86,6 +86,9 @@ pub(crate) fn execute(
     token: &CancellationToken,
 ) -> Result<VideoExportMedia> {
     operation.validate()?;
+    if let Some(lut)=&operation.intent.payload.request.configuration.profile.lut3d {
+        lut.observe_at(&scratch.join(crate::master_finishing::lut::PRIVATE_NAME),token)?;
+    }
     verify_versions(settings, scratch, token, &GroupPolicy::Inherit)?;
     require_filters(operation, settings, scratch, token)?;
     let selection = operation.selection();
@@ -265,6 +268,7 @@ fn require_filters(operation: &Operation, settings: &AssemblyConfiguration,
         if spatial.sharpen.is_some() { required.push("unsharp"); }
     }
     if profile.color.is_some() { required.push("eq"); }
+    if profile.lut3d.is_some() {required.push("lut3d");}
     for name in required {
         let available = listing.lines().any(|line| {
             let fields: Vec<_> = line.split_whitespace().collect();

@@ -33,6 +33,7 @@ pub(crate) fn check_source(a: &FinalVideoArtifact, configuration: &Configuration
 pub fn intent(request: &Request, token: &crate::CancellationToken) -> Result<Intent> {
     cancelled(token)?;
     request.validate()?;
+    request.configuration.profile.observe_assets(token)?;
     // Initial clean-parent support is assembly/recipe-owned. Refuse recursive
     // derivative roots before following any authored parent pointer.
     if !request.source_run_directory.join("intent.json").try_exists()
@@ -63,10 +64,11 @@ pub fn intent(request: &Request, token: &crate::CancellationToken) -> Result<Int
     if final_video::observe(&request.source_run_directory)? != source {
         return Err(invalid("accepted clean parent changed during master finishing intent"));
     }
+    request.configuration.profile.observe_assets(token)?;
     let payload = IntentPayload { request:request.clone(),source,artifact,geometry,profile_sha256,filter };
     cancelled(token)?;
     Ok(Intent {
-        schema:INTENT_SCHEMA.into(),intent_sha256:canonical_sha256(&payload)?,payload,
+        schema:request.configuration.profile.versioned_schema(INTENT_SCHEMA),intent_sha256:canonical_sha256(&payload)?,payload,
         filter_capability:"not_probed_by_read_only_intent".into(),
         creative_review:"awaiting; numeric processing intent is not visual or color approval".into(),
         publication_authority:"none".into(),
@@ -74,7 +76,7 @@ pub fn intent(request: &Request, token: &crate::CancellationToken) -> Result<Int
 }
 
 pub fn recheck(expected: &Intent, token: &crate::CancellationToken) -> Result<()> {
-    if expected.schema != INTENT_SCHEMA
+    if expected.schema != expected.payload.request.configuration.profile.versioned_schema(INTENT_SCHEMA)
         || expected.intent_sha256 != canonical_sha256(&expected.payload)?
         || intent(&expected.payload.request, token)? != *expected
     {

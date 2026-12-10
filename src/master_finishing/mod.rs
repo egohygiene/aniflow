@@ -1,5 +1,6 @@
 //! Explicit full-duration restoration/color candidate from a retained clean master.
 pub mod profile;
+pub mod lut;
 mod intent;
 mod provider;
 mod runtime;
@@ -47,7 +48,7 @@ impl Configuration {
     pub fn validate(&self) -> Result<()> {
         self.tools.validate()?;
         self.profile.validate()?;
-        if self.schema != "aniflow.master-finishing-configuration/v1"
+        if self.schema != self.profile.versioned_schema("aniflow.master-finishing-configuration/v1")
             || self.tools.delivery_metadata.is_none()
         {
             return Err(invalid("master finishing requires explicit metadata policy and finite pinned assembly tools"));
@@ -87,7 +88,7 @@ impl Request {
         let absolute = |path: &std::path::Path| path.is_absolute()
             && path.to_str().is_some_and(|text| !text.chars().any(char::is_control)
                 && !text.split('/').any(|part| matches!(part, "." | "..")));
-        if self.schema != REQUEST_SCHEMA || self.artifact_id.is_empty() || self.artifact_id.len() > 64
+        if self.schema != self.configuration.profile.versioned_schema(REQUEST_SCHEMA) || self.artifact_id.is_empty() || self.artifact_id.len() > 64
             || !absolute(&self.source_run_directory) || !absolute(&self.provider_executable)
             || !absolute(&self.configuration.tools.ffmpeg.executable)
             || !absolute(&self.configuration.tools.ffprobe.executable)
@@ -158,7 +159,7 @@ impl Operation {
         p.request.validate()?;
         intent::check_source(&p.artifact, &p.request.configuration)?;
         p.request.configuration.profile.validate()?;
-        if self.schema != OPERATION_SCHEMA || self.intent.schema != INTENT_SCHEMA
+        if self.schema != p.request.configuration.profile.versioned_schema(OPERATION_SCHEMA) || self.intent.schema != p.request.configuration.profile.versioned_schema(INTENT_SCHEMA)
             || self.intent.intent_sha256 != canonical_sha256(p)?
             || !p.source.artifacts.contains(&p.artifact)
             || p.request.artifact_id != p.artifact.artifact_id
@@ -175,10 +176,13 @@ impl Operation {
         Ok(())
     }
 
-    fn reference() -> crate::ConfigurationSchemaReference {
+    fn reference(&self) -> crate::ConfigurationSchemaReference {
         crate::ConfigurationSchemaReference {
-            id: OPERATION_SCHEMA.into(), version: "1.0.0".into(),
-            sha256: local::hash(include_bytes!("../../docs/contracts/master-finishing-operation-v1.schema.json")),
+            id: self.intent.payload.request.configuration.profile.versioned_schema(OPERATION_SCHEMA),
+            version: if self.intent.payload.request.configuration.profile.lut3d.is_some(){"2.0.0"}else{"1.0.0"}.into(),
+            sha256: local::hash(if self.intent.payload.request.configuration.profile.lut3d.is_some() {
+                include_bytes!("../../docs/contracts/master-finishing-operation-v2.schema.json").as_slice()
+            }else{include_bytes!("../../docs/contracts/master-finishing-operation-v1.schema.json").as_slice()}),
         }
     }
     pub(crate) fn configuration(&self) -> Result<crate::ProviderConfiguration> {
@@ -187,7 +191,7 @@ impl Operation {
         crate::ProviderConfiguration::new(
             crate::ProviderReference { id: PROVIDER_ID.into(), version: "1.0.0".into() },
             crate::CapabilityReference { id: CAPABILITY_ID.into(), version: "1.0.0".into() },
-            Self::reference(),
+            self.reference(),
             value.as_object().ok_or_else(|| invalid("master finishing operation must be an object"))?
                 .iter().map(|(k,v)| (k.clone(),v.clone())).collect(),
         )
@@ -202,9 +206,9 @@ impl Operation {
         let value = serde_json::json!({
             "schema":"aniflow.provider-manifest/v1",
             "provider":{"id":PROVIDER_ID,"version":"1.0.0","display_name":"aniflow selected master finishing"},
-            "configuration_schemas":[Self::reference()],
+            "configuration_schemas":[self.reference()],
             "capabilities":[{
-                "id":CAPABILITY_ID,"version":"1.0.0","kind":"assembler_encoder","configuration_schema":Self::reference(),
+                "id":CAPABILITY_ID,"version":"1.0.0","kind":"assembler_encoder","configuration_schema":self.reference(),
                 "inputs":[port("source","video/mp4","temporal_source","video")],
                 "outputs":[port("media","video/mp4","candidate_master","video"),port("evidence","application/vnd.aniflow.master-finishing-report+json","validation_evidence","timed_metadata")],
                 "batching":"whole_artifact","max_concurrency":1,
@@ -227,6 +231,7 @@ impl Operation {
         let value = p.artifact.byte_count.checked_mul(2)
             .and_then(|v| v.checked_add(self.output_limit().checked_mul(3)?))
             .and_then(|v| v.checked_add(REPORT_BYTES * 3 + 268_435_456))
+            .and_then(|v|v.checked_add(p.request.configuration.profile.lut3d.as_ref().map_or(0,|a|a.byte_count.checked_mul(2).unwrap_or(u64::MAX))))
             .ok_or_else(|| invalid("master finishing working allowance overflow"))?;
         if value > p.request.configuration.tools.maximum_working_bytes {
             return Err(invalid("master finishing source/candidate/report allowance exceeds maximum_working_bytes"));
