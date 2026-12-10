@@ -137,8 +137,8 @@ mod effective_settings {
         let mut argv=vec!["aniflow","video","prepare-source","resolve","--request","request.json"];
         argv.extend_from_slice(arguments);
         let parsed=Cli::try_parse_from(argv).unwrap();
-        let Commands::Video {command:VideoCommands::PrepareSource {
-            command:source_preparation::Commands::Resolve {settings,..}
+        let super::super::Commands::Video {command:VideoCommands::PrepareSource {
+            command:super::Commands::Resolve {settings,..}
         }}=parsed.command else {panic!("expected source resolution");};
         settings
     }

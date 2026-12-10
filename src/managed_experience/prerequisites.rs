@@ -179,6 +179,21 @@ mod tests {
             assert_eq!(std::fs::read_dir(root.path()).unwrap().count(), 2);
         }
         #[test]
+        fn changed_tool_bytes_cannot_reuse_an_earlier_compatible_observation() {
+            let root = tempfile::tempdir().unwrap();
+            let settings = ManagedMusicVideoConfiguration {
+                ffmpeg: Some(executable(root.path(), "ffmpeg", "8.0.1")),
+                ffprobe: Some(executable(root.path(), "ffprobe", "8.0.1")),
+                ..Default::default()
+            };
+            let pins = require_compatible(&settings, &CancellationToken::default()).unwrap();
+            let mut changed = std::fs::read(settings.ffmpeg.as_ref().unwrap()).unwrap();
+            changed.extend_from_slice(b"# different selected bytes\n");
+            std::fs::write(settings.ffmpeg.as_ref().unwrap(), changed).unwrap();
+            let current = local_ffmpeg_pin(settings.ffmpeg.as_deref(), "ffmpeg").unwrap();
+            assert!(require_same_tools(&pins, &current, &pins.ffprobe).is_err());
+        }
+        #[test]
         fn invalid_explicit_path_is_not_replaced_and_cancellation_prevents_launch() {
             let root = tempfile::tempdir().unwrap();
             let settings = ManagedMusicVideoConfiguration {
