@@ -3,6 +3,14 @@ use super::*;
 use aniflow::managed_experience::preparation::{self,documents};
 #[derive(Debug,Subcommand)]
 pub(super) enum Commands {
+    /// Explicit read-only source/storage observation and advice; no acquisition or upscale.
+    Inspect {
+        #[arg(long)] request:PathBuf,
+        #[arg(long)] output_directory:PathBuf,
+        #[arg(long,default_value_t=120_000)] preflight_timeout_milliseconds:u64,
+        #[arg(long,default_value_t=67_108_864)] preflight_capture_bytes:u64,
+        #[command(flatten)] settings:managed::ManagedSourceArguments,
+    },
     /// Observe only selected FFmpeg/ffprobe version banners; no source scan or download.
     Doctor {#[arg(long)] request:PathBuf,#[command(flatten)] settings:managed::ManagedSourceArguments},
     /// Resolve user/project/explicit settings without observing media or dependencies.
@@ -14,6 +22,7 @@ pub(super) enum Commands {
 }
 impl Commands {
     pub(super) fn name(&self)->CommandName {match self {
+        Self::Inspect{..}=>CommandName::VideoPrepareSourceInspect,
         Self::Doctor{..}=>CommandName::VideoPrepareSourceDoctor,
         Self::Resolve{..}=>CommandName::VideoPrepareSourceResolve,
         Self::Plan{..}=>CommandName::VideoPrepareSourcePlan,
@@ -34,6 +43,33 @@ fn effective(path:&Path,settings:&managed::ManagedSourceArguments)->Result<prepa
 pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResult<()> {
     let name=command.name();let token=cli_cancellation_token()?;
     match command {
+        Commands::Inspect{request:path,output_directory,preflight_timeout_milliseconds,preflight_capture_bytes,settings}=>{
+            let selected=effective(&path,&settings)?;
+            let input=aniflow::managed_experience::preflight::Request {
+                source_video:selected.source_video,
+                output_directory:absolute_delivery_path(output_directory)?,
+                configuration:selected.configuration,
+                scan:aniflow::managed_experience::preflight::ScanOptions {
+                    maximum_elapsed_milliseconds:preflight_timeout_milliseconds,
+                    maximum_capture_bytes:preflight_capture_bytes,
+                },
+            };
+            let report=aniflow::managed_experience::preflight::advice::observe(&input,
+                &aniflow::toolchain::managed::bundled_catalog()?,&token)?;
+            print_result(name,presentation,&report,||{
+                println!("Source/storage observation: {:?}",report.storage.operator.observation_status);
+                if let Some(geometry)=&report.advice.geometry {
+                    println!("Requested {}x{}; {} frames; selected video cap {} bytes",
+                        geometry.requested_width,geometry.requested_height,geometry.frame_count,geometry.video_output_limit_bytes);
+                    println!("RGB24 reference {} bytes; actual encoded size unknown",
+                        geometry.uncompressed_rgb24_video_bytes);
+                }
+                for finding in &report.advice.findings {
+                    println!("{:?} {}: {} {}",finding.severity,finding.code,finding.message,finding.next_action);
+                }
+                println!("Configuration unchanged; no acquisition, processing or reuse authorized.");
+            })
+        }
         Commands::Doctor{request:path,settings}=>{
             let selected=effective(&path,&settings)?;
             let report=aniflow::managed_experience::prerequisites::observe(&selected.configuration,&token)?;
@@ -145,5 +181,19 @@ mod effective_settings {
         std::fs::write(&file,r#"{"schema":"aniflow.managed-source-preparation-request/v1","source_video":"/missing/movie.mp4","configuration":{"schema":"aniflow.managed-music-video/v1"}}"#).unwrap();
         assert!(effective(&file,&selected(&["--output-scale","1"])).is_err());
         assert!(effective(&file,&selected(&["--managed-user-configuration","/missing/options.json"])).is_err());
+    }
+}
+
+#[cfg(test)]
+mod inspection_arguments {
+    use super::*;
+    #[test]
+    fn inspect_requires_a_prospective_parent_and_has_no_plan_or_resume_alias() {
+        let base=["aniflow","video","prepare-source","inspect","--request","request.json"];
+        assert!(Cli::try_parse_from(base).is_err());
+        assert!(Cli::try_parse_from(base.into_iter().chain(["--output-directory","prospective-work"])).is_ok());
+        for flag in ["--plan","--resume-run-directory"] {
+            assert!(Cli::try_parse_from(base.into_iter().chain(["--output-directory","work",flag,"retained"])).is_err());
+        }
     }
 }

@@ -312,3 +312,43 @@ fn console_bad_explicit_probe_and_native_configuration_remain_errors() {
         .output().unwrap();
     assert_eq!(output.status.code(), Some(i32::from(ErrorCategory::Configuration.exit_code())));
 }
+
+#[test]
+fn planning_advice_explains_small_video_cap_without_changing_settings_or_writing() {
+    let fixture = Fixture::new();
+    let mut selected = request(&fixture, Mode::Valid);
+    selected.configuration.maximum_video_output_bytes = 1024;
+    let storage = preflight::observe(&selected, &catalog(), &CancellationToken::default()).unwrap();
+    let before = fixture.inventory();
+    let settings_before = serde_json::to_vec(&selected.configuration).unwrap();
+    let advice = preflight::advice::assess(&selected.configuration, &storage).unwrap();
+    assert!(advice.source_observed);
+    assert!(advice.findings.iter().any(|finding| finding.code == "video_limit_below_raw_reference"));
+    assert!(!advice.geometry.unwrap().actual_encoded_size_measured);
+    assert!(!advice.configuration_changed && !advice.processing_authorized && !advice.output_reuse_authorized);
+    assert_eq!(settings_before, serde_json::to_vec(&selected.configuration).unwrap());
+    assert_eq!(before, fixture.inventory());
+}
+
+#[test]
+fn planning_advice_refuses_a_configuration_changed_after_observation() {
+    let fixture = Fixture::new();
+    let selected = request(&fixture, Mode::Valid);
+    let storage = preflight::observe(&selected, &catalog(), &CancellationToken::default()).unwrap();
+    let mut changed = selected.configuration;
+    changed.maximum_video_output_bytes *= 2;
+    assert!(preflight::advice::assess(&changed, &storage).is_err());
+}
+
+#[test]
+fn combined_inspection_keeps_storage_v1_and_never_claims_native_admission() {
+    let fixture = Fixture::new();
+    let selected = request(&fixture, Mode::Valid);
+    let report = preflight::advice::observe(&selected, &catalog(), &CancellationToken::default()).unwrap();
+    assert_eq!(report.schema, preflight::advice::REPORT_SCHEMA);
+    assert_eq!(report.storage.schema, preflight::REPORT_SCHEMA);
+    assert!(!report.storage.processing_authorized && !report.storage.native_qualified);
+    assert!(!report.advice.native_qualified);
+    assert!(report.advice.findings.iter().any(|finding| finding.code == "source_admission_pending"));
+    assert!(report.advice.findings.iter().any(|finding| finding.code == "native_gpu_and_codec_checks_pending"));
+}
