@@ -2,6 +2,8 @@
 //! Uses the existing native video, Pipeline v3, packet and metadata owners.
 mod model;
 pub(crate) mod captioned;
+pub(crate) mod image;
+pub use image::{REQUEST_SCHEMA_V3,INTENT_SCHEMA_V3,OPERATION_SCHEMA_V3,REPORT_SCHEMA_V3,STATUS_SCHEMA_V3};
 pub use captioned::{CaptionSelection,REQUEST_SCHEMA_V2,OPERATION_SCHEMA_V2,REPORT_SCHEMA_V2,INTENT_SCHEMA_V2,STATUS_SCHEMA_V2};
 mod allocation;
 pub(crate) mod intent;
@@ -32,6 +34,7 @@ impl ShareOperation {
         let p = &self.intent.payload;
         p.request.validate()?;
         captioned::validate_operation(self)?;
+        image::validate_operation(self)?;
         if self.schema != captioned::operation_schema(&p.request)
             || self.intent.schema != captioned::intent_schema(&p.request)
             || self.intent.intent_sha256 != canonical_sha256(p)?
@@ -62,6 +65,10 @@ impl ShareOperation {
         Ok(())
     }
     fn reference(&self) -> crate::ConfigurationSchemaReference {
+        if self.intent.payload.request.schema == REQUEST_SCHEMA_V3 {
+            return crate::ConfigurationSchemaReference {id:OPERATION_SCHEMA_V3.into(),version:"3.0.0".into(),
+                sha256:local::hash(include_bytes!("../../../../docs/contracts/share-video-operation-v3.schema.json"))};
+        }
         if self.intent.payload.request.schema == REQUEST_SCHEMA_V2 {
             return crate::ConfigurationSchemaReference {id:OPERATION_SCHEMA_V2.into(),version:"2.0.0".into(),
                 sha256:local::hash(include_bytes!("../../../../docs/contracts/share-video-operation-v2.schema.json"))};
@@ -149,6 +156,7 @@ impl ShareOperation {
 
 impl ShareReport {
     pub(crate) fn validate_attempts(&self)->Result<()> {
+        image::validate_report(self)?;
         let p=&self.operation.intent.payload;
         let policy=&p.request.configuration.policy;
         if self.attempts.is_empty() || self.attempts.len()>usize::from(policy.maximum_attempts)

@@ -11,11 +11,11 @@ pub(crate) fn operation()->ShareOperation {
     let mut tools=old.request.configuration.tools;tools.preset="medium".into();
     let configuration=ShareConfiguration{schema:"aniflow.share-video-configuration/v1".into(),
         tools,policy:SharePolicy::default(),watermark:None};
-    let request=ShareRequest{captions:None,schema:REQUEST_SCHEMA.into(),source_run_directory:"/synthetic/master".into(),
+    let request=ShareRequest{creator_image:None,captions:None,schema:REQUEST_SCHEMA.into(),source_run_directory:"/synthetic/master".into(),
         artifact_id:artifact.artifact_id.clone(),output_name:"-share 音.mp4".into(),configuration,
         provider_executable:"/synthetic/aniflow".into()};
     let budget=allocate(&request.configuration.policy,artifact.video_duration,None).unwrap();
-    let mut payload=SharePayload{request,source,artifact,geometry:old.geometry,budget,
+    let mut payload=SharePayload{creator_image:None,request,source,artifact,geometry:old.geometry,budget,
         watermark:None,filter_identity_sha256:String::new(),captions:None};
     payload.filter_identity_sha256=intent::filter_identity(&payload).unwrap();
     ShareOperation{schema:OPERATION_SCHEMA.into(),intent:ShareIntent{schema:"aniflow.share-video-intent/v1".into(),

@@ -8,6 +8,7 @@ pub(crate) struct Encoded {
     pub attempts:Vec<ShareAttempt>,
     pub candidate:PathBuf,
     pub copied_audio_payload_bytes:u64,
+    pub image_decode:Option<crate::creator_watermark::image::DecodedImage>,
 }
 fn elapsed_guard(start:Instant,op:&ShareOperation,token:&CancellationToken)->Result<()> {
     if token.is_cancelled() || start.elapsed().as_millis()>=u128::from(op.intent.payload.request.configuration.policy.overall_timeout_milliseconds) {
@@ -32,7 +33,19 @@ fn pass_arguments(op:&ShareOperation,settings:&AssemblyConfiguration,source:&Pat
     }else{args.push("-an".into());}
     args.extend(strings(&["-sn","-dn","-map_metadata","-1","-map_chapters","-1","-fps_mode:v","passthrough","-enc_time_base:v"]));
     args.push(period.to_string().into());
-    args.extend(["-vf".into(),share::intent::filter(&op.intent.payload)?.into()]);
+    if let Some(binding)=&op.intent.payload.creator_image {
+        // The source picture/audio remains input0. One bounded raw RGBA PNG
+        // snapshot is input1 in both passes; no extra media stream is mapped.
+        let map=args.windows(2).position(|v|v[0].as_os_str()==std::ffi::OsStr::new("-map")
+            &&v[1].as_os_str()==std::ffi::OsStr::new("0:v:0"))
+            .ok_or_else(||refused("PNG share source picture map unavailable"))?;
+        args[map+1]="[creator_image]".into();
+        let shape=&binding.payload.settings;
+        args.splice(map..map,strings(&["-filter_complex_threads","1","-protocol_whitelist","file,pipe",
+            "-f","rawvideo","-pixel_format","rgba","-video_size",&format!("{}x{}",shape.width,shape.height),
+            "-framerate","1","-i",crate::creator_watermark::image::asset::RAW_FILENAME]));
+        args.extend(["-filter_complex".into(),share::intent::filter(&op.intent.payload)?.into()]);
+    }else{args.extend(["-vf".into(),share::intent::filter(&op.intent.payload)?.into()]);}
     args.extend(strings(&["-c:v","libx264","-pix_fmt","+yuv420p","-colorspace","bt709","-color_range","tv","-b:v"]));
     args.push(rate.to_string().into());
     args.extend(["-preset".into(),settings.preset.clone().into()]);
@@ -159,15 +172,20 @@ pub(crate) fn execute(op:&ShareOperation,settings:&AssemblyConfiguration,source:
             crate::creator_watermark::text::materialize(w,&root,token,settings.minimum_free_bytes)?;
         }
         share::captioned::materialize(op,&root,token,settings.minimum_free_bytes)?;
+        let image_decode=share::image::materialize(op,settings,&root,token)?;
+        elapsed_guard(start,op,token)?;
         let candidate=root.join("candidate.mp4");
         crate::frame_io::require_absent(&candidate)?;
         share::captioned::verify_materialized(op,&root,token)?;
+        share::image::verify_materialized(op,&root,image_decode.as_ref(),token)?;
         encode_pass(op,settings,source,&candidate,&before,rate,1,&root,start,token)?;
         share::captioned::verify_materialized(op,&root,token)?;
+        share::image::verify_materialized(op,&root,image_decode.as_ref(),token)?;
         let logs=inspect_attempt(&root,op,true,token)?;
         if let Some(w)=&op.intent.payload.watermark {crate::creator_watermark::text::verify_materialized(w,&root,token)?;}
         encode_pass(op,settings,source,&candidate,&before,rate,2,&root,start,token)?;
         share::captioned::verify_materialized(op,&root,token)?;
+        share::image::verify_materialized(op,&root,image_decode.as_ref(),token)?;
         if inspect_attempt(&root,op,true,token)?!=logs{return Err(refused("share pass statistics changed during the second pass"));}
         if let Some(w)=&op.intent.payload.watermark {crate::creator_watermark::text::verify_materialized(w,&root,token)?;}
         elapsed_guard(start,op,token)?;
@@ -183,8 +201,9 @@ pub(crate) fn execute(op:&ShareOperation,settings:&AssemblyConfiguration,source:
             final_candidate_bytes:pin.1,final_candidate_sha256:pin.0,pass_logs:logs,under_exclusive_cap:under});
         crate::destination::local::write(&root.join("attempt.json"),&crate::provider::canonical_json_bytes(attempts.last().unwrap())?)?;
         if under {
+            share::image::verify_materialized(op,&root,image_decode.as_ref(),token)?;
             share::captioned::recheck(op,token)?;
-            return Ok(Encoded{media,attempts,candidate,copied_audio_payload_bytes:copied});
+            return Ok(Encoded{media,attempts,candidate,copied_audio_payload_bytes:copied,image_decode});
         }
         if ordinal==policy.maximum_attempts {break;}
         rate=share::retry_rate(policy,rate,pin.1)?;
@@ -450,6 +469,55 @@ mod tests {
         std::fs::write(root.join("unselected-font.ttf"),b"unexpected").unwrap();
         assert!(inspect_attempt(&root,&op,false,&CancellationToken::default()).is_err());
         assert!(root.join("font.ttf").is_file());
+    }
+
+    #[test]
+    fn png_program_and_two_native_inputs_are_identical_across_passes_and_retry_rates() {
+        let (_fixture,op)=share::image::tests::operation();
+        let settings=&op.intent.payload.request.configuration.tools;
+        let expected=share::intent::filter(&op.intent.payload).unwrap();
+        for rate in [1_000_000,900_000] {
+            for pass in [1,2] {
+                let args=pass_arguments(&op,settings,Path::new("/synthetic/master.mkv"),
+                    Path::new("/synthetic/share.mp4"),&before(),rate,pass).unwrap();
+                assert_eq!(pair(&args,"-filter_complex"),expected);
+                assert_eq!(pair(&args,"-map"),"[creator_image]");
+                assert_eq!(args.iter().filter(|v|v.as_os_str()==std::ffi::OsStr::new("-i")).count(),2);
+                assert_eq!(pair(&args,"-enc_time_base:v"),pair(&pass_arguments(&op,settings,
+                    Path::new("/synthetic/master.mkv"),Path::new("/synthetic/share.mp4"),&before(),rate,1).unwrap(),"-enc_time_base:v"));
+                for denied in ["-vf","-t","-shortest","-fs","-frames:v"] {
+                    assert!(!args.iter().any(|v|v.as_os_str()==std::ffi::OsStr::new(denied)));
+                }
+            }
+        }
+    }
+    #[test]
+    fn png_pass_two_keeps_the_original_audio_stream_and_copy_policy() {
+        let (_fixture,op)=share::image::tests::operation();let mut source=before();
+        source.audio=Some(AudioFacts {codec:"aac".into(),profile:"LC".into(),sample_rate:48_000,
+            channels:2,channel_layout:"stereo".into(),extradata_size:2,extradata_sha256:"a".repeat(64),packets:Vec::new()});
+        source.inventory["streams"].as_array_mut().unwrap().push(serde_json::json!({"index":1,"codec_type":"audio","tags":{}}));
+        let args=pass_arguments(&op,&op.intent.payload.request.configuration.tools,Path::new("/synthetic/master.mkv"),
+            Path::new("/synthetic/share.mp4"),&source,1_000_000,2).unwrap();
+        assert_eq!(pair(&args,"-c:a"),"copy");
+        assert!(args.windows(2).any(|v|v[0].as_os_str()==std::ffi::OsStr::new("-map")&&v[1].as_os_str()==std::ffi::OsStr::new("0:1")));
+        for denied in ["-b:a","-ar","-ac","-af","-shortest"] {
+            assert!(!args.iter().any(|v|v.as_os_str()==std::ffi::OsStr::new(denied)));
+        }
+    }
+    #[test]
+    fn png_attempt_membership_bounds_reject_extra_and_growing_raw_assets() {
+        let (_fixture,op)=share::image::tests::operation();let directory=tempfile::tempdir().unwrap();
+        let root=directory.path().canonicalize().unwrap();
+        let binding=op.intent.payload.creator_image.as_ref().unwrap();
+        std::fs::write(root.join("creator-logo.png"),std::fs::read(&binding.payload.settings.file).unwrap()).unwrap();
+        std::fs::write(root.join("creator-logo.rgba"),[0_u8;32]).unwrap();
+        inspect_attempt(&root,&op,false,&CancellationToken::default()).unwrap();
+        std::fs::write(root.join("creator-logo.rgba"),[0_u8;33]).unwrap();
+        assert!(inspect_attempt(&root,&op,false,&CancellationToken::default()).is_err());
+        std::fs::write(root.join("creator-logo.rgba"),[0_u8;32]).unwrap();
+        std::fs::write(root.join("unselected.png"),b"extra").unwrap();
+        assert!(inspect_attempt(&root,&op,false,&CancellationToken::default()).is_err());
     }
 
 }

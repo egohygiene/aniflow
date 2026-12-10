@@ -38,6 +38,7 @@ fn absolute(path: &Path) -> bool {
         && !value.split(['/', '\\']).any(|part| matches!(part, "." | "..")))
 }
 pub(super) fn validate(request: &Request) -> Result<()> {
+    if request.schema==REQUEST_SCHEMA_V8{return image_share::validate(request);}
     if request.schema==REQUEST_SCHEMA_V7{return image_captions::validate(request);}
     if request.schema==REQUEST_SCHEMA_V6{return image::validate(request);}
     if request.schema==REQUEST_SCHEMA_V5{return share_captions::validate(request);}
@@ -103,6 +104,7 @@ pub(super) fn owner(request: &Request) -> Result<CaptionOwnerRequest> {
 }
 pub(super) fn shape(value: &serde_json::Value) -> Result<()> {
     let version = value.get("schema").and_then(serde_json::Value::as_str);
+    if version==Some(REQUEST_SCHEMA_V8){return image_share::shape(value);}
     if version==Some(REQUEST_SCHEMA_V7){return image_captions::shape(value);}
     if version==Some(REQUEST_SCHEMA_V6){return image::shape(value);}
     if version==Some(REQUEST_SCHEMA_V5){return share_captions::shape(value);}
@@ -145,6 +147,7 @@ pub(super) fn protected(request: &Request) -> Vec<&Path> {
 }
 pub(super) fn plan_schema(request: &Request) -> &'static str {
     match request.schema.as_str() {
+        REQUEST_SCHEMA_V8 => PLAN_SCHEMA_V8,
         REQUEST_SCHEMA_V7 => PLAN_SCHEMA_V7,
         REQUEST_SCHEMA_V6 => PLAN_SCHEMA_V6,
         REQUEST_SCHEMA_V5 => PLAN_SCHEMA_V5,
@@ -156,6 +159,7 @@ pub(super) fn plan_schema(request: &Request) -> &'static str {
 }
 pub(super) fn status_schema(request: &Request) -> &'static str {
     match request.schema.as_str() {
+        REQUEST_SCHEMA_V8 => STATUS_SCHEMA_V8,
         REQUEST_SCHEMA_V7 => STATUS_SCHEMA_V7,
         REQUEST_SCHEMA_V6 => STATUS_SCHEMA_V6,
         REQUEST_SCHEMA_V5 => STATUS_SCHEMA_V5,

@@ -245,6 +245,7 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             media,
             attempts:encoded.attempts,
             observed_copied_audio_payload_bytes:encoded.copied_audio_payload_bytes,
+            creator_image_decode:encoded.image_decode,
             quality_approval: "not_performed; sharing quality requires final creative review"
                 .into(),
             publication_authority: "none".into(),

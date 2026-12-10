@@ -5,6 +5,8 @@ mod captions;
 mod share_captions;
 mod image;
 mod image_captions;
+mod image_share;
+pub use image_share::{REQUEST_SCHEMA_V8,PLAN_SCHEMA_V8,STATUS_SCHEMA_V8};
 pub use image_captions::{REQUEST_SCHEMA_V7,PLAN_SCHEMA_V7,STATUS_SCHEMA_V7};
 pub use image::{REQUEST_SCHEMA_V6,PLAN_SCHEMA_V6,STATUS_SCHEMA_V6};
 pub use share_captions::{REQUEST_SCHEMA_V5,PLAN_SCHEMA_V5,STATUS_SCHEMA_V5};
@@ -114,7 +116,7 @@ impl Request {
         }
         let marked = self.project.variants.iter().any(|v| matches!(v.role, VariantRole::Watermarked | VariantRole::WatermarkedShare | VariantRole::WatermarkedCaptioned | VariantRole::WatermarkedCaptionedShare));
         let sharing = self.project.variants.iter().any(|v| matches!(v.role, VariantRole::CleanShare | VariantRole::WatermarkedShare | VariantRole::CaptionedShare | VariantRole::WatermarkedCaptionedShare));
-        if marked && !matches!(self.schema.as_str(), REQUEST_SCHEMA_V6 | REQUEST_SCHEMA_V7) {
+        if marked && !matches!(self.schema.as_str(), REQUEST_SCHEMA_V6 | REQUEST_SCHEMA_V7 | REQUEST_SCHEMA_V8) {
             let config = self.creator_text.as_ref().ok_or_else(|| invalid("marked variants require typed creator settings"))?;
             config.validate()?;
             if config.tools != self.project.delivery
@@ -190,7 +192,7 @@ fn owner(request: &Request, selection: &VariantSelection) -> Result<OwnerRequest
         VariantRole::Clean => Ok(OwnerRequest::CleanDelivery { request: clean::owner(request)? }),
         VariantRole::CaptionedShare | VariantRole::WatermarkedCaptionedShare => Ok(OwnerRequest::Share {request:share_captions::owner(request)?}),
         VariantRole::Captioned | VariantRole::WatermarkedCaptioned => Ok(OwnerRequest::Caption { request: captions::owner(request)? }),
-        VariantRole::Watermarked if matches!(request.schema.as_str(), REQUEST_SCHEMA_V6 | REQUEST_SCHEMA_V7) => Ok(OwnerRequest::CreatorImage { request:image::owner(request)? }),
+        VariantRole::Watermarked if matches!(request.schema.as_str(), REQUEST_SCHEMA_V6 | REQUEST_SCHEMA_V7 | REQUEST_SCHEMA_V8) => Ok(OwnerRequest::CreatorImage { request:image::owner(request)? }),
         VariantRole::Watermarked => Ok(OwnerRequest::CreatorText { request: creator_watermark::Request {
             schema: creator_watermark::REQUEST_SCHEMA.into(),
             source_run_directory: request.project.video_run_directory.clone(),
@@ -198,6 +200,7 @@ fn owner(request: &Request, selection: &VariantSelection) -> Result<OwnerRequest
             configuration: request.creator_text.clone().ok_or_else(|| invalid("creator settings missing"))?,
             provider_executable: request.provider_executable.clone(),
         }}),
+        VariantRole::WatermarkedShare if request.schema==REQUEST_SCHEMA_V8 => Ok(OwnerRequest::Share {request:image_share::owner(request)?}),
         VariantRole::CleanShare | VariantRole::WatermarkedShare => {
             let mut config = request.share.clone().ok_or_else(|| invalid("share settings missing"))?;
             if selection.role == VariantRole::WatermarkedShare {
@@ -205,6 +208,7 @@ fn owner(request: &Request, selection: &VariantSelection) -> Result<OwnerRequest
             }
             Ok(OwnerRequest::Share { request: share::ShareRequest {
                 captions: None,
+                creator_image: None,
                 schema: share::REQUEST_SCHEMA.into(),
                 source_run_directory: request.project.video_run_directory.clone(),
                 artifact_id: request.project.master_artifact_id.clone(),

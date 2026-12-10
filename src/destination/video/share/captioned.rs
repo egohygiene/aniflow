@@ -25,12 +25,15 @@ impl CaptionSelection {
     }
 }
 pub(crate) fn intent_schema(request:&ShareRequest)->&'static str {
+    if request.schema==image::REQUEST_SCHEMA_V3 { return image::INTENT_SCHEMA_V3; }
     if request.schema==REQUEST_SCHEMA_V2 {INTENT_SCHEMA_V2}else{"aniflow.share-video-intent/v1"}
 }
 pub(crate) fn operation_schema(request:&ShareRequest)->&'static str {
+    if request.schema==image::REQUEST_SCHEMA_V3 { return image::OPERATION_SCHEMA_V3; }
     if request.schema==REQUEST_SCHEMA_V2 {OPERATION_SCHEMA_V2}else{OPERATION_SCHEMA}
 }
 pub(crate) fn report_schema(request:&ShareRequest)->&'static str {
+    if request.schema==image::REQUEST_SCHEMA_V3 { return image::REPORT_SCHEMA_V3; }
     if request.schema==REQUEST_SCHEMA_V2 {REPORT_SCHEMA_V2}else{REPORT_SCHEMA}
 }
 pub(crate) fn validate_request(request:&ShareRequest)->Result<()> {
@@ -91,6 +94,7 @@ pub(crate) fn validate_operation(operation:&ShareOperation)->Result<()> {
     Ok(())
 }
 pub(crate) fn operation_shape(value:&serde_json::Value)->Result<()> {
+    image::operation_shape(value)?;
     let payload=&value["intent"]["payload"];
     request_shape(&payload["request"])?;
     if value.get("schema").and_then(serde_json::Value::as_str)!=Some(OPERATION_SCHEMA_V2) {
@@ -104,9 +108,11 @@ pub(crate) fn operation_shape(value:&serde_json::Value)->Result<()> {
 pub(crate) fn read_report(path:&Path)->Result<ShareReport> {
     let value:serde_json::Value=read_document(path)?;
     operation_shape(&value["operation"])?;
+    image::report_shape(&value)?;
     serde_json::from_value(value).map_err(|_|invalid("share report differs from its closed versioned shape"))
 }
 pub(crate) fn recheck(operation:&ShareOperation,token:&CancellationToken)->Result<()> {
+    image::recheck(operation,token)?;
     if capture(&operation.intent.payload.request,token)?!=operation.intent.payload.captions {
         return Err(invalid("caption share source, SRT/font, compositor, preview or genuine declaration changed"));
     }
@@ -114,6 +120,7 @@ pub(crate) fn recheck(operation:&ShareOperation,token:&CancellationToken)->Resul
 }
 pub(crate) fn protected(request:&ShareRequest)->Vec<&Path> {
     let mut paths=Vec::new();
+    if let Some(image)=&request.creator_image { paths.push(image.image.file.as_path()); }
     if let Some(s)=&request.captions {
         paths.extend([s.request.lyrics_run_directory.as_path(),s.request.lyrics_delivery_directory.as_path(),
             s.request.configuration.font.file.as_path(),s.preview_run_directory.as_path()]);
@@ -148,6 +155,7 @@ pub(crate) fn inputs(operation:&ShareOperation)->Vec<Input<'_>> {
                 sha:&b.creator.payload.settings.font.sha256,bytes:b.creator.font_byte_count(),maximum:16_777_216});
         }
     }
+    inputs.extend(image::inputs(operation));
     inputs
 }
 pub(crate) fn check_inputs(plan:&crate::PipelineV3Plan,operation:&ShareOperation)->Result<()> {
@@ -174,6 +182,7 @@ pub(crate) fn assets(operation:&ShareOperation)->Vec<(String,u64)> {
             result.push(("watermark.txt".into(),b.creator.text_byte_count()));
         }
     }
+    result.extend(image::assets(operation));
     result
 }
 pub(crate) fn asset_bytes(operation:&ShareOperation)->Result<u64> {

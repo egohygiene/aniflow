@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/share-video-status-v3.schema.json",
+  "title": "Pinned PNG sharing status v3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run",
+    "accepted",
+    "publication_authority"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.share-video-status/v3"
+    },
+    "run": {
+      "$ref": "share-video-status-v2.schema.json#/$defs/cs_run_root"
+    },
+    "accepted": {
+      "anyOf": [
+        {
+          "$ref": "share-video-report-v3.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "publication_authority": {
+      "const": "none"
+    }
+  },
+  "$comment": "Explicit pinned PNG share profile. Existing owners enforce complete native/temporal/metadata/decode observations and final exclusive bytes after all selected rendering. Rust additionally rederives exact source/tool/asset/clock/pass/retry identities. Source inspection supplies no schema-engine, compiler, native, visual or release qualification; all execution NOT RUN."
+}

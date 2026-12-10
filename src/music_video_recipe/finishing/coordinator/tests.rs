@@ -757,3 +757,40 @@ fn png_caption_family_never_infers_an_approval_or_accepts_a_bottom_logo() {
     selected.caption_review=captioned.caption_review;
     assert!(selected.validate().is_err());
 }
+
+fn png_share_request()->Request {
+    let mut selected=image_request(false,true);
+    selected.schema=REQUEST_SCHEMA_V8.into();selected.project.schema=variants::REQUEST_SCHEMA_V7.into();
+    let mut marked=selected.project.variants[0].clone();marked.id="png-share".into();
+    marked.role=VariantRole::WatermarkedShare;marked.output_path="png-share.mp4".into();
+    selected.project.variants.push(marked);selected
+}
+#[test]
+fn png_share_family_selects_native_v3_and_keeps_clean_share_independent() {
+    let selected=png_share_request();selected.validate().unwrap();
+    let role=selected.project.variants.iter().find(|v|v.role==VariantRole::WatermarkedShare).unwrap();
+    let OwnerRequest::Share {request:native}=owner(&selected,role).unwrap() else{panic!()};
+    assert_eq!(native.schema,share::REQUEST_SCHEMA_V3);
+    assert_eq!(native.creator_image,selected.creator_image);
+    assert!(native.configuration.watermark.is_none()&&native.captions.is_none());
+    assert_eq!(native.source_run_directory,selected.project.video_run_directory);
+    assert_eq!(native.artifact_id,selected.project.master_artifact_id);
+    let clean=selected.project.variants.iter().find(|v|v.role==VariantRole::CleanShare).unwrap();
+    let before=owner(&selected,clean).unwrap();
+    let mut changed=selected.clone();changed.creator_image.as_mut().unwrap().image.style.opacity_basis_points=4500;
+    changed.project.watermark_owner_configuration_sha256=Some(canonical_sha256(changed.creator_image.as_ref().unwrap()).unwrap());
+    changed.validate().unwrap();assert_eq!(owner(&changed,clean).unwrap(),before);
+    assert_eq!(Request::from_json_slice(&canonical_json_bytes(&selected).unwrap()).unwrap(),selected);
+    assert_eq!(captions::plan_schema(&selected),PLAN_SCHEMA_V8);
+    assert_eq!(captions::status_schema(&selected),STATUS_SCHEMA_V8);
+}
+#[test]
+fn png_share_family_cannot_adopt_a_caption_review_or_unbounded_cap() {
+    let selected=png_share_request();
+    let mut changed=selected.clone();changed.caption_review=caption_request().caption_review;
+    assert!(changed.validate().is_err());
+    let mut changed=selected.clone();changed.share.as_mut().unwrap().policy.exclusive_maximum_bytes=105_000_001;
+    assert!(changed.validate().is_err());
+    let mut changed=serde_json::to_value(selected).unwrap();changed["schema"]=REQUEST_SCHEMA_V6.into();
+    assert!(Request::from_json_slice(&canonical_json_bytes(&changed).unwrap()).is_err());
+}

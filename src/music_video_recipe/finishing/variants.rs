@@ -25,6 +25,8 @@ pub const REQUEST_SCHEMA_V5:&str="aniflow.finishing-variants-request/v5";
 pub const PLAN_SCHEMA_V5:&str="aniflow.finishing-variants-plan/v5";
 pub const REQUEST_SCHEMA_V6:&str="aniflow.finishing-variants-request/v6";
 pub const PLAN_SCHEMA_V6:&str="aniflow.finishing-variants-plan/v6";
+pub const REQUEST_SCHEMA_V7:&str="aniflow.finishing-variants-request/v7";
+pub const PLAN_SCHEMA_V7:&str="aniflow.finishing-variants-plan/v7";
 const MAXIMUM_VARIANTS: usize = 16;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -167,7 +169,7 @@ impl VariantProjectRequest {
             return Err(state("variant project request exceeds 256 KiB"));
         }
         if let Ok(shape) = serde_json::from_slice::<serde_json::Value>(bytes) {
-            if shape["schema"].as_str()==Some(REQUEST_SCHEMA_V5) {
+            if matches!(shape["schema"].as_str(),Some(REQUEST_SCHEMA_V5|REQUEST_SCHEMA_V7)) {
                 if !shape.is_object()||shape.get("captions").is_none_or(|v|!v.is_null())
                     ||shape.get("share").is_none_or(|v|!v.is_null()&&!v.is_object())
                     ||!shape["watermark_owner_configuration_sha256"].is_string()
@@ -203,7 +205,7 @@ impl VariantProjectRequest {
 
     pub fn validate(&self) -> Result<()> {
         self.delivery.validate()?;
-        if !matches!(self.schema.as_str(), REQUEST_SCHEMA | REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3 | REQUEST_SCHEMA_V4 | REQUEST_SCHEMA_V5 | REQUEST_SCHEMA_V6)
+        if !matches!(self.schema.as_str(), REQUEST_SCHEMA | REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V3 | REQUEST_SCHEMA_V4 | REQUEST_SCHEMA_V5 | REQUEST_SCHEMA_V6 | REQUEST_SCHEMA_V7)
             || !absolute(&self.video_run_directory)
             || !absolute(&self.output_directory)
             || !absolute(&self.delivery.ffmpeg.executable)
@@ -274,6 +276,12 @@ impl VariantProjectRequest {
             ||self.variants.iter().any(|v|!matches!(v.role,VariantRole::Watermarked|VariantRole::Clean|VariantRole::CleanShare))
             ||self.delivery.delivery_crf!=18||self.delivery.preset!="medium"||self.delivery.delivery_metadata.is_none())
         {return Err(state("image project v5 requires independent watermarked/clean/clean-share roles and explicit CRF18/medium metadata policy; image caption/share composition is unsupported"));}
+        if self.schema == REQUEST_SCHEMA_V7 && (self.captions.is_some() || self.share.is_none()
+            || !self.variants.iter().any(|v|v.role==VariantRole::WatermarkedShare)
+            || self.variants.iter().any(|v|!matches!(v.role,VariantRole::WatermarkedShare|VariantRole::Watermarked|VariantRole::Clean|VariantRole::CleanShare))
+            || self.share.as_ref().is_some_and(|s|s.exclusive_maximum_bytes>crate::destination::video::share::SHARE_EXCLUSIVE_BYTES)
+            || self.delivery.delivery_crf!=18 || self.delivery.preset!="medium" || self.delivery.delivery_metadata.is_none())
+        {return Err(state("PNG share project v7 requires independent watermarked-share/PNG/clean/clean-share roles and an exclusive cap at most105000000 bytes"));}
         if self.schema == REQUEST_SCHEMA_V6 && (self.captions.is_none()
             || !self.variants.iter().any(|v|v.role==VariantRole::WatermarkedCaptioned)
             || self.variants.iter().any(|v|!matches!(v.role,VariantRole::WatermarkedCaptioned|VariantRole::Watermarked|VariantRole::Clean|VariantRole::CleanShare))
@@ -514,8 +522,9 @@ fn resolve(
             actual_final_sha256: None,
             steps: vec![
                 step(VariantPhase::Branding, selection.role.watermark(),
-                    if matches!(request.schema.as_str(),REQUEST_SCHEMA_V5|REQUEST_SCHEMA_V6) {VariantReadiness::PendingNativePlan}else{pending},
-                    if request.schema==REQUEST_SCHEMA_V6 {"explicit PNG-caption coordinator v7 binds the exact logo/font/compositor preview; no review is inherited"}
+                    if matches!(request.schema.as_str(),REQUEST_SCHEMA_V5|REQUEST_SCHEMA_V6|REQUEST_SCHEMA_V7) {VariantReadiness::PendingNativePlan}else{pending},
+                    if request.schema==REQUEST_SCHEMA_V7 {"explicit PNG share coordinator v8 binds the identical PNG graph in every pass/retry and validates final post-mux bytes"}
+                    else if request.schema==REQUEST_SCHEMA_V6 {"explicit PNG-caption coordinator v7 binds the exact logo/font/compositor preview; no review is inherited"}
                     else if request.schema==REQUEST_SCHEMA_V5 {"explicit image coordinator v6 must bind the pinned PNG/sRGB/straight-alpha native owner; declaration alone admits no image settings"}
                     else {"#252 must admit typed settings, fonts and the exact native overlay"}),
                 step(VariantPhase::Captions, selection.role.captions(),
@@ -532,7 +541,7 @@ fn resolve(
                 step(VariantPhase::Color, false, pending, ""),
                 step(VariantPhase::InvisibleMark, false, pending, ""),
                 step(VariantPhase::FinalEncode, true,
-                    if matches!(request.schema.as_str(),REQUEST_SCHEMA_V5|REQUEST_SCHEMA_V6) {VariantReadiness::PendingNativePlan}else{pending},
+                    if matches!(request.schema.as_str(),REQUEST_SCHEMA_V5|REQUEST_SCHEMA_V6|REQUEST_SCHEMA_V7) {VariantReadiness::PendingNativePlan}else{pending},
                     "one final lossy derivative from the accepted master; #254 owns selected two-pass/retry work; no intermediate branded H.264"),
                 step(VariantPhase::MetadataMux, request.delivery.delivery_metadata.is_some(),
                     VariantReadiness::PendingNativePlan, "existing metadata owner must bind the actual accepted encode"),
@@ -560,7 +569,7 @@ fn resolve(
         execution_available: false,
         acceptance_scope: "read_only_intent_only; groups_are_not_native_reuse; no_output_review_or_publication_acceptance".into(),
     };
-    let schema = match request.schema.as_str() { REQUEST_SCHEMA_V6 => PLAN_SCHEMA_V6, REQUEST_SCHEMA_V5 => PLAN_SCHEMA_V5, REQUEST_SCHEMA_V4 => PLAN_SCHEMA_V4, REQUEST_SCHEMA_V3 => PLAN_SCHEMA_V3, REQUEST_SCHEMA_V2 => PLAN_SCHEMA_V2, _ => PLAN_SCHEMA };
+    let schema = match request.schema.as_str() { REQUEST_SCHEMA_V7 => PLAN_SCHEMA_V7, REQUEST_SCHEMA_V6 => PLAN_SCHEMA_V6, REQUEST_SCHEMA_V5 => PLAN_SCHEMA_V5, REQUEST_SCHEMA_V4 => PLAN_SCHEMA_V4, REQUEST_SCHEMA_V3 => PLAN_SCHEMA_V3, REQUEST_SCHEMA_V2 => PLAN_SCHEMA_V2, _ => PLAN_SCHEMA };
     Ok(VariantProjectPlan {
         schema: schema.into(),
         project_sha256: canonical_sha256(&(schema, &payload))?,
