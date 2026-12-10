@@ -186,6 +186,8 @@ pub struct Report {
 }
 impl ValidatedCredit {
     pub fn summary(&self) -> &VerifiedSummary { &self.summary }
+    /// Geometry comes from the exact current index bound by observe(), never caller credit.
+    pub fn observed_geometry(&self)->&declared::Geometry{&self.source}
 
     /// Consume owner-derived credit against declarations matching the exact
     /// current source clock, geometry, native/output scale and checkpoint unit.
