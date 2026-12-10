@@ -7,6 +7,8 @@ mod transport;
 mod types;
 
 pub use catalog::{bundled_catalog, package_sha256};
+mod storage;
+pub use storage::ManagedStorageAllowance;
 pub use store::ManagedStore;
 pub use transport::{HttpsDownloader, ManagedDownloader};
 pub use types::*;

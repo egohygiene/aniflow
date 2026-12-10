@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.84
+version: 0.1.85
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,19 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Managed capacity composition
+
+Managed-store ownership supplies logical acquisition and rename/staging demand.
+The read-only managed preflight layer combines those declarations with source
+workspace and validator temporary demands through the existing filesystem
+observer. Current occupancy is already reflected in sampled free space; it
+does not become an extra subtraction or checkpoint credit. Cache selection,
+transport approval, runtime acceptance and cleanup authority stay separate.
+The opt-in join leaves ordinary plans and legacy observation effects unchanged.
+Actual native/physical allocation and executable controls remain unqualified.
+See proposed [ADR-0058](../../decisions/ADR-0058-managed-source-readiness.md).
+
 
 ## Homebrew release adapter
 

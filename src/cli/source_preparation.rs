@@ -5,6 +5,7 @@ use aniflow::managed_experience::preparation::{self,documents};
 pub(super) enum Commands {
     /// Source-derived native budget review, including separate validator temporary storage.
     Resources {
+        #[arg(long)] include_managed_cache:bool,
         #[arg(long)] request:PathBuf,
         #[arg(long)] output_directory:PathBuf,
         #[arg(long,default_value_t=120_000)] preflight_timeout_milliseconds:u64,
@@ -74,7 +75,7 @@ fn effective(path:&Path,settings:&managed::ManagedSourceArguments)->Result<prepa
 pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResult<()> {
     let name=command.name();let token=cli_cancellation_token()?;
     match command {
-        Commands::Resources{request:path,output_directory,preflight_timeout_milliseconds,preflight_capture_bytes,settings}=>{
+        Commands::Resources{request:path,output_directory,preflight_timeout_milliseconds,preflight_capture_bytes,include_managed_cache,settings}=>{
             let selected=effective(&path,&settings)?;
             let request=aniflow::managed_experience::preflight::Request {
                 source_video:selected.source_video,output_directory:absolute_delivery_path(output_directory)?,
@@ -82,8 +83,10 @@ pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResul
                     maximum_elapsed_milliseconds:preflight_timeout_milliseconds,maximum_capture_bytes:preflight_capture_bytes,
                 },
             };
-            let report=aniflow::managed_experience::preflight::native_policy::observe(&request,
-                &aniflow::toolchain::managed::bundled_catalog()?,&token)?;
+            let catalog=aniflow::toolchain::managed::bundled_catalog()?;
+            let report=if include_managed_cache {
+                aniflow::managed_experience::preflight::cache::observe(&request,&catalog,&token)?
+            }else{aniflow::managed_experience::preflight::native_policy::observe(&request,&catalog,&token)?};
             print_result(name,presentation,&report,||{
                 for stage in &report.native_policy.stages {
                     println!("{}: native lower {} bytes; selected-ceiling allowance {} bytes; work policy {} bytes",
