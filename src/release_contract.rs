@@ -292,6 +292,7 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("read-only-source-compatibility-v1",include_bytes!("../docs/contracts/read-only-source-compatibility-v1.schema.json")),
             schema("managed-source-planning-advice-v1",include_bytes!("../docs/contracts/managed-source-planning-advice-v1.schema.json")),
             schema("managed-source-inspection-v1",include_bytes!("../docs/contracts/managed-source-inspection-v1.schema.json")),
             schema("managed-source-prerequisites-v1",include_bytes!("../docs/contracts/managed-source-prerequisites-v1.schema.json")),

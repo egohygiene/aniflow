@@ -779,8 +779,8 @@ fn skips(packet: &Value) -> Result<Option<SkipSamples>> {
     Ok(Some(skip))
 }
 
-fn audio_facts(inventory: &Value, packets: &Value, index: u32) -> Result<AudioFacts> {
-    let selected = stream(inventory, index)?;
+/// Shared source-audio declarations, before any packet/frame materialization.
+fn source_audio_inventory(selected: &Value) -> Result<u32> {
     if text(selected, "codec_name")? != "aac" || text(selected, "profile")? != "LC" {
         return Err(refused(
             "assembly audio passthrough currently supports AAC-LC with observed configuration",
@@ -797,6 +797,32 @@ fn audio_facts(inventory: &Value, packets: &Value, index: u32) -> Result<AudioFa
     if !(8000..=192000).contains(&sample_rate) {
         return Err(refused("AAC sample rate is outside this assembly profile"));
     }
+    Ok(sample_rate)
+}
+pub(crate) fn validate_read_only_audio_inventory(temporal: &TemporalInspection, inventory: &Value) -> Result<()> {
+    if let Some(index) = temporal.selected.as_ref().and_then(|selection| selection.audio) {
+        source_audio_inventory(stream(inventory, index)?)?;
+    }
+    Ok(())
+}
+pub(crate) fn validate_read_only_audio_packets(
+    temporal: &TemporalInspection, inventory: &Value,
+    observations: &[(u32, Value, Value)],
+) -> Result<()> {
+    if let Some(index) = temporal.selected.as_ref().and_then(|selection| selection.audio) {
+        let packets = &observations.iter().find(|(selected, _, _)| *selected == index)
+            .ok_or_else(|| refused("selected audio packets are unavailable"))?.2;
+        let audio = audio_facts(inventory, packets, index)?;
+        let period = temporal.video_timeline().map_err(media_error)?.frame_period
+            .ok_or_else(|| refused("selected video clock is not constant"))?;
+        timescales(period, Some(&audio))?;
+    }
+    Ok(())
+}
+
+fn audio_facts(inventory: &Value, packets: &Value, index: u32) -> Result<AudioFacts> {
+    let selected = stream(inventory, index)?;
+    let sample_rate = source_audio_inventory(selected)?;
     let time_base = RationalTime::parse(text(selected, "time_base")?).map_err(media_error)?;
     let entries = array(packets, "packets")?;
     if entries.is_empty() {
@@ -1002,36 +1028,8 @@ fn observe(
             } else {
                 frames.clone()
             };
-            if text(video_stream, "codec_name")? == "h264" {
-                let initialized = stream(&coded, index)?;
-                for field in [
-                    "index",
-                    "codec_name",
-                    "width",
-                    "height",
-                    "pix_fmt",
-                    "sample_aspect_ratio",
-                    "color_range",
-                    "color_space",
-                    "color_primaries",
-                    "color_transfer",
-                ] {
-                    if initialized.get(field) != video_stream.get(field) {
-                        return Err(refused(
-                            "initialized coded/display stream differs from preliminary source profile",
-                        ));
-                    }
-                }
-            }
-            video_geometry = Some(geometry::from_documents(
-                if text(video_stream, "codec_name")? == "h264" {
-                    stream(&coded, index)?
-                } else {
-                    video_stream
-                },
-                &frames,
-                &coded,
-                settings.maximum_pixels,
+            video_geometry = Some(validate_read_only_source_geometry(
+                &inventory, index, &frames, &coded, settings.maximum_pixels,
             )?);
         }
         if Some(index) == audio {
@@ -1802,6 +1800,27 @@ fn extraction_source_dimensions(temporal: &TemporalInspection, inventory: &Value
         ));
     }
     Ok((width, height, pixel_format, color_range))
+}
+
+/// Share the exact native initialized-stream and coded/display geometry checks.
+/// This observes declarations/decoded frames, not immutable input or output acceptance.
+pub(crate) fn validate_read_only_source_geometry(
+    inventory: &Value, index: u32, display: &Value, coded: &Value, maximum_pixels: u64,
+) -> Result<geometry::SourceVideoGeometry> {
+    let video = stream(inventory, index)?;
+    let selected = if text(video, "codec_name")? == "h264" {
+        let initialized = stream(coded, index)?;
+        for field in [
+            "index", "codec_name", "width", "height", "pix_fmt", "sample_aspect_ratio",
+            "color_range", "color_space", "color_primaries", "color_transfer",
+        ] {
+            if initialized.get(field) != video.get(field) {
+                return Err(refused("initialized coded/display stream differs from preliminary source profile"));
+            }
+        }
+        initialized
+    } else { video };
+    geometry::from_documents(selected, display, coded, maximum_pixels)
 }
 
 /// Validate metadata/profile before the full selected frame/packet scans.

@@ -48,7 +48,7 @@ fn cancellation_is_checked_before_any_source_or_tool_observation() {
     token.cancel();
     let budget = Budget {
         started: Instant::now(), deadline: Duration::from_secs(1),
-        maximum_capture_bytes: 8192, captured_bytes: 0, invocations: 0,
+        maximum_capture_bytes: 8192, captured_bytes: 0, invocations: 0, maximum_invocations: 6,
     };
     assert_eq!(budget.check(&token).unwrap_err().category(), ErrorCategory::Execution);
 }
