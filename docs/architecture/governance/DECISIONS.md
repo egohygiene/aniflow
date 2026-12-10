@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.16
+version: 0.1.17
 status: draft
 owners:
   - egohygiene
@@ -266,3 +266,10 @@ creative, release or publication authority. All execution remains deferred.
 with null approval. A reviewed adapter consumes the existing verified signed
 release bundle; source generation does not publish, qualify native/runtime
 requirements or grant another channel's authority.
+
+## Pinned SDR master LUT proposal (#300)
+
+[ADR-0056](../../decisions/ADR-0056-pinned-master-lut.md) is proposed with null
+approval. Explicit profile v2 reuses existing native acceptance and exact
+timing/audio owners. Source authoring does not establish LUT/color usefulness,
+compiler/native qualification, creative approval or publication authority.

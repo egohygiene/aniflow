@@ -13,7 +13,7 @@ pub(crate) struct Prepared {
 pub(crate) fn prepare(request: &Request, token: &CancellationToken) -> Result<Prepared> {
     let selected = intent(request, token)?;
     let operation = Operation {
-        schema: OPERATION_SCHEMA.into(),
+        schema: request.configuration.profile.versioned_schema(OPERATION_SCHEMA),
         intent: selected,
     };
     operation.validate()?;
@@ -109,6 +109,11 @@ fn disjoint(root: &Path, request: &Request) -> Result<()> {
             return Err(invalid(
                 "master finishing output overlaps its source evidence or tools",
             ));
+        }
+    }
+    if let Some(lut)=&request.configuration.profile.lut3d {
+        if root.starts_with(&lut.file)||lut.file.starts_with(root) {
+            return Err(invalid("master finishing output overlaps the selected LUT"));
         }
     }
     Ok(())
@@ -241,7 +246,7 @@ pub(crate) fn accepted(
         return Err(invalid("master finishing native plan differs from current source/profile/provider closure"));
     }
     let stage = &plan.payload.stages[0];
-    if report.schema != "aniflow.master-finishing-report/v1"
+    if report.schema != report.operation.intent.payload.request.configuration.profile.versioned_schema(REPORT_SCHEMA)
         || report.provider_lock_sha256 != stage.provider_lock.lock_sha256
         || report
             .operation
@@ -289,7 +294,7 @@ pub(crate) fn accepted(
                 .ok_or_else(|| invalid("accepted master finishing metadata policy missing"))?
         || report.filter_sha256 != local::hash(report.operation.intent.payload.filter.as_bytes())
         || published_candidate(root, &report.output_artifact_id, &report.output_relative_path)? != media_path
-        || report.precision_scope != profile::PRECISION_SCOPE
+        || report.precision_scope != report.operation.intent.payload.request.configuration.profile.precision_scope()
         || report.clean_parent_role != "retained_clean_archival_master; unchanged_bypass_control"
         || report.output_role != "restored_archival_candidate; not_approved_clean"
         || report.creative_review != "awaiting; actual full candidate restoration/color remains separately reviewed"
@@ -351,7 +356,7 @@ pub fn observe(root: &Path, token: &CancellationToken) -> Result<Observation> {
         .find(|entry| entry.id == "master_finishing_evidence")
         .ok_or_else(|| invalid("accepted master finishing report identity missing"))?;
     Ok(Observation {
-        schema: OBSERVATION_SCHEMA.into(), run_directory: root.to_path_buf(),
+        schema: report.operation.intent.payload.request.configuration.profile.versioned_schema(OBSERVATION_SCHEMA), run_directory: root.to_path_buf(),
         candidate_path, report_sha256: evidence.sha256.clone(),
         report_bytes: evidence.byte_count, report,
     })

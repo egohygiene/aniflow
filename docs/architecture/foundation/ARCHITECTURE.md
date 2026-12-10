@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.74
+version: 0.1.75
 status: draft
 owners:
   - egohygiene
@@ -1513,3 +1513,13 @@ A separate resolution entry reads only the request and an explicitly selected
 user-defaults file. It observes no source, package, tool or model and grants no
 acquisition or execution authority. Status and lifecycle consume retained
 identity unchanged. See [configuration delivery](../../managed-source-settings.md).
+
+## Explicit pinned SDR LUT (#300)
+
+Master profile v2 binds one bounded3Dcube asset to the existing accepted-parent,
+native rendering and retained readback owners. Read-only intent admits static
+unit-domain data; execution copies exact bytes to one fixed private name and
+rechecks both original and snapshot. Output clock/audio/metadata/native
+acceptance and human review retain their existing owners. Profile v1 keeps
+its previous shape and refuses LUT extensions. See [scope](../../master-lut.md)
+and proposed, unratified [ADR-0056](../../decisions/ADR-0056-pinned-master-lut.md).

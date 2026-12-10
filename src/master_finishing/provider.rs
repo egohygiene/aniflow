@@ -103,6 +103,15 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
         ));
     }
     let settings = &operation.intent.payload.request.configuration.tools;
+    let lut=&operation.intent.payload.request.configuration.profile.lut3d;
+    if let Some(lut)=lut {
+        lut.observe(&CancellationToken::default())?;
+        for target in [output,evidence] {
+            if target.starts_with(&lut.file)||lut.file.starts_with(target) {
+                return Err(invalid("master finishing outputs overlap the selected LUT"));
+            }
+        }
+    }
     let source_pin = (
         operation.intent.payload.artifact.sha256.clone(),
         operation.intent.payload.artifact.byte_count,
@@ -143,6 +152,11 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
         }
     }
     crate::video_assembly::require_storage(&private_parent, operation.working_bytes()?, settings.minimum_free_bytes)?;
+    if let Some(lut)=lut {
+        if private_parent.starts_with(&lut.file)||lut.file.starts_with(&private_parent) {
+            return Err(invalid("master finishing private work overlaps the selected LUT"));
+        }
+    }
     let observed = crate::video_assembly::observe_components(settings)?;
     let token = CancellationToken::default();
     let scratch = tempfile::Builder::new()
@@ -182,6 +196,11 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             &token,
             settings.minimum_free_bytes,
         )?;
+        if let Some(lut)=lut {
+            copy_pinned_with_reserve(&lut.file,&root.join(lut::PRIVATE_NAME),
+                &(lut.sha256.clone(),lut.byte_count),lut::MAXIMUM_BYTES,&token,settings.minimum_free_bytes)?;
+            lut.observe_at(&root.join(lut::PRIVATE_NAME),&token)?;
+        }
         let candidate = root.join("candidate.mp4");
         let media = crate::video_assembly::media::master_finishing::execute(
             &operation,
@@ -212,8 +231,12 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
                 "master finishing source or tools changed before native report",
             ));
         }
+        if let Some(lut)=lut {
+            lut.observe(&token)?;
+            lut.observe_at(&root.join(lut::PRIVATE_NAME),&token)?;
+        }
         let report = Report {
-            schema: "aniflow.master-finishing-report/v1".into(),
+            schema: operation.intent.payload.request.configuration.profile.versioned_schema(REPORT_SCHEMA),
             operation: operation.clone(),
             provider_lock_sha256: request.provider_lock_sha256.clone(),
             output_sha256: pin.0,
@@ -221,7 +244,7 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             filter_sha256: local::hash(operation.intent.payload.filter.as_bytes()),
             output_artifact_id: OUTPUT_ARTIFACT_ID.into(),
             output_relative_path: OUTPUT_RELATIVE_PATH.into(),
-            precision_scope: profile::PRECISION_SCOPE.into(),
+            precision_scope: operation.intent.payload.request.configuration.profile.precision_scope().into(),
             clean_parent_role: "retained_clean_archival_master; unchanged_bypass_control".into(),
             output_role: "restored_archival_candidate; not_approved_clean".into(),
             media,
