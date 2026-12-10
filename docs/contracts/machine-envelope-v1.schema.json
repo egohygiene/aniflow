@@ -284,7 +284,8 @@
         "video_prepare_source_inspect",
         "video_prepare_source_compatibility",
         "video_prepare_source_ffmpeg_plan",
-        "video_prepare_source_ffmpeg_setup"
+        "video_prepare_source_ffmpeg_setup",
+        "video_prepare_source_gpu_probe"
       ]
     },
     "status": {

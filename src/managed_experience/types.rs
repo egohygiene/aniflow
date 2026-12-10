@@ -97,6 +97,10 @@ pub struct ManagedMusicVideoConfiguration {
     pub ffprobe: Option<PathBuf>,
     #[serde(default = "output_scale")]
     pub output_scale: u8,
+    #[serde(default, skip_serializing_if = "default_gpu")]
+    pub upscayl_gpu_id: u32,
+    #[serde(default = "tile_size", skip_serializing_if = "default_tile")]
+    pub upscayl_tile_size: u32,
     #[serde(default)]
     pub interpolation: Option<ManagedRifeConfiguration>,
     #[serde(default = "delivery_crf")]
@@ -137,6 +141,8 @@ impl Default for ManagedMusicVideoConfiguration {
             ffmpeg: None,
             ffprobe: None,
             output_scale: output_scale(),
+            upscayl_gpu_id: 0,
+            upscayl_tile_size: tile_size(),
             interpolation: None,
             delivery_crf: delivery_crf(),
             preset: preset(),
@@ -164,6 +170,9 @@ fn source_selection() -> StreamSelection {
         audio_extent: None,
     }
 }
+fn default_gpu(value: &u32) -> bool { *value == 0 }
+fn tile_size() -> u32 { 32 }
+fn default_tile(value: &u32) -> bool { *value == tile_size() }
 fn output_scale() -> u8 {
     4
 }
@@ -260,6 +269,8 @@ impl ManagedMusicVideoConfiguration {
         use super::resolve::configuration;
         if self.schema != MANAGED_MUSIC_VIDEO_SCHEMA
             || !(2..=4).contains(&self.output_scale)
+            || self.upscayl_gpu_id > 255
+            || !(32..=4096).contains(&self.upscayl_tile_size)
             || !(2..=256).contains(&self.frames_per_chunk)
             || !(1..=21_600_000).contains(&self.chunk_timeout_milliseconds)
             || !(1..=100_000).contains(&self.maximum_frames)

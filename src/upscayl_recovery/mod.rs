@@ -7,6 +7,7 @@ pub mod inventory;
 pub mod preview;
 pub mod progress;
 mod provider;
+pub mod native_probe;
 pub mod resources;
 pub mod storage_preflight;
 pub mod remaining;
@@ -493,7 +494,7 @@ fn manifest(
     ];
     let value = json!({"schema":"aniflow.provider-manifest/v1","provider":{"id":provider,"version":"1.0.0","display_name":"aniflow bounded Upscayl recovery"},"configuration_schemas":[schema.clone()],"capabilities":[{
         "id":capability,"version":"1.0.0","kind":"frame_processor","configuration_schema":schema,"inputs":inputs,"outputs":outputs,"batching":"whole_artifact","max_concurrency":1,
-        "requirements":{"tools":tools,"codecs":[],"models":models,"compute":{"minimum_cpu_threads":1,"minimum_memory_mib":0,"minimum_storage_mib":0,"gpu":if collect {"forbidden"} else {"optional"},"network":"forbidden"}},
+        "requirements":{"tools":tools,"codecs":[],"models":models,"compute":{"minimum_cpu_threads":1,"minimum_memory_mib":0,"minimum_storage_mib":0,"gpu":if collect {"forbidden"} else {"required"},"network":"forbidden"}},
         "behavior":{"determinism":"environment_dependent","fidelity":"lossy","cacheable":false,"content_changes":true,"side_effects":if collect {vec!["filesystem_read","filesystem_write"]} else {vec!["filesystem_read","filesystem_write","environment_read","subprocess","gpu"]}},
         "lifecycle":{"progress":"none","cancellation":"process_signal"}}],
         "provenance":{"required":["input_digests","output_digests","pipeline_configuration","effective_configuration","provider_identity","capability_identity","tool_versions","codec_versions","model_identities","validation_evidence"]}});

@@ -310,7 +310,7 @@ fn preserve_error(private: &Path, ordinal: u64, phase: &str, error: &Error) {
     }
 }
 
-fn verify_private_membership(
+pub(super) fn verify_private_membership(
     root: &Path,
     param: &str,
     weights: &str,
@@ -454,6 +454,39 @@ pub fn execute_frame_invocation(request: &ProviderInvocationRequest) -> Result<(
 }
 
 #[allow(clippy::too_many_arguments)]
+/// One fixed native argv owner for frame, chunk and explicit synthetic probes.
+pub(super) fn inference_arguments(config: &UpscaylRecoveryConfiguration, input: &str, output: &str) -> Vec<OsString> {
+    let mut arguments: Vec<OsString> = [
+        "-i".to_owned(),
+        input.to_owned(),
+        "-o".to_owned(),
+        output.to_owned(),
+        "-m".to_owned(),
+        "models".to_owned(),
+        "-n".to_owned(),
+        config.model.name.clone(),
+        "-z".to_owned(),
+        config.model.native_scale.to_string(),
+        "-s".to_owned(),
+        config.output_scale.to_string(),
+        "-t".to_owned(),
+        config.tile_size.to_string(),
+        "-g".to_owned(),
+        config.gpu_id.to_string(),
+        "-j".to_owned(),
+        config.threads.clone(),
+        "-f".to_owned(),
+        "png".to_owned(),
+    ]
+    .into_iter()
+    .map(Into::into)
+    .collect();
+    if config.tta {
+        arguments.push("-x".into());
+    }
+    arguments
+}
+
 fn execute_private_frame(
     request: &ProviderInvocationRequest,
     operation: &UpscaylFrameOperation,
@@ -537,34 +570,7 @@ fn execute_private_frame(
         preserve_error(root, frame.ordinal, "input_decode", &error);
         error
     })?;
-    let mut arguments: Vec<OsString> = [
-        "-i".to_owned(),
-        "input.png".to_owned(),
-        "-o".to_owned(),
-        "output.png".to_owned(),
-        "-m".to_owned(),
-        "models".to_owned(),
-        "-n".to_owned(),
-        config.model.name.clone(),
-        "-z".to_owned(),
-        config.model.native_scale.to_string(),
-        "-s".to_owned(),
-        config.output_scale.to_string(),
-        "-t".to_owned(),
-        config.tile_size.to_string(),
-        "-g".to_owned(),
-        config.gpu_id.to_string(),
-        "-j".to_owned(),
-        config.threads.clone(),
-        "-f".to_owned(),
-        "png".to_owned(),
-    ]
-    .into_iter()
-    .map(Into::into)
-    .collect();
-    if config.tta {
-        arguments.push("-x".into());
-    }
+    let arguments = inference_arguments(config, "input.png", "output.png");
     let started = Instant::now();
     let guard = crate::cache_v3::storage_guard::StorageGuard::new(root, config.minimum_free_bytes)?;
     run_tool_isolated_guarded(&processor, "upscayl", &arguments, &limits, cancellation, GroupPolicy::Inherit, Some(root), &|| guard.poll())

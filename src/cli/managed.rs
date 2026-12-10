@@ -115,6 +115,12 @@ pub(super) struct ManagedSourceArguments {
     /// Requested spatial scale; managed preset defaults to four.
     #[arg(long)]
     output_scale: Option<u8>,
+    /// Explicit Vulkan device index; this is not a GPU readiness observation.
+    #[arg(long)]
+    upscayl_gpu_id: Option<u32>,
+    /// Finite native Upscayl tile size, 32 through 4096.
+    #[arg(long)]
+    upscayl_tile_size: Option<u32>,
     /// Finite worst-case disk admission bound, not a reservation.
     #[arg(long)]
     maximum_working_bytes: Option<u64>,
@@ -169,6 +175,8 @@ impl ManagedSourceArguments {
             || self.ffmpeg_executable.is_some()
             || self.ffprobe_executable.is_some()
             || self.output_scale.is_some()
+            || self.upscayl_gpu_id.is_some()
+            || self.upscayl_tile_size.is_some()
             || self.maximum_working_bytes.is_some()
             || self.maximum_source_bytes.is_some()
             || self.maximum_video_output_bytes.is_some()
@@ -211,6 +219,8 @@ impl ManagedSourceArguments {
         if let Some(scale) = self.output_scale {
             configuration.output_scale = scale;
         }
+        if let Some(value) = self.upscayl_gpu_id { configuration.upscayl_gpu_id = value; }
+        if let Some(value) = self.upscayl_tile_size { configuration.upscayl_tile_size = value; }
         if let Some(value) = self.maximum_source_bytes {
             configuration.maximum_source_bytes = value;
         }
@@ -774,5 +784,33 @@ mod output_pixel_policy {
             };
             assert!(settings.apply(ManagedMusicVideoConfiguration::default()).is_err());
         }
+    }
+}
+
+#[cfg(test)]
+mod managed_gpu_policy {
+    use super::*;
+    #[test]
+    fn gpu_and_tile_flags_override_project_without_enabling_interpolation() {
+        let parsed=Cli::try_parse_from(["aniflow","video","prepare-source","resolve",
+            "--request","request.json","--upscayl-gpu-id","2","--upscayl-tile-size","64"]).unwrap();
+        let Commands::Video {command:VideoCommands::PrepareSource {
+            command:source_preparation::Commands::Resolve {settings,..}
+        }}=parsed.command else {panic!("expected source resolution");};
+        let value=settings.apply(ManagedMusicVideoConfiguration::default()).unwrap();
+        assert_eq!(value.upscayl_gpu_id,2);assert_eq!(value.upscayl_tile_size,64);
+        assert!(value.interpolation.is_none());assert!(settings.resume_overrides_present());
+    }
+    #[test]
+    fn default_serialization_keeps_legacy_shape_and_invalid_native_values_refuse() {
+        let value=serde_json::to_value(ManagedMusicVideoConfiguration::default()).unwrap();
+        assert!(value.get("upscayl_gpu_id").is_none()&&value.get("upscayl_tile_size").is_none());
+        for (gpu,tile) in [(256,32),(0,31),(0,4097)] {
+            let mut settings=ManagedMusicVideoConfiguration::default();
+            settings.upscayl_gpu_id=gpu;settings.upscayl_tile_size=tile;
+            assert!(settings.validate().is_err());
+        }
+        assert!(Cli::try_parse_from(["aniflow","video","prepare-source","resolve",
+            "--request","request.json","--upscayl-gpu-id","-1"]).is_err());
     }
 }

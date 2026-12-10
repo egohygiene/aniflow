@@ -292,6 +292,9 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("upscayl-native-probe-request-v1",include_bytes!("../docs/contracts/upscayl-native-probe-request-v1.schema.json")),
+            schema("upscayl-native-probe-plan-v1",include_bytes!("../docs/contracts/upscayl-native-probe-plan-v1.schema.json")),
+            schema("upscayl-native-probe-report-v1",include_bytes!("../docs/contracts/upscayl-native-probe-report-v1.schema.json")),
             schema("ffmpeg-source-setup-plan-v1",include_bytes!("../docs/contracts/ffmpeg-source-setup-plan-v1.schema.json")),
             schema("ffmpeg-source-setup-receipt-v1",include_bytes!("../docs/contracts/ffmpeg-source-setup-receipt-v1.schema.json")),
             schema("read-only-source-compatibility-v1",include_bytes!("../docs/contracts/read-only-source-compatibility-v1.schema.json")),

@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.82
+version: 0.1.83
 status: draft
 owners:
   - egohygiene
@@ -1593,3 +1593,16 @@ pins must return through the existing doctor/capability/native setup owners.
 GPL codec build license/provenance stays distinct from the Rust tool license.
 No moving package, tag name, source recipe or banner alone establishes host,
 ABI, media, publisher or release qualification.
+
+## Explicit native spatial readiness (Flow171 P3)
+
+Managed settings lower explicit GPU/tile choices into the existing exact native
+spatial contract, preserving legacy default serialized shape and immutable
+resume settings. The native provider declares Vulkan/GPU as required.
+An explicit synthetic probe reuses pinned component staging, one shared native
+argv owner, storage guards and full image decoding; planning starts no process.
+Inference creates only a fresh private probe workspace, has a finite deadline,
+uses no source media or transport and retains failure evidence. A completed
+16x16 test does not qualify a full source, GPU/RAM capacity, perceptual quality
+or production/release acceptance. CPU alternatives remain separate from the
+Vulkan profile; no silent device, model or algorithm substitution is added.

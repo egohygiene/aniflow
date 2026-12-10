@@ -274,34 +274,7 @@ fn execute_private_chunk(
     }
     inventory(&input_directory, &names)?;
     inventory(&output_directory, &[])?;
-    let mut arguments: Vec<OsString> = [
-        "-i".to_owned(),
-        "input".to_owned(),
-        "-o".to_owned(),
-        "output".to_owned(),
-        "-m".to_owned(),
-        "models".to_owned(),
-        "-n".to_owned(),
-        config.model.name.clone(),
-        "-z".to_owned(),
-        config.model.native_scale.to_string(),
-        "-s".to_owned(),
-        config.output_scale.to_string(),
-        "-t".to_owned(),
-        config.tile_size.to_string(),
-        "-g".to_owned(),
-        config.gpu_id.to_string(),
-        "-j".to_owned(),
-        config.threads.clone(),
-        "-f".to_owned(),
-        "png".to_owned(),
-    ]
-    .into_iter()
-    .map(Into::into)
-    .collect();
-    if config.tta {
-        arguments.push("-x".into());
-    }
+    let arguments = super::provider::inference_arguments(config, "input", "output");
     let native_timeout = config
         .execution
         .chunk_timeout_milliseconds()
