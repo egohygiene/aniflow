@@ -27,6 +27,15 @@ pub(super) enum Commands {
         #[arg(long,default_value_t=120_000)] timeout_milliseconds:u64,
         #[arg(long)] plan:bool,
     },
+    /// Bind selected installed tools into a fresh private exact-byte request packet.
+    FfmpegBind {
+        #[arg(long)] request:PathBuf,
+        #[arg(long)] ffmpeg_executable:PathBuf,
+        #[arg(long)] ffprobe_executable:PathBuf,
+        #[arg(long)] output_directory:PathBuf,
+        /// Explicitly replace an older expected byte binding after review.
+        #[arg(long)] replace_pins:bool,
+    },
     /// Describe the pinned FFmpeg source recipe; no install, download or tool probe.
     FfmpegPlan,
     /// Write inert recipe assets into a fresh private folder; never run Homebrew.
@@ -60,6 +69,7 @@ impl Commands {
         Self::Remaining{..}=>CommandName::VideoPrepareSourceRemaining,
         Self::Resources{..}=>CommandName::VideoPrepareSourceResources,
         Self::GpuProbe{..}=>CommandName::VideoPrepareSourceGpuProbe,
+        Self::FfmpegBind{..}=>CommandName::VideoPrepareSourceFfmpegBind,
         Self::FfmpegPlan=>CommandName::VideoPrepareSourceFfmpegPlan,
         Self::FfmpegSetup{..}=>CommandName::VideoPrepareSourceFfmpegSetup,
         Self::Compatibility{..}=>CommandName::VideoPrepareSourceCompatibility,
@@ -84,6 +94,12 @@ fn effective(path:&Path,settings:&managed::ManagedSourceArguments)->Result<prepa
 pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResult<()> {
     let name=command.name();let token=cli_cancellation_token()?;
     match command {
+        Commands::FfmpegBind{request:path,ffmpeg_executable,ffprobe_executable,output_directory,replace_pins}=>{
+            let selected=request(&path)?;
+            let receipt=aniflow::toolchain::ffmpeg_tool_bind::prepare(&selected,&absolute_delivery_path(ffmpeg_executable)?,
+                &absolute_delivery_path(ffprobe_executable)?,replace_pins,&absolute_delivery_path(output_directory)?,&token)?;
+            print_result(name,presentation,&receipt,||println!("Exact8.0.1 tools bound in {}; media/models/codecs remain separately checked.",receipt.directory.display()))
+        }
         Commands::Remaining{directory,receipt_sha256,source_run_directory,checkpoint_timeout_milliseconds,checkpoint_read_bytes}=>{
             let request=aniflow::managed_experience::preflight::remaining::Request{
                 schema:aniflow::managed_experience::preflight::remaining::REQUEST_SCHEMA.into(),
@@ -334,5 +350,17 @@ mod inspection_arguments {
         for flag in ["--plan","--resume-run-directory"] {
             assert!(Cli::try_parse_from(base.into_iter().chain(["--output-directory","work",flag,"retained"])).is_err());
         }
+    }
+}
+
+#[cfg(test)]
+mod exact_tool_delivery {
+    use super::*;
+    #[test]
+    fn binding_needs_two_explicit_tools_request_and_fresh_output(){
+        assert!(Cli::try_parse_from(["aniflow","video","prepare-source","ffmpeg-bind","--request","request.json"]).is_err());
+        let cli=Cli::try_parse_from(["aniflow","video","prepare-source","ffmpeg-bind","--request","request.json",
+            "--ffmpeg-executable","/synthetic/ffmpeg","--ffprobe-executable","/synthetic/ffprobe","--output-directory","packet"]).unwrap();
+        assert_eq!(cli.command.name(),CommandName::VideoPrepareSourceFfmpegBind);
     }
 }

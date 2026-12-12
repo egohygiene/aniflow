@@ -310,3 +310,11 @@ Proposed ADR-0047/0053 remain unratified/null. Explicit coordinator v9/project v
 join existing reviewed PNG-caption/share owners and the existing opaque selected
 variant/bundle boundary. Independent siblings retain their own identities and
 current native/QC/byte acceptance; no creative review or release is inferred.
+
+## Expected mandatory-tool identities and source finishing libraries (Flow171 P2)
+
+Proposed ADR-0058 remains unratified/null. Explicit tool binding uses existing
+bounded version/hash owners and immutable private request delivery. Optional
+expected pins do not change legacy default bytes, and replacement is deliberate.
+The pinned source recipe includes actual finishing-library prerequisites and
+license choices; authoring neither runs/qualifies the build nor publishes it.

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/ffmpeg-tool-bind-receipt-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "directory",
+    "request",
+    "request_sha256",
+    "request_file_sha256",
+    "request_file_bytes",
+    "tools",
+    "version_banners_observed",
+    "completed",
+    "source_probed",
+    "acquisition_performed",
+    "build_performed",
+    "installation_performed",
+    "native_qualified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.ffmpeg-tool-bind-receipt/v1"
+    },
+    "directory": {
+      "type": "string",
+      "pattern": "^/"
+    },
+    "request": {
+      "$ref": "managed-source-preparation-request-v1.schema.json"
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "request_file_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "request_file_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 262144
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ffmpeg",
+        "ffprobe"
+      ],
+      "properties": {
+        "ffmpeg": {
+          "$ref": "managed-source-prerequisites-v1.schema.json#/$defs/pin"
+        },
+        "ffprobe": {
+          "$ref": "managed-source-prerequisites-v1.schema.json#/$defs/pin"
+        }
+      }
+    },
+    "version_banners_observed": {
+      "const": true
+    },
+    "completed": {
+      "const": true
+    },
+    "source_probed": {
+      "const": false
+    },
+    "acquisition_performed": {
+      "const": false
+    },
+    "build_performed": {
+      "const": false
+    },
+    "installation_performed": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    }
+  },
+  "$comment": "Exact selected trusted-local version observations and current byte pins only. No media/codec/GPU/source-build qualification or publication. Future preparation rechecks expected pins; receipt presence alone grants no acceptance."
+}

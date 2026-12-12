@@ -1,51 +1,64 @@
-# Pinned FFmpeg 8.0.1 source setup
+# Pinned FFmpeg8.0.1 source setup with finite finishing libraries
 
-These inert assets define an isolated, keg-only macOS Homebrew source build.
-They do not install or execute anything when Aniflow writes the packet.
-The existing model/cache manager is unchanged. No prebuilt binary checksum or
-published formula/tap is invented, and no moving `brew install ffmpeg`
-dependency is treated as exact8.0.1.
+Aniflow writes inert private formula/manifest/guide assets. No packet command
+downloads, installs, compiles or invokes Homebrew. Formula source is unqualified
+until the final native build/host/media pass; no published tap/binary digest exists.
 
-The FFmpeg upstream annotated n8.0.1 tag object is
-`d22ecc4f6f3fca77b3e71b18641ceddb25973e97`, pointing to commit
-`894da5ca7d742e4429ffb2af534fcda0103ef593`. Its RELEASE file is8.0.1.
-x264 is pinned to `31e19f92f00c7003fa115047ce50978bc98c3a0d`.
-The formula supplies FFmpeg's documented VERSION-file release mechanism from
-those exact sources. The tag's cryptographic signature was not verified.
+The source pins are:
 
-The selected libx264/GPL build is **GPL-2.0-or-later**, separate from the Rust
-project's MIT license. Formula installation retains FFmpeg LICENSE/COPYING
-texts and x264 COPYING, plus exact source and actual binary identities in
-`share/aniflow-ffmpeg@8.0.1/source-build.json`. Any later redistributed
-codec bundle needs its own complete corresponding-source/notices/license
-handoff under the existing package/release owner. A source recipe is not that
-redistribution, a signed release, or publisher verification.
+| Source | Revision | Selected license |
+| --- | --- | --- |
+| FFmpeg8.0.1 | 894da5ca7d742e4429ffb2af534fcda0103ef593 | GPL-2.0-or-later for this selected build |
+| x264 | 31e19f92f00c7003fa115047ce50978bc98c3a0d | GPL-2.0-or-later |
+| zimg3.0.6 | f819b14e8f39d1282400b0d9543e8ef73c1b2bbd | WTFPL2 |
+| FreeType2.13.3 | 42608f77f20749dd6ddc9e0536788eaad70ea4b5 | GPL-2.0-or-later selected, not alternative FTL |
+| HarfBuzz11.2.1 | 33a3f8de60dcad7535f14f07d6710144548853ac | upstream Old MIT and applicable individual notices |
 
-Compiler/pkgconf/nasm and macOS system-library versions remain actual build
-inputs; Homebrew supplies them. Pinned project sources are a reproducible
-provisioning path, not a bit-identical build or ABI/host qualification claim.
-The formula disables optional autodetection and network protocols, statically
-links the pinned x264, and intentionally covers the plain video profile.
-Optional fonts/captions/OCIO and other selected workflows retain their own
-capability requirements.
+FFmpeg annotated n8.0.1 tag object is
+d22ecc4f6f3fca77b3e71b18641ceddb25973e97. Upstream tag signatures were not
+verified. Manifest/recipe pin source Git bytes; actual binaries and system build
+inputs remain separately observed. This is not a bit-identical build claim.
 
-After reviewing the formula, an explicitly selected local Homebrew build can
-use this absolute formula file in the later operator session:
+The previous core recipe lacked supplied-font drawtext and the PNG graph's
+zscale dependency. The new source recipe adds pinned FreeType/HarfBuzz/zimg,
+static vendoring, explicit font/shaper/filter build options and Meson nofallback.
+It retains source notices and declares expected drawtext/zscale/overlay filters;
+the actual build must observe them and later execute the native media controls.
+Optional font fallback, WOFF/color glyph extras, OCIO and arbitrary plugins are
+not selected. macOS SDK/zlib/compiler/Homebrew build tools remain actual host
+inputs, not source-pinned binary outputs. Review the resulting library closure
+and licenses during native qualification before redistribution.
+
+Use a separately selected **local tap**, so installation does not depend on
+Homebrew accepting a loose formula path. After reviewing the packet:
 
 ```sh
-brew install --build-from-source /absolute/private/ffmpeg-setup/aniflow-ffmpeg@8.0.1.rb
-brew --prefix aniflow-ffmpeg@8.0.1
+brew tap-new egohygiene/aniflow-local
+brew --repository egohygiene/aniflow-local
 ```
 
-These are authored commands, **NOT RUN**. The build requires appropriate
-network/dependency/toolchain access and may fail until native qualification;
-there is no published Ego Hygiene tap yet. Do not run this from a copied old
-binary/recipe without checking its reviewed source pins.
+Copy the exact reviewed `aniflow-ffmpeg@8.0.1.rb` into the returned tap's
+`Formula/` directory with no replacement of an existing formula, then:
 
-Use the actual returned prefix's `bin/ffmpeg` and `bin/ffprobe` as explicit
-managed settings. The formula is keg-only, so it neither replaces another
-FFmpeg nor rewrites PATH. Run the actual Aniflow prerequisite doctor, then the
-existing capability probe/setup and source compatibility/storage inspection.
-Exact banners and output hashes alone do not prove codecs/filters/media or GPU
-acceptance. Actual builds, Homebrew/native tests and package publication remain
-with the final Flow88 / Aniflow302 release pass. Model acquisition is separate.
+```sh
+brew install --build-from-source egohygiene/aniflow-local/aniflow-ffmpeg@8.0.1
+brew --prefix egohygiene/aniflow-local/aniflow-ffmpeg@8.0.1
+```
+
+If that local tap/formula already exists, inspect/reuse the exact reviewed one;
+do not overwrite unrelated files or create a remote tap. These commands are
+authored, NOT RUN. The formula is keg-only and does not replace PATH's FFmpeg.
+Local tap creation/source build are explicit network/compiler/package-manager
+operations for the later operator session, not effects of Aniflow's packet.
+
+Use the returned prefix's actual `bin/ffmpeg` and `bin/ffprobe` with the new
+`video prepare-source ffmpeg-bind` command to write a request with exact
+expected paths/bytes. Then run doctor and source/resource/capability checks.
+See the [binding guide](https://github.com/egohygiene/aniflow/blob/main/docs/ffmpeg-tool-binding.md).
+A version/filter list is not codec, full-media, GPU, quality or OS qualification.
+
+The compiled codec build is GPL-2.0-or-later, separately licensed from Aniflow's
+MIT Rust source. Retain all notices and complete corresponding source under the
+existing package/release owner before any redistribution. Actual Homebrew/native
+builds, complete library closure, package/tap publication and coordinated
+releases remain the final Flow88 / Aniflow302 pass. Model acquisition is separate.

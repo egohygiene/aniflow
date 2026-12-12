@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.92
+version: 0.1.93
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,18 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Exact tool binding and finishing source recipe (Flow171 P2)
+
+The public FFmpeg binding owner composes the existing bounded prerequisite
+observer with a fresh private prepared-request packet. Optional expected tool
+pins are omitted from legacy settings and checked before changed-code launch,
+acquisition and native lowering. Explicit clear/rebind changes configuration;
+no receipt authenticates a publisher or qualifies codecs/media/GPU.
+Source packet v2 adds pinned zimg/FreeType/HarfBuzz and retained notices for the
+actual supplied-font/PNG filter prerequisites. It executes no source build,
+Homebrew, install or network operation; actual library closure/host/media
+qualification and publishing remain the final existing owners.
 
 ## Finite PNG-caption share and bundle handoff (Flow171 A4/A5)
 

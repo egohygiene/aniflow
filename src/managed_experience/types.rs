@@ -95,6 +95,9 @@ pub struct ManagedMusicVideoConfiguration {
     pub source_selection: StreamSelection,
     pub ffmpeg: Option<PathBuf>,
     pub ffprobe: Option<PathBuf>,
+    /// Optional expected tool bytes, captured by explicit ffmpeg-bind.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub tool_pins:Option<super::prerequisites::ToolPins>,
     #[serde(default = "output_scale")]
     pub output_scale: u8,
     #[serde(default,skip_serializing_if="Option::is_none")]
@@ -144,6 +147,7 @@ impl Default for ManagedMusicVideoConfiguration {
             source_selection: source_selection(),
             ffmpeg: None,
             ffprobe: None,
+            tool_pins:None,
             output_scale: output_scale(),
             upscale_target:None,
             upscayl_gpu_id: 0,
@@ -275,6 +279,7 @@ pub struct ResolvedManagedTool {
 impl ManagedMusicVideoConfiguration {
     pub fn validate(&self) -> crate::Result<()> {
         if let Some(policy)=&self.upscale_target{policy.validate()?;}
+        if let Some(pins)=&self.tool_pins{pins.validate_for(self)?;}
         use super::resolve::configuration;
         if self.schema != MANAGED_MUSIC_VIDEO_SCHEMA
             || !(2..=4).contains(&self.output_scale)

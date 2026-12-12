@@ -1,5 +1,5 @@
 {
-  "schema": "aniflow.ffmpeg-source-manifest/v1",
+  "schema": "aniflow.ffmpeg-source-manifest/v2",
   "ffmpeg": {
     "version": "8.0.1",
     "repository": "https://github.com/FFmpeg/FFmpeg.git",
@@ -14,7 +14,7 @@
     "license": "GPL-2.0-or-later"
   },
   "selected_build_license": "GPL-2.0-or-later",
-  "selected_profile": "core extraction, FFV1 master and libx264 delivery; no optional caption/font/OCIO/AI capability claim",
+  "selected_profile": "core extraction/FFV1/libx264 plus supplied-font drawtext and pinned PNG zscale/overlay; runtime/media/filter qualification remains separate",
   "optional_autodetection": false,
   "network_protocols_enabled": false,
   "source_transport": "exact Git revisions; no invented binary or archive SHA256",
@@ -22,5 +22,25 @@
   "actual_binary_sha256": null,
   "bit_identical_build_claimed": false,
   "native_qualified": false,
-  "published_tap": false
+  "published_tap": false,
+  "finishing_libraries": {
+    "zimg": {
+      "repository": "https://github.com/sekrit-twc/zimg.git",
+      "revision": "f819b14e8f39d1282400b0d9543e8ef73c1b2bbd",
+      "license": "WTFPL-2.0; upstream COPYING"
+    },
+    "freetype": {
+      "repository": "https://github.com/freetype/freetype.git",
+      "revision": "42608f77f20749dd6ddc9e0536788eaad70ea4b5",
+      "license": "GPL-2.0-or-later selected from upstream dual license"
+    },
+    "harfbuzz": {
+      "repository": "https://github.com/harfbuzz/harfbuzz.git",
+      "revision": "33a3f8de60dcad7535f14f07d6710144548853ac",
+      "license": "Old MIT; upstream COPYING and applicable subdirectory notices"
+    }
+  },
+  "system_build_inputs": "Homebrew compiler/pkgconf/nasm/autotools/meson/ninja and macOS SDK/zlib remain actual host build inputs, not bit-identical pinned outputs",
+  "freetype_license_selection": "GPL-2.0-or-later, not the alternative FTL",
+  "optional_subproject_downloads": "Meson nofallback; selected actual Homebrew/source transport remains separately explicit"
 }

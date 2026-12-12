@@ -10,6 +10,7 @@
 //! before setup; its network/store effects never occur during read-only plans.
 
 pub mod ffmpeg_source_setup;
+pub mod ffmpeg_tool_bind;
 mod inspect;
 pub mod managed;
 pub mod managed_runtime;
