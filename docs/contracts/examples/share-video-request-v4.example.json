@@ -80,7 +80,7 @@
       "color_intent": "srgb",
       "alpha_mode": "straight",
       "style": {
-        "position": "bottom_right",
+        "position": "top_right",
         "width_basis_points": 2000,
         "margin_x_width_basis_points": 200,
         "margin_y_width_basis_points": 200,
@@ -167,7 +167,7 @@
           "color_intent": "srgb",
           "alpha_mode": "straight",
           "style": {
-            "position": "bottom_right",
+            "position": "top_right",
             "width_basis_points": 2000,
             "margin_x_width_basis_points": 200,
             "margin_y_width_basis_points": 200,
