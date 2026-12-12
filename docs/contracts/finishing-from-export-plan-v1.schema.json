@@ -83,6 +83,9 @@
         },
         {
           "$ref": "finishing-coordinator-request-v8.schema.json"
+        },
+        {
+          "$ref": "finishing-coordinator-request-v9.schema.json"
         }
       ]
     },

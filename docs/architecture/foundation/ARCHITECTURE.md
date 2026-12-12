@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.91
+version: 0.1.92
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,17 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Finite PNG-caption share and bundle handoff (Flow171 A4/A5)
+
+Project v8/coordinator v9 select one genuine PNG-caption review for the combined
+share and optional full PNG-caption output. PNG-only, PNG-share, clean and clean-
+share siblings retain independently hashed native owners; no Cartesian outputs
+or cross-family review reuse is introduced. Native share v4 owns the final
+exclusive cap after all rendering/muxing. Existing opaque accepted-variant,
+current final-file QC, selected archival/sidecar and acyclic bundle owners accept
+only current native completion, not saved ready booleans or output presence.
+Accepted-export request preparation can select this same v9 family.
 
 ## Finishing from an accepted export (Flow171 A4)
 

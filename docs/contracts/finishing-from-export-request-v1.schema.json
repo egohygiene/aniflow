@@ -54,7 +54,8 @@
             "aniflow.finishing-coordinator-request/v5",
             "aniflow.finishing-coordinator-request/v6",
             "aniflow.finishing-coordinator-request/v7",
-            "aniflow.finishing-coordinator-request/v8"
+            "aniflow.finishing-coordinator-request/v8",
+            "aniflow.finishing-coordinator-request/v9"
           ]
         },
         "output_directory": {

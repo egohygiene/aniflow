@@ -1,0 +1,148 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "project",
+    "creator_text",
+    "share",
+    "provider_executable",
+    "creator_image",
+    "caption_review"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.finishing-coordinator-request/v9"
+    },
+    "project": {
+      "$ref": "finishing-variants-request-v8.schema.json"
+    },
+    "creator_text": {
+      "type": "null"
+    },
+    "share": {
+      "allOf": [
+        {
+          "$ref": "finishing-coordinator-request-v8.schema.json#/properties/share"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "provider_executable": {
+      "$ref": "finishing-coordinator-request-v6.schema.json#/$defs/clean_0042_finishing_coordinator_request_v2_schema_json"
+    },
+    "creator_image": {
+      "$ref": "finishing-coordinator-request-v6.schema.json#/$defs/creator_image_configuration"
+    },
+    "clean_delivery": {
+      "allOf": [
+        {
+          "$ref": "finishing-coordinator-request-v6.schema.json#/$defs/clean_0043_destination_video_configuration_v1_schema_json"
+        },
+        {
+          "properties": {
+            "geometry": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "const": "exact_aspect"
+                }
+              }
+            },
+            "allow_upscale": {
+              "const": false
+            }
+          }
+        }
+      ]
+    },
+    "caption_review": {
+      "$ref": "finishing-coordinator-request-v4.schema.json#/$defs/clean_0048_finishing_coordinator_request_v2_schema_json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "project": {
+            "properties": {
+              "variants": {
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "role"
+                  ],
+                  "properties": {
+                    "role": {
+                      "const": "clean"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "variants"
+            ]
+          }
+        },
+        "required": [
+          "project"
+        ]
+      },
+      "then": {
+        "required": [
+          "clean_delivery"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "clean_delivery"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "project": {
+            "properties": {
+              "variants": {
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "role"
+                  ],
+                  "properties": {
+                    "role": {
+                      "const": "clean_share"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "variants"
+            ]
+          }
+        },
+        "required": [
+          "project"
+        ]
+      },
+      "then": {
+        "properties": {
+          "share": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-coordinator-request-v9.schema.json",
+  "$comment": "One explicit reviewed PNG-caption share; independent PNG-caption/PNG-share/PNG/clean/clean-share siblings. No automatic review or implicit variants. Native owners retain all final-byte/audio/timing/QC acceptance. Source uncompiled/unexecuted.",
+  "title": "Reviewed PNG-caption sharing coordinator v9"
+}

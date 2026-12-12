@@ -64,3 +64,8 @@ Image-share is a separate following checkpoint. Multiline reflow, bottom-logo
 collision solving, arbitrary filters, soft-track player qualification, final
 creative/audio/platform approval and broader packaging remain in #299/#302.
 No current release, native host compatibility or visual approval is established.
+
+The explicit [v9 coordinator](png-caption-share-coordinator.md) also authors
+combined PNG-caption sharing with independently selected existing native
+siblings. Legacy profiles and their genuine review bindings remain unchanged;
+all new native/compiler/creative qualification remains deferred.

@@ -303,3 +303,10 @@ The existing finite-finishing boundary in proposed ADR-0036 is extended with
 read-only native-parent navigation and a fresh ordinary request packet. It
 creates no acceptance/adoption engine, media replay, automatic review or release
 claim. The proposal remains unratified/null; execution stays deferred.
+
+## PNG-caption share coordination and selected bundles (Flow171 A4/A5)
+
+Proposed ADR-0047/0053 remain unratified/null. Explicit coordinator v9/project v8
+join existing reviewed PNG-caption/share owners and the existing opaque selected
+variant/bundle boundary. Independent siblings retain their own identities and
+current native/QC/byte acceptance; no creative review or release is inferred.
