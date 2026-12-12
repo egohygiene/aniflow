@@ -122,6 +122,16 @@ pub fn describe() -> ReleaseContract {
         inventory_scope: "initial_flow_profiles; other native commands remain independently available",
         profiles: vec![
             Profile {
+                id:"finishing-variants-v9",input:"current accepted clean master and explicit reviewed PNG-caption/share selections",
+                output:"independently accepted private native variants; no publication approval",
+                plan_argv:&["--output","json","video","variants","plan","--request","{configuration}"],
+                run_argv:&["--output","json","video","variants","run","--request","{configuration}","--run-directory","{native_run}"],
+                status_argv:&["--output","json","video","variants","status","--run-directory","{native_run}"],
+                resume_argv:&["--output","json","video","variants","resume","--request","{configuration}","--run-directory","{native_run}"],
+                acceptance_argv:&["--output","json","video","variants","status","--run-directory","{native_run}"],
+                requirements:&["explicit coordinator v9/project v8","current genuine same-compositor preview/declaration","exact source/tool/asset/native/QC and strict final share cap","separate native/creative/release qualification"],source_mutation:false,
+            },
+            Profile {
                 id:"managed-source-preparation-v1",input:"selected managed settings and source file identity",
                 output:"private pinned ordinary native recipe; no media or native qualification",
                 plan_argv:&["--output","json","video","prepare-source","plan","--request","{configuration}"],
@@ -292,6 +302,11 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("finishing-variants-request-v8",include_bytes!("../docs/contracts/finishing-variants-request-v8.schema.json")),
+            schema("finishing-variants-plan-v8",include_bytes!("../docs/contracts/finishing-variants-plan-v8.schema.json")),
+            schema("finishing-coordinator-request-v9",include_bytes!("../docs/contracts/finishing-coordinator-request-v9.schema.json")),
+            schema("finishing-coordinator-plan-v9",include_bytes!("../docs/contracts/finishing-coordinator-plan-v9.schema.json")),
+            schema("finishing-coordinator-status-v9",include_bytes!("../docs/contracts/finishing-coordinator-status-v9.schema.json")),
             schema("finishing-from-export-request-v1",include_bytes!("../docs/contracts/finishing-from-export-request-v1.schema.json")),
             schema("finishing-from-export-plan-v1",include_bytes!("../docs/contracts/finishing-from-export-plan-v1.schema.json")),
             schema("finishing-from-export-receipt-v1",include_bytes!("../docs/contracts/finishing-from-export-receipt-v1.schema.json")),

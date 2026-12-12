@@ -45,6 +45,7 @@ fn project_schema(settings:&Settings)->Result<&'static str> {
         coordinator::REQUEST_SCHEMA_V6=>variants::REQUEST_SCHEMA_V5,
         coordinator::REQUEST_SCHEMA_V7=>variants::REQUEST_SCHEMA_V6,
         coordinator::REQUEST_SCHEMA_V8=>variants::REQUEST_SCHEMA_V7,
+        coordinator::REQUEST_SCHEMA_V9=>variants::REQUEST_SCHEMA_V8,
         _=>return Err(invalid("select a supported explicit finite coordinator schema")),
     })
 }
