@@ -338,7 +338,7 @@ impl Deadline {
 
 fn declared_request(request: &Request, source: &SourceSummary) -> declared::Request {
     declared::Request {
-        schema:if request.schema==CPU_REQUEST_SCHEMA{declared::CPU_REQUEST_SCHEMA}else{declared::REQUEST_SCHEMA}.into(),
+        schema:(if request.schema==CPU_REQUEST_SCHEMA{declared::CPU_REQUEST_SCHEMA}else{declared::REQUEST_SCHEMA}).into(),
         source: declared::Geometry {
             width: source.width,
             height: source.height,

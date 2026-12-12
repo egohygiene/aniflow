@@ -274,7 +274,7 @@ fn observe_selected(request: &Request, catalog: &ManagedCatalog, token: &Cancell
     let selected_components = match cpu_copy{Some(bytes)=>bytes,None=>add(add(catalog_bytes, explicit_bytes)?, tool_copies)?};
     let output_cap = settings.maximum_video_output_bytes;
     let input = operator_preflight::Request {
-        schema:if cpu_selected{operator_preflight::CPU_REQUEST_SCHEMA}else{operator_preflight::REQUEST_SCHEMA}.into(),
+        schema:(if cpu_selected{operator_preflight::CPU_REQUEST_SCHEMA}else{operator_preflight::REQUEST_SCHEMA}).into(),
         source_video: source, ffprobe,
         stream_selection: settings.source_selection.clone(),
         source_limits, maximum_elapsed_milliseconds: request.scan.maximum_elapsed_milliseconds,
