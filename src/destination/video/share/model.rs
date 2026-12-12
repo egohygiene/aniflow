@@ -155,7 +155,7 @@ impl ShareRequest {
                 return Err(invalid("share paths cannot contain traversal, dot segments or controls"));
             }
         }
-        if !matches!(self.schema.as_str(), REQUEST_SCHEMA | super::captioned::REQUEST_SCHEMA_V2 | super::image::REQUEST_SCHEMA_V3) || self.artifact_id.is_empty() || self.artifact_id.len() > 64
+        if !matches!(self.schema.as_str(), REQUEST_SCHEMA | super::captioned::REQUEST_SCHEMA_V2 | super::image::REQUEST_SCHEMA_V3 | super::image_captioned::REQUEST_SCHEMA_V4) || self.artifact_id.is_empty() || self.artifact_id.len() > 64
             || !self.source_run_directory.is_absolute() || !self.provider_executable.is_absolute()
             || self.output_name.is_empty() || self.output_name.len() > 240
             || self.output_name.chars().any(char::is_control)

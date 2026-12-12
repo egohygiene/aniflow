@@ -25,26 +25,33 @@ impl CaptionSelection {
     }
 }
 pub(crate) fn intent_schema(request:&ShareRequest)->&'static str {
+    if request.schema==image_captioned::REQUEST_SCHEMA_V4 { return image_captioned::INTENT_SCHEMA_V4; }
     if request.schema==image::REQUEST_SCHEMA_V3 { return image::INTENT_SCHEMA_V3; }
     if request.schema==REQUEST_SCHEMA_V2 {INTENT_SCHEMA_V2}else{"aniflow.share-video-intent/v1"}
 }
 pub(crate) fn operation_schema(request:&ShareRequest)->&'static str {
+    if request.schema==image_captioned::REQUEST_SCHEMA_V4 { return image_captioned::OPERATION_SCHEMA_V4; }
     if request.schema==image::REQUEST_SCHEMA_V3 { return image::OPERATION_SCHEMA_V3; }
     if request.schema==REQUEST_SCHEMA_V2 {OPERATION_SCHEMA_V2}else{OPERATION_SCHEMA}
 }
 pub(crate) fn report_schema(request:&ShareRequest)->&'static str {
+    if request.schema==image_captioned::REQUEST_SCHEMA_V4 { return image_captioned::REPORT_SCHEMA_V4; }
     if request.schema==image::REQUEST_SCHEMA_V3 { return image::REPORT_SCHEMA_V3; }
     if request.schema==REQUEST_SCHEMA_V2 {REPORT_SCHEMA_V2}else{REPORT_SCHEMA}
 }
 pub(crate) fn validate_request(request:&ShareRequest)->Result<()> {
-    if request.schema!=REQUEST_SCHEMA_V2 {
+    if !matches!(request.schema.as_str(), REQUEST_SCHEMA_V2 | image_captioned::REQUEST_SCHEMA_V4) {
         if request.captions.is_some(){return Err(invalid("reviewed caption sharing requires explicit request v2"));}
         return Ok(());
     }
+    image_captioned::validate_request(request)?;
     let selected=request.captions.as_ref().ok_or_else(||invalid("caption share v2 requires explicit current preview and caption selection"))?;
     selected.request.validate()?;
     selected.declaration.validate()?;
-    if !matches!(selected.request.schema.as_str(), caption::MASTER_REQUEST_SCHEMA | caption::BRANDED_REQUEST_SCHEMA)
+    let allowed = if request.schema==image_captioned::REQUEST_SCHEMA_V4 {
+        selected.request.schema==caption::PNG_REQUEST_SCHEMA
+    } else { matches!(selected.request.schema.as_str(), caption::MASTER_REQUEST_SCHEMA | caption::BRANDED_REQUEST_SCHEMA) };
+    if !allowed
         || !selected.request.is_archival_master_profile()
         || selected.request.video_run_directory!=request.source_run_directory
         || selected.request.artifact_id!=request.artifact_id
@@ -59,7 +66,7 @@ pub(crate) fn validate_request(request:&ShareRequest)->Result<()> {
     Ok(())
 }
 pub(crate) fn request_shape(value:&serde_json::Value)->Result<()> {
-    if value.get("schema").and_then(serde_json::Value::as_str)!=Some(REQUEST_SCHEMA_V2) {
+    if !matches!(value.get("schema").and_then(serde_json::Value::as_str), Some(REQUEST_SCHEMA_V2 | image_captioned::REQUEST_SCHEMA_V4)) {
         if value.get("captions").is_some(){return Err(invalid("legacy share JSON excludes captions even null"));}
         return Ok(());
     }
@@ -77,7 +84,7 @@ pub(crate) fn capture(request:&ShareRequest,token:&CancellationToken)->Result<Op
 }
 pub(crate) fn validate_operation(operation:&ShareOperation)->Result<()> {
     let p=&operation.intent.payload;
-    if p.request.schema!=REQUEST_SCHEMA_V2 {
+    if !matches!(p.request.schema.as_str(), REQUEST_SCHEMA_V2 | image_captioned::REQUEST_SCHEMA_V4) {
         if p.captions.is_some(){return Err(invalid("legacy share operation excludes resolved caption bindings"));}
         return Ok(());
     }
@@ -97,7 +104,7 @@ pub(crate) fn operation_shape(value:&serde_json::Value)->Result<()> {
     image::operation_shape(value)?;
     let payload=&value["intent"]["payload"];
     request_shape(&payload["request"])?;
-    if value.get("schema").and_then(serde_json::Value::as_str)!=Some(OPERATION_SCHEMA_V2) {
+    if !matches!(value.get("schema").and_then(serde_json::Value::as_str), Some(OPERATION_SCHEMA_V2 | image_captioned::OPERATION_SCHEMA_V4)) {
         if payload.get("captions").is_some(){return Err(invalid("legacy share operation JSON excludes caption bindings even null"));}
     }else{
         if !payload["captions"].is_object(){return Err(invalid("caption share operation requires its resolved caption object"));}

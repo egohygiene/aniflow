@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/share-video-operation-v4.schema.json",
+  "description": "Private complete-share operation. Rust rechecks all hashes, exact accepted clean-master clock, copied-audio budget, filters/font and finite working allowance. This schema grants no processing or publication authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "intent"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.share-video-operation/v4"
+    },
+    "intent": {
+      "$ref": "share-video-intent-v4.schema.json"
+    }
+  },
+  "title": "Reviewed PNG-caption share operation v4",
+  "$comment": "Explicit reviewed PNG plus supplied captions in both bounded share passes/retries. Native owners recheck exact current master/SRT/font/PNG/preview/review and actual final exclusive bytes. All compiler/schema/native tests remain NOT RUN; no creative or release qualification."
+}

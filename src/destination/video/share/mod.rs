@@ -3,6 +3,8 @@
 mod model;
 pub(crate) mod captioned;
 pub(crate) mod image;
+pub(crate) mod image_captioned;
+pub use image_captioned::{REQUEST_SCHEMA_V4,INTENT_SCHEMA_V4,OPERATION_SCHEMA_V4,REPORT_SCHEMA_V4,STATUS_SCHEMA_V4};
 pub use image::{REQUEST_SCHEMA_V3,INTENT_SCHEMA_V3,OPERATION_SCHEMA_V3,REPORT_SCHEMA_V3,STATUS_SCHEMA_V3};
 pub use captioned::{CaptionSelection,REQUEST_SCHEMA_V2,OPERATION_SCHEMA_V2,REPORT_SCHEMA_V2,INTENT_SCHEMA_V2,STATUS_SCHEMA_V2};
 mod allocation;
@@ -35,6 +37,7 @@ impl ShareOperation {
         p.request.validate()?;
         captioned::validate_operation(self)?;
         image::validate_operation(self)?;
+        image_captioned::validate_operation(self)?;
         if self.schema != captioned::operation_schema(&p.request)
             || self.intent.schema != captioned::intent_schema(&p.request)
             || self.intent.intent_sha256 != canonical_sha256(p)?
@@ -59,12 +62,16 @@ impl ShareOperation {
                 return Err(invalid("share watermark binding differs from the selected settings/geometry"));
             }
         }
-        if canonical_json_bytes(self)?.len() > if p.request.schema == REQUEST_SCHEMA_V2 { 2_097_152 } else { 262_144 } {
+        if canonical_json_bytes(self)?.len() > if matches!(p.request.schema.as_str(), REQUEST_SCHEMA_V2 | REQUEST_SCHEMA_V4) { 2_097_152 } else { 262_144 } {
             return Err(invalid("share operation exceeds 256 KiB"));
         }
         Ok(())
     }
     fn reference(&self) -> crate::ConfigurationSchemaReference {
+        if self.intent.payload.request.schema == REQUEST_SCHEMA_V4 {
+            return crate::ConfigurationSchemaReference {id:OPERATION_SCHEMA_V4.into(),version:"4.0.0".into(),
+                sha256:local::hash(include_bytes!("../../../../docs/contracts/share-video-operation-v4.schema.json"))};
+        }
         if self.intent.payload.request.schema == REQUEST_SCHEMA_V3 {
             return crate::ConfigurationSchemaReference {id:OPERATION_SCHEMA_V3.into(),version:"3.0.0".into(),
                 sha256:local::hash(include_bytes!("../../../../docs/contracts/share-video-operation-v3.schema.json"))};

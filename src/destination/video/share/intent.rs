@@ -25,6 +25,7 @@ pub(crate) fn check_source(a:&FinalVideoArtifact,c:&ShareConfiguration)->Result<
     Ok(())
 }
 pub(crate) fn filter(payload:&SharePayload)->Result<String> {
+    if payload.request.schema==image_captioned::REQUEST_SCHEMA_V4 { return image_captioned::filter(payload); }
     if let Some(image)=&payload.creator_image { return super::image::filter(image); }
     if let Some(captions)=&payload.captions {
         return crate::video_assembly::media::captions::selected_filter(captions);
@@ -37,6 +38,9 @@ pub(crate) fn filter(payload:&SharePayload)->Result<String> {
     Ok(value)
 }
 pub(crate) fn filter_identity(payload:&SharePayload)->Result<String> {
+    if payload.request.schema==image_captioned::REQUEST_SCHEMA_V4 {
+        return canonical_sha256(&("aniflow.share-filter-identity/v4",filter(payload)?,&payload.creator_image,&payload.captions));
+    }
     if let Some(image)=&payload.creator_image {
         return canonical_sha256(&("aniflow.share-filter-identity/v3",filter(payload)?,image));
     }
