@@ -161,3 +161,19 @@ pub fn lifecycle(pin:&Pin,token:&CancellationToken)->Result<super::lifecycle::Re
 }
 #[cfg(test)]
 mod tests;
+
+/// Return the existing owner-decoded preparation bracketed by exact packet
+/// observation. No path/default reselection, transport, tool invocation or write.
+pub fn load_current(pin:&Pin,token:&CancellationToken)->Result<Prepared>{
+    let before=observe(pin,token)?;
+    let bytes=read(&pin.directory.join("prepared.json"),DOCUMENT_BYTES)?;
+    if document(&pin.directory.join("prepared.json"),&bytes)!=before.prepared{
+        return Err(invalid("prepared member changed during current handoff"));
+    }
+    let prepared=Prepared::from_json_slice(&bytes)?;
+    prepared.recheck(token)?;
+    if canonical_sha256(&observe(pin,token)?)?!=canonical_sha256(&before)?{
+        return Err(invalid("preparation packet changed during current handoff"));
+    }
+    Ok(prepared)
+}

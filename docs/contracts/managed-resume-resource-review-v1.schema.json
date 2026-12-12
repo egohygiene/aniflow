@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-resume-resource-review-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "preparation_receipt_sha256",
+    "configuration_sha256",
+    "source_intent_sha256",
+    "remaining",
+    "native_resources",
+    "upscale_remaining_additional_allowance_bytes",
+    "future_assembly_allowance_bytes",
+    "capacity_observation",
+    "capacity_comparison",
+    "credit_placement_basis",
+    "accepted_output_filesystem_identity_observed",
+    "arbitrary_repeated_failure_lifetime_bounded",
+    "processing_authorized",
+    "output_reuse_authorized",
+    "cleanup_authority",
+    "native_qualified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-resume-resource-review/v1"
+    },
+    "preparation_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_intent_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "remaining": {
+      "$ref": "upscayl-storage-remaining-report-v1.schema.json"
+    },
+    "native_resources": {
+      "$ref": "upscayl-resource-report-v1.schema.json"
+    },
+    "upscale_remaining_additional_allowance_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "future_assembly_allowance_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "capacity_observation": {
+      "$ref": "filesystem-storage-observation-v1.schema.json"
+    },
+    "capacity_comparison": {
+      "$ref": "filesystem-storage-comparison-v1.schema.json"
+    },
+    "credit_placement_basis": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "accepted_output_filesystem_identity_observed": {
+      "const": false
+    },
+    "arbitrary_repeated_failure_lifetime_bounded": {
+      "const": false
+    },
+    "processing_authorized": {
+      "const": false
+    },
+    "output_reuse_authorized": {
+      "const": false
+    },
+    "cleanup_authority": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    }
+  }
+}

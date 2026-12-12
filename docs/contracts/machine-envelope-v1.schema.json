@@ -286,7 +286,8 @@
         "video_prepare_source_ffmpeg_plan",
         "video_prepare_source_ffmpeg_setup",
         "video_prepare_source_gpu_probe",
-        "video_prepare_source_resources"
+        "video_prepare_source_resources",
+        "video_prepare_source_remaining"
       ]
     },
     "status": {

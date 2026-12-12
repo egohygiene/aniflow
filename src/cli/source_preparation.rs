@@ -3,6 +3,14 @@ use super::*;
 use aniflow::managed_experience::preparation::{self,documents};
 #[derive(Debug,Subcommand)]
 pub(super) enum Commands {
+    /// Read only exact prepared/native checkpoints and remaining current capacity.
+    Remaining {
+        #[arg(long)] directory:PathBuf,
+        #[arg(long)] receipt_sha256:String,
+        #[arg(long)] source_run_directory:PathBuf,
+        #[arg(long,default_value_t=600_000)] checkpoint_timeout_milliseconds:u64,
+        #[arg(long,default_value_t=1_099_511_627_776)] checkpoint_read_bytes:u64,
+    },
     /// Source-derived native budget review, including separate validator temporary storage.
     Resources {
         #[arg(long)] include_managed_cache:bool,
@@ -49,6 +57,7 @@ pub(super) enum Commands {
 }
 impl Commands {
     pub(super) fn name(&self)->CommandName {match self {
+        Self::Remaining{..}=>CommandName::VideoPrepareSourceRemaining,
         Self::Resources{..}=>CommandName::VideoPrepareSourceResources,
         Self::GpuProbe{..}=>CommandName::VideoPrepareSourceGpuProbe,
         Self::FfmpegPlan=>CommandName::VideoPrepareSourceFfmpegPlan,
@@ -75,6 +84,23 @@ fn effective(path:&Path,settings:&managed::ManagedSourceArguments)->Result<prepa
 pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResult<()> {
     let name=command.name();let token=cli_cancellation_token()?;
     match command {
+        Commands::Remaining{directory,receipt_sha256,source_run_directory,checkpoint_timeout_milliseconds,checkpoint_read_bytes}=>{
+            let request=aniflow::managed_experience::preflight::remaining::Request{
+                schema:aniflow::managed_experience::preflight::remaining::REQUEST_SCHEMA.into(),
+                preparation:documents::Pin{directory:absolute_delivery_path(directory)?,receipt_sha256},
+                source_run_directory:absolute_delivery_path(source_run_directory)?,
+                checkpoint_observation_limits:aniflow::upscayl_recovery::remaining::Limits{
+                    maximum_elapsed_milliseconds:checkpoint_timeout_milliseconds,
+                    maximum_read_bytes:checkpoint_read_bytes,..Default::default()},
+            };
+            let report=aniflow::managed_experience::preflight::remaining::observe(&request,&token)?;
+            print_result(name,presentation,&report,||{
+                println!("Owner-verified accepted PNGs: {}; remaining native upscale allowance {} bytes; future assembly {} bytes",
+                    report.remaining.verified.verified_accepted_pngs,report.upscale_remaining_additional_allowance_bytes,
+                    report.future_assembly_allowance_bytes);
+                println!("Capacity uses conditional accepted-copy placement; actual resume revalidates. No processing, reuse, cleanup or reservation authority.");
+            })
+        }
         Commands::Resources{request:path,output_directory,preflight_timeout_milliseconds,preflight_capture_bytes,include_managed_cache,settings}=>{
             let selected=effective(&path,&settings)?;
             let request=aniflow::managed_experience::preflight::Request {
