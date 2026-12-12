@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-cache-demand-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "cache_selected",
+    "cache_directory",
+    "package",
+    "settings_permit_transport",
+    "preparation_approval_required",
+    "same_filesystem_install_observed",
+    "acquisition_performed",
+    "cleanup_authority",
+    "reservation"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-cache-demand/v1"
+    },
+    "cache_selected": {
+      "type": "boolean"
+    },
+    "cache_directory": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "package": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema",
+            "package_id",
+            "package_sha256",
+            "state",
+            "network_bytes",
+            "installed_declared_bytes",
+            "additional_archive_bytes",
+            "additional_staging_bytes",
+            "additional_version_bytes",
+            "additional_root_metadata_bytes",
+            "acquisition_blocked",
+            "requires_same_filesystem_rename",
+            "existing_occupancy_subtracted",
+            "allocated_blocks_measured"
+          ],
+          "properties": {
+            "schema": {
+              "const": "aniflow.managed-install-storage-allowance/v1"
+            },
+            "package_id": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "package_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "state": {
+              "enum": [
+                "ready",
+                "cached",
+                "missing",
+                "corrupt"
+              ]
+            },
+            "network_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "installed_declared_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "additional_archive_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "additional_staging_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "additional_version_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "additional_root_metadata_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "acquisition_blocked": {
+              "type": "boolean"
+            },
+            "requires_same_filesystem_rename": {
+              "type": "boolean"
+            },
+            "existing_occupancy_subtracted": {
+              "const": false
+            },
+            "allocated_blocks_measured": {
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "settings_permit_transport": {
+      "type": "boolean"
+    },
+    "preparation_approval_required": {
+      "const": true
+    },
+    "same_filesystem_install_observed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "acquisition_performed": {
+      "const": false
+    },
+    "cleanup_authority": {
+      "const": false
+    },
+    "reservation": {
+      "const": false
+    }
+  }
+}

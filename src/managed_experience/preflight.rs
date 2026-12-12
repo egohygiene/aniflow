@@ -14,6 +14,7 @@ use std::time::Instant;
 
 pub mod advice;
 pub mod native_policy;
+pub mod cache;
 
 pub const REPORT_SCHEMA: &str = "aniflow.managed-source-storage-preflight/v1";
 const TOOL_COPY_ALLOWANCE: u64 = 134_217_728;

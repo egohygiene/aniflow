@@ -387,3 +387,30 @@ fn native_resource_review_keeps_temporary_volume_and_reuse_scope_explicit() {
         assert!(!capacity.processing_authorized);
     }
 }
+
+#[test]
+fn explicit_cache_join_samples_each_store_role_without_writes_or_double_occupancy(){
+    let fixture=Fixture::new();let selected=request(&fixture,Mode::Valid);
+    let before=fixture.inventory();
+    let report=preflight::cache::observe(&selected,&catalog(),&CancellationToken::default()).unwrap();
+    let cache=report.managed_cache.as_ref().unwrap();
+    assert!(cache.cache_selected);assert!(!cache.acquisition_performed&&!cache.cleanup_authority);
+    assert!(report.native_policy.cache_capacity_compared);
+    assert_eq!(cache.same_filesystem_install_observed,Some(true));
+    let comparison=report.capacity_comparison.as_ref().unwrap();
+    let role_count:usize=comparison.filesystems.iter().map(|fs|fs.roles.len()).sum();
+    assert_eq!(role_count,6);
+    assert!(comparison.filesystems.iter().any(|fs|fs.roles.contains(&"managed_cache_staging".into())));
+    assert!(!cache.package.as_ref().unwrap().existing_occupancy_subtracted);
+    assert_eq!(fixture.inventory(),before);
+    assert!(!selected.configuration.tools.cache_directory.as_ref().unwrap().exists());
+}
+#[test]
+fn offline_missing_cache_demand_is_a_blocker_without_acquisition(){
+    let fixture=Fixture::new();let mut selected=request(&fixture,Mode::Valid);
+    selected.configuration.tools.offline=true;
+    let report=preflight::cache::observe(&selected,&catalog(),&CancellationToken::default()).unwrap();
+    assert!(report.managed_cache.as_ref().unwrap().package.as_ref().unwrap().acquisition_blocked);
+    assert!(report.native_policy.findings.iter().any(|finding|finding.code=="managed_acquisition_blocked"));
+    assert!(!selected.configuration.tools.cache_directory.as_ref().unwrap().exists());
+}

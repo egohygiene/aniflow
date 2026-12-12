@@ -40,3 +40,13 @@ Proposed, unratified. Flow171 P1–P4 source drafts implement these explicit
 boundaries for review. Compiler/tests/schema/native/model/Mac/media/Homebrew
 execution and package publication remain NOT RUN. Actual intended-host/video
 and final trust/release acceptance retain Flow88 / Aniflow302.
+
+## Managed cache capacity extension
+
+An explicit cache-inclusive resource review composes store-owned logical costs
+with the existing filesystem grouping owner. The installer renames partial
+archives and completed staging trees rather than charging a second installed
+copy. New archive/staging/root-metadata demand is distinct from already-present
+occupancy. Separate cache subpaths are observed and cross-device rename demand
+is a blocker. This does not acquire, repair, delete, reserve or infer GPU/native
+readiness. This extension is proposed, not ratified or executed qualification.

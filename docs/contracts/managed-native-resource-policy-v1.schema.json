@@ -158,7 +158,7 @@
       "const": false
     },
     "cache_capacity_compared": {
-      "const": false
+      "type": "boolean"
     },
     "future_repeated_failure_bytes_bounded": {
       "const": false

@@ -40,6 +40,8 @@ pub struct Report {
     pub capacity_observation:Option<filesystem::Report>,
     pub capacity_comparison:Option<filesystem::Comparison>,
     pub diagnostics:Vec<String>,
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub managed_cache:Option<super::cache::Review>,
     pub processing_authorized:bool,pub output_reuse_authorized:bool,
     pub configuration_changed:bool,pub native_qualified:bool,
 }
@@ -171,5 +173,5 @@ pub fn observe(request:&Request,catalog:&ManagedCatalog,token:&CancellationToken
     }else{(None,None)};
     if token.is_cancelled(){return Err(Error::new(ErrorCategory::Execution,"native resource review cancelled"));}
     Ok(Report{schema:REPORT_SCHEMA.into(),inspection,native_policy,capacity_observation,capacity_comparison,
-        diagnostics,processing_authorized:false,output_reuse_authorized:false,configuration_changed:false,native_qualified:false})
+        diagnostics,managed_cache:None,processing_authorized:false,output_reuse_authorized:false,configuration_changed:false,native_qualified:false})
 }
