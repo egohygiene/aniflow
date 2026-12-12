@@ -143,7 +143,7 @@ pub(super) fn configuration(
     resolution: Option<&MusicVideoTargetResolution>,
 ) -> Result<Option<UpscaylRecoveryConfiguration>> {
     match &request.configuration.upscale {
-        MusicVideoUpscale::Disabled { .. } => Ok(None),
+        MusicVideoUpscale::Disabled { .. }|MusicVideoUpscale::CpuRealesrgan{..} => Ok(None),
         MusicVideoUpscale::TargetBypass{policy}=>{
             let observed=resolution.ok_or_else(||state("policy-only bypass requires actual current frame observation"))?;
             if observed.decision.policy.as_ref()!=Some(policy){return Err(state("bypass target policy differs"));}

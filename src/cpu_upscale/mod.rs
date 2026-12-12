@@ -184,7 +184,7 @@ pub(crate) fn components(c:&Configuration,token:&CancellationToken)->Result<u64>
     identity(&c.import.ffmpeg.executable,134_217_728)?.1.checked_add(weights.1)
         .and_then(|n|n.checked_add(1_048_576)).ok_or_else(||invalid("CPU component byte overflow"))
 }
-fn disjoint(c:&Configuration,root:&Path)->Result<()> {
+pub(crate) fn disjoint(c:&Configuration,root:&Path)->Result<()> {
     for input in [&c.runtime.root,&c.python.executable,&c.import.ffmpeg.executable,&c.weights] {
         if root.starts_with(input)||input.starts_with(root) {
             return Err(invalid("CPU output overlaps a pinned runtime, tool or model"));
@@ -204,15 +204,33 @@ pub fn plan(request:&Request,token:&CancellationToken)->Result<crate::PipelineV3
 pub fn run<F>(request:Request,output_directory:Option<PathBuf>,token:&CancellationToken,
     progress:F)->Result<crate::PipelineV3RunOutcome>
 where F:FnMut(&crate::PipelineV3RunProgress) {
+    run_selected(request,output_directory,None,None,token,progress)
+}
+/// Fixed recipe seam; generic Pipeline v3 still owns new-child creation.
+pub(crate) fn run_at<F>(request:Request,root:&Path,expected:&crate::PipelineV3Plan,
+    token:&CancellationToken,progress:F)->Result<crate::PipelineV3RunOutcome>
+where F:FnMut(&crate::PipelineV3RunProgress) {
+    let parent=crate::run_v3::exact_run_parent(root)?;
+    run_selected(request,Some(parent),Some(root),Some(expected),token,progress)
+}
+fn run_selected<F>(request:Request,output_directory:Option<PathBuf>,exact:Option<&Path>,
+    expected:Option<&crate::PipelineV3Plan>,token:&CancellationToken,progress:F)->Result<crate::PipelineV3RunOutcome>
+where F:FnMut(&crate::PipelineV3RunProgress) {
     let parent=crate::frame_import::output_parent(&request.import_request(),output_directory)?;
     disjoint(&request.settings,&parent)?;
     let (plan,registry,bindings,required)=planning::prepare(&request,token)?;
+    if expected.is_some_and(|expected|expected!=&plan) {
+        return Err(Error::new(ErrorCategory::State,"CPU child plan changed after accepted recipe handoff; no run created"));
+    }
     let mut existing=parent.as_path();
     while !existing.exists() {existing=existing.parent().ok_or_else(||invalid("CPU output has no ancestor"))?;}
     storage(existing,required,request.settings.minimum_free_bytes)?;
     let mut execution=crate::PipelineV3RunRequest::new(plan,bindings,registry).with_execution_limits(request.limits());
     execution.output_directory=Some(parent);
-    crate::run_v3_with_progress_and_cancellation(execution,token,progress)
+    match exact {
+        Some(root)=>crate::run_v3::run_v3_at_with_progress_and_cancellation(execution,root,token,progress),
+        None=>crate::run_v3_with_progress_and_cancellation(execution,token,progress),
+    }
 }
 fn exact_retained(root:&Path,expected:&crate::PipelineV3Plan)->Result<()> {
     let workspace=crate::PipelineV3Workspace::open_read_only(root)?;
