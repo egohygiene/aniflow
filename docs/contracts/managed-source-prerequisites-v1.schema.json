@@ -104,7 +104,8 @@
             "unavailable",
             "probe_failed",
             "version_mismatch",
-            "compatible"
+            "compatible",
+            "pin_mismatch"
           ]
         },
         "pin": {

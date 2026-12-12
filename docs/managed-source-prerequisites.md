@@ -46,3 +46,9 @@ checked against those exact pins; replacing either executable during model
 preparation refuses instead of accepting its new hash with a stale banner.
 Ordinary plans and retained status/lifecycle never invoke this gate. The
 native runtime still checks actual tool versions and media on execution.
+
+An optional [explicit tool binding](ffmpeg-tool-binding.md) now supplies expected
+byte pins in managed settings. A changed bound executable reports
+`pin_mismatch` before that changed code is launched; deliberate rebind/clear is
+separate from normal discovery. Legacy/default settings omit the guard and
+retain their existing shape. All new executable/native controls remain NOT RUN.

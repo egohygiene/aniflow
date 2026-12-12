@@ -7,8 +7,8 @@ use sha2::{Digest, Sha256};
 use std::io::Write;
 use std::path::{Component, Path, PathBuf};
 
-pub const PLAN_SCHEMA: &str = "aniflow.ffmpeg-source-setup-plan/v1";
-pub const RECEIPT_SCHEMA: &str = "aniflow.ffmpeg-source-setup-receipt/v1";
+pub const PLAN_SCHEMA: &str = "aniflow.ffmpeg-source-setup-plan/v2";
+pub const RECEIPT_SCHEMA: &str = "aniflow.ffmpeg-source-setup-receipt/v2";
 pub const FORMULA: &str = include_str!("../../packaging/homebrew/aniflow-ffmpeg@8.0.1.rb");
 const SOURCE_MANIFEST: &str = include_str!("../../packaging/homebrew/ffmpeg-8.0.1-source.json");
 const GUIDE: &str = include_str!("../../packaging/homebrew/FFMPEG-SOURCE-SETUP.md");
@@ -20,6 +20,8 @@ pub struct SourcePin {
 pub struct Plan {
     pub schema: String, pub required_version: String,
     pub ffmpeg: SourcePin, pub x264: SourcePin,
+    pub finishing_sources: Vec<SourcePin>,
+    pub declared_finishing_filters: Vec<String>,
     pub ffmpeg_tag_object: String,
     pub supported_formula_os: Vec<String>,
     pub selected_license_profile: String,
@@ -37,6 +39,12 @@ pub fn plan() -> Plan {
             revision: "894da5ca7d742e4429ffb2af534fcda0103ef593".into(), license: "GPL-2.0-or-later (selected gpl/libx264 build)".into() },
         x264: SourcePin { repository: "https://github.com/mirror/x264.git".into(),
             revision: "31e19f92f00c7003fa115047ce50978bc98c3a0d".into(), license: "GPL-2.0-or-later".into() },
+        finishing_sources: vec![
+            SourcePin {repository:"https://github.com/sekrit-twc/zimg.git".into(),revision:"f819b14e8f39d1282400b0d9543e8ef73c1b2bbd".into(),license:"WTFPL-2.0; upstream COPYING".into()},
+            SourcePin {repository:"https://github.com/freetype/freetype.git".into(),revision:"42608f77f20749dd6ddc9e0536788eaad70ea4b5".into(),license:"GPL-2.0-or-later selected from upstream dual license".into()},
+            SourcePin {repository:"https://github.com/harfbuzz/harfbuzz.git".into(),revision:"33a3f8de60dcad7535f14f07d6710144548853ac".into(),license:"Old MIT; upstream COPYING and applicable subdirectory notices".into()},
+        ],
+        declared_finishing_filters: ["drawtext","zscale","overlay","scale","format"].into_iter().map(str::to_owned).collect(),
         ffmpeg_tag_object: "d22ecc4f6f3fca77b3e71b18641ceddb25973e97".into(),
         supported_formula_os: vec!["macos".into()],
         selected_license_profile: "GPL-2.0-or-later".into(),
@@ -136,5 +144,23 @@ mod tests {
         assert!(prepare(&output, &token).is_err());
         assert!(!output.exists());
         assert!(prepare(Path::new("relative"), &CancellationToken::default()).is_err());
+    }
+}
+
+#[cfg(test)]
+mod finishing_sources {
+    use super::*;
+    #[test]
+    fn recipe_manifest_and_plan_retain_same_pinned_finishing_closure_without_build_claims(){
+        let selected=plan();let manifest:serde_json::Value=serde_json::from_str(SOURCE_MANIFEST).unwrap();
+        assert_eq!(selected.schema,"aniflow.ffmpeg-source-setup-plan/v2");
+        assert_eq!(selected.finishing_sources.len(),3);
+        for (name,pin) in ["zimg","freetype","harfbuzz"].into_iter().zip(&selected.finishing_sources) {
+            assert_eq!(manifest["finishing_libraries"][name]["revision"],pin.revision);
+            assert_eq!(pin.revision.len(),40);
+        }
+        assert!(selected.declared_finishing_filters.iter().any(|name|name=="drawtext"));
+        assert!(selected.declared_finishing_filters.iter().any(|name|name=="zscale"));
+        assert!(!selected.compiler_invoked&&!selected.native_qualified&&!selected.published_release);
     }
 }

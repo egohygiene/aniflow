@@ -20,3 +20,9 @@ The recipe is a macOS source profile, not a published tap or qualified installer
 
 All source/build/native/Homebrew controls are authored, **NOT RUN**. The existing
 Aniflow302 / Flow71/72/88 final acceptance and publication order is unchanged.
+
+Current source packet v2 adds pinned FreeType/HarfBuzz/zimg for the selected
+finite finishing filters and retains all earlier no-effects boundaries. After
+an explicitly selected local-tap build, [bind the actual tools](ffmpeg-tool-binding.md)
+into a fresh private request with expected byte pins. Actual Homebrew/build/
+filter/media/host qualification remains deferred; no source formula is a release.

@@ -3,7 +3,7 @@
 use super::{local_ffmpeg_pin, ManagedMusicVideoConfiguration};
 use crate::audio_inspection::{AudioToolPin, process::run_tool_read_only};
 use crate::{CancellationToken, Error, ErrorCategory, Result};
-use serde::Serialize;
+use serde::{Serialize,Deserialize};
 use std::ffi::OsString;
 use std::time::{Duration, Instant};
 
@@ -13,7 +13,7 @@ const CAPTURE_PER_STREAM: u64 = 65_536;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
-pub enum ToolState { Unavailable, ProbeFailed, VersionMismatch, Compatible }
+pub enum ToolState { Unavailable, PinMismatch, ProbeFailed, VersionMismatch, Compatible }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ToolObservation {
@@ -38,8 +38,44 @@ pub struct Report {
     pub application_outputs_created: bool,
     pub native_qualified: bool,
 }
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ToolPins { pub ffmpeg: AudioToolPin, pub ffprobe: AudioToolPin }
+impl<'de> Deserialize<'de> for ToolPins {
+    fn deserialize<D:serde::Deserializer<'de>>(deserializer:D)->std::result::Result<Self,D::Error>{
+        let value=serde_json::Value::deserialize(deserializer)?;
+        if !value.is_object()||["ffmpeg","ffprobe"].iter().any(|role|value.get(*role).is_none_or(|pin|
+            !pin.is_object()||pin.as_object().is_none_or(|fields|fields.len()!=3)
+            ||["executable","version","sha256"].iter().any(|key|!pin[*key].is_string()))) {
+            return Err(serde::de::Error::custom("expected tool pins require two closed object/string tool records"));
+        }
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Closed {ffmpeg:AudioToolPin,ffprobe:AudioToolPin}
+        let selected:Closed=serde_json::from_value(value).map_err(serde::de::Error::custom)?;
+        Ok(Self {ffmpeg:selected.ffmpeg,ffprobe:selected.ffprobe})
+    }
+}
+impl ToolPins {
+    pub fn validate_for(&self,configuration:&ManagedMusicVideoConfiguration)->Result<()> {
+        for (pin,path) in [(&self.ffmpeg,configuration.ffmpeg.as_deref()),(&self.ffprobe,configuration.ffprobe.as_deref())] {
+            crate::provider::require_sha256(&pin.sha256,"expected FFmpeg tool bytes")?;
+            if pin.version!="8.0.1"||!pin.executable.is_absolute()||path!=Some(pin.executable.as_path())
+                ||pin.executable.to_str().is_none_or(|s|s.len()>4096||s.chars().any(char::is_control)
+                    ||s.split(['/', '\\']).any(|p|matches!(p,"."|".."))) {
+                return Err(Error::new(ErrorCategory::Configuration,"expected FFmpeg pins require identical explicit normalized paths, exact8.0.1 and SHA256; deliberately rebind or clear pins to change selection"));
+            }
+        }
+        if self.ffmpeg.executable==self.ffprobe.executable{return Err(Error::new(ErrorCategory::Configuration,"FFmpeg and ffprobe require distinct selected executables"));}
+        Ok(())
+    }
+}
+/// Read/hash binding only; never probes a tool or selects a fallback.
+pub fn require_pins_match(configuration:&ManagedMusicVideoConfiguration,ffmpeg:&AudioToolPin,ffprobe:&AudioToolPin)->Result<()> {
+    if configuration.tool_pins.as_ref().is_some_and(|expected|&expected.ffmpeg!=ffmpeg||&expected.ffprobe!=ffprobe) {
+        return Err(Error::new(ErrorCategory::State,"mandatory tool bytes changed after explicit binding; select a separately reviewed rebind instead of silently accepting a new build"));
+    }
+    Ok(())
+}
 
 fn stopped(started: Instant, token: &CancellationToken) -> Result<()> {
     if token.is_cancelled() {
@@ -80,6 +116,12 @@ pub fn observe(configuration: &ManagedMusicVideoConfiguration, token: &Cancellat
                 continue;
             }
         };
+        let expected=configuration.tool_pins.as_ref().map(|pins|if role=="ffmpeg"{&pins.ffmpeg}else{&pins.ffprobe});
+        if expected.is_some_and(|expected|expected!=&pin) {
+            tools.push(ToolObservation {role:role.into(),state:ToolState::PinMismatch,pin:Some(pin),observed_version:None,captured_bytes:0,
+                diagnostic:"Selected tool bytes differ from the explicitly bound request; no changed executable was launched. Review and explicitly rebind, or select the retained exact tool.".into()});
+            continue;
+        }
         stopped(started, token)?;
         let remaining = DEADLINE_MILLISECONDS.saturating_sub(started.elapsed().as_millis() as u64).max(1);
         let capture = run_tool_read_only(&pin, role, &[OsString::from("-version")],

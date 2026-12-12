@@ -112,6 +112,8 @@ pub(super) struct ManagedSourceArguments {
     ffmpeg_executable: Option<PathBuf>,
     #[arg(long)]
     ffprobe_executable: Option<PathBuf>,
+    /// Deliberately clear expected mandatory-tool byte pins before changing paths.
+    #[arg(long)] clear_ffmpeg_pins:bool,
     /// Requested spatial scale; managed preset defaults to four.
     #[arg(long)]
     output_scale: Option<u8>,
@@ -184,6 +186,7 @@ impl ManagedSourceArguments {
         self.dependencies.present()
             || self.ffmpeg_executable.is_some()
             || self.ffprobe_executable.is_some()
+            || self.clear_ffmpeg_pins
             || self.output_scale.is_some()
             || self.target_width.is_some()||self.target_height.is_some()||self.target_mode.is_some()
             || self.force_reprocess.is_some()||self.no_upscale_target
@@ -221,6 +224,7 @@ impl ManagedSourceArguments {
         &self,
         mut configuration: ManagedMusicVideoConfiguration,
     ) -> Result<ManagedMusicVideoConfiguration> {
+        if self.clear_ffmpeg_pins {configuration.tool_pins=None;}
         let project_tools = configuration.tools.clone();
         configuration.tools = self.dependencies.effective(&project_tools)?;
         if let Some(path) = &self.ffmpeg_executable {
@@ -899,5 +903,18 @@ mod managed_target_policy{
         assert!(width_only.apply(ManagedMusicVideoConfiguration::default()).is_err());
         let conflict=ManagedSourceArguments{target_width:Some(3840),target_height:Some(2160),output_scale:Some(2),..Default::default()};
         assert!(conflict.apply(ManagedMusicVideoConfiguration::default()).is_err());
+    }
+}
+
+#[cfg(test)]
+mod tool_binding_flags {
+    use super::*;
+    #[test]
+    fn clearing_expected_tool_bytes_is_an_explicit_changed_selection(){
+        let cli=Cli::try_parse_from(["aniflow","video","prepare-source","resolve","--request","request.json","--clear-ffmpeg-pins"]).unwrap();
+        let Commands::Video {command:VideoCommands::PrepareSource {command:source_preparation::Commands::Resolve {settings,..}}}=cli.command else{panic!("expected source resolution");};
+        assert!(settings.present()&&settings.resume_overrides_present());
+        let configuration=ManagedMusicVideoConfiguration::default();
+        assert!(settings.apply(configuration).unwrap().tool_pins.is_none());
     }
 }

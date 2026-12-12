@@ -302,6 +302,9 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("ffmpeg-tool-bind-receipt-v1",include_bytes!("../docs/contracts/ffmpeg-tool-bind-receipt-v1.schema.json")),
+            schema("ffmpeg-source-setup-plan-v2",include_bytes!("../docs/contracts/ffmpeg-source-setup-plan-v2.schema.json")),
+            schema("ffmpeg-source-setup-receipt-v2",include_bytes!("../docs/contracts/ffmpeg-source-setup-receipt-v2.schema.json")),
             schema("finishing-variants-request-v8",include_bytes!("../docs/contracts/finishing-variants-request-v8.schema.json")),
             schema("finishing-variants-plan-v8",include_bytes!("../docs/contracts/finishing-variants-plan-v8.schema.json")),
             schema("finishing-coordinator-request-v9",include_bytes!("../docs/contracts/finishing-coordinator-request-v9.schema.json")),

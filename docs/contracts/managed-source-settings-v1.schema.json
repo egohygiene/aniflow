@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-source-settings-v1.schema.json",
-  "$comment": "Closed authored preparation contracts. Rust owns exact path/digest/current-file/default/selection binding and resource cross-fields. Native processing, capability and release qualification are not performed or implied.",
+  "$comment": "Closed authored preparation contracts. Rust owns exact path/digest/current-file/default/selection binding and resource cross-fields. Native processing, capability and release qualification are not performed or implied. Optional expected tool pins preserve legacy omission; Rust requires identical explicit selected paths and exact8.0.1 hashes, rechecked before probe/acquisition/native lowering. Null deliberately selects no expected-pin guard.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -673,9 +673,60 @@
           "type": "null"
         }
       ]
+    },
+    "tool_pins": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ffmpeg",
+            "ffprobe"
+          ],
+          "properties": {
+            "ffmpeg": {
+              "$ref": "managed-source-prerequisites-v1.schema.json#/$defs/pin"
+            },
+            "ffprobe": {
+              "$ref": "managed-source-prerequisites-v1.schema.json#/$defs/pin"
+            }
+          }
+        }
+      ]
     }
   },
   "required": [
     "schema"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "tool_pins"
+        ],
+        "properties": {
+          "tool_pins": {
+            "type": "object"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "ffmpeg",
+          "ffprobe"
+        ],
+        "properties": {
+          "ffmpeg": {
+            "type": "string"
+          },
+          "ffprobe": {
+            "type": "string"
+          }
+        }
+      }
+    }
   ]
 }
