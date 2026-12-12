@@ -39,7 +39,8 @@
           "provider": {
             "enum": [
               "upscayl",
-              "rife"
+              "rife",
+              "cpu_realesrgan"
             ]
           },
           "ownership": {
@@ -62,7 +63,7 @@
                   "package_id": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 128
+                    "maxLength": 180
                   },
                   "package_sha256": {
                     "type": "string",
@@ -71,7 +72,7 @@
                   "catalog_revision": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 128
+                    "maxLength": 200
                   }
                 }
               },

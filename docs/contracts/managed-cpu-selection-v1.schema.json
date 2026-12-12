@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.managed-cpu-selection/v1",
+  "$ref": "managed-source-settings-v1.schema.json#/$defs/cpu_backend"
+}

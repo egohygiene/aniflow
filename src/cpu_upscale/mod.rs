@@ -26,26 +26,31 @@ fn absolute(path:&Path)->Result<()> {
     }
     Ok(())
 }
+pub(crate) fn validate_runtime_declaration(python:&crate::audio_inspection::AudioToolPin,
+    runtime:&RuntimePin,weights:&Path,weights_sha256:&str)->Result<()> {
+    for path in [&python.executable,&runtime.root,weights] {absolute(path)?;}
+    require_sha256(&python.sha256,"CPU Python executable")?;
+    require_sha256(&runtime.sha256,"complete CPU Python prefix")?;
+    require_sha256(weights_sha256,"CPU checkpoint")?;
+    let v=semver::Version::parse(&python.version).map_err(|_|invalid("Python needs an exact version"))?;
+    let site=Path::new(&runtime.site_packages);
+    if v.major!=3||!(10..=12).contains(&v.minor)||!v.pre.is_empty()||!v.build.is_empty()
+        ||!python.executable.starts_with(&runtime.root)||weights.starts_with(&runtime.root)
+        ||site.as_os_str().is_empty()||site.is_absolute()
+        ||site.components().any(|c|!matches!(c,Component::Normal(_)))
+        ||!runtime.site_packages.ends_with("/site-packages")
+        ||!(1..=200_000).contains(&runtime.file_count)||!(1..=68_719_476_736).contains(&runtime.byte_count) {
+        return Err(invalid("unsupported exact CPU prefix/interpreter/checkpoint declaration"));
+    }
+    Ok(())
+}
 impl Configuration {
     pub fn validate(&self)->Result<()> {
         self.import.validate()?;
-        for p in [&self.python.executable,&self.runtime.root,&self.weights] { absolute(p)?; }
-        require_sha256(&self.python.sha256,"CPU Python executable")?;
-        require_sha256(&self.runtime.sha256,"complete CPU Python prefix")?;
-        require_sha256(&self.weights_sha256,"CPU PyTorch checkpoint")?;
-        let v=semver::Version::parse(&self.python.version).map_err(|_|invalid("Python needs an exact semantic version"))?;
-        let site=Path::new(&self.runtime.site_packages);
-        if self.schema!=CONFIGURATION || self.import.ffmpeg.version!="8.0.1" || v.major!=3 || !(10..=12).contains(&v.minor)
-            || !v.pre.is_empty() || !v.build.is_empty()
-            || self.python.executable==self.import.ffmpeg.executable
-            || !self.python.executable.starts_with(&self.runtime.root)
-            || self.weights.starts_with(&self.runtime.root)
-            || self.import.ffmpeg.executable.starts_with(&self.runtime.root)
-            || site.as_os_str().is_empty() || site.is_absolute()
-            || site.components().any(|c|!matches!(c,Component::Normal(_)))
-            || !self.runtime.site_packages.ends_with("/site-packages")
-            || !(1..=200_000).contains(&self.runtime.file_count)
-            || !(1..=68_719_476_736).contains(&self.runtime.byte_count)
+        validate_runtime_declaration(&self.python,&self.runtime,&self.weights,&self.weights_sha256)?;
+        if self.schema!=CONFIGURATION||self.import.ffmpeg.version!="8.0.1"
+            ||self.python.executable==self.import.ffmpeg.executable
+            ||self.import.ffmpeg.executable.starts_with(&self.runtime.root)
             || !(32..=512).contains(&self.tile_size)
             || !(2..=256).contains(&self.frames_per_chunk)
             || !(1..=134_217_728).contains(&self.maximum_output_pixels)

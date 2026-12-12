@@ -57,7 +57,8 @@ pub fn build_source(
     upscayl: &ResolvedManagedTool,
     rife: Option<&ResolvedManagedTool>,
 ) -> Result<SourceMusicVideoConfiguration> {
-    build_source_selected(options,Some(upscayl),rife,None)
+    if super::cpu::selected(options).is_some(){return Err(resolve::configuration("CPU cannot lower an NCNN dependency set"));}
+    build_source_selected(options,Some(upscayl),rife,None,None)
 }
 /// Lower a source-bound target bypass without resolving or fabricating neural pins.
 pub fn build_source_bypass(options:&ManagedMusicVideoConfiguration,decision:&crate::upscale_target::GeometryDecision,
@@ -67,16 +68,22 @@ pub fn build_source_bypass(options:&ManagedMusicVideoConfiguration,decision:&cra
         ||crate::upscale_target::decide_geometry(decision.effective_width,decision.effective_height,Some(policy))?!=*decision{
         return Err(resolve::configuration("target bypass must preserve an observed already/above-target source"));
     }
-    build_source_selected(options,None,rife,Some(decision))
+    build_source_selected(options,None,rife,Some(decision),None)
+}
+pub fn build_source_cpu(options:&ManagedMusicVideoConfiguration,cpu:&super::cpu::Resolved)->Result<SourceMusicVideoConfiguration>{
+    build_source_selected(options,None,None,None,Some(cpu))
 }
 fn build_source_selected(options:&ManagedMusicVideoConfiguration,upscayl:Option<&ResolvedManagedTool>,
-    rife:Option<&ResolvedManagedTool>,bypass:Option<&crate::upscale_target::GeometryDecision>)->Result<SourceMusicVideoConfiguration>{
+    rife:Option<&ResolvedManagedTool>,bypass:Option<&crate::upscale_target::GeometryDecision>,
+    cpu:Option<&super::cpu::Resolved>)->Result<SourceMusicVideoConfiguration>{
     options.validate()?;
     let ffmpeg = local_ffmpeg_pin(options.ffmpeg.as_deref(), "ffmpeg")?;
     let ffprobe = local_ffmpeg_pin(options.ffprobe.as_deref(), "ffprobe")?;
     super::prerequisites::require_pins_match(options,&ffmpeg,&ffprobe)?;
     let import = json!({"schema":"aniflow.frame-import-configuration/v1","ffmpeg":ffmpeg,"maximum_source_bytes":options.maximum_source_bytes,"maximum_frame_bytes":options.maximum_input_frame_bytes,"maximum_pixels":options.maximum_source_pixels,"maximum_total_frame_bytes":options.maximum_total_frame_bytes});
-    let selected_upscale=if let Some(upscayl)=upscayl{
+    let selected_upscale=if let Some(cpu)=cpu{
+        json!({"mode":"cpu_realesrgan","configuration":super::cpu::native_configuration(options,cpu,&ffmpeg)?})
+    }else if let Some(upscayl)=upscayl{
     let mut upscale = json!({"schema":"aniflow.upscayl-recovery-configuration/v1","import":import,"upscayl":{"executable":upscayl.executable,"version":native_version(upscayl,"upscayl"),"sha256":upscayl.executable_sha256},"model":{"name":upscayl.model_id,"native_scale":upscayl.model_scale,"param":{"path":upscayl.param_path,"sha256":upscayl.param_sha256},"weights":{"path":upscayl.weights_path,"sha256":upscayl.weights_sha256}},"output_scale":options.output_scale,"gpu_id":options.upscayl_gpu_id,"tile_size":options.upscayl_tile_size,"execution":{"mode":"bounded_chunk","frames_per_chunk":options.frames_per_chunk,"timeout_milliseconds":options.chunk_timeout_milliseconds},"maximum_working_bytes":options.maximum_working_bytes,"minimum_free_bytes":options.minimum_free_bytes,"maximum_output_frame_bytes":options.maximum_output_frame_bytes,"maximum_output_pixels":options.maximum_output_pixels});
     if !runtime(upscayl).is_null() {
         upscale["managed_runtime"] = runtime(upscayl);

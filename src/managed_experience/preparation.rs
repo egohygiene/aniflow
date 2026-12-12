@@ -51,6 +51,7 @@ impl Request {
         if self.schema!=REQUEST_SCHEMA{return Err(invalid("unsupported managed preparation request version"));}
         absolute(&self.source_video)?;
         let mut paths=option_paths(&self.configuration.tools);
+        paths.extend(super::cpu::paths(&self.configuration));
         paths.extend(self.configuration.ffmpeg.iter().map(PathBuf::as_path));
         paths.extend(self.configuration.ffprobe.iter().map(PathBuf::as_path));
         if let Some(rife)=&self.configuration.interpolation {paths.extend(option_paths(&rife.tools));}
@@ -83,7 +84,8 @@ pub fn plan(request:&Request,catalog:&ManagedCatalog,token:&CancellationToken)->
     let before=source(request,token)?;
     guard_cache_separation(&request.configuration.tools,&[request.source_video.clone()])?;
     if let Some(rife)=&request.configuration.interpolation {guard_cache_separation(&rife.tools,&[request.source_video.clone()])?;}
-    let dependencies=plan_unobserved_source_dependencies(catalog,&request.configuration)?;
+    let dependencies=if super::cpu::selected(&request.configuration).is_some(){super::cpu::plan(&request.configuration,token)?}
+        else{plan_unobserved_source_dependencies(catalog,&request.configuration)?};
     if source(request,token)?!=before{return Err(invalid("source changed during preparation planning"));}
     Ok(Plan {schema:PLAN_SCHEMA.into(),request_sha256:canonical_sha256(request)?,source:before,
         dependencies,download_selected:request.allow_download,media_probe_performed:false,
@@ -111,6 +113,8 @@ pub struct Prepared {
     pub native_configuration:crate::music_video_recipe::SourceMusicVideoConfiguration,
     pub configuration_sha256:String,
     pub upscayl:Option<ResolvedManagedTool>,pub rife:Option<ResolvedManagedTool>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub cpu:Option<super::cpu::Resolved>,
     #[serde(default,skip_serializing_if="Option::is_none")]
     pub target_bypass:Option<target::BypassBinding>,
     pub retention_references:Vec<String>,
@@ -188,9 +192,12 @@ impl Prepared {
             ||canonical_json_bytes(self)?.len() as u64>DOCUMENT_BYTES
         {return Err(invalid("prepared source identity, fields or authority differ"));}
         self.native_configuration.validate()?;
-        match (&self.upscayl,&self.target_bypass){
-            (Some(tool),None)=>selected_tool(&self.effective.tools.upscayl,tool)?,
-            (None,Some(binding))=>{
+        if super::cpu::selected(&self.effective).is_some()!=self.cpu.is_some(){
+            return Err(invalid("prepared CPU/backend ownership differs from the selected request"));
+        }
+        match (&self.upscayl,&self.target_bypass,&self.cpu){
+            (Some(tool),None,None)=>selected_tool(&self.effective.tools.upscayl,tool)?,
+            (None,Some(binding),None)=>{
                 binding.validate(&self.request,&self.effective,&self.source)?;
                 if !matches!(&self.native_configuration.recipe.upscale,crate::music_video_recipe::MusicVideoUpscale::TargetBypass{policy}
                         if Some(policy)==self.effective.upscale_target.as_ref())
@@ -198,10 +205,19 @@ impl Prepared {
                     return Err(invalid("target bypass must retain its exact source probe and policy-only neural bypass"));
                 }
             }
-            _=>return Err(invalid("prepared source must select exactly one neural dependency set or observed target bypass")),
+            (None,None,Some(cpu))=>{
+                super::cpu::validate_frozen(&self.effective,cpu)?;
+                let crate::music_video_recipe::MusicVideoUpscale::CpuRealesrgan{configuration}=&self.native_configuration.recipe.upscale
+                    else{return Err(invalid("CPU preparation lost its exact native backend"));};
+                if *configuration!=super::cpu::native_configuration(&self.effective,cpu,&self.native_configuration.extraction.ffmpeg)? {
+                    return Err(invalid("CPU native settings differ from the frozen request"));
+                }
+            }
+            _=>return Err(invalid("prepared source must select exactly one CPU/NCNN dependency set or observed bypass")),
         }
         if let (Some(options),Some(tool))=(&self.effective.interpolation,&self.rife){selected_tool(&options.tools.rife,tool)?;}
-        let count=usize::from(self.upscayl.as_ref().is_some_and(|tool|tool.package_id.is_some()))+usize::from(self.rife.as_ref().is_some_and(|t|t.package_id.is_some()));
+        let count=usize::from(self.upscayl.as_ref().is_some_and(|tool|tool.package_id.is_some()))+usize::from(self.rife.as_ref().is_some_and(|t|t.package_id.is_some()))
+            +usize::from(self.cpu.as_ref().is_some_and(|c|c.managed.is_some()));
         let reference=format!("configuration-{}",self.configuration_sha256);
         if self.retention_references.len()!=count||self.retention_references.iter().any(|r|r!=&reference){return Err(invalid("prepared retention identity differs from exact native configuration"));}
         Ok(())
@@ -213,9 +229,11 @@ impl Prepared {
         if source(&self.request,token)?!=self.source{return Err(invalid("prepared source bytes changed"));}
         if let Some(tool)=&self.upscayl{current_tool(tool,token)?;}
         if let Some(tool)=&self.rife {current_tool(tool,token)?;}
-        let native=match (&self.upscayl,&self.target_bypass){
-            (Some(tool),None)=>build_source(&self.effective,tool,self.rife.as_ref())?,
-            (None,Some(binding))=>build_source_bypass(&self.effective,&binding.decision,self.rife.as_ref())?,
+        if let Some(cpu)=&self.cpu{super::cpu::recheck(&self.effective,cpu,token)?;}
+        let native=match (&self.upscayl,&self.target_bypass,&self.cpu){
+            (Some(tool),None,None)=>build_source(&self.effective,tool,self.rife.as_ref())?,
+            (None,Some(binding),None)=>build_source_bypass(&self.effective,&binding.decision,self.rife.as_ref())?,
+            (None,None,Some(cpu))=>build_source_cpu(&self.effective,cpu)?,
             _=>return Err(invalid("prepared spatial selection differs")),
         };
         if canonical_sha256(&native)?!=self.configuration_sha256{return Err(invalid("prepared native recipe or FFmpeg bytes changed"));}
@@ -242,14 +260,16 @@ pub fn prepare(request:&Request,catalog:&ManagedCatalog,downloader:&dyn ManagedD
         &local_ffmpeg_pin(effective.ffprobe.as_deref(),"ffprobe")?)?;
     let mut selected=control.clone();selected.offline|=!request.allow_download;
     let target_bypass=target::observe(request,&effective,&source_before,&selected.cancellation)?;
-    let upscayl=if target_bypass.is_some(){None}else{
+    let cpu=if super::cpu::selected(&effective).is_some(){Some(super::cpu::resolve(&effective,downloader,&selected)?)}else{None};
+    let upscayl=if target_bypass.is_some()||cpu.is_some(){None}else{
         Some(resolve_tool(catalog,&effective.tools,ManagedProvider::Upscayl,downloader,&selected)?)
     };
     let rife=effective.interpolation.as_ref().map(|r|
         resolve_tool(catalog,&r.tools,ManagedProvider::Rife,downloader,&selected)).transpose()?;
-    let native_configuration=match (&upscayl,&target_bypass){
-        (Some(tool),None)=>build_source(&effective,tool,rife.as_ref())?,
-        (None,Some(binding))=>build_source_bypass(&effective,&binding.decision,rife.as_ref())?,
+    let native_configuration=match (&upscayl,&target_bypass,&cpu){
+        (Some(tool),None,None)=>build_source(&effective,tool,rife.as_ref())?,
+        (None,Some(binding),None)=>build_source_bypass(&effective,&binding.decision,rife.as_ref())?,
+        (None,None,Some(cpu))=>build_source_cpu(&effective,cpu)?,
         _=>return Err(invalid("ambiguous managed spatial selection")),
     };
     super::prerequisites::require_same_tools(&prerequisites,
@@ -262,10 +282,11 @@ pub fn prepare(request:&Request,catalog:&ManagedCatalog,downloader:&dyn ManagedD
     if let (Some(config),Some(tool))=(&effective.interpolation,&rife) {
         if let Some(value)=retain_native_configuration(&config.tools,tool,&bytes)? {retention_references.push(value);}
     }
+    if let Some(cpu)=&cpu{if let Some(value)=super::cpu::retain(cpu,&canonical_sha256(&native_configuration)?)?{retention_references.push(value);}}
     let prepared=Prepared {schema:PREPARED_SCHEMA.into(),request:request.clone(),
         request_sha256:canonical_sha256(request)?,source:source_before,effective,
         configuration_sha256:canonical_sha256(&native_configuration)?,native_configuration,
-        upscayl,rife,target_bypass,retention_references,media_processing_performed:false,native_qualified:false};
+        upscayl,rife,cpu,target_bypass,retention_references,media_processing_performed:false,native_qualified:false};
     prepared.recheck(&selected.cancellation)?;Ok(prepared)
 }
 #[cfg(test)]

@@ -641,6 +641,7 @@ pub fn plan_source_dependencies(
     catalog: &ManagedCatalog,
     configuration: &ManagedMusicVideoConfiguration,
 ) -> Result<ManagedExperiencePlan> {
+    if super::cpu::selected(configuration).is_some(){return super::cpu::plan(configuration,&crate::CancellationToken::default());}
     let mut report = plan_experience(catalog, &configuration.tools, true, false)?;
     if let Some(settings) = &configuration.interpolation {
         report

@@ -688,12 +688,22 @@
           ],
           "properties": {
             "ffmpeg": {
-              "$ref": "managed-source-prerequisites-v1.schema.json#/$defs/pin"
+              "$ref": "#/$defs/expected_pin"
             },
             "ffprobe": {
-              "$ref": "managed-source-prerequisites-v1.schema.json#/$defs/pin"
+              "$ref": "#/$defs/expected_pin"
             }
           }
+        }
+      ]
+    },
+    "spatial_backend": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/cpu_backend"
         }
       ]
     }
@@ -727,6 +737,299 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "required": [
+          "spatial_backend"
+        ],
+        "properties": {
+          "spatial_backend": {
+            "type": "object",
+            "required": [
+              "backend"
+            ],
+            "properties": {
+              "backend": {
+                "const": "cpu_realesrgan"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "output_scale": {
+            "enum": [
+              2,
+              4
+            ]
+          },
+          "interpolation": {
+            "type": "null"
+          },
+          "upscale_target": {
+            "type": "null"
+          },
+          "upscayl_gpu_id": {
+            "const": 0
+          },
+          "upscayl_tile_size": {
+            "const": 32
+          },
+          "maximum_working_bytes": {
+            "minimum": 1073741824,
+            "maximum": 4398046511104
+          },
+          "minimum_free_bytes": {
+            "minimum": 67108864
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "spatial_backend": {
+                  "properties": {
+                    "selection": {
+                      "properties": {
+                        "model": {
+                          "const": "realesrgan_x2plus"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "output_scale"
+              ],
+              "properties": {
+                "output_scale": {
+                  "const": 2
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "output_scale": {
+                  "const": 4
+                }
+              }
+            }
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "$defs": {
+    "cpu_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "cpu_path": {
+      "type": "string",
+      "minLength": 2,
+      "pattern": "^/[^\\u0000-\\u001f\\u007f]*$",
+      "not": {
+        "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "cpu_model": {
+      "enum": [
+        "realesrgan_x2plus",
+        "realesrgan_x4plus_anime6b"
+      ]
+    },
+    "cpu_python": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "executable": {
+          "$ref": "#/$defs/cpu_path"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^3\\.(10|11|12)\\.(0|[1-9][0-9]*)$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/cpu_sha256"
+        }
+      }
+    },
+    "cpu_runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root",
+        "sha256",
+        "byte_count",
+        "file_count",
+        "site_packages"
+      ],
+      "properties": {
+        "root": {
+          "$ref": "#/$defs/cpu_path"
+        },
+        "sha256": {
+          "$ref": "#/$defs/cpu_sha256"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 68719476736
+        },
+        "file_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200000
+        },
+        "site_packages": {
+          "type": "string",
+          "pattern": "^[^/].*/site-packages$",
+          "not": {
+            "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+          }
+        }
+      }
+    },
+    "cpu_selection": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "python",
+            "runtime",
+            "model",
+            "weights",
+            "weights_sha256"
+          ],
+          "properties": {
+            "source": {
+              "const": "local"
+            },
+            "python": {
+              "$ref": "#/$defs/cpu_python"
+            },
+            "runtime": {
+              "$ref": "#/$defs/cpu_runtime"
+            },
+            "model": {
+              "$ref": "#/$defs/cpu_model"
+            },
+            "weights": {
+              "$ref": "#/$defs/cpu_path"
+            },
+            "weights_sha256": {
+              "$ref": "#/$defs/cpu_sha256"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "catalog",
+            "catalog_sha256",
+            "package_id",
+            "package_sha256",
+            "model"
+          ],
+          "properties": {
+            "source": {
+              "const": "managed"
+            },
+            "catalog": {
+              "$ref": "#/$defs/cpu_path"
+            },
+            "catalog_sha256": {
+              "$ref": "#/$defs/cpu_sha256"
+            },
+            "package_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180,
+              "pattern": "^[A-Za-z0-9_.-]+$"
+            },
+            "package_sha256": {
+              "$ref": "#/$defs/cpu_sha256"
+            },
+            "model": {
+              "$ref": "#/$defs/cpu_model"
+            }
+          }
+        }
+      ]
+    },
+    "cpu_backend": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "backend"
+          ],
+          "properties": {
+            "backend": {
+              "const": "upscayl_vulkan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "backend",
+            "selection"
+          ],
+          "properties": {
+            "backend": {
+              "const": "cpu_realesrgan"
+            },
+            "selection": {
+              "$ref": "#/$defs/cpu_selection"
+            },
+            "tile_size": {
+              "type": "integer",
+              "minimum": 32,
+              "maximum": 512,
+              "default": 64
+            }
+          }
+        }
+      ]
+    },
+    "expected_pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "executable": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "const": "8.0.1"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
 }

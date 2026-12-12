@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.96
+version: 0.1.97
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,18 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Explicit managed spatial selection
+
+An optional spatial selector preserves omitted Vulkan defaults and distinguishes
+CPU runtime/checkpoint ownership. The current preparation boundary freezes only
+the selected dependencies, lowers an ordinary native source recipe and retains
+configuration-scoped package references through the existing store/lifecycle.
+Readback reobserves the frozen source, complete prefix and package/catalog pins;
+it never discovers or acquires replacements. Flow transports this contract;
+the CPU native owner keeps process/frame/clock/quality admission. Portable schema
+data remains closed over registered resources. Proposed ADR-0060 is unratified.
+
 
 ## CPU branch in the fixed source recipe
 

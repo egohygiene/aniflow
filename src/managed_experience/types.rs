@@ -98,6 +98,9 @@ pub struct ManagedMusicVideoConfiguration {
     /// Optional expected tool bytes, captured by explicit ffmpeg-bind.
     #[serde(default,skip_serializing_if="Option::is_none")]
     pub tool_pins:Option<super::prerequisites::ToolPins>,
+    /// Omission preserves the original Vulkan selection and serialized bytes.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub spatial_backend:Option<super::cpu::Backend>,
     #[serde(default = "output_scale")]
     pub output_scale: u8,
     #[serde(default,skip_serializing_if="Option::is_none")]
@@ -148,6 +151,7 @@ impl Default for ManagedMusicVideoConfiguration {
             ffmpeg: None,
             ffprobe: None,
             tool_pins:None,
+            spatial_backend:None,
             output_scale: output_scale(),
             upscale_target:None,
             upscayl_gpu_id: 0,
@@ -278,6 +282,7 @@ pub struct ResolvedManagedTool {
 
 impl ManagedMusicVideoConfiguration {
     pub fn validate(&self) -> crate::Result<()> {
+        super::cpu::validate_selection(self)?;
         if let Some(policy)=&self.upscale_target{policy.validate()?;}
         if let Some(pins)=&self.tool_pins{pins.validate_for(self)?;}
         use super::resolve::configuration;
