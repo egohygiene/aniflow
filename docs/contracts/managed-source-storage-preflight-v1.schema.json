@@ -1239,7 +1239,8 @@
         "native_scale_basis": {
           "enum": [
             "catalog_declaration",
-            "current_manual_provider_profile_assumption"
+            "current_manual_provider_profile_assumption",
+            "conditional_model_profile_not_selected"
           ]
         },
         "requested_output_scale": {
@@ -1260,7 +1261,7 @@
         },
         "roles": {
           "type": "array",
-          "minItems": 3,
+          "minItems": 0,
           "maxItems": 3,
           "items": {
             "$ref": "#/$defs/defs_role"
@@ -1279,7 +1280,35 @@
         "target_geometry": {
           "$ref": "upscale-target-geometry-v1.schema.json"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "native_scale_basis": {
+                "const": "conditional_model_profile_not_selected"
+              }
+            },
+            "required": [
+              "native_scale_basis"
+            ]
+          },
+          "then": {
+            "properties": {
+              "roles": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "roles": {
+                "minItems": 3
+              }
+            }
+          }
+        }
+      ]
     },
     "defs_processingPolicy": {
       "type": "object",

@@ -23,6 +23,8 @@ pub struct Report {
     pub schema:String,pub artifact:Pin,pub request_sha256:String,pub source:SourceSubject,
     pub configuration:Document,pub prepared:Document,pub state:String,
     pub current_bytes_observed:bool,pub media_processing_performed:bool,pub native_qualified:bool,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub target_bypass:Option<super::target::BypassBinding>,
 }
 fn document(path:&Path,bytes:&[u8])->Document {
     Document {path:path.into(),sha256:crate::destination::local::hash(bytes),byte_count:bytes.len() as u64}
@@ -47,7 +49,7 @@ fn protected(output:&Path,prepared:&Prepared)->Result<()> {
     let mut paths=vec![prepared.source.path.as_path(),
         prepared.effective.ffmpeg.as_deref().ok_or_else(||invalid("frozen FFmpeg missing"))?,
         prepared.effective.ffprobe.as_deref().ok_or_else(||invalid("frozen ffprobe missing"))?];
-    for tool in std::iter::once(&prepared.upscayl).chain(prepared.rife.iter()) {
+    for tool in prepared.upscayl.iter().chain(prepared.rife.iter()) {
         paths.extend([tool.executable.as_path(),tool.param_path.as_path(),tool.weights_path.as_path()]);
         paths.extend(tool.runtime_files.iter().map(|file|file.path.as_path()));
     }
@@ -143,6 +145,7 @@ pub fn observe(pin:&Pin,token:&CancellationToken)->Result<Report> {
     Ok(Report {schema:STATUS_SCHEMA.into(),artifact:pin.clone(),request_sha256:prepared.request_sha256,
         source:prepared.source,configuration:document(&pin.directory.join(MEMBERS[0]),&config),
         prepared:document(&pin.directory.join(MEMBERS[1]),&data),state:"prepared_unqualified".into(),
+        target_bypass:prepared.target_bypass,
         current_bytes_observed:true,media_processing_performed:false,native_qualified:false})
 }
 /// Inspect managed retention only after the exact complete packet is current.

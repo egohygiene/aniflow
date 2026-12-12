@@ -11,8 +11,12 @@ pub struct Review {
     pub acquisition_performed:bool,pub cleanup_authority:bool,pub reservation:bool,
 }
 pub(crate) fn selection(configuration:&ManagedMusicVideoConfiguration,catalog:&ManagedCatalog,
-    token:&CancellationToken)->Result<Review>{
+    token:&CancellationToken,bypass:bool)->Result<Review>{
     check(token)?;
+    if bypass{return Ok(Review{schema:"aniflow.managed-cache-demand/v1".into(),cache_selected:false,
+        cache_directory:match &configuration.tools.cache_directory{Some(path)=>super::super::resolve::absolute(path.clone())?,None=>super::super::default_cache_directory()?},
+        package:None,settings_permit_transport:!configuration.tools.offline&&!configuration.tools.no_download,
+        preparation_approval_required:true,same_filesystem_install_observed:None,acquisition_performed:false,cleanup_authority:false,reservation:false});}
     let planned=plan_source_dependencies(catalog,configuration)?;
     if planned.tools.len()!=1{return Err(configuration_error("cache review requires one plain spatial selection"));}
     let tool=&planned.tools[0];
@@ -45,7 +49,12 @@ pub(crate) fn placements(review:&Review,minimum:u64)->(Vec<filesystem::Placement
 /// Original observe() remains unchanged unless the caller opts into this join.
 pub fn observe(request:&Request,catalog:&ManagedCatalog,token:&CancellationToken)->Result<native_policy::Report>{
     let mut report=native_policy::observe(request,catalog,token)?;
-    let mut cache=selection(&request.configuration,catalog,token)?;
+    if request.configuration.upscale_target.is_some()&&report.inspection.storage.selected.target_geometry.is_none(){
+        report.diagnostics.push("Managed cache demand is unresolved until source target geometry is observed; no neural role was looked up.".into());
+        return Ok(report);
+    }
+    let bypass=report.inspection.storage.selected.target_geometry.as_ref().is_some_and(|target|target.output_scale.is_none());
+    let mut cache=selection(&request.configuration,catalog,token,bypass)?;
     let Some(workspace)=report.native_policy.workspace_declared_allowance_bytes else{
         report.diagnostics.push("Cache selection is recorded, but source/partition demand is unavailable; no combined capacity conclusion.".into());
         report.managed_cache=Some(cache);return Ok(report);

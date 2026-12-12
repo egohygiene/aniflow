@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/providers/music-video-recipe/target-bypass.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mode",
+    "policy"
+  ],
+  "properties": {
+    "mode": {
+      "const": "target_bypass"
+    },
+    "policy": {
+      "allOf": [
+        {
+          "$ref": "../upscayl-recovery/target-policy.schema.json"
+        },
+        {
+          "properties": {
+            "force_reprocess": {
+              "const": false
+            }
+          }
+        }
+      ]
+    }
+  },
+  "description": "Policy-only bypass rechecked against actual original and accepted prepared frame identities; no neural configuration, fake model pins, execute fallback or downscale."
+}

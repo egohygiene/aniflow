@@ -387,7 +387,7 @@ pub(super) fn prepare_source(
 ) -> Result<Option<aniflow::music_video_recipe::SourceMusicVideoConfiguration>> {
     configuration.validate()?;
     let catalog = bundled_catalog()?;
-    let report = managed::plan_source_dependencies(&catalog, configuration)?;
+    let report = managed::plan_unobserved_source_dependencies(&catalog, configuration)?;
     if plan && !report.ready {
         let preview = managed::plan_source_preview(source, configuration, &catalog)?;
         print_result(CommandName::VideoMusicVideo, presentation, &preview, || {
@@ -428,6 +428,14 @@ pub(super) fn prepare_source(
         })
         .map_err(|failure| failure.error)?;
         return Ok(None);
+    }
+    if !plan&&configuration.upscale_target.is_some(){
+        let request=managed::preparation::Request{schema:managed::preparation::REQUEST_SCHEMA.into(),
+            source_video:source.to_path_buf(),configuration:configuration.clone(),
+            allow_download:!configuration.tools.offline&&!configuration.tools.no_download};
+        let prepared=managed::preparation::prepare(&request,&catalog,&HttpsDownloader,
+            &managed_control(cancellation,presentation))?;
+        return Ok(Some(prepared.native_configuration));
     }
     if !plan {
         // Apply the existing bounded source identity and cache/source separation

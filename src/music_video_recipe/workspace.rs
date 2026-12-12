@@ -203,7 +203,7 @@ pub(super) fn require_managed_output(
         | MusicVideoUpscale::TargetResolution { configuration, .. } => {
             configuration.managed_runtime.as_ref()
         }
-        MusicVideoUpscale::Disabled { .. } => None,
+        MusicVideoUpscale::Disabled { .. }|MusicVideoUpscale::TargetBypass{..} => None,
     };
     if let Some(runtime) = upscale {
         runtime.require_output_disjoint(path)?;
@@ -297,7 +297,7 @@ pub(super) fn create_source(
                 &configuration.model.weights.path,
             ]);
         }
-        MusicVideoUpscale::Disabled { .. } => (),
+        MusicVideoUpscale::Disabled { .. }|MusicVideoUpscale::TargetBypass{..} => (),
     }
     create_root(parent, &inputs, &canonical_json_bytes(intent)?)
 }

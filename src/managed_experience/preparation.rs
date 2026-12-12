@@ -2,6 +2,7 @@
 //! Declarations and exact local bytes remain separate from native qualification.
 pub mod documents;
 pub mod lifecycle;
+pub mod target;
 use super::*;
 use crate::provider::{canonical_json_bytes, canonical_sha256, require_sha256};
 use crate::toolchain::managed::{ManagedCatalog, ManagedControl, ManagedDownloader, ManagedProvider};
@@ -82,7 +83,7 @@ pub fn plan(request:&Request,catalog:&ManagedCatalog,token:&CancellationToken)->
     let before=source(request,token)?;
     guard_cache_separation(&request.configuration.tools,&[request.source_video.clone()])?;
     if let Some(rife)=&request.configuration.interpolation {guard_cache_separation(&rife.tools,&[request.source_video.clone()])?;}
-    let dependencies=plan_source_dependencies(catalog,&request.configuration)?;
+    let dependencies=plan_unobserved_source_dependencies(catalog,&request.configuration)?;
     if source(request,token)?!=before{return Err(invalid("source changed during preparation planning"));}
     Ok(Plan {schema:PLAN_SCHEMA.into(),request_sha256:canonical_sha256(request)?,source:before,
         dependencies,download_selected:request.allow_download,media_probe_performed:false,
@@ -109,7 +110,9 @@ pub struct Prepared {
     pub effective:ManagedMusicVideoConfiguration,
     pub native_configuration:crate::music_video_recipe::SourceMusicVideoConfiguration,
     pub configuration_sha256:String,
-    pub upscayl:ResolvedManagedTool,pub rife:Option<ResolvedManagedTool>,
+    pub upscayl:Option<ResolvedManagedTool>,pub rife:Option<ResolvedManagedTool>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub target_bypass:Option<target::BypassBinding>,
     pub retention_references:Vec<String>,
     pub media_processing_performed:bool,pub native_qualified:bool,
 }
@@ -185,9 +188,20 @@ impl Prepared {
             ||canonical_json_bytes(self)?.len() as u64>DOCUMENT_BYTES
         {return Err(invalid("prepared source identity, fields or authority differ"));}
         self.native_configuration.validate()?;
-        selected_tool(&self.effective.tools.upscayl,&self.upscayl)?;
+        match (&self.upscayl,&self.target_bypass){
+            (Some(tool),None)=>selected_tool(&self.effective.tools.upscayl,tool)?,
+            (None,Some(binding))=>{
+                binding.validate(&self.request,&self.effective,&self.source)?;
+                if !matches!(&self.native_configuration.recipe.upscale,crate::music_video_recipe::MusicVideoUpscale::TargetBypass{policy}
+                        if Some(policy)==self.effective.upscale_target.as_ref())
+                    ||self.native_configuration.extraction.ffprobe!=binding.ffprobe{
+                    return Err(invalid("target bypass must retain its exact source probe and policy-only neural bypass"));
+                }
+            }
+            _=>return Err(invalid("prepared source must select exactly one neural dependency set or observed target bypass")),
+        }
         if let (Some(options),Some(tool))=(&self.effective.interpolation,&self.rife){selected_tool(&options.tools.rife,tool)?;}
-        let count=usize::from(self.upscayl.package_id.is_some())+usize::from(self.rife.as_ref().is_some_and(|t|t.package_id.is_some()));
+        let count=usize::from(self.upscayl.as_ref().is_some_and(|tool|tool.package_id.is_some()))+usize::from(self.rife.as_ref().is_some_and(|t|t.package_id.is_some()));
         let reference=format!("configuration-{}",self.configuration_sha256);
         if self.retention_references.len()!=count||self.retention_references.iter().any(|r|r!=&reference){return Err(invalid("prepared retention identity differs from exact native configuration"));}
         Ok(())
@@ -197,9 +211,13 @@ impl Prepared {
     pub fn recheck(&self,token:&CancellationToken)->Result<()> {
         self.validate()?;
         if source(&self.request,token)?!=self.source{return Err(invalid("prepared source bytes changed"));}
-        current_tool(&self.upscayl,token)?;
+        if let Some(tool)=&self.upscayl{current_tool(tool,token)?;}
         if let Some(tool)=&self.rife {current_tool(tool,token)?;}
-        let native=build_source(&self.effective,&self.upscayl,self.rife.as_ref())?;
+        let native=match (&self.upscayl,&self.target_bypass){
+            (Some(tool),None)=>build_source(&self.effective,tool,self.rife.as_ref())?,
+            (None,Some(binding))=>build_source_bypass(&self.effective,&binding.decision,self.rife.as_ref())?,
+            _=>return Err(invalid("prepared spatial selection differs")),
+        };
         if canonical_sha256(&native)?!=self.configuration_sha256{return Err(invalid("prepared native recipe or FFmpeg bytes changed"));}
         lifecycle::check(self,token)?;
         if source(&self.request,token)?!=self.source{return Err(invalid("source changed during prepared readback"));}
@@ -213,7 +231,9 @@ pub fn prepare(request:&Request,catalog:&ManagedCatalog,downloader:&dyn ManagedD
     control.check()?;
     request.validate()?;
     let prerequisites=super::prerequisites::require_compatible(&request.configuration,&control.cancellation)?;
-    let before=plan(request,catalog,&control.cancellation)?;
+    let source_before=source(request,&control.cancellation)?;
+    guard_cache_separation(&request.configuration.tools,&[request.source_video.clone()])?;
+    if let Some(rife)=&request.configuration.interpolation{guard_cache_separation(&rife.tools,&[request.source_video.clone()])?;}
     // Observe exact versions before any selected network request, then keep
     // the frozen recipe bound to those same executable paths and bytes.
     let effective=freeze(&request.configuration)?;
@@ -221,22 +241,31 @@ pub fn prepare(request:&Request,catalog:&ManagedCatalog,downloader:&dyn ManagedD
         &local_ffmpeg_pin(effective.ffmpeg.as_deref(),"ffmpeg")?,
         &local_ffmpeg_pin(effective.ffprobe.as_deref(),"ffprobe")?)?;
     let mut selected=control.clone();selected.offline|=!request.allow_download;
-    let upscayl=resolve_tool(catalog,&effective.tools,ManagedProvider::Upscayl,downloader,&selected)?;
+    let target_bypass=target::observe(request,&effective,&source_before,&selected.cancellation)?;
+    let upscayl=if target_bypass.is_some(){None}else{
+        Some(resolve_tool(catalog,&effective.tools,ManagedProvider::Upscayl,downloader,&selected)?)
+    };
     let rife=effective.interpolation.as_ref().map(|r|
         resolve_tool(catalog,&r.tools,ManagedProvider::Rife,downloader,&selected)).transpose()?;
-    let native_configuration=build_source(&effective,&upscayl,rife.as_ref())?;
+    let native_configuration=match (&upscayl,&target_bypass){
+        (Some(tool),None)=>build_source(&effective,tool,rife.as_ref())?,
+        (None,Some(binding))=>build_source_bypass(&effective,&binding.decision,rife.as_ref())?,
+        _=>return Err(invalid("ambiguous managed spatial selection")),
+    };
     super::prerequisites::require_same_tools(&prerequisites,
         &native_configuration.extraction.ffmpeg,&native_configuration.extraction.ffprobe)?;
     let bytes=canonical_json_bytes(&native_configuration)?;
     let mut retention_references=Vec::new();
-    if let Some(value)=retain_native_configuration(&effective.tools,&upscayl,&bytes)? {retention_references.push(value);}
+    if let Some(tool)=&upscayl{
+        if let Some(value)=retain_native_configuration(&effective.tools,tool,&bytes)? {retention_references.push(value);}
+    }
     if let (Some(config),Some(tool))=(&effective.interpolation,&rife) {
         if let Some(value)=retain_native_configuration(&config.tools,tool,&bytes)? {retention_references.push(value);}
     }
     let prepared=Prepared {schema:PREPARED_SCHEMA.into(),request:request.clone(),
-        request_sha256:before.request_sha256,source:before.source,effective,
+        request_sha256:canonical_sha256(request)?,source:source_before,effective,
         configuration_sha256:canonical_sha256(&native_configuration)?,native_configuration,
-        upscayl,rife,retention_references,media_processing_performed:false,native_qualified:false};
+        upscayl,rife,target_bypass,retention_references,media_processing_performed:false,native_qualified:false};
     prepared.recheck(&selected.cancellation)?;Ok(prepared)
 }
 #[cfg(test)]

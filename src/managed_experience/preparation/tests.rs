@@ -59,7 +59,7 @@ fn changed_source_and_mandatory_or_model_bytes_refuse_reuse() {
     for which in 0..4 {
         let (_root,result)=prepared();
         let file=match which {0=>&result.source.path,1=>result.effective.ffmpeg.as_ref().unwrap(),
-            2=>&result.upscayl.param_path,_=>&result.upscayl.weights_path};
+            2=>&result.upscayl.as_ref().unwrap().param_path,_=>&result.upscayl.as_ref().unwrap().weights_path};
         std::fs::write(file,b"changed selected bytes").unwrap();
         assert!(result.recheck(&CancellationToken::default()).is_err());
     }
@@ -69,7 +69,7 @@ fn changed_source_and_mandatory_or_model_bytes_refuse_reuse() {
 fn changed_effective_scale_or_explicit_model_selection_is_not_a_compatible_preparation() {
     let (_root,result)=prepared();let mut changed=result.clone();changed.effective.output_scale=4;
     assert!(changed.validate().is_err());
-    let mut changed=result;changed.upscayl.model_id="different-model".into();
+    let mut changed=result;changed.upscayl.as_mut().unwrap().model_id="different-model".into();
     assert!(changed.validate().is_err());
 }
 #[test]

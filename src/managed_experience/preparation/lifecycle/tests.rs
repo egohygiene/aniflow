@@ -49,14 +49,14 @@ fn managed_current_report_requires_existing_exact_configuration_retention() {
 fn explicit_reference_release_invalidates_the_prepared_packet_without_repair() {
     let (_root,prepared,_catalog,_downloads)=fixture();
     let store=ManagedStore::new(prepared.effective.tools.cache_directory.clone().unwrap()).unwrap();
-    store.release_retention(prepared.upscayl.package_id.as_ref().unwrap(),&prepared.retention_references[0]).unwrap();
+    store.release_retention(prepared.upscayl.as_ref().unwrap().package_id.as_ref().unwrap(),&prepared.retention_references[0]).unwrap();
     assert!(prepared.recheck(&CancellationToken::default()).is_err());
 }
 #[test]
 fn owned_license_or_other_package_member_corruption_is_not_ignored() {
     let (_root,prepared,_catalog,_downloads)=fixture();
     let store=ManagedStore::new(prepared.effective.tools.cache_directory.clone().unwrap()).unwrap();
-    std::fs::write(store.package_root(prepared.upscayl.package_id.as_ref().unwrap()).unwrap().join("LICENSE"),b"changed license").unwrap();
+    std::fs::write(store.package_root(prepared.upscayl.as_ref().unwrap().package_id.as_ref().unwrap()).unwrap().join("LICENSE"),b"changed license").unwrap();
     assert!(observe(&prepared,&CancellationToken::default()).is_err());
 }
 #[test]

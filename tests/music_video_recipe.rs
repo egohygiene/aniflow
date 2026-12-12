@@ -1041,3 +1041,19 @@ fn target_resume_refuses_changed_policy_or_current_input_even_when_both_decision
         assert!(!fixture.root.join("launched").exists());
     }
 }
+
+#[test]
+fn policy_only_bypass_rechecks_actual_frames_and_cannot_become_neural_fallback(){
+    let mut fixture=fixture();fixture.select_target(2,2);fixture.remove_neural_files();
+    fixture.settings["upscale"]=json!({"mode":"target_bypass","policy":{
+        "schema":"aniflow.upscale-target-policy/v1","width":2,"height":2,"mode":"exact","force_reprocess":false}});
+    let before=snapshot(&fixture.root);
+    let plan=music_video_recipe::plan(&fixture.request(),&CancellationToken::default()).unwrap();
+    assert_eq!(plan.phases[1].state,MusicVideoPhaseState::AlreadyTarget);
+    assert!(plan.target_resolution.as_ref().unwrap().required_components.is_empty());
+    fixture.settings["upscale"]["policy"]["width"]=json!(4);
+    fixture.settings["upscale"]["policy"]["height"]=json!(4);
+    assert!(music_video_recipe::plan(&fixture.request(),&CancellationToken::default()).is_err());
+    assert_eq!(snapshot(&fixture.root),before);
+    assert!(!fixture.root.join("launched").exists());
+}

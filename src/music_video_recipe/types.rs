@@ -41,6 +41,9 @@ pub enum MusicVideoUpscale {
         policy: UpscaleTargetPolicy,
         configuration: UpscaylRecoveryConfiguration,
     },
+    /// Policy-only admission: actual current frames must satisfy a bypass;
+    /// missing neural configuration can never become execute/fallback authority.
+    TargetBypass {policy:UpscaleTargetPolicy},
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
