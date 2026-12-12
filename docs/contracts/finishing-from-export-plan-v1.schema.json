@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-from-export-plan-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "exported_artifact_id",
+    "accepted_export_chain",
+    "coordinator_request",
+    "coordinator_request_sha256",
+    "coordination_sha256",
+    "extraction_requested",
+    "upscale_requested",
+    "media_processing_started",
+    "creative_approval",
+    "publication_authority"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.finishing-from-export-plan/v1"
+    },
+    "exported_artifact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "accepted_export_chain": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run_directory",
+          "completion_id",
+          "plan_sha256"
+        ],
+        "properties": {
+          "run_directory": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^/",
+            "not": {
+              "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)"
+            }
+          },
+          "completion_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "plan_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "coordinator_request": {
+      "oneOf": [
+        {
+          "$ref": "finishing-coordinator-request-v1.schema.json"
+        },
+        {
+          "$ref": "finishing-coordinator-request-v2.schema.json"
+        },
+        {
+          "$ref": "finishing-coordinator-request-v3.schema.json"
+        },
+        {
+          "$ref": "finishing-coordinator-request-v4.schema.json"
+        },
+        {
+          "$ref": "finishing-coordinator-request-v5.schema.json"
+        },
+        {
+          "$ref": "finishing-coordinator-request-v6.schema.json"
+        },
+        {
+          "$ref": "finishing-coordinator-request-v7.schema.json"
+        },
+        {
+          "$ref": "finishing-coordinator-request-v8.schema.json"
+        }
+      ]
+    },
+    "coordinator_request_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "coordination_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "extraction_requested": {
+      "const": false
+    },
+    "upscale_requested": {
+      "const": false
+    },
+    "media_processing_started": {
+      "const": false
+    },
+    "creative_approval": {
+      "const": "not_granted_by_export_navigation"
+    },
+    "publication_authority": {
+      "const": "none"
+    }
+  }
+}

@@ -296,3 +296,10 @@ ADR-0053 remains proposed/null. Explicit share v4 composes the existing reviewed
 PNG-caption program with the existing native share/final-exclusive-byte owner;
 no new processing engine, automatic review, fallback or publication authority
 is introduced. Compiler/native/media/quality evidence remains deferred.
+
+## Accepted-export finishing navigation (Flow171 A4)
+
+The existing finite-finishing boundary in proposed ADR-0036 is extended with
+read-only native-parent navigation and a fresh ordinary request packet. It
+creates no acceptance/adoption engine, media replay, automatic review or release
+claim. The proposal remains unratified/null; execution stays deferred.

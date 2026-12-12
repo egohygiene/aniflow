@@ -3,6 +3,10 @@ use super::*;
 use aniflow::music_video_recipe::finishing::coordinator::{self, Request};
 #[derive(Debug, Subcommand)]
 pub(super) enum VariantsCommands {
+    /// Resolve an existing accepted export to its retained clean master; no media.
+    FromExportPlan { #[arg(long)] request:PathBuf },
+    /// Save an ordinary finishing request in a fresh private packet; no media.
+    FromExportPrepare { #[arg(long)] request:PathBuf, #[arg(long)] output_directory:PathBuf },
     Plan { #[arg(long)] request: PathBuf },
     Run { #[arg(long)] request: PathBuf, #[arg(long)] run_directory: PathBuf },
     Resume { #[arg(long)] request: PathBuf, #[arg(long)] run_directory: PathBuf },
@@ -11,6 +15,8 @@ pub(super) enum VariantsCommands {
 impl VariantsCommands {
     pub(super) fn name(&self) -> CommandName {
         match self {
+            Self::FromExportPlan{..}=>CommandName::VideoVariantsFromExportPlan,
+            Self::FromExportPrepare{..}=>CommandName::VideoVariantsFromExportPrepare,
             Self::Plan{..}=>CommandName::VideoVariantsPlan,
             Self::Run{..}=>CommandName::VideoVariantsRun,
             Self::Resume{..}=>CommandName::VideoVariantsResume,
@@ -25,6 +31,18 @@ pub(super) fn dispatch(command: VariantsCommands, presentation: Presentation) ->
     let name = command.name();
     let token = cli_cancellation_token()?;
     match command {
+        VariantsCommands::FromExportPlan{request}=>{
+            let selected=aniflow::music_video_recipe::finishing::from_export::Request::from_json_slice(
+                &read_bounded_configuration(&request,"from-export finishing request",262_144)?)?;
+            let report=aniflow::music_video_recipe::finishing::from_export::plan(&selected,&token)?;
+            print_result(name,presentation,&report,||println!("Finishing from retained accepted master; no extraction or upscale requested."))
+        }
+        VariantsCommands::FromExportPrepare{request,output_directory}=>{
+            let selected=aniflow::music_video_recipe::finishing::from_export::Request::from_json_slice(
+                &read_bounded_configuration(&request,"from-export finishing request",262_144)?)?;
+            let report=aniflow::music_video_recipe::finishing::from_export::prepare(&selected,&absolute_delivery_path(output_directory)?,&token)?;
+            print_result(name,presentation,&report,||println!("Ordinary finishing request saved under {}",report.directory.display()))
+        }
         VariantsCommands::Plan{request}=>{
             let value=coordinator::plan(&read(&request)?,&token)?;
             print_result(name,presentation,&value,||println!("Explicit native finishing selections: {}",value.payload.variants.len()))
@@ -75,4 +93,12 @@ mod tests {
             assert!(Cli::try_parse_from(["aniflow","video","variants","plan","--request","selected.json",flag]).is_err());
         }
     }
+    #[test]
+    fn from_export_delivery_requires_explicit_request_and_separate_packet() {
+        assert!(Cli::try_parse_from(["aniflow","video","variants","from-export-plan"]).is_err());
+        assert!(Cli::try_parse_from(["aniflow","video","variants","from-export-prepare","--request","source.json"]).is_err());
+        assert_eq!(Cli::try_parse_from(["aniflow","video","variants","from-export-plan","--request","source.json"]).unwrap().command.name(),
+            CommandName::VideoVariantsFromExportPlan);
+    }
+
 }

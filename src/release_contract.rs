@@ -292,6 +292,9 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("finishing-from-export-request-v1",include_bytes!("../docs/contracts/finishing-from-export-request-v1.schema.json")),
+            schema("finishing-from-export-plan-v1",include_bytes!("../docs/contracts/finishing-from-export-plan-v1.schema.json")),
+            schema("finishing-from-export-receipt-v1",include_bytes!("../docs/contracts/finishing-from-export-receipt-v1.schema.json")),
             schema("share-video-request-v4",include_bytes!("../docs/contracts/share-video-request-v4.schema.json")),
             schema("share-video-intent-v4",include_bytes!("../docs/contracts/share-video-intent-v4.schema.json")),
             schema("share-video-operation-v4",include_bytes!("../docs/contracts/share-video-operation-v4.schema.json")),

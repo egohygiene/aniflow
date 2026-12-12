@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-from-export-request-v1.schema.json",
+  "title": "Finite finishing from an accepted export v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "exported_run_directory",
+    "exported_artifact_id",
+    "original_source_id",
+    "settings"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.finishing-from-export-request/v1"
+    },
+    "exported_run_directory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/",
+      "not": {
+        "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)"
+      }
+    },
+    "exported_artifact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "original_source_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coordinator_schema",
+        "output_directory",
+        "delivery",
+        "provider_executable",
+        "variants"
+      ],
+      "properties": {
+        "coordinator_schema": {
+          "enum": [
+            "aniflow.finishing-coordinator-request/v1",
+            "aniflow.finishing-coordinator-request/v2",
+            "aniflow.finishing-coordinator-request/v3",
+            "aniflow.finishing-coordinator-request/v4",
+            "aniflow.finishing-coordinator-request/v5",
+            "aniflow.finishing-coordinator-request/v6",
+            "aniflow.finishing-coordinator-request/v7",
+            "aniflow.finishing-coordinator-request/v8"
+          ]
+        },
+        "output_directory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/",
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)"
+          }
+        },
+        "delivery": {
+          "$ref": "finishing-variants-request-v1.schema.json#/properties/delivery"
+        },
+        "provider_executable": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/",
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)"
+          }
+        },
+        "variants": {
+          "$ref": "finishing-variants-request-v1.schema.json#/properties/variants"
+        },
+        "captions": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "finishing-variants-request-v6.schema.json#/properties/captions"
+            }
+          ]
+        },
+        "creator_text": {
+          "$ref": "finishing-coordinator-request-v1.schema.json#/properties/creator_text"
+        },
+        "creator_image": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "finishing-coordinator-request-v8.schema.json#/properties/creator_image"
+            }
+          ]
+        },
+        "share": {
+          "$ref": "finishing-coordinator-request-v1.schema.json#/properties/share"
+        },
+        "clean_delivery": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "finishing-coordinator-request-v8.schema.json#/properties/clean_delivery"
+            }
+          ]
+        },
+        "caption_review": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "finishing-coordinator-request-v7.schema.json#/properties/caption_review"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "$comment": "Native owners reobserve current completion and retained exact master. No loose/foreign import, media processing, extraction, upscale, automatic review or publication. All new compiler/schema/native controls NOT RUN."
+}
