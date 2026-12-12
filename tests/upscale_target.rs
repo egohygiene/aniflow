@@ -250,3 +250,19 @@ fn policy_is_closed_and_decisions_bind_changed_inputs_and_configuration() {
             .is_err()
     );
 }
+
+#[test]
+fn source_geometry_projection_preserves_target_policy_without_fake_frame_ids(){
+    use aniflow::upscale_target::{decide_geometry,UpscaleTargetPolicy,UpscaleTargetMode,UpscaleTargetStatus};
+    let mut policy=UpscaleTargetPolicy{schema:"aniflow.upscale-target-policy/v1".into(),
+        width:3840,height:2160,mode:UpscaleTargetMode::Exact,force_reprocess:false};
+    assert_eq!(decide_geometry(1920,1080,Some(&policy)).unwrap().output_scale,Some(2));
+    assert_eq!(decide_geometry(3840,2160,Some(&policy)).unwrap().status,UpscaleTargetStatus::AlreadyTarget);
+    assert!(decide_geometry(2560,1440,Some(&policy)).is_err());
+    policy.mode=UpscaleTargetMode::Minimum;
+    let minimum=decide_geometry(2560,1440,Some(&policy)).unwrap();
+    assert_eq!((minimum.effective_width,minimum.effective_height),(5120,2880));
+    assert!(decide_geometry(1080,1920,Some(&policy)).is_err());
+    let raw=serde_json::to_value(minimum).unwrap();
+    assert!(raw.get("frame_index_sha256").is_none()&&raw.get("unchanged_input_sha256").is_none());
+}

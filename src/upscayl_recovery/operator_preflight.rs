@@ -395,6 +395,17 @@ fn unavailable(reason: UnavailableReason) -> Diagnostic {
 /// and compare their fresh demand using the opaque physical observation owner.
 /// Kernel I/O and parser CPU cannot be hard-preempted by stage-boundary checks.
 pub fn observe(request: &Request, token: &CancellationToken) -> Result<Report> {
+    Ok(observe_selected(request,None,token)?.0)
+}
+/// Reuse the same bounded source/filesystem observer and pure target owner.
+/// Source unavailability leaves target geometry unresolved. Bypass carries no
+/// neural estimate; its extraction/assembly allowances belong to the caller.
+pub fn observe_target(request:&Request,policy:&crate::upscale_target::UpscaleTargetPolicy,
+    token:&CancellationToken)->Result<(Report,Option<crate::upscale_target::GeometryDecision>)>{
+    policy.validate()?;observe_selected(request,Some(policy),token)
+}
+fn observe_selected(request:&Request,policy:Option<&crate::upscale_target::UpscaleTargetPolicy>,
+    token:&CancellationToken)->Result<(Report,Option<crate::upscale_target::GeometryDecision>)>{
     request.validate()?;
     let deadline = Deadline::new(request.maximum_elapsed_milliseconds);
     deadline.check(token)?;
@@ -419,7 +430,24 @@ pub fn observe(request: &Request, token: &CancellationToken) -> Result<Report> {
     deadline.check(token)?;
     let storage = filesystem::observe(&request.workspaces.placements(), token)?;
     deadline.check(token)?;
-    finish_report(request, source, storage, diagnostics, attempted, &deadline, token)
+    let target=match (&source,policy){
+        (Some(source),Some(policy))=>Some(crate::upscale_target::decide_geometry(source.width,source.height,Some(policy))?),
+        _=>None,
+    };
+    let report=if let Some(target)=&target {
+        if let Some(scale)=target.output_scale{
+            let mut lowered=request.clone();lowered.output_scale=scale;
+            finish_report(&lowered,source,storage,diagnostics,attempted,&deadline,token)?
+        }else{
+            let complete=storage.report().all_placements_observed;
+            let mut report=finish_report(request,None,storage,diagnostics,attempted,&deadline,token)?;
+            report.source_observation=source;
+            report.observation_status=if complete{ObservationStatus::Observed}else{ObservationStatus::Partial};
+            report.declared_estimate_basis="target bypass: no neural estimate; caller must retain extraction/import/assembly/validator allowances. Actual source admission remains separate.".into();
+            report
+        }
+    }else{finish_report(request,source,storage,diagnostics,attempted,&deadline,token)?};
+    Ok((report,target))
 }
 
 fn finish_report(

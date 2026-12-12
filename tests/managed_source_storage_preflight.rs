@@ -414,3 +414,23 @@ fn offline_missing_cache_demand_is_a_blocker_without_acquisition(){
     assert!(report.native_policy.findings.iter().any(|finding|finding.code=="managed_acquisition_blocked"));
     assert!(!selected.configuration.tools.cache_directory.as_ref().unwrap().exists());
 }
+
+#[test]
+fn managed_target_preflight_uses_selected_dimensions_and_preserves_bypass_cost_scope(){
+    use aniflow::upscale_target::{UpscaleTargetPolicy,UpscaleTargetMode};
+    let fixture=Fixture::new();let mut selected=request(&fixture,Mode::Valid);
+    let source=preflight::observe(&selected,&catalog(),&CancellationToken::default()).unwrap()
+        .operator.source_observation.unwrap();
+    selected.configuration.upscale_target=Some(UpscaleTargetPolicy{schema:"aniflow.upscale-target-policy/v1".into(),
+        width:source.width*3,height:source.height*3,mode:UpscaleTargetMode::Exact,force_reprocess:false});
+    let report=preflight::advice::observe(&selected,&catalog(),&CancellationToken::default()).unwrap();
+    assert_eq!(report.storage.selected.target_geometry.as_ref().unwrap().output_scale,Some(3));
+    assert_eq!(report.advice.geometry.unwrap().requested_width,source.width*3);
+    selected.configuration.upscale_target.as_mut().unwrap().width=source.width;
+    selected.configuration.upscale_target.as_mut().unwrap().height=source.height;
+    let report=preflight::native_policy::observe(&selected,&catalog(),&CancellationToken::default()).unwrap();
+    assert!(report.inspection.storage.operator.declared_estimate.is_none());
+    assert!(!report.native_policy.stages.iter().any(|stage|stage.role=="upscale_recovery"));
+    assert!(report.native_policy.stages.iter().any(|stage|stage.role=="assembly"));
+    assert!(!selected.output_directory.exists());
+}

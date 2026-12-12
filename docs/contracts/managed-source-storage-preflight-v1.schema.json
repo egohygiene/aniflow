@@ -62,7 +62,7 @@
     "defs_operator_u64": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 18446744073709551615
+      "maximum": 18446744073709552000
     },
     "defs_operator_u32": {
       "type": "integer",
@@ -183,12 +183,12 @@
         "frame_rate_numerator": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 18446744073709551615
+          "maximum": 18446744073709552000
         },
         "frame_rate_denominator": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 18446744073709551615
+          "maximum": 18446744073709552000
         },
         "selected_video_stream": {
           "anyOf": [
@@ -417,7 +417,7 @@
     "defs_operator_declaredEstimate_u64": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 18446744073709551615
+      "maximum": 18446744073709552000
     },
     "defs_operator_declaredEstimate_token": {
       "type": "string",
@@ -1138,7 +1138,7 @@
     "defs_u64": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 18446744073709551615
+      "maximum": 18446744073709552000
     },
     "defs_sha256": {
       "type": "string",
@@ -1275,6 +1275,9 @@
               "type": "null"
             }
           ]
+        },
+        "target_geometry": {
+          "$ref": "upscale-target-geometry-v1.schema.json"
         }
       }
     },

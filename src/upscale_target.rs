@@ -153,38 +153,32 @@ impl UpscaleTargetInput {
 /// Disabled and at/above-target cases retain the exact current input identity.
 /// Exact specifies the result when processing is needed; an existing larger
 /// same-aspect input is retained unless force_reprocess explicitly forbids skip.
-pub fn decide(
-    input: &UpscaleTargetInput,
-    policy: Option<&UpscaleTargetPolicy>,
-) -> Result<UpscaleTargetDecision> {
-    input.validate()?;
-    let input_sha256 = canonical_sha256(input)?;
-    let mut decision = UpscaleTargetDecision {
-        schema: UPSCALE_TARGET_DECISION_SCHEMA_V1.to_owned(),
-        input: input.clone(),
-        policy: policy.cloned(),
-        input_sha256: input_sha256.clone(),
-        policy_sha256: policy.map(canonical_sha256).transpose()?,
-        status: UpscaleTargetStatus::Disabled,
-        reason: "target-resolution processing is disabled".to_owned(),
-        effective_width: input.width,
-        effective_height: input.height,
-        output_scale: None,
-        unchanged_input_sha256: Some(input_sha256),
-    };
+/// Geometry-only projection for an observed source, without invented frame/index
+/// digests. Native decisions below attach actual accepted-frame identities.
+#[derive(Debug,Clone,PartialEq,Eq,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GeometryDecision {
+    pub status:UpscaleTargetStatus,pub reason:String,
+    pub effective_width:u32,pub effective_height:u32,pub output_scale:Option<u8>,
+}
+pub fn decide_geometry(input_width:u32,input_height:u32,policy:Option<&UpscaleTargetPolicy>)->Result<GeometryDecision>{
+    if input_width==0||input_height==0{return Err(invalid("positive observed source dimensions required"));}
+    let mut decision=GeometryDecision{status:UpscaleTargetStatus::Disabled,
+        reason:"target-resolution processing is disabled".into(),
+        effective_width:input_width,effective_height:input_height,output_scale:None};
     let Some(policy) = policy else {
         return Ok(decision);
     };
     policy.validate()?;
-    if u64::from(input.width) * u64::from(policy.height)
-        != u64::from(input.height) * u64::from(policy.width)
+    if u64::from(input_width) * u64::from(policy.height)
+        != u64::from(input_height) * u64::from(policy.width)
     {
         return Err(invalid(
             "target aspect ratio differs from both oriented input dimensions; implicit crop, stretch or resize is unsupported",
         ));
     }
-    if !policy.force_reprocess && input.width >= policy.width && input.height >= policy.height {
-        if input.width == policy.width && input.height == policy.height {
+    if !policy.force_reprocess && input_width >= policy.width && input_height >= policy.height {
+        if input_width == policy.width && input_height == policy.height {
             decision.status = UpscaleTargetStatus::AlreadyTarget;
             decision.reason =
                 "current frames already match both target dimensions; preserving the exact input"
@@ -198,10 +192,10 @@ pub fn decide(
         return Ok(decision);
     }
     for scale in 2_u8..=4 {
-        let Some(width) = input.width.checked_mul(u32::from(scale)) else {
+        let Some(width) = input_width.checked_mul(u32::from(scale)) else {
             continue;
         };
-        let Some(height) = input.height.checked_mul(u32::from(scale)) else {
+        let Some(height) = input_height.checked_mul(u32::from(scale)) else {
             continue;
         };
         let meets_target = match policy.mode {
@@ -221,13 +215,24 @@ pub fn decide(
             decision.effective_width = width;
             decision.effective_height = height;
             decision.output_scale = Some(scale);
-            decision.unchanged_input_sha256 = None;
             return Ok(decision);
         }
     }
     Err(invalid(
         "target cannot be reached with an integer output scale of 2, 3 or 4; 1x reprocessing, downscaling and implicit resize are unsupported",
     ))
+}
+pub fn decide(input:&UpscaleTargetInput,policy:Option<&UpscaleTargetPolicy>)->Result<UpscaleTargetDecision>{
+    input.validate()?;
+    let geometry=decide_geometry(input.width,input.height,policy)?;
+    let input_sha256=canonical_sha256(input)?;
+    Ok(UpscaleTargetDecision{
+        schema:UPSCALE_TARGET_DECISION_SCHEMA_V1.into(),input:input.clone(),policy:policy.cloned(),
+        input_sha256:input_sha256.clone(),policy_sha256:policy.map(canonical_sha256).transpose()?,
+        status:geometry.status,reason:geometry.reason,effective_width:geometry.effective_width,
+        effective_height:geometry.effective_height,output_scale:geometry.output_scale,
+        unchanged_input_sha256:if geometry.output_scale.is_none(){Some(input_sha256)}else{None},
+    })
 }
 
 impl UpscaleTargetDecision {

@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.86
+version: 0.1.87
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,17 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Managed target selection
+
+The managed layer carries the native target policy without duplicating its
+geometry arithmetic. A pure geometry projection can describe an observed
+source without inventing future frame/index identities. Native target decisions
+still bind actual accepted frames and retain their own admission/reuse checks.
+Explicit source observation lowers requested geometry for advisory storage;
+a bypass omits neural estimates while retaining extraction/import/assembly.
+Unobserved geometry stays pending. Fixed scale defaults and serialization remain
+unchanged when no target is selected.
 
 ## Managed resume capacity composition
 

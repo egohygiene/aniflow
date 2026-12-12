@@ -71,6 +71,8 @@ pub struct Selection {
     pub declared_native_scale: u8,
     pub native_scale_basis: String,
     pub requested_output_scale: u8,
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub target_geometry:Option<crate::upscale_target::GeometryDecision>,
     pub frames_per_checkpoint: u32,
     pub offline: bool,
     pub no_download: bool,
@@ -275,10 +277,12 @@ pub fn observe(request: &Request, catalog: &ManagedCatalog, token: &Cancellation
     input.validate()?;
     let selection_elapsed_milliseconds = u64::try_from(started.elapsed().as_millis())
         .map_err(|_| configuration("managed selection elapsed-time overflow"))?;
-    let operator = operator_preflight::observe(&input, token)?;
+    let (operator,target_geometry)=if let Some(policy)=&settings.upscale_target{
+        operator_preflight::observe_target(&input,policy,token)?
+    }else{(operator_preflight::observe(&input,token)?,None)};
     check(token)?;
     if let Some(source) = &operator.source_observation {
-        let scale = u64::from(settings.output_scale);
+        let scale = u64::from(target_geometry.as_ref().map(|t|t.output_scale.unwrap_or(1)).unwrap_or(settings.output_scale));
         let requested_pixels = mul(mul(u64::from(source.width), u64::from(source.height))?, mul(scale, scale)?)?;
         if requested_pixels > settings.maximum_output_pixels {
             return Err(configuration("observed requested output geometry exceeds --maximum-output-pixels; select a supported lower --output-scale or explicitly review the pixel policy and GPU/storage requirements"));
@@ -293,7 +297,7 @@ pub fn observe(request: &Request, catalog: &ManagedCatalog, token: &Cancellation
             native_scale_basis: if tool.package_id.is_empty() {
                 "current_manual_provider_profile_assumption".into()
             } else { "catalog_declaration".into() },
-            requested_output_scale: settings.output_scale,
+            requested_output_scale: settings.output_scale,target_geometry,
             frames_per_checkpoint: settings.frames_per_chunk,
             offline: planned.offline, no_download: planned.no_download,
             roles: tool.roles.iter().map(|role| RoleSummary {

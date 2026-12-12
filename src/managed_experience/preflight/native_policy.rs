@@ -92,6 +92,8 @@ pub fn assess(configuration:&ManagedMusicVideoConfiguration,inspection:&advice::
         source_bytes,tools,configuration.maximum_capture_bytes as u64)?,mul(input_set,2)?])?;
     result.stages.push(stage("extraction",extraction_lower,extraction_upper,configuration.maximum_working_bytes,
         "native fixed snapshot/report/capture formula; upper adds two complete accepted-PNG ceiling sets. Actual PNG materialization is separately admitted at runtime."));
+    let bypass=inspection.storage.selected.target_geometry.as_ref().is_some_and(|target|target.output_scale.is_none());
+    if bypass{result.selected_partition_supported=Some(true);}else{
     let recovery=DiskPolicy{
         execution:UpscaylExecutionPolicy::BoundedChunk{frames_per_chunk:configuration.frames_per_chunk,
             timeout_milliseconds:configuration.chunk_timeout_milliseconds,maximum_tool_output_bytes:1_048_576},
@@ -114,6 +116,7 @@ pub fn assess(configuration:&ManagedMusicVideoConfiguration,inspection:&advice::
                 error.message().chars().take(2048).collect(),
                 "Review --frames-per-chunk and the actual frame count within the existing native partition. Do not drop source frames or bypass the native limit.");
         }
+    }
     }
     let assembly_lower=crate::video_assembly::working_allowance(source_bytes,0,0,
         configuration.maximum_video_output_bytes,configuration.maximum_capture_bytes as u64)?;
