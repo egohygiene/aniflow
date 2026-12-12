@@ -14,6 +14,8 @@ use std::time::{Duration, Instant};
 
 pub const REQUEST_SCHEMA: &str = "aniflow.upscayl-operator-preflight-request/v1";
 pub const REPORT_SCHEMA: &str = "aniflow.upscayl-operator-preflight-report/v1";
+pub const CPU_REQUEST_SCHEMA:&str="aniflow.cpu-operator-preflight-request/v1";
+pub const CPU_REPORT_SCHEMA:&str="aniflow.cpu-operator-preflight-report/v1";
 pub const MAXIMUM_REQUEST_BYTES: usize = 65_536;
 const ROLES: [&str; 4] = ["extracted", "upscaled", "assembly", "components"];
 
@@ -250,8 +252,9 @@ impl Request {
 
     /// Declaration-only validation; this does not observe any selected path.
     pub fn validate(&self) -> Result<()> {
-        if self.schema != REQUEST_SCHEMA
-            || self.native_scale != 4
+        let cpu=self.schema==CPU_REQUEST_SCHEMA;
+        if !matches!(self.schema.as_str(),REQUEST_SCHEMA|CPU_REQUEST_SCHEMA)
+            || (if cpu {!matches!(self.native_scale,2|4)||self.output_scale!=self.native_scale||self.frames_per_checkpoint<2} else {self.native_scale!=4})
             || !(2..=4).contains(&self.output_scale)
             || !(1..=256).contains(&self.frames_per_checkpoint)
             || !(1..=21_600_000).contains(&self.maximum_elapsed_milliseconds)
@@ -335,7 +338,7 @@ impl Deadline {
 
 fn declared_request(request: &Request, source: &SourceSummary) -> declared::Request {
     declared::Request {
-        schema: declared::REQUEST_SCHEMA.into(),
+        schema:if request.schema==CPU_REQUEST_SCHEMA{declared::CPU_REQUEST_SCHEMA}else{declared::REQUEST_SCHEMA}.into(),
         source: declared::Geometry {
             width: source.width,
             height: source.height,
@@ -363,7 +366,7 @@ fn declared_request(request: &Request, source: &SourceSummary) -> declared::Requ
             extracted_frames: 0, extracted_bytes: 0, upscaled_frames: 0, upscaled_bytes: 0,
         },
         additional_allowances: request.additional_allowances.clone(),
-        prerequisites: ["ffmpeg", "ffprobe", "upscayl", "model", "runtime"]
+        prerequisites: ["ffmpeg", "ffprobe", if request.schema==CPU_REQUEST_SCHEMA{"python"}else{"upscayl"}, "model", "runtime"]
             .into_iter().map(|role| declared::Prerequisite {
                 role: role.into(), state: declared::PrerequisiteState::Unverified,
             }).collect(),
@@ -402,6 +405,7 @@ pub fn observe(request: &Request, token: &CancellationToken) -> Result<Report> {
 /// neural estimate; its extraction/assembly allowances belong to the caller.
 pub fn observe_target(request:&Request,policy:&crate::upscale_target::UpscaleTargetPolicy,
     token:&CancellationToken)->Result<(Report,Option<crate::upscale_target::GeometryDecision>)>{
+    if request.schema==CPU_REQUEST_SCHEMA{return Err(configuration("CPU target policy is not part of this explicit operator profile"));}
     policy.validate()?;observe_selected(request,Some(policy),token)
 }
 fn observe_selected(request:&Request,policy:Option<&crate::upscale_target::UpscaleTargetPolicy>,
@@ -474,7 +478,7 @@ fn finish_report(
     };
     deadline.check(token)?;
     Ok(Report {
-        schema: REPORT_SCHEMA.into(),
+        schema:(if request.schema==CPU_REQUEST_SCHEMA{CPU_REPORT_SCHEMA}else{REPORT_SCHEMA}).into(),
         request_sha256: canonical_sha256(request)?,
         observation_status,
         source_observation_attempted: attempted,

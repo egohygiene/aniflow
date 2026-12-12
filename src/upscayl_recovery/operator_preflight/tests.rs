@@ -336,3 +336,20 @@ fn malformed_scalar_and_unknown_field_diagnostics_do_not_echo_private_values() {
     let error = Request::from_json_slice(&serde_json::to_vec(&value).unwrap()).unwrap_err();
     assert!(!error.to_string().contains("private-field-name-canary"));
 }
+
+#[test]
+fn explicit_cpu_operator_keeps_native_two_and_python_roles_separate_from_ncnn() {
+    let temporary=tempfile::tempdir().unwrap();let root=temporary.path().canonicalize().unwrap();
+    let mut selected=request(&root);selected.schema=CPU_REQUEST_SCHEMA.into();
+    selected.native_scale=2;selected.output_scale=2;selected.validate().unwrap();
+    let declaration=declared_request(&selected,&source());
+    assert_eq!(declaration.schema,declared::CPU_REQUEST_SCHEMA);
+    assert!(declaration.prerequisites.iter().any(|p|p.role=="python"));
+    assert!(!declaration.prerequisites.iter().any(|p|p.role=="upscayl"));
+    let estimate=declared::estimate(&declaration).unwrap();
+    assert_eq!((estimate.geometry.native_width,estimate.geometry.native_height),(64,32));
+    let report=observe(&selected,&CancellationToken::default()).unwrap();
+    assert_eq!(report.schema,CPU_REPORT_SCHEMA);
+    assert!(!report.source_observation_attempted&&!report.application_outputs_created&&!report.native_qualified);
+    selected.schema=REQUEST_SCHEMA.into();assert!(selected.validate().is_err());
+}

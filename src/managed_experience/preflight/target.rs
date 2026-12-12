@@ -42,7 +42,7 @@ pub(super) fn observe_without_neural(request:&Request,token:&CancellationToken)-
             maximum_total_frame_bytes:settings.maximum_total_frame_bytes,maximum_working_bytes:settings.maximum_working_bytes,
             minimum_free_bytes:settings.minimum_free_bytes,chunk_timeout_milliseconds:settings.chunk_timeout_milliseconds,
             delivery_crf:settings.delivery_crf,preset:settings.preset.clone()},
-        allowance_basis:AllowanceBasis{catalog_declared_closure_bytes:0,observed_explicit_role_bytes:0,
+        allowance_basis:AllowanceBasis{catalog_declared_closure_bytes:0,cpu_runtime_declared_bytes:None,observed_explicit_role_bytes:0,
             declared_external_tool_copy_allowance_bytes:2*TOOL_COPY_ALLOWANCE,selected_component_allowance_bytes:2*TOOL_COPY_ALLOWANCE,
             source_copy_allowance_count:3,final_output_allowance_bytes_per_role:settings.maximum_video_output_bytes,
             mux_copy_allowance_count:2,measured_full_peak:false,cache_acquisition_compared_with_workspace_free_space:false,

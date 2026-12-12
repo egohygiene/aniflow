@@ -17,6 +17,7 @@ pub mod native_policy;
 pub mod cache;
 pub mod remaining;
 mod target;
+mod cpu;
 
 pub const REPORT_SCHEMA: &str = "aniflow.managed-source-storage-preflight/v1";
 const TOOL_COPY_ALLOWANCE: u64 = 134_217_728;
@@ -99,6 +100,9 @@ pub struct ProcessingPolicy {
 #[derive(Debug, Clone, Serialize)]
 pub struct AllowanceBasis {
     pub catalog_declared_closure_bytes: u64,
+    /// Existing selected prefix is not copied into each CPU chunk.
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub cpu_runtime_declared_bytes:Option<u64>,
     pub observed_explicit_role_bytes: u64,
     pub declared_external_tool_copy_allowance_bytes: u64,
     pub selected_component_allowance_bytes: u64,
@@ -215,14 +219,20 @@ fn observe_selected(request: &Request, catalog: &ManagedCatalog, token: &Cancell
     source_limits.validate().map_err(|_| configuration("selected settings exceed the bounded source observer profile"))?;
     read_only::validate_selection_intent(&settings.source_selection)?;
     let started = Instant::now();
-    let planned = plan_source_dependencies(catalog, settings)
+    let cpu_selected=super::cpu::selected(settings).is_some();
+    let planned = (if cpu_selected{super::cpu::plan(settings,token)}else{plan_source_dependencies(catalog, settings)})
         .map_err(|_| configuration("selected managed dependencies are invalid or unavailable; inspect explicit paths and catalog selection"))?;
     check(token)?;
-    if planned.tools.len() != 1 || planned.tools[0].provider != ManagedProvider::Upscayl {
+    if planned.tools.len() != 1 || planned.tools[0].provider != (if cpu_selected{ManagedProvider::CpuRealesrgan}else{ManagedProvider::Upscayl}) {
         return Err(configuration("managed storage preflight represents exactly one selected Upscayl profile"));
     }
     let tool = &planned.tools[0];
-    let (catalog_bytes, package_version, native_scale) = if tool.package_id.is_empty() {
+    let (catalog_bytes,version,native_scale,explicit_bytes,cpu_copy,cpu_runtime_bytes)=if cpu_selected {
+        let meta=cpu::metadata(settings,token)?;
+        (meta.catalog_bytes,meta.version,meta.scale,meta.explicit_model_bytes,
+            Some(add(add(meta.model_copy_allowance,TOOL_COPY_ALLOWANCE)?,1_048_576)?),Some(meta.runtime_declared_bytes))
+    }else{
+        let (catalog_bytes, package_version, native_scale) = if tool.package_id.is_empty() {
         (0, settings.tools.upscayl.version.clone().unwrap_or_default(), 4)
     } else {
         let package = catalog.package(&tool.package_id)
@@ -245,6 +255,8 @@ fn observe_selected(request: &Request, catalog: &ManagedCatalog, token: &Cancell
             explicit_bytes = add(explicit_bytes, bytes)?;
         }
     }
+        (catalog_bytes,version,native_scale,explicit_bytes,None,None)
+    };
     // FFmpeg is not needed to probe the source. A supplied explicit selection
     // is still checked rather than silently ignored; no FFmpeg process starts.
     if let Some(path) = &settings.ffmpeg {
@@ -259,10 +271,10 @@ fn observe_selected(request: &Request, catalog: &ManagedCatalog, token: &Cancell
     let ffprobe = available_probe(settings)?;
     check(token)?;
     let tool_copies = mul(2, TOOL_COPY_ALLOWANCE)?;
-    let selected_components = add(add(catalog_bytes, explicit_bytes)?, tool_copies)?;
+    let selected_components = match cpu_copy{Some(bytes)=>bytes,None=>add(add(catalog_bytes, explicit_bytes)?, tool_copies)?};
     let output_cap = settings.maximum_video_output_bytes;
     let input = operator_preflight::Request {
-        schema: operator_preflight::REQUEST_SCHEMA.into(),
+        schema:if cpu_selected{operator_preflight::CPU_REQUEST_SCHEMA}else{operator_preflight::REQUEST_SCHEMA}.into(),
         source_video: source, ffprobe,
         stream_selection: settings.source_selection.clone(),
         source_limits, maximum_elapsed_milliseconds: request.scan.maximum_elapsed_milliseconds,
@@ -307,7 +319,7 @@ fn observe_selected(request: &Request, catalog: &ManagedCatalog, token: &Cancell
         selected: Selection {
             package_id: tool.package_id.clone(), version, model: tool.model.clone(),
             backend: tool.backend.clone(), declared_native_scale: native_scale,
-            native_scale_basis: if tool.package_id.is_empty() {
+            native_scale_basis: if cpu_selected{"explicit_cpu_model_profile".into()}else if tool.package_id.is_empty() {
                 "current_manual_provider_profile_assumption".into()
             } else { "catalog_declaration".into() },
             requested_output_scale: settings.output_scale,target_geometry,
@@ -337,13 +349,14 @@ fn observe_selected(request: &Request, catalog: &ManagedCatalog, token: &Cancell
         },
         allowance_basis: AllowanceBasis {
             catalog_declared_closure_bytes: catalog_bytes,
+            cpu_runtime_declared_bytes:cpu_runtime_bytes,
             observed_explicit_role_bytes: explicit_bytes,
             declared_external_tool_copy_allowance_bytes: tool_copies,
             selected_component_allowance_bytes: selected_components,
             source_copy_allowance_count: 3, final_output_allowance_bytes_per_role: output_cap,
             mux_copy_allowance_count: 2, measured_full_peak: false,
             cache_acquisition_compared_with_workspace_free_space: false,
-            interpretation: "declared processing allowances: whole catalog closure plus observed explicit roles and two existing native tool-copy ceilings; three selected-maximum source copies, one selected-maximum master and delivery each, two mux/faststart copies. Extra future failures remain zero beyond the estimator's existing bounded copy terms; repeated retries are unbounded. Managed cache acquisition costs stay separate and are not compared with workspace capacity; this is not a measured full-run peak.".into(),
+            interpretation: if cpu_selected{"CPU checkpoint, one decoder and bounded job/script copy allowances; the selected prefix stays external/read-only. Declared prefix/package bytes and acquisition demand are separate; no RSS/native peak is measured".into()}else{"declared processing allowances: whole catalog closure plus observed explicit roles and two existing native tool-copy ceilings; three selected-maximum source copies, one selected-maximum master and delivery each, two mux/faststart copies. Extra future failures remain zero beyond the estimator's existing bounded copy terms; repeated retries are unbounded. Managed cache acquisition costs stay separate and are not compared with workspace capacity; this is not a measured full-run peak.".into()},
         },
         operator, selection_elapsed_milliseconds,
         acquisition_performed: false, processing_authorized: false,

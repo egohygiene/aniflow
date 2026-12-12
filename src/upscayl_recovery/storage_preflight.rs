@@ -14,6 +14,8 @@ pub mod filesystem;
 
 pub const REQUEST_SCHEMA: &str = "aniflow.upscayl-storage-preflight-request/v1";
 pub const REPORT_SCHEMA: &str = "aniflow.upscayl-storage-preflight-report/v1";
+pub const CPU_REQUEST_SCHEMA:&str="aniflow.cpu-storage-preflight-request/v1";
+pub const CPU_REPORT_SCHEMA:&str="aniflow.cpu-storage-preflight-report/v1";
 pub const MAXIMUM_REQUEST_BYTES: usize = 65_536;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -236,11 +238,13 @@ impl Request {
 
     pub fn validate(&self) -> Result<()> {
         let s = &self.source;
-        if self.schema != REQUEST_SCHEMA || s.width == 0 || s.height == 0
+        let cpu=self.schema==CPU_REQUEST_SCHEMA;
+        if !matches!(self.schema.as_str(),REQUEST_SCHEMA|CPU_REQUEST_SCHEMA) || s.width == 0 || s.height == 0
             || s.width > 16_384 || s.height > 16_384 || s.frame_count == 0
             || !(1..=1_000_000_000).contains(&s.frame_rate_numerator)
             || !(1..=1_000_000_000).contains(&s.frame_rate_denominator)
-            || self.native_scale != 4 || !(2..=4).contains(&self.output_scale)
+            || (if cpu {!matches!(self.native_scale,2|4)||self.output_scale!=self.native_scale||self.frames_per_checkpoint<2}
+                else {self.native_scale!=4}) || !(2..=4).contains(&self.output_scale)
             || !(1..=256).contains(&self.frames_per_checkpoint)
         {
             return Err(invalid("unsupported declared storage preflight geometry, clock or partition"));
@@ -282,7 +286,7 @@ impl Request {
         {
             return Err(invalid("prerequisites require at most sixteen unique bounded role tokens"));
         }
-        for role in ["ffmpeg", "ffprobe", "upscayl", "model", "runtime"] {
+        for role in ["ffmpeg", "ffprobe", if cpu {"python"}else{"upscayl"}, "model", "runtime"] {
             if !self.prerequisites.iter().any(|p| p.role == role) {
                 return Err(invalid("declare each selected prerequisite as unverified, available or unavailable"));
             }
@@ -370,7 +374,7 @@ pub fn estimate(request: &Request) -> Result<Report> {
     }
     let native_rgb = mul(mul(u64::from(native_width), u64::from(native_height))?, 3)?;
     Ok(Report {
-        schema: REPORT_SCHEMA.into(), request_sha256: canonical_sha256(request)?,
+        schema:(if request.schema==CPU_REQUEST_SCHEMA{CPU_REPORT_SCHEMA}else{REPORT_SCHEMA}).into(), request_sha256: canonical_sha256(request)?,
         input_basis: "declared_not_inspected".into(),
         png_allowance_method: "RGB24 scanlines plus 1 percent and 64 KiB per image; planning assumption, not a universal PNG bound or measured compression".into(),
         geometry: GeometryCosts {

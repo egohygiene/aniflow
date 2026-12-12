@@ -48,7 +48,8 @@
             "enum": [
               "extraction",
               "upscale_recovery",
-              "assembly"
+              "assembly",
+              "cpu_upscale_recovery"
             ]
           },
           "native_lower_bound_bytes": {
@@ -97,7 +98,10 @@
       "minimum": 0
     },
     "selected_gpu_id": {
-      "type": "integer",
+      "type": [
+        "integer",
+        "null"
+      ],
       "minimum": 0,
       "maximum": 255
     },
@@ -162,6 +166,9 @@
     },
     "future_repeated_failure_bytes_bounded": {
       "const": false
+    },
+    "spatial_backend": {
+      "const": "cpu_realesrgan"
     }
   }
 }

@@ -784,10 +784,13 @@ pub fn plan_source_preview(
             .to_owned(),
         "extract source-bound RGB PNGs into a fresh run".to_owned(),
         "import exact indexed frames".to_owned(),
-        format!(
+        if let Some((selection,tile))=super::cpu::selected(configuration) {
+            format!("Explicit CPU/FP32 {:?}, native {}x, tile {tile}, bounded {}-frame checkpoints; no GPU or backend fallback",
+                selection.model(),selection.model().scale(),configuration.frames_per_chunk)
+        }else{format!(
             "Conditional spatial target {:?}; otherwise {}x on selected GPU {}, bounded {}-frame checkpoints",
             configuration.upscale_target,configuration.output_scale,configuration.upscayl_gpu_id, configuration.frames_per_chunk
-        ),
+        )},
     ];
     if configuration.interpolation.is_some() {
         ordered_effects.push("explicitly selected serial RIFE midpoint interpolation".to_owned());

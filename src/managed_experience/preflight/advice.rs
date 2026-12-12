@@ -69,6 +69,10 @@ pub fn assess(configuration: &ManagedMusicVideoConfiguration, report: &StorageRe
     if report.schema != super::REPORT_SCHEMA || report.configuration_sha256 != configuration_sha256 {
         return Err(invalid("planning advice requires the exact configuration used for managed storage observation"));
     }
+    let cpu=crate::managed_experience::cpu::selected(configuration).is_some();
+    let expected=if cpu{crate::upscayl_recovery::operator_preflight::CPU_REPORT_SCHEMA}
+        else{crate::upscayl_recovery::operator_preflight::REPORT_SCHEMA};
+    if report.operator.schema!=expected{return Err(invalid("source operator profile differs from selected CPU/NCNN backend"));}
     let mut findings = Vec::new();
     let geometry = match (&report.operator.source_observation, &report.operator.declared_estimate) {
         (Some(source), Some(estimate)) => {
@@ -169,7 +173,11 @@ pub fn assess(configuration: &ManagedMusicVideoConfiguration, report: &StorageRe
     finding(&mut findings, "source_admission_pending", Severity::Information,
         "Timing/storage observations do not establish the full native source profile. Current extraction requires supported MP4/MOV timing, even unrotated square-pixel progressive geometry, explicitly tagged opaque 8-bit BT.709 SDR and supported selected audio.".into(),
         "Inspect actual native admission diagnostics. Unsupported HDR/VFR/rotation/audio needs a separately selected evidence-preserving conversion; never relabel the original to bypass a check.");
-    if !report.selected.target_geometry.as_ref().is_some_and(|target|target.output_scale.is_none()){
+    if cpu{
+        finding(&mut findings,"native_cpu_and_codec_checks_pending",Severity::Information,
+            "CPU prefix/checkpoint bytes and declared native scale do not prove interpreter relocation, dependency ABI, weights-only load, tensor/RSS behavior, performance, visual quality or codec/filter readiness.".into(),
+            "Use explicit CPU preparation and the separately reviewed native pilot. No GPU is selected and no fallback is allowed.");
+    }else if !report.selected.target_geometry.as_ref().is_some_and(|target|target.output_scale.is_none()){
     finding(&mut findings, "native_gpu_and_codec_checks_pending", Severity::Information,
         "The current Upscayl profile requires a working Vulkan GPU; file presence, dimensions and version banners do not prove GPU/codec/filter readiness. Automatic CPU fallback is unavailable.".into(),
         "Use the explicit prerequisite doctor, then the separately selected bounded native pilot on a supported host before the full video.");

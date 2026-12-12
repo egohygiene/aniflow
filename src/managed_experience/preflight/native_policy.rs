@@ -28,7 +28,9 @@ pub struct Policy {
     pub source_observed:bool,pub selected_partition_supported:Option<bool>,
     pub workspace_declared_allowance_bytes:Option<u64>,
     pub validator_temporary_allowance_bytes:u64,
-    pub selected_gpu_id:u32,pub selected_tile_size:u32,
+    pub selected_gpu_id:Option<u32>,pub selected_tile_size:u32,
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub spatial_backend:Option<&'static str>,
     pub maximum_source_pixels:u64,pub maximum_output_pixels:u64,
     pub findings:Vec<advice::Finding>,
     pub observed_native_peak:bool,pub cache_capacity_compared:bool,
@@ -75,7 +77,9 @@ pub fn assess(configuration:&ManagedMusicVideoConfiguration,inspection:&advice::
         selected_partition_supported:None,workspace_declared_allowance_bytes:None,
         validator_temporary_allowance_bytes:crate::video_assembly::validator_storage_allowance(
             configuration.maximum_source_bytes,configuration.maximum_video_output_bytes)?,
-        selected_gpu_id:configuration.upscayl_gpu_id,selected_tile_size:configuration.upscayl_tile_size,
+        selected_gpu_id:if crate::managed_experience::cpu::selected(configuration).is_some(){None}else{Some(configuration.upscayl_gpu_id)},
+        selected_tile_size:crate::managed_experience::cpu::selected(configuration).map_or(configuration.upscayl_tile_size,|(_,tile)|tile),
+        spatial_backend:crate::managed_experience::cpu::selected(configuration).map(|_|"cpu_realesrgan"),
         maximum_source_pixels:configuration.maximum_source_pixels,maximum_output_pixels:configuration.maximum_output_pixels,
         findings:vec![],observed_native_peak:false,cache_capacity_compared:false,
         future_repeated_failure_bytes_bounded:false};
@@ -106,7 +110,7 @@ pub fn assess(configuration:&ManagedMusicVideoConfiguration,inspection:&advice::
             let upper=upscayl_recovery::declared_disk_budget(&recovery,count,source_bytes,
                 crate::frame_extraction::FRAME_EXTRACTION_MAXIMUM_INDEX_BYTES,input_set,components)?;
             result.selected_partition_supported=Some(true);
-            result.stages.push(stage("upscale_recovery",lower.working_bound_bytes,upper.working_bound_bytes,
+            result.stages.push(stage(if crate::managed_experience::cpu::selected(configuration).is_some(){"cpu_upscale_recovery"}else{"upscale_recovery"},lower.working_bound_bytes,upper.working_bound_bytes,
                 configuration.maximum_working_bytes,
                 "exact native recovery formula: three output-ceiling copies per frame, append-only checkpoint metadata, active chunk scratch and reports. Lower omits unknown index/input/component bytes; upper supplies selected complete-set/component ceilings."));
         }
