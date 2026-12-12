@@ -11,6 +11,7 @@ pub const MANAGED_RECEIPT_SCHEMA: &str = "aniflow.managed-receipt/v1";
 pub enum ManagedProvider {
     Upscayl,
     Rife,
+    CpuRealesrgan,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -77,6 +78,17 @@ pub struct ManagedLicense {
     pub source_url: String,
 }
 
+/// Complete archive layout; installation still uses the existing exact store.
+/// Python relocation, dependency ABI and license coverage require native review.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ManagedCpuLayout {
+    pub prefix: String,
+    pub site_packages: String,
+    pub python_version: String,
+    pub minimum_macos_major: Option<u32>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ManagedPackage {
@@ -85,6 +97,8 @@ pub struct ManagedPackage {
     pub version: String,
     pub platform: ManagedPlatform,
     pub backend: String,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub cpu_profile: Option<ManagedCpuLayout>,
     pub source_revision: String,
     pub model_id: String,
     pub model_scale: u8,

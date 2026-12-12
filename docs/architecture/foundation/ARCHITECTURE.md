@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.94
+version: 0.1.95
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,17 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Managed CPU package boundary
+
+CPU archive selection is distinct from the Vulkan/NCNN role resolver.
+The existing managed store owns exact inventory, bounded transport/extraction,
+receipts, cache and retention; a CPU layout binds a full interpreter prefix and
+local PyTorch checkpoint without invented parameter roles. Explicit local
+catalog pins select inert policy data. Native runtime/ABI/model/quality and
+publication remain separate domain/release evidence; no download/install is
+implied by ordinary planning or by the proposed ADR-0060.
+
 
 ## Explicit CPU spatial profile (Flow171 P3/A9)
 

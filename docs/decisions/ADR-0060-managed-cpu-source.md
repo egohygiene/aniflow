@@ -1,0 +1,38 @@
+---
+id: ADR-0060
+title: Explicit managed CPU dependencies and frozen source recipes
+status: proposed
+proposed: 2026-12-12
+approved_by: null
+approved_at: null
+---
+
+# ADR-0060 — Managed CPU source composition
+
+## Context
+
+An explicit native CPU engine is not a managed installation or source recipe.
+Vulkan/NCNN parameter roles and automatic fallback cannot represent PyTorch CPU
+dependencies without changing processing identity.
+
+## Proposal
+
+Reuse the existing managed archive/member/store/receipt/retention engine with a
+separate CPU provider and full-prefix layout. Require pinned local catalog and
+package identities or explicit local runtime/checkpoint pins. Preserve omitted
+legacy configuration bytes. Lower only explicitly selected CPU work into the
+existing fixed extraction/import/upscale/assembly recipe and exact native child
+acceptance. Keep Flow responsible for transport and suite selection.
+
+## Limits
+
+No fake assets/digests/NCNN parameters, automatic fallback, package managers,
+Python code execution during preparation, copied media/checkpoint engine or
+implicit release qualification. Actual ABI/relocation/system-library/offline/
+performance/RSS/model/license/quality evidence stays separate. Ordinary plans
+are read/hash-only and media execution remains an independent authority.
+
+## Status
+
+Proposed, no approval. Source/controls only; all executable/schema/native/
+package/media/install/release validation remains deferred and NOT RUN.

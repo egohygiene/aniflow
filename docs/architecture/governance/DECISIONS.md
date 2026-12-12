@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.20
+version: 0.1.21
 status: draft
 owners:
   - egohygiene
@@ -69,6 +69,7 @@ records remain discoverable.
 
 | ID | Proposal | Status | Review trigger |
 | --- | --- | --- | --- |
+| [ADR-0060](../../decisions/ADR-0060-managed-cpu-source.md) | Select explicit CPU archives and lower frozen source recipes through existing owners | Proposed; no acceptance recorded | Full runtime/model licensing, native ABI/offline/host/quality and release review |
 | [ADR-0059](../../decisions/ADR-0059-explicit-cpu-spatial.md) | Compose explicit pinned CPU/FP32 chunks with existing native acceptance and original-clock assembly | Proposed; no acceptance recorded | Actual runtime/checkpoint/license/host/quality and managed integration review |
 | [ADR-0028](../../decisions/ADR-0028-read-only-source-observation.md) | Observe a bounded volatile MOV source without application scratch | Proposed; no acceptance recorded | Review with #249 before broader formats, new effects or observation becomes processing/reuse authority |
 | [ADR-0027](../../decisions/ADR-0027-declared-storage-preflight.md) | Keep declared pre-extraction storage allowances outside execution/reuse authority | Proposed; no acceptance recorded | Review with #250 before estimates become admission, calibration, cleanup or observed host/model claims |

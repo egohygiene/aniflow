@@ -142,7 +142,8 @@ impl ManagedPackage {
             || self.model_id.is_empty()
             || !["macos", "linux", "windows"].contains(&self.platform.os.as_str())
             || !["x86_64", "aarch64"].contains(&self.platform.arch.as_str())
-            || self.backend != "vulkan"
+            || (if self.provider==ManagedProvider::CpuRealesrgan {self.backend!="cpu"||self.cpu_profile.is_none()}
+                else {self.backend!="vulkan"||self.cpu_profile.is_some()})
             || !(1..=8).contains(&self.model_scale)
             || self.artifacts.is_empty()
             || self.artifacts.len() > 32
@@ -152,6 +153,7 @@ impl ManagedPackage {
                 "managed package lacks a bounded provider/platform/model/license declaration",
             ));
         }
+        if self.provider==ManagedProvider::CpuRealesrgan {cpu::validate(self)?;}
         let mut paths = BTreeSet::new();
         let mut artifact_ids = BTreeSet::new();
         let mut installed_bytes = 0_u64;
@@ -207,9 +209,11 @@ impl ManagedPackage {
                     && file.role == ManagedFileRole::Executable
                     && file.executable
             })
-            || !self
-                .files()
-                .any(|file| file.role == ManagedFileRole::ModelParameter)
+            || (self.provider!=ManagedProvider::CpuRealesrgan
+                && !self.files().any(|file|file.role==ManagedFileRole::ModelParameter))
+            || (self.provider==ManagedProvider::CpuRealesrgan
+                && (self.files().any(|file|file.role==ManagedFileRole::ModelParameter)
+                    || self.files().filter(|file|file.role==ManagedFileRole::ModelWeights).count()!=1))
             || !self
                 .files()
                 .any(|file| file.role == ManagedFileRole::ModelWeights)
@@ -247,4 +251,18 @@ impl ManagedPackage {
         }
         Ok(())
     }
+}
+
+/// Read explicitly pinned local policy data; never fetch a catalog from a URL.
+pub fn read_catalog(path:&Path,expected_sha256:&str,token:&crate::CancellationToken)->crate::Result<ManagedCatalog> {
+    digest(expected_sha256)?;
+    if token.is_cancelled(){return Err(dependency("catalog observation cancelled"));}
+    let before=crate::frame_io::identity(path,8_388_608)?;
+    if before.0!=expected_sha256{return Err(dependency("catalog differs from its selected SHA-256"));}
+    let value:ManagedCatalog=crate::destination::local::read_bounded(path,8_388_608)?;
+    value.validate()?;
+    if crate::frame_io::identity(path,8_388_608)?!=before||token.is_cancelled() {
+        return Err(dependency("catalog changed or observation cancelled"));
+    }
+    Ok(value)
 }

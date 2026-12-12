@@ -83,6 +83,7 @@ fn fixture() -> (ManagedCatalog, Downloads) {
                 version: "1.0.0".to_owned(),
                 platform: ManagedPlatform::current(),
                 backend: "vulkan".to_owned(),
+                cpu_profile: None,
                 source_revision: "synthetic-source-only".to_owned(),
                 model_id: "anime".to_owned(),
                 model_scale: 4,
