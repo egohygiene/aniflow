@@ -64,6 +64,8 @@ pub enum CommandName {
     /// Inspect either recipe entry form using its immutable intent schema.
     VideoMusicVideoStatus,
     VideoCompletion,
+    VideoVariantsFromExportPlan,
+    VideoVariantsFromExportPrepare,
     VideoVariantsPlan,
     VideoVariantsRun,
     VideoVariantsResume,
@@ -349,6 +351,8 @@ impl fmt::Display for CommandName {
             Self::VideoPrepareSourceLifecycle=>"video_prepare_source_lifecycle",
             Self::VideoMusicVideoStatus => "video_music_video_status",
             Self::VideoCompletion => "video_completion",
+            Self::VideoVariantsFromExportPlan => "video_variants_from_export_plan",
+            Self::VideoVariantsFromExportPrepare => "video_variants_from_export_prepare",
             Self::VideoVariantsPlan => "video_variants_plan",
             Self::VideoVariantsRun => "video_variants_run",
             Self::VideoVariantsResume => "video_variants_resume",

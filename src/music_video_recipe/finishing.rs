@@ -3,6 +3,7 @@
 pub mod next_action;
 pub mod variants;
 pub mod coordinator;
+pub mod from_export;
 use super::{
     manual::{ManualReview, ReviewDecision},
     state, workspace,

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/finishing-from-export-receipt-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "directory",
+    "plan",
+    "request_file_sha256",
+    "request_file_bytes",
+    "completed"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.finishing-from-export-receipt/v1"
+    },
+    "directory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/",
+      "not": {
+        "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)"
+      }
+    },
+    "plan": {
+      "$ref": "finishing-from-export-plan-v1.schema.json"
+    },
+    "request_file_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "request_file_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 262144
+    },
+    "completed": {
+      "const": true
+    }
+  }
+}

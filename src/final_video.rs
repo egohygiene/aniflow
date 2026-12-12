@@ -1,5 +1,6 @@
 //! Read-only completion projection over existing fixed-profile v3 acceptance.
 //! No downstream provider selection, execution, upload or publication authority.
+pub mod finishing_parent;
 use crate::provider::{canonical_sha256, decode_json};
 use crate::temporal::{RationalTime, TimeRange};
 use crate::video_assembly::{AssemblyReport, AssemblyStageKind};

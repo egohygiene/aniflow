@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.90
+version: 0.1.91
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,19 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Finishing from an accepted export (Flow171 A4)
+
+The final-video owner provides bounded read-only navigation of current fixed
+native exports to their retained accepted clean master. Every hop first passes
+its existing native completion owner and exact saved plan binding; no loose
+file, caller receipt or serialized view grants acceptance. The finishing owner
+then builds an ordinary finite coordinator request using that current parent,
+explicit per-ID settings and genuine compositor reviews. A fresh private request
+packet has no media/extraction/upscale effects. Current native plan/run/status/
+resume, artifact/QC and publishing owners remain unchanged. Navigation does not
+import external MP4s or guess parentage for unsupported profiles; see
+[the scoped journey](../../finishing-from-export.md).
 
 ## Reviewed PNG-caption sharing (Flow171 A4/A5)
 
