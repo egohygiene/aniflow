@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.93
+version: 0.1.94
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,19 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Explicit CPU spatial profile (Flow171 P3/A9)
+
+The public CPU owner composes existing input observation, finite recovery disk
+math, provider ABI/process supervision, PNG decode and immutable Pipeline v3
+chunk/collect acceptance. It wraps a pinned official Real-ESRGAN helper with
+explicit CPU/FP32, safe local checkpoint loading and fatal tile-error semantics;
+no inference algorithm, scheduler, fallback or acceptance engine is duplicated.
+A neutral complete CPU index preserves the original clock and is admitted by
+the existing assembly owner without inventing NCNN provenance. Ordinary plans
+and status remain read/hash-only. Local runtime/model setup and system-library,
+managed/Flow selection, CPU-to-RIFE, host/quality/release qualification remain
+retained work. ADR-0059 is proposed, never automatically ratified.
 
 ## Exact tool binding and finishing source recipe (Flow171 P2)
 

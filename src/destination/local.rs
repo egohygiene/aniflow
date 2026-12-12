@@ -44,7 +44,12 @@ pub(crate) fn sync(directory: &Path) -> Result<()> {
         .map_err(|_| invalid("cannot sync delivery directory"))
 }
 pub(crate) fn write(path: &Path, bytes: &[u8]) -> Result<()> {
-    if bytes.len() as u64 > DOCUMENT_BYTES {
+    write_bounded(path,bytes,DOCUMENT_BYTES)
+}
+/// Same exclusive private writer with a caller-selected finite evidence cap.
+/// Existing delivery callers retain their original 2 MiB ceiling.
+pub(crate) fn write_bounded(path: &Path, bytes: &[u8], maximum:u64) -> Result<()> {
+    if maximum==0 || maximum>67_108_864 || bytes.len() as u64 > maximum {
         return Err(invalid("delivery document exceeds 2 MiB"));
     }
     ensure_canonical_directory(

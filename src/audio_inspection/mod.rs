@@ -547,6 +547,7 @@ pub fn execute_provider_invocation(path: impl AsRef<Path>) -> crate::Result<()> 
     }
     let request = ProviderInvocationRequest::from_json_slice(&bytes)?;
     match request.configuration.provider.id.as_str() {
+        crate::cpu_upscale::PROVIDER => crate::cpu_upscale::execute_invocation(&request),
         crate::release_evidence::creator_signature::PROVIDER_ID => {
             crate::release_evidence::creator_signature::execute_invocation(&request)
         }

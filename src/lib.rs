@@ -15,6 +15,7 @@ pub mod audio_stem;
 pub mod audio_transcription;
 pub mod cache_v3;
 pub mod creator_watermark;
+pub mod cpu_upscale;
 pub mod deflicker_preview;
 pub mod delivery_audio;
 pub mod delivery_metadata;

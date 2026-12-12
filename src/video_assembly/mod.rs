@@ -178,6 +178,7 @@ impl AssemblyOperation {
             || !matches!(
                 self.index_schema.as_str(),
                 RIFE_FRAME_INDEX_SCHEMA_V1
+                    | crate::cpu_upscale::OUTPUT_INDEX
                     | UPSCAYL_OUTPUT_INDEX_SCHEMA_V1
                     | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V1
                     | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2
@@ -284,6 +285,7 @@ impl AssemblyOperation {
 pub(crate) enum AssemblyFrameIndex {
     Original(RifeFrameIndex),
     Upscaled(UpscaylOutputIndex),
+    Cpu(crate::cpu_upscale::SpatialIndex),
     Recovered(Box<CompleteSpatialCarrier>, Vec<RifeFrame>),
     Interpolated(
         Box<rife::RifeAssemblyIndex>,
@@ -296,6 +298,7 @@ impl AssemblyFrameIndex {
         match self {
             Self::Original(v) => &v.frames,
             Self::Upscaled(v) => &v.frames,
+            Self::Cpu(v) => &v.frames,
             Self::Interpolated(_, frames, _) | Self::Recovered(_, frames) => frames,
         }
     }
@@ -303,6 +306,7 @@ impl AssemblyFrameIndex {
         match self {
             Self::Original(v) => &v.temporal_inspection,
             Self::Upscaled(v) => &v.source_index.temporal_inspection,
+            Self::Cpu(v) => &v.source_index.temporal_inspection,
             Self::Interpolated(v, ..) => &v.source_index.temporal_inspection,
             Self::Recovered(v, _) => &v.selection.source_index.temporal_inspection,
         }
@@ -311,6 +315,7 @@ impl AssemblyFrameIndex {
         match self {
             Self::Original(v) => (v.width, v.height),
             Self::Upscaled(v) => (v.output_width, v.output_height),
+            Self::Cpu(v) => (v.output_width,v.output_height),
             Self::Interpolated(v, ..) => v.dimensions(),
             Self::Recovered(v, _) => (
                 v.selection.request.output_width,
@@ -322,6 +327,7 @@ impl AssemblyFrameIndex {
         match self {
             Self::Original(_) => RIFE_FRAME_INDEX_SCHEMA_V1,
             Self::Upscaled(_) => UPSCAYL_OUTPUT_INDEX_SCHEMA_V1,
+            Self::Cpu(_) => crate::cpu_upscale::OUTPUT_INDEX,
             Self::Interpolated(v, ..) => {
                 if v.schema == rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2 {
                     rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2
@@ -373,6 +379,11 @@ pub(crate) fn read_index(path: &Path) -> Result<(AssemblyFrameIndex, (String, u6
             value.validate_binding(&CancellationToken::default())?;
             let frames = value.frames();
             AssemblyFrameIndex::Recovered(Box::new(value), frames)
+        }
+        Some(crate::cpu_upscale::OUTPUT_INDEX) => {
+            let value:crate::cpu_upscale::SpatialIndex=decode_json(&bytes,"CPU spatial index")?;
+            value.validate()?;
+            AssemblyFrameIndex::Cpu(value)
         }
         Some(UPSCAYL_OUTPUT_INDEX_SCHEMA_V1) => {
             let value: UpscaylOutputIndex = decode_json(&bytes, "Upscayl output index")?;

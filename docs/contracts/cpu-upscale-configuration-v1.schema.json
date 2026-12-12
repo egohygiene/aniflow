@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.cpu-upscale-configuration/v1",
+  "$ref": "../../providers/cpu-realesrgan/operation.schema.json#/$defs/settings"
+}
