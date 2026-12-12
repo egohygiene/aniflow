@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.19
+version: 0.1.20
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-10
+updated: 2026-12-12
 governed_by:
   - architecture-decisions
 depends_on:
@@ -69,6 +69,7 @@ records remain discoverable.
 
 | ID | Proposal | Status | Review trigger |
 | --- | --- | --- | --- |
+| [ADR-0059](../../decisions/ADR-0059-explicit-cpu-spatial.md) | Compose explicit pinned CPU/FP32 chunks with existing native acceptance and original-clock assembly | Proposed; no acceptance recorded | Actual runtime/checkpoint/license/host/quality and managed integration review |
 | [ADR-0028](../../decisions/ADR-0028-read-only-source-observation.md) | Observe a bounded volatile MOV source without application scratch | Proposed; no acceptance recorded | Review with #249 before broader formats, new effects or observation becomes processing/reuse authority |
 | [ADR-0027](../../decisions/ADR-0027-declared-storage-preflight.md) | Keep declared pre-extraction storage allowances outside execution/reuse authority | Proposed; no acceptance recorded | Review with #250 before estimates become admission, calibration, cleanup or observed host/model claims |
 | [aniflow-adr-0025](decisions/ADR-0025-managed-selected-toolchain.md) | Acquire selected verified external tool/model closures before existing pinned media setup | Proposed; no acceptance recorded | Review with #248 before external catalog trust, system installation, provider fallback or broader lifecycle ownership |
@@ -318,3 +319,10 @@ bounded version/hash owners and immutable private request delivery. Optional
 expected pins do not change legacy default bytes, and replacement is deliberate.
 The pinned source recipe includes actual finishing-library prerequisites and
 license choices; authoring neither runs/qualifies the build nor publishes it.
+
+## Explicit CPU spatial proposal (Flow171 P3/A9)
+
+ADR-0059 remains proposed with null approval. Source implements a finite native
+CPU profile through the existing checkpoint/process/decoder owners; code, schema,
+plan or report does not establish native/platform/quality acceptance or a working
+managed CPU install. Remaining integration and final execution gates are retained.

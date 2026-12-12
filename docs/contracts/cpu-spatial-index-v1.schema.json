@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.cpu-spatial-index/v1",
+  "description": "Complete original-clock spatial frame mapping. Geometry and ordinal/profile correspondence are checked in Rust. A loose index is not CPU checkpoint authority or creative quality approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source_index",
+    "model",
+    "output_width",
+    "output_height",
+    "output_profile",
+    "frames"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.cpu-spatial-index/v1"
+    },
+    "source_index": {
+      "$ref": "rife-frame-index-v1.schema.json"
+    },
+    "model": {
+      "$ref": "../../providers/cpu-realesrgan/operation.schema.json#/$defs/model"
+    },
+    "output_width": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 4294967295
+    },
+    "output_height": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 4294967295
+    },
+    "output_profile": {
+      "const": "rgb8_sdr_bt709_square_unrotated"
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../../providers/cpu-realesrgan/operation.schema.json#/$defs/frame"
+      }
+    }
+  }
+}

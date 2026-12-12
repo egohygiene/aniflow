@@ -452,6 +452,7 @@ where
         &request.provider_registry,
         request.toolchain_preflight.as_ref(),
     )?;
+    crate::cpu_upscale::preflight_plan(&request.plan,&request.provider_registry,cancellation)?;
     crate::upscayl_recovery::preflight_plan(
         &request.plan,
         &request.provider_registry,
@@ -594,6 +595,7 @@ where
         &request.provider_registry,
         request.toolchain_preflight.as_ref(),
     )?;
+    crate::cpu_upscale::preflight_plan(&plan,&request.provider_registry,cancellation)?;
     crate::upscayl_recovery::preflight_plan(&plan, &request.provider_registry, cancellation)?;
     crate::video_interpolation::chunks::preflight_plan(
         &plan,

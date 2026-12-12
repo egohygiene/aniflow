@@ -68,6 +68,7 @@ mod managed;
 mod managed_preflight;
 mod managed_commands;
 mod source_preparation;
+mod cpu_upscale;
 mod metadata_remux;
 mod publishing;
 mod recovered;
@@ -154,6 +155,8 @@ enum TemporalCommands {
 
 #[derive(Debug, Subcommand)]
 enum VideoCommands {
+    /// Explicit native CPU/FP32 chunks using a caller-pinned local runtime and model.
+    CpuUpscale { #[command(subcommand)] command:cpu_upscale::Commands },
     /// Freeze selected managed source dependencies/configuration without processing video.
     PrepareSource { #[command(subcommand)] command:source_preparation::Commands },
     /// Copy explicitly selected accepted finishing variants into a fresh local bundle.
@@ -1444,6 +1447,7 @@ impl Commands {
                 VideoCommands::Share { command } => command.name(),
                 VideoCommands::Bundle { command } => command.name(),
                 VideoCommands::Variants { command } => command.name(),
+                VideoCommands::CpuUpscale{command}=>command.name(),
             },
             Self::Toolchain { command } => match command {
                 ToolchainCommands::Managed(_) => CommandName::ToolchainManaged,
@@ -2616,6 +2620,7 @@ fn music_video_entry_arguments(
 
 fn dispatch_video(command: VideoCommands, presentation: Presentation) -> CommandResult<()> {
     match command {
+        VideoCommands::CpuUpscale{command}=>cpu_upscale::dispatch(command,presentation),
         VideoCommands::PrepareSource {command}=>source_preparation::dispatch(command,presentation),
         VideoCommands::UpscaleStorageEstimate(arguments) => storage_preflight::dispatch(arguments, presentation),
         VideoCommands::UpscaleStorageRemaining(arguments) => storage_remaining::dispatch(arguments, presentation),

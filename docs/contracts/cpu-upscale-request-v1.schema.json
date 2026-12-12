@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.cpu-upscale-request/v1",
+  "description": "Explicit native caller input, not managed dependency acquisition or automatic fallback. All supplied checkpoints must be separately licensed and reviewed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source_video",
+    "frames_directory",
+    "frame_index",
+    "settings",
+    "provider_executable"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.cpu-upscale-request/v1"
+    },
+    "source_video": {
+      "$ref": "../../providers/cpu-realesrgan/operation.schema.json#/$defs/path"
+    },
+    "frames_directory": {
+      "$ref": "../../providers/cpu-realesrgan/operation.schema.json#/$defs/path"
+    },
+    "frame_index": {
+      "$ref": "../../providers/cpu-realesrgan/operation.schema.json#/$defs/path"
+    },
+    "settings": {
+      "$ref": "../../providers/cpu-realesrgan/operation.schema.json#/$defs/settings"
+    },
+    "provider_executable": {
+      "$ref": "../../providers/cpu-realesrgan/operation.schema.json#/$defs/path"
+    }
+  }
+}
