@@ -388,5 +388,6 @@ pub fn status(root:&Path,token:&CancellationToken)->Result<ShareStatus> {
     let new=plan.payload.stages.first().is_some_and(|stage|stage.provider_lock.payload.configuration_schema.id==OPERATION_SCHEMA_V2);
     if crate::status_v3(root)?!=run{return Err(invalid("share status authority changed"));}
     let png=plan.payload.stages.first().is_some_and(|stage|stage.provider_lock.payload.configuration_schema.id==OPERATION_SCHEMA_V3);
-    Ok(ShareStatus{schema:if png {STATUS_SCHEMA_V3}else if new {STATUS_SCHEMA_V2}else{"aniflow.share-video-status/v1"}.into(),run,accepted,publication_authority:"none".into()})
+    let composed=plan.payload.stages.first().is_some_and(|stage|stage.provider_lock.payload.configuration_schema.id==OPERATION_SCHEMA_V4);
+    Ok(ShareStatus{schema:if composed {STATUS_SCHEMA_V4}else if png {STATUS_SCHEMA_V3}else if new {STATUS_SCHEMA_V2}else{"aniflow.share-video-status/v1"}.into(),run,accepted,publication_authority:"none".into()})
 }

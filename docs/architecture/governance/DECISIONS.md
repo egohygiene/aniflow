@@ -289,3 +289,10 @@ reuse existing owners; source-build assets establish no installation, host,
 quality or release readiness. The selected codec build carries separate GPL
 requirements. Source integration does not ratify the proposal or finish the
 retained CPU candidate and native acceptance requirements.
+
+## Reviewed PNG-caption share composition (Flow171 A4/A5)
+
+ADR-0053 remains proposed/null. Explicit share v4 composes the existing reviewed
+PNG-caption program with the existing native share/final-exclusive-byte owner;
+no new processing engine, automatic review, fallback or publication authority
+is introduced. Compiler/native/media/quality evidence remains deferred.

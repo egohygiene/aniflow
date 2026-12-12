@@ -1,0 +1,65 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "intent_sha256",
+    "payload"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.share-video-intent/v4"
+    },
+    "intent_sha256": {
+      "$ref": "share-video-operation-v1.schema.json#/$defs/sha256"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "source",
+        "artifact",
+        "geometry",
+        "budget",
+        "watermark",
+        "filter_identity_sha256",
+        "creator_image",
+        "captions"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "share-video-request-v4.schema.json"
+        },
+        "source": {
+          "$ref": "share-video-operation-v1.schema.json#/$defs/import_docs_contracts_final_video_handoff_v1_schema_json"
+        },
+        "artifact": {
+          "$ref": "share-video-operation-v1.schema.json#/$defs/import_docs_contracts_final_video_handoff_v1_schema_json___defs_artifact"
+        },
+        "geometry": {
+          "$ref": "share-video-operation-v1.schema.json#/$defs/geometry"
+        },
+        "budget": {
+          "$ref": "share-video-operation-v1.schema.json#/$defs/budget"
+        },
+        "watermark": {
+          "type": "null"
+        },
+        "filter_identity_sha256": {
+          "$ref": "share-video-operation-v1.schema.json#/$defs/sha256"
+        },
+        "creator_image": {
+          "$ref": "creator-image-binding-v1.schema.json"
+        },
+        "captions": {
+          "$ref": "caption-operation-v4.schema.json"
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/share-video-intent-v4.schema.json",
+  "title": "Reviewed PNG-caption share intent v4",
+  "$comment": "Explicit reviewed PNG plus supplied captions in both bounded share passes/retries. Native owners recheck exact current master/SRT/font/PNG/preview/review and actual final exclusive bytes. All compiler/schema/native tests remain NOT RUN; no creative or release qualification."
+}

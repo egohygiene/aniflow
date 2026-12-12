@@ -9,11 +9,13 @@ pub const REPORT_SCHEMA_V3:&str="aniflow.share-video-report/v3";
 pub const STATUS_SCHEMA_V3:&str="aniflow.share-video-status/v3";
 
 pub(crate) fn request_shape(value:&serde_json::Value)->Result<()> {
-    if value["schema"].as_str()!=Some(REQUEST_SCHEMA_V3) {
+    if !matches!(value["schema"].as_str(),Some(REQUEST_SCHEMA_V3 | image_captioned::REQUEST_SCHEMA_V4)) {
         if value.get("creator_image").is_some(){return Err(invalid("legacy shares exclude creator_image, including null"));}
         return Ok(());
     }
-    if !value["creator_image"].is_object()||value.get("captions").is_some()
+    if !value["creator_image"].is_object()
+        || (value["schema"].as_str()==Some(REQUEST_SCHEMA_V3) && value.get("captions").is_some())
+        || (value["schema"].as_str()==Some(image_captioned::REQUEST_SCHEMA_V4) && !value["captions"].is_object())
         ||!value["configuration"]["watermark"].is_null()
     {return Err(invalid("PNG share v3 requires one image configuration, no captions and no text watermark"));}
     logo::Request::from_json_slice(&canonical_json_bytes(&serde_json::json!({
@@ -24,7 +26,7 @@ pub(crate) fn request_shape(value:&serde_json::Value)->Result<()> {
     Ok(())
 }
 pub(crate) fn validate_request(request:&ShareRequest)->Result<()> {
-    if request.schema!=REQUEST_SCHEMA_V3 {
+    if !matches!(request.schema.as_str(),REQUEST_SCHEMA_V3 | image_captioned::REQUEST_SCHEMA_V4) {
         if request.creator_image.is_some(){return Err(invalid("PNG share selection requires explicit v3"));}
         return Ok(());
     }
@@ -32,14 +34,14 @@ pub(crate) fn validate_request(request:&ShareRequest)->Result<()> {
     logo::Request {schema:logo::REQUEST_SCHEMA.into(),source_run_directory:request.source_run_directory.clone(),
         artifact_id:request.artifact_id.clone(),configuration:selected.clone(),provider_executable:request.provider_executable.clone()}.validate()?;
     if selected.tools!=request.configuration.tools||request.configuration.watermark.is_some()
-        ||request.captions.is_some()||request.configuration.policy.exclusive_maximum_bytes>SHARE_EXCLUSIVE_BYTES
+        ||(request.schema==REQUEST_SCHEMA_V3 && request.captions.is_some())||request.configuration.policy.exclusive_maximum_bytes>SHARE_EXCLUSIVE_BYTES
     {return Err(invalid("PNG share v3 requires identical tools, exclusive cap at most105000000 and no unselected text/caption compositor"));}
     Ok(())
 }
 pub(crate) fn capture(request:&ShareRequest,source:&crate::final_video::FinalVideoArtifact,
     token:&CancellationToken)->Result<Option<logo::ImageBinding>>
 {
-    if request.schema!=REQUEST_SCHEMA_V3{return Ok(None);}
+    if !matches!(request.schema.as_str(),REQUEST_SCHEMA_V3 | image_captioned::REQUEST_SCHEMA_V4){return Ok(None);}
     validate_request(request)?;
     if source.color_range!="pc"||!matches!(source.color_matrix.as_str(),"gbr"|"rgb") {
         return Err(invalid("PNG sharing requires the explicit full-range RGB/BT709 clean master"));
@@ -49,14 +51,14 @@ pub(crate) fn capture(request:&ShareRequest,source:&crate::final_video::FinalVid
 }
 pub(crate) fn validate_operation(op:&ShareOperation)->Result<()> {
     let p=&op.intent.payload;
-    if p.request.schema!=REQUEST_SCHEMA_V3 {
+    if !matches!(p.request.schema.as_str(),REQUEST_SCHEMA_V3 | image_captioned::REQUEST_SCHEMA_V4) {
         if p.creator_image.is_some(){return Err(invalid("legacy share operations exclude PNG bindings"));}
         return Ok(());
     }
     let binding=p.creator_image.as_ref().ok_or_else(||invalid("PNG share binding missing"))?;
     binding.validate()?;
     let selected=p.request.creator_image.as_ref().ok_or_else(||invalid("PNG share settings missing"))?;
-    if p.watermark.is_some()||p.captions.is_some()||binding.payload.settings!=selected.image
+    if p.watermark.is_some()||(p.request.schema==REQUEST_SCHEMA_V3 && p.captions.is_some())||binding.payload.settings!=selected.image
         ||binding.payload.width!=p.artifact.width||binding.payload.height!=p.artifact.height
         ||p.artifact.color_range!="pc"||!matches!(p.artifact.color_matrix.as_str(),"rgb"|"gbr")
     {return Err(invalid("PNG share differs from the exact clean-parent/image/geometry identity"));}
@@ -135,7 +137,7 @@ pub(crate) fn validate_report(report:&ShareReport)->Result<()> {
 }
 pub(crate) fn operation_shape(value:&serde_json::Value)->Result<()> {
     let p=&value["intent"]["payload"];request_shape(&p["request"])?;
-    if value["schema"].as_str()!=Some(OPERATION_SCHEMA_V3) {
+    if !matches!(value["schema"].as_str(),Some(OPERATION_SCHEMA_V3 | image_captioned::OPERATION_SCHEMA_V4)) {
         if p.get("creator_image").is_some(){return Err(invalid("legacy operation JSON excludes PNG bindings, including null"));}
         return Ok(());
     }
@@ -146,7 +148,7 @@ pub(crate) fn operation_shape(value:&serde_json::Value)->Result<()> {
     Ok(())
 }
 pub(crate) fn report_shape(value:&serde_json::Value)->Result<()> {
-    if value["schema"].as_str()==Some(REPORT_SCHEMA_V3) {
+    if matches!(value["schema"].as_str(),Some(REPORT_SCHEMA_V3 | image_captioned::REPORT_SCHEMA_V4)) {
         if !value["creator_image_decode"].is_object(){return Err(invalid("PNG share report requires object decode facts"));}
     }else if value.get("creator_image_decode").is_some(){
         return Err(invalid("legacy share reports exclude image decode facts, including null"));

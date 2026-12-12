@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.89
+version: 0.1.90
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-10
+updated: 2026-12-12
 governed_by:
   - architecture-architecture
 depends_on:
@@ -23,6 +23,19 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Reviewed PNG-caption sharing (Flow171 A4/A5)
+
+Explicit share v4 composes the existing PNG-caption review owner with the
+existing share allocator, bounded two-pass/retry runtime and final-byte gate.
+The exact combined source/SRT/font/PNG/preview/declaration is rechecked; one
+master and one raw PNG snapshot feed the same fixed graph in every pass.
+Only the fixed native PNG input label changes from the caption owner's slot2
+to share slot1. Copied AAC, exact clocks, metadata/full-decode/current acceptance
+and the exclusive 105000000-byte cap retain their existing owners. No interim
+lossy branded/captioned video is recursively recompressed, no review is
+invented, and legacy v1–v3 shapes stay closed. See
+[the profile](../../png-caption-share-video.md); ADR-0053 remains proposed.
 
 ## Conditional managed dependency selection
 

@@ -59,7 +59,8 @@ remain unchanged. No extra variants are generated automatically.
 
 Legacy share v1/v2 and coordinator v1–v7 do not silently acquire new extension
 fields. PNG captions use the separate [reviewed profile](png-master-captions.md).
-Combining PNG captions and the share cap in one new reviewed compositor family
-remains explicit #299 work; legacy caption-share v2 refuses that request.
+The explicitly versioned [PNG-caption share v4](png-caption-share-video.md)
+now authors that combined compositor family; legacy caption-share v2 still
+refuses PNG requests. Its execution/native/creative qualification remains open.
 Final creative/audio/destination/player approval, actual Mac/OS qualification,
 broader standalone import/bundle work and suite releases remain #299/#302.

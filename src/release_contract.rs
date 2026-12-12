@@ -292,6 +292,11 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("share-video-request-v4",include_bytes!("../docs/contracts/share-video-request-v4.schema.json")),
+            schema("share-video-intent-v4",include_bytes!("../docs/contracts/share-video-intent-v4.schema.json")),
+            schema("share-video-operation-v4",include_bytes!("../docs/contracts/share-video-operation-v4.schema.json")),
+            schema("share-video-report-v4",include_bytes!("../docs/contracts/share-video-report-v4.schema.json")),
+            schema("share-video-status-v4",include_bytes!("../docs/contracts/share-video-status-v4.schema.json")),
             schema("managed-native-resource-policy-v1",include_bytes!("../docs/contracts/managed-native-resource-policy-v1.schema.json")),
             schema("managed-cache-demand-v1",include_bytes!("../docs/contracts/managed-cache-demand-v1.schema.json")),
             schema("upscale-target-geometry-v1",include_bytes!("../docs/contracts/upscale-target-geometry-v1.schema.json")),

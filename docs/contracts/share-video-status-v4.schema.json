@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/share-video-status-v4.schema.json",
+  "title": "Reviewed PNG-caption share status v4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run",
+    "accepted",
+    "publication_authority"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.share-video-status/v4"
+    },
+    "run": {
+      "$ref": "share-video-status-v2.schema.json#/$defs/cs_run_root"
+    },
+    "accepted": {
+      "anyOf": [
+        {
+          "$ref": "share-video-report-v4.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "publication_authority": {
+      "const": "none"
+    }
+  },
+  "$comment": "Explicit reviewed PNG plus supplied captions in both bounded share passes/retries. Native owners recheck exact current master/SRT/font/PNG/preview/review and actual final exclusive bytes. All compiler/schema/native tests remain NOT RUN; no creative or release qualification."
+}

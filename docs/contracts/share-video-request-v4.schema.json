@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/share-video-request-v4.schema.json",
+  "description": "Separate complete share derivative. The cap is exclusive decimal bytes. Rust additionally checks UTF-8 byte/path/portable filename rules, policy relationships and exact current source/tool/font bindings. 192000 bps is only a copied-AAC planning reserve; no AAC conversion is authorized.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source_run_directory",
+    "artifact_id",
+    "output_name",
+    "configuration",
+    "provider_executable",
+    "creator_image",
+    "captions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.share-video-request/v4"
+    },
+    "source_run_directory": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/",
+      "not": {
+        "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "artifact_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "output_name": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 240,
+      "pattern": "^[^.].*\\.mp4$",
+      "not": {
+        "pattern": "[\\u0000-\\u001f\\u007f-\\u009f/\\\\:]"
+      }
+    },
+    "configuration": {
+      "allOf": [
+        {
+          "$ref": "share-video-request-v1.schema.json#/$defs/configuration"
+        },
+        {
+          "properties": {
+            "watermark": {
+              "type": "null"
+            },
+            "policy": {
+              "properties": {
+                "exclusive_maximum_bytes": {
+                  "type": "integer",
+                  "minimum": 1000000,
+                  "maximum": 105000000
+                }
+              }
+            },
+            "tools": {
+              "properties": {
+                "delivery_crf": {
+                  "const": 18
+                },
+                "preset": {
+                  "const": "medium"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "provider_executable": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/",
+      "not": {
+        "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]|(?:^|/)\\.{1,2}(?:/|$)"
+      }
+    },
+    "creator_image": {
+      "$ref": "creator-image-request-v1.schema.json#/$defs/configuration"
+    },
+    "captions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "preview_run_directory",
+        "declaration"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "caption-request-v4.schema.json"
+        },
+        "preview_run_directory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^/",
+          "not": {
+            "pattern": "(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$)|[\\u0000-\\u001f\\u007f-\\u009f]"
+          }
+        },
+        "declaration": {
+          "allOf": [
+            {
+              "$ref": "share-video-request-v2.schema.json#/$defs/cs_review_root"
+            },
+            {
+              "properties": {
+                "decision": {
+                  "const": "approve"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "$comment": "Explicit reviewed PNG plus supplied captions in both bounded share passes/retries. Native owners recheck exact current master/SRT/font/PNG/preview/review and actual final exclusive bytes. All compiler/schema/native tests remain NOT RUN; no creative or release qualification.",
+  "title": "Reviewed PNG-caption share request v4"
+}

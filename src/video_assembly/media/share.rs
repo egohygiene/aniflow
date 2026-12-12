@@ -39,7 +39,9 @@ fn pass_arguments(op:&ShareOperation,settings:&AssemblyConfiguration,source:&Pat
         let map=args.windows(2).position(|v|v[0].as_os_str()==std::ffi::OsStr::new("-map")
             &&v[1].as_os_str()==std::ffi::OsStr::new("0:v:0"))
             .ok_or_else(||refused("PNG share source picture map unavailable"))?;
-        args[map+1]="[creator_image]".into();
+        args[map+1]=if op.intent.payload.request.schema==share::REQUEST_SCHEMA_V4 {
+            "[caption_image]".into()
+        } else { "[creator_image]".into() };
         let shape=&binding.payload.settings;
         args.splice(map..map,strings(&["-filter_complex_threads","1","-protocol_whitelist","file,pipe",
             "-f","rawvideo","-pixel_format","rgba","-video_size",&format!("{}x{}",shape.width,shape.height),
@@ -518,6 +520,25 @@ mod tests {
         std::fs::write(root.join("creator-logo.rgba"),[0_u8;32]).unwrap();
         std::fs::write(root.join("unselected.png"),b"extra").unwrap();
         assert!(inspect_attempt(&root,&op,false,&CancellationToken::default()).is_err());
+    }
+
+    #[test]
+    fn reviewed_png_caption_graph_and_audio_policy_are_identical_in_both_passes() {
+        let (_fonts, _images, op) = share::image_captioned::tests::operation();
+        let settings = &op.intent.payload.request.configuration.tools;
+        let expected = share::intent::filter(&op.intent.payload).unwrap();
+        for rate in [1_000_000, 600_000] {
+            for pass in [1, 2] {
+                let args = pass_arguments(&op, settings, Path::new("/synthetic/master.mkv"),
+                    Path::new("/synthetic/share.mp4"), &before(), rate, pass).unwrap();
+                assert_eq!(pair(&args, "-filter_complex"), expected);
+                assert_eq!(pair(&args, "-map"), "[caption_image]");
+                assert_eq!(args.iter().filter(|a| a.as_os_str()==std::ffi::OsStr::new("-i")).count(), 2);
+                for flag in ["-vf", "-fs", "-t", "-ss", "-shortest", "-r", "-ar", "-ac", "-af", "-crf"] {
+                    assert!(!args.iter().any(|a| a.as_os_str()==std::ffi::OsStr::new(flag)));
+                }
+            }
+        }
     }
 
 }
