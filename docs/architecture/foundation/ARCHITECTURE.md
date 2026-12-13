@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.98
+version: 0.1.99
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-12
+updated: 2026-12-13
 governed_by:
   - architecture-architecture
 depends_on:
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## CPU target admission through the shared policy
+
+The CPU owner reuses the exact current-frame target decision and neutral resource arithmetic. Processing requires the selected native model scale; unsupported factors or implicit model changes refuse. A source-bound bypass needs no neural byte observation. Frame/runtime/host admission and exact checkpoints remain the existing owners, with source and native qualification distinct. Proposed ADR0061 records the composition boundary; no executable evidence is inferred.
+
 
 ## CPU source delivery and resource profile
 

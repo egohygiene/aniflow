@@ -81,3 +81,22 @@ fn operation()->Operation {
     let mut bad=spatial.clone();bad.output_width=4;assert!(bad.validate().is_err());
     let mut bad=spatial;bad.output_profile="rgba".into();assert!(bad.validate().is_err());
 }
+
+#[test]fn cpu_target_obeys_native_scale_and_never_changes_model_or_creates_runtime_files(){
+    use crate::upscale_target::{UpscaleTargetPolicy,UpscaleTargetMode,UpscaleTargetStatus,UPSCALE_TARGET_POLICY_SCHEMA_V1};
+    let c=settings();let before=crate::provider::canonical_sha256(&c).unwrap();
+    let p=UpscaleTargetPolicy{schema:UPSCALE_TARGET_POLICY_SCHEMA_V1.into(),width:64,height:32,
+        mode:UpscaleTargetMode::Exact,force_reprocess:false};
+    assert_eq!(target::geometry(&c,32,16,&p).unwrap().output_scale,Some(2));
+    assert_eq!(target::geometry(&c,64,32,&p).unwrap().status,UpscaleTargetStatus::AlreadyTarget);
+    assert_eq!(target::geometry(&c,128,64,&p).unwrap().status,UpscaleTargetStatus::AboveTarget);
+    let mut forced=p.clone();forced.force_reprocess=true;assert!(target::geometry(&c,64,32,&forced).is_err());
+    let mut wrong=p.clone();wrong.width=96;wrong.height=48;assert!(target::geometry(&c,32,16,&wrong).is_err());
+    let mut four=c.clone();four.model=Model::RealesrganX4plusAnime6b;
+    assert!(target::geometry(&four,32,16,&p).is_err());
+    let mut minimum=p.clone();minimum.mode=UpscaleTargetMode::Minimum;
+    assert!(target::geometry(&four,32,16,&minimum).is_err());
+    let mut aspect=p;aspect.height=31;assert!(target::geometry(&c,32,16,&aspect).is_err());
+    assert_eq!(crate::provider::canonical_sha256(&c).unwrap(),before);
+    // All selected executable/model paths are absent; this arithmetic performs no lookup.
+}
