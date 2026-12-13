@@ -319,6 +319,8 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("cpu-rife-configuration-v1",include_bytes!("../docs/contracts/cpu-rife-configuration-v1.schema.json")),
+            schema("cpu-rife-configuration-managed-v1",include_bytes!("../docs/contracts/cpu-rife-configuration-managed-v1.schema.json")),
             schema("cpu-storage-preflight-request-v1",include_bytes!("../docs/contracts/cpu-storage-preflight-request-v1.schema.json")),
             schema("cpu-storage-preflight-report-v1",include_bytes!("../docs/contracts/cpu-storage-preflight-report-v1.schema.json")),
             schema("cpu-operator-preflight-request-v1",include_bytes!("../docs/contracts/cpu-operator-preflight-request-v1.schema.json")),

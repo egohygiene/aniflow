@@ -1,5 +1,6 @@
 //! Fixed v3 adapter; native pair work and accepted state retain existing owners.
 use super::*;
+use super::collection::{self,Kind,Collection};
 use crate::video_interpolation::runtime::RifeRunRequest;
 use crate::{CancellationToken, PipelineV3Plan, PipelineV3RunOutcome, PipelineV3RunProgress};
 pub struct SpatialRequest {
@@ -10,7 +11,7 @@ struct Prepared {
     plan: PipelineV3Plan,
     registry: crate::ProviderRegistry,
     bindings: Vec<crate::PipelineInputBinding>,
-    input: SpatialInput,
+    input: Collection,
 }
 fn cancelled(token: &CancellationToken) -> Result<()> {
     if token.is_cancelled() {
@@ -21,9 +22,9 @@ fn cancelled(token: &CancellationToken) -> Result<()> {
     }
     Ok(())
 }
-fn prepare(request: &SpatialRequest, token: &CancellationToken) -> Result<Prepared> {
+fn prepare(request:&SpatialRequest,kind:Kind,token:&CancellationToken)->Result<Prepared>{
     cancelled(token)?;
-    let source = observe_upscale(&request.upscale_run_directory)?;
+    let source=collection::observe(&request.upscale_run_directory,kind)?;
     let configuration = &request.run.configuration;
     if request.run.frames_directory != source.frames || request.run.frame_index != source.index_path
     {
@@ -31,24 +32,24 @@ fn prepare(request: &SpatialRequest, token: &CancellationToken) -> Result<Prepar
             "spatial RIFE paths must be the exact selected accepted Upscayl outputs",
         ));
     }
-    let interpolation = super::plan(configuration, &source.input.index)?;
+    let interpolation=source.index.plan(configuration)?;
     let maximum = super::super::provider::frame_byte_bound_dimensions(
-        source.input.index.output_width,
-        source.input.index.output_height,
+        source.index.width(),
+        source.index.height(),
         &configuration.settings,
     )?;
-    for frame in &source.input.index.frames {
+    for frame in source.index.frames() {
         cancelled(token)?;
         inspect_png(
             &source.frames.join(&frame.filename),
-            source.input.index.output_width,
-            source.input.index.output_height,
+            source.index.width(),
+            source.index.height(),
             maximum,
         )?;
     }
     let components = super::super::runtime::observe_components(configuration, token)?;
     let template = RifeOutputIndex {
-        schema: OUTPUT_SCHEMA.into(),
+        schema: kind.output_schema().into(),
         frames: super::super::provider::output_frame_template(&interpolation)?,
         plan: interpolation,
     };
@@ -89,27 +90,23 @@ fn prepare(request: &SpatialRequest, token: &CancellationToken) -> Result<Prepar
             "spatial RIFE input/model/tool/pair/output admission exceeds selected bytes",
         ));
     }
-    let wrapper = Wrapper {
-        schema: "aniflow.spatial-rife-configuration/v1".into(),
-        configuration: configuration.clone(),
-        spatial: source.input.binding.clone(),
-    };
+    let (manifest,provider_configuration)=kind.wrapper(configuration.clone(),source.binding.clone())?;
     let mut registry = crate::ProviderRegistry::new();
     registry.register(crate::ProviderRegistration::new(
         "rife-native",
-        wrapper.manifest()?,
-        wrapper.provider_configuration()?,
+        manifest,
+        provider_configuration,
         request.run.provider_executable.clone(),
-        "aniflow-spatial-rife-v1",
+        if kind==Kind::Ncnn{"aniflow-spatial-rife-v1"}else{"aniflow-cpu-rife-v1"},
         super::super::runtime::component_inventory(configuration),
     )?)?;
     let mut pipeline: serde_json::Value =
         serde_yaml::from_slice(include_bytes!("../../../providers/rife/pipeline.yml"))
             .map_err(|_| invalid("fixed spatial RIFE pipeline is malformed"))?;
-    pipeline["name"] = serde_json::json!("serial-spatial-rife-interpolation");
+    pipeline["name"]=serde_json::json!(kind.pipeline());
     pipeline["inputs"][1]["artifact_type"] =
-        serde_json::json!("application/vnd.aniflow.upscayl-output-index+json");
-    pipeline["stages"][0]["capability"]["id"] = serde_json::json!(CAPABILITY_ID);
+        serde_json::json!(kind.input_type());
+    pipeline["stages"][0]["capability"]["id"]=serde_json::json!(kind.capability());
     let pipeline = crate::PipelineV3Configuration::from_yaml_slice(
         &crate::provider::canonical_json_bytes(&pipeline)?,
     )
@@ -131,11 +128,11 @@ fn prepare(request: &SpatialRequest, token: &CancellationToken) -> Result<Prepar
         .payload
         .inputs
         .iter()
-        .any(|i| i.id == "source_index" && i.content_sha256 == source.input.binding.index_sha256)
+        .any(|i| i.id == "source_index" && i.content_sha256 == source.binding.index_sha256)
     {
         return Err(invalid("spatial RIFE index changed during planning"));
     }
-    if observe_upscale(&request.upscale_run_directory)?.input != source.input {
+    if collection::observe(&request.upscale_run_directory,kind)?!=source {
         return Err(invalid("spatial RIFE source changed during planning"));
     }
     cancelled(token)?;
@@ -143,39 +140,43 @@ fn prepare(request: &SpatialRequest, token: &CancellationToken) -> Result<Prepar
         plan,
         registry,
         bindings,
-        input: source.input,
+        input: source,
     })
 }
-pub fn plan(request: &SpatialRequest, token: &CancellationToken) -> Result<PipelineV3Plan> {
-    Ok(prepare(request, token)?.plan)
+pub(crate) fn plan_selected(request:&SpatialRequest,kind:Kind,token:&CancellationToken)->Result<PipelineV3Plan>{
+    Ok(prepare(request,kind,token)?.plan)
 }
-fn retained(root: &Path) -> Result<PipelineV3Plan> {
+pub fn plan(request:&SpatialRequest,token:&CancellationToken)->Result<PipelineV3Plan>{
+    plan_selected(request,Kind::Ncnn,token)
+}
+fn retained(root:&Path,kind:Kind)->Result<PipelineV3Plan>{
     ensure_canonical_directory(root)?;
     let workspace = crate::PipelineV3Workspace::open_read_only(root)?;
     let value: serde_json::Value =
         crate::destination::local::read_bounded(&workspace.plan(), 67_108_864)?;
     let p = PipelineV3Plan::from_json_slice(&crate::provider::canonical_json_bytes(&value)?)
         .map_err(mapped)?;
-    if p.payload.pipeline_name != "serial-spatial-rife-interpolation"
+    if p.payload.pipeline_name != kind.pipeline()
         || p.payload.stages.len() != 1
-        || p.payload.stages[0].capability.id != CAPABILITY_ID
-        || p.payload.stages[0].provider_lock.payload.provider.id != PROVIDER_ID
+        || p.payload.stages[0].capability.id != kind.capability()
+        || p.payload.stages[0].provider_lock.payload.provider.id != kind.provider()
     {
         return Err(invalid("not a fixed spatial RIFE run"));
     }
     Ok(p)
 }
-pub(crate) fn run_at<F: FnMut(&PipelineV3RunProgress)>(
+pub(crate) fn run_at_selected<F: FnMut(&PipelineV3RunProgress)>(
     request: SpatialRequest,
     root: &Path,
     expected: &PipelineV3Plan,
+    kind: Kind,
     token: &CancellationToken,
     progress: F,
 ) -> Result<PipelineV3RunOutcome> {
     if let Some(runtime) = &request.run.configuration.settings.managed_runtime {
         runtime.require_output_disjoint(root)?;
     }
-    let prepared = prepare(&request, token)?;
+    let prepared = prepare(&request,kind,token)?;
     if prepared.plan != *expected {
         return Err(invalid(
             "spatial RIFE handoff changed before initialization",
@@ -201,22 +202,23 @@ pub(crate) fn run_at<F: FnMut(&PipelineV3RunProgress)>(
             .with_execution_limits(request.run.execution_limits);
     let result =
         crate::run_v3::run_v3_at_with_progress_and_cancellation(execution, root, token, progress)?;
-    if observe_upscale(&request.upscale_run_directory)?.input != prepared.input {
+    if collection::observe(&request.upscale_run_directory,kind)? != prepared.input {
         return Err(invalid("spatial RIFE predecessor changed during execution"));
     }
     Ok(result)
 }
-pub fn resume<F: FnMut(&PipelineV3RunProgress)>(
+pub(crate) fn resume_selected<F: FnMut(&PipelineV3RunProgress)>(
     request: SpatialRequest,
     root: &Path,
+    kind: Kind,
     token: &CancellationToken,
     progress: F,
 ) -> Result<PipelineV3RunOutcome> {
     if let Some(runtime) = &request.run.configuration.settings.managed_runtime {
         runtime.require_output_disjoint(root)?;
     }
-    let prepared = prepare(&request, token)?;
-    if prepared.plan != retained(root)? {
+    let prepared = prepare(&request,kind,token)?;
+    if prepared.plan != retained(root,kind)? {
         return Err(invalid(
             "spatial RIFE source/tool/model/configuration changed; no stale reuse",
         ));
@@ -227,8 +229,17 @@ pub fn resume<F: FnMut(&PipelineV3RunProgress)>(
         token,
         progress,
     )?;
-    if observe_upscale(&request.upscale_run_directory)?.input != prepared.input {
+    if collection::observe(&request.upscale_run_directory,kind)? != prepared.input {
         return Err(invalid("spatial RIFE predecessor changed during resume"));
     }
     Ok(result)
+}
+
+pub(crate) fn run_at<F:FnMut(&PipelineV3RunProgress)>(request:SpatialRequest,root:&Path,expected:&PipelineV3Plan,
+    token:&CancellationToken,progress:F)->Result<PipelineV3RunOutcome>{
+    run_at_selected(request,root,expected,Kind::Ncnn,token,progress)
+}
+pub fn resume<F:FnMut(&PipelineV3RunProgress)>(request:SpatialRequest,root:&Path,
+    token:&CancellationToken,progress:F)->Result<PipelineV3RunOutcome>{
+    resume_selected(request,root,Kind::Ncnn,token,progress)
 }

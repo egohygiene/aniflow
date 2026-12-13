@@ -1,5 +1,6 @@
 //! Explicit accepted-spatial input for the same serial RIFE pair engine.
 pub mod runtime;
+pub(crate) mod collection;
 use super::*;
 use crate::frame_io::{ensure_canonical_directory, identity, inspect_png, inventory};
 use crate::upscayl_recovery::{
@@ -28,145 +29,17 @@ pub(crate) struct Observation {
     pub input: SpatialInput,
     pub frames: PathBuf,
     pub index_path: PathBuf,
-    pub bytes: u64,
 }
 fn mapped(e: crate::PipelinePlanningFailure) -> Error {
     Error::new(e.category(), e.message)
 }
-pub(crate) fn observe_upscale(root: &Path) -> Result<Observation> {
-    ensure_canonical_directory(root)?;
-    let before = crate::status_v3(root)?;
-    if before.payload.state != crate::PipelineV3RunState::Complete
-        || before.payload.delivery.is_none()
-    {
-        return Err(invalid(
-            "spatial RIFE requires current complete accepted Upscayl output",
-        ));
-    }
-    let workspace = crate::PipelineV3Workspace::open_read_only(root)?;
-    let value: serde_json::Value =
-        crate::destination::local::read_bounded(&workspace.plan(), 67_108_864)?;
-    let plan =
-        crate::PipelineV3Plan::from_json_slice(&crate::provider::canonical_json_bytes(&value)?)
-            .map_err(mapped)?;
-    let select = |id: &str| -> Result<&crate::ArtifactEvidence> {
-        let entries = before
-            .payload
-            .outputs
-            .iter()
-            .filter(|o| o.id == id)
-            .collect::<Vec<_>>();
-        if entries.len() != 1 {
-            return Err(invalid("accepted spatial output missing or ambiguous"));
-        }
-        Ok(entries[0])
-    };
-    let index_artifact = select("upscaled_index")?;
-    let frame_artifact = select("upscaled_frames")?;
-    let own = |a: &crate::ArtifactEvidence| -> Result<PathBuf> {
-        let path = root.join(
-            a.relative_path
-                .as_deref()
-                .ok_or_else(|| invalid("spatial locator missing"))?,
-        );
-        if !path.starts_with(root) || path.canonicalize().ok().as_deref() != Some(path.as_path()) {
-            return Err(invalid("spatial output escaped its canonical run"));
-        }
-        Ok(path)
-    };
-    let index_path = own(index_artifact)?;
-    let frames = own(frame_artifact)?;
-    if identity(&index_path, 67_108_864)?
-        != (index_artifact.sha256.clone(), index_artifact.byte_count)
-    {
-        return Err(invalid("accepted spatial index changed"));
-    }
-    let index: UpscaylOutputIndex =
-        crate::destination::local::read_bounded(&index_path, 67_108_864)?;
-    index.validate()?;
-    let source = index
-        .source_index
-        .temporal_inspection
-        .source_sha256
-        .as_str();
-    if plan.plan_sha256 != before.payload.plan_sha256
-        || !plan
-            .payload
-            .inputs
-            .iter()
-            .any(|i| i.id == "source_video" && i.content_sha256 == source)
-        || !plan.payload.stages.iter().any(|s| {
-            matches!(
-                s.provider_lock.payload.provider.id.as_str(),
-                UPSCAYL_COLLECT_PROVIDER_ID | UPSCAYL_CHUNK_COLLECT_PROVIDER_ID
-            ) && ["upscaled_index", "upscaled_frames"].iter().all(|id| {
-                s.outputs
-                    .iter()
-                    .any(|o| o.artifacts.iter().any(|a| a.id == *id))
-            })
-        })
-        || frame_artifact.kind != crate::ArtifactKind::Directory
-        || index_artifact.kind != crate::ArtifactKind::File
-    {
-        return Err(invalid(
-            "spatial input lacks the exact native collector/source authority",
-        ));
-    }
-    let names = index
-        .frames
-        .iter()
-        .map(|f| std::ffi::OsString::from(&f.filename))
-        .collect::<Vec<_>>();
-    inventory(&frames, &names)?;
-    let declaration = crate::AuthoredPipelineInput {
-        id: "spatial_frames".into(),
-        artifact_type: "application/vnd.aniflow.rife-frames".into(),
-        artifact_role: crate::ArtifactRole::Intermediate,
-        stream_role: Some(crate::StreamRole::Video),
-    };
-    let observed =
-        crate::pipeline_v3::hash_pipeline_input(&declaration, &frames).map_err(mapped)?;
-    if observed.byte_count != frame_artifact.byte_count
-        || observed.file_count != frame_artifact.file_count
-    {
-        return Err(invalid("accepted spatial directory changed"));
-    }
-    // Run outputs use the provider evidence digest contract, while new inputs
-    // use portable planning digests. status_v3 owns the former; PNG checks and
-    // an unchanged accepted manifest bridge the fresh planning identity.
-    for frame in &index.frames {
-        if inspect_png(
-            &frames.join(&frame.filename),
-            index.output_width,
-            index.output_height,
-            268_435_456,
-        )?
-        .0 != frame.sha256
-        {
-            return Err(invalid(
-                "accepted spatial PNG differs from its native index",
-            ));
-        }
-    }
-    if crate::status_v3(root)? != before
-        || identity(&index_path, 67_108_864)?.0 != index_artifact.sha256
-    {
-        return Err(invalid("Upscayl acceptance changed during spatial binding"));
-    }
-    Ok(Observation {
-        input: SpatialInput {
-            binding: SpatialBinding {
-                run_directory: root.to_path_buf(),
-                manifest_sha256: before.manifest_sha256.clone(),
-                index_sha256: index_artifact.sha256.clone(),
-            },
-            index,
-        },
-        frames,
-        index_path,
-        bytes: observed.byte_count,
-    })
+pub(crate) fn observe_upscale(root:&Path)->Result<Observation>{
+    let value=collection::observe(root,collection::Kind::Ncnn)?;
+    let collection::Index::Ncnn(index)=value.index else{return Err(invalid("NCNN input cannot adopt CPU authority"));};
+    Ok(Observation{input:SpatialInput{binding:value.binding,index},frames:value.frames,
+        index_path:value.index_path})
 }
+
 impl SpatialInput {
     pub fn validate_binding(&self) -> Result<PathBuf> {
         self.index.validate()?;

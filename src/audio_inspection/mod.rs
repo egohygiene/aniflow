@@ -609,6 +609,7 @@ pub fn execute_provider_invocation(path: impl AsRef<Path>) -> crate::Result<()> 
         crate::video_interpolation::recovered::PROVIDER_ID => {
             crate::video_interpolation::execute_recovered_invocation(&request)
         }
+        crate::video_interpolation::cpu::PROVIDER_ID => crate::video_interpolation::execute_cpu_invocation(&request),
         crate::video_interpolation::spatial::PROVIDER_ID => {
             crate::video_interpolation::execute_spatial_invocation(&request)
         }
