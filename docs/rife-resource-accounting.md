@@ -35,9 +35,10 @@ unobserved temporal geometry leaves complete workspace capacity unavailable.
 RIFE component allowance includes catalog closure and current explicit files;
 resource declarations do not load a model or acquire packages. The full source
 clock and actual accepted PNGs remain native admission. Two current observations
-refuse changed RIFE dependency pins. This report does not yet compose selected
-cache acquisition; managed_cache_composition_complete remains false until the
-dependent cache checkpoint. No partial report is called complete or published.
+refuse changed RIFE dependency pins. The base observe entry excludes selected
+cache acquisition and reports managed_cache_composition_complete=false. Use
+cache::observe or --include-managed-cache for the complete cache composition.
+No partial report is called complete or published.
 
 ## Independent caches and CLI delivery
 

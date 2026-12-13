@@ -50,8 +50,12 @@ aniflow.managed-cpu-resume-resource-review/v1 report. See
 execute routes share the same source/prepared seam and grouped capacity owner.
 No CPU bypass, loose index or missing native child creates checkpoint credit.
 
-This is spatial-only: selected RIFE is explicitly refused for both backends until
-its full remaining costs are represented. Current byte/role-root observations
+Plain report families retain their spatial-only contract. The existing selected
+remaining command now emits a distinct complete temporal report for frozen RIFE,
+covering verified spatial credit, a full future RIFE child and2x-frame assembly.
+No temporal checkpoint credit is granted. Actual future child locations are
+observed and frozen temporal components are rechecked. See
+[RIFE resource accounting](rife-resource-accounting.md). Current byte/role-root observations
 remain conditional and cannot establish actual output-device placement, quota,
 arbitrary repeated failure bounds, native readiness, reuse or cleanup authority.
 All compiler/tests/schema/native/media/host/install/release work is NOT RUN.
