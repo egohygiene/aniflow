@@ -16,6 +16,7 @@ pub mod advice;
 pub mod native_policy;
 pub mod cache;
 pub mod remaining;
+pub mod temporal;
 mod target;
 mod cpu;
 
@@ -186,6 +187,10 @@ fn available_probe(configuration: &ManagedMusicVideoConfiguration) -> Result<Opt
 /// Only the fixed source-upscale profile is represented; no selected processing
 /// step is silently omitted, and no configuration/fingerprint is rewritten.
 pub fn observe(request:&Request,catalog:&ManagedCatalog,token:&CancellationToken)->Result<Report>{
+    if request.configuration.interpolation.is_some(){return Err(configuration("selected RIFE needs the complete temporal resource review"));}
+    observe_spatial(request,catalog,token)
+}
+pub(super) fn observe_spatial(request:&Request,catalog:&ManagedCatalog,token:&CancellationToken)->Result<Report>{
     if request.configuration.upscale_target.is_some(){
         let started=Instant::now();
         if let Some(report)=target::observe_without_neural(request,token)?{return Ok(report);}
@@ -202,9 +207,6 @@ fn observe_selected(request: &Request, catalog: &ManagedCatalog, token: &Cancell
     request.scan.validate()?;
     let settings = &request.configuration;
     settings.validate().map_err(|_| configuration("invalid bounded managed source configuration"))?;
-    if settings.interpolation.is_some() {
-        return Err(configuration("managed storage preflight does not yet represent selected RIFE/interpolation"));
-    }
     let source = super::resolve::absolute(request.source_video.clone())?;
     let parent = super::resolve::absolute(request.output_directory.clone())?;
     let source_limits = read_only::Limits {
@@ -220,7 +222,7 @@ fn observe_selected(request: &Request, catalog: &ManagedCatalog, token: &Cancell
     read_only::validate_selection_intent(&settings.source_selection)?;
     let started = Instant::now();
     let cpu_selected=super::cpu::selected(settings).is_some();
-    let planned = (if cpu_selected{super::cpu::plan_execution(settings,token)}else{plan_source_dependencies(catalog, settings)})
+    let planned = (if cpu_selected{super::cpu::plan_execution(settings,token)}else{super::plan_experience(catalog,&settings.tools,true,false)})
         .map_err(|_| configuration("selected managed dependencies are invalid or unavailable; inspect explicit paths and catalog selection"))?;
     check(token)?;
     if planned.tools.len() != 1 || planned.tools[0].provider != (if cpu_selected{ManagedProvider::CpuRealesrgan}else{ManagedProvider::Upscayl}) {

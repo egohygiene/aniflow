@@ -1,0 +1,119 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "configuration_sha256",
+    "spatial",
+    "temporal",
+    "capacity_observation",
+    "capacity_comparison",
+    "managed_cache_composition_complete",
+    "findings",
+    "processing_authorized",
+    "output_reuse_authorized",
+    "configuration_changed",
+    "native_qualified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-temporal-resource-review/v1"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "spatial": {
+      "$ref": "managed-source-resource-review-v1.schema.json"
+    },
+    "temporal": {
+      "$ref": "managed-temporal-resource-policy-v1.schema.json"
+    },
+    "capacity_observation": {
+      "anyOf": [
+        {
+          "$ref": "filesystem-storage-observation-v1.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "capacity_comparison": {
+      "anyOf": [
+        {
+          "$ref": "filesystem-storage-comparison-v1.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "managed_cache_composition_complete": {
+      "type": "boolean"
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "next_action"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "requested_pixel_limit",
+              "unsupported_temporal_profile",
+              "input_frame_allowance",
+              "output_frame_allowance",
+              "extracted_frame_set_allowance",
+              "upscaled_frame_set_allowance",
+              "video_limit_below_raw_reference",
+              "source_observation_unavailable",
+              "workspace_capacity_shortfall",
+              "filesystem_observation_incomplete",
+              "selected_dependencies_pending",
+              "source_admission_pending",
+              "native_gpu_and_codec_checks_pending",
+              "independent_cache_and_retry_costs"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "information",
+              "warning",
+              "blocker"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "next_action": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        }
+      }
+    },
+    "processing_authorized": {
+      "const": false
+    },
+    "output_reuse_authorized": {
+      "const": false
+    },
+    "configuration_changed": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-temporal-resource-review-v1.schema.json"
+}

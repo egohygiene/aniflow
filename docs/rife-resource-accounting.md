@@ -23,3 +23,18 @@ Useful arithmetic/cardinality/overflow/geometry/memory controls are authored,
 NOT RUN. No compiler/build/test/fmt/lint/schema/native/host/install/release
 execution is claimed. Dependent checkpoints compose managed fresh/cache and
 accepted-run remaining resource observations before Flow integration.
+
+## Managed source composition
+
+preflight::temporal::observe preserves the full selected configuration digest
+and reuses the original target/operator/advice/native owners. Its distinct
+managed-temporal-resource-review/v1 reports spatial and RIFE/derived assembly
+allowances. Source-bound bypass skips only spatial neural assets. Refused or
+unobserved temporal geometry leaves complete workspace capacity unavailable.
+
+RIFE component allowance includes catalog closure and current explicit files;
+resource declarations do not load a model or acquire packages. The full source
+clock and actual accepted PNGs remain native admission. Two current observations
+refuse changed RIFE dependency pins. This report does not yet compose selected
+cache acquisition; managed_cache_composition_complete remains false until the
+dependent cache checkpoint. No partial report is called complete or published.
