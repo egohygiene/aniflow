@@ -269,7 +269,7 @@ impl UpscaleTargetDecision {
         Ok(Some(resolved))
     }
 
-    fn geometry_resources(&self)->Result<UpscaleTargetResources>{
+    pub(crate) fn geometry_resources(&self)->Result<UpscaleTargetResources>{
         self.validate()?;
         let pixels = u64::from(self.effective_width) * u64::from(self.effective_height);
         let rgb = pixels

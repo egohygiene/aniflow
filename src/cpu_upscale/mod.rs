@@ -1,6 +1,7 @@
 //! Explicit CPU/FP32 spatial processing. The existing v3 runtime alone owns
 //! immutable chunk acceptance/resume; supplied PNG history remains declared.
 mod types;
+pub mod target;
 mod planning;
 mod provider;
 pub use types::*;
