@@ -99,7 +99,7 @@ fn spatial(request:&Request,prepared:&crate::managed_experience::preparation::Pr
     };
     let geometry=credit.observed_geometry().clone();let output_cap=prepared.effective.maximum_video_output_bytes;
     let declaration=declared::Request{
-        schema:if cpu{declared::CPU_REQUEST_SCHEMA}else{declared::REQUEST_SCHEMA}.into(),source:geometry.clone(),
+        schema:(if cpu{declared::CPU_REQUEST_SCHEMA}else{declared::REQUEST_SCHEMA}).into(),source:geometry.clone(),
         native_scale,output_scale:scale,frames_per_checkpoint:chunk,selected_component_bytes:native.disk().external_original_component_bytes,
         placement:declared::Placement{extracted:"recipe".into(),upscaled:"recipe".into(),assembly:"recipe".into(),components:"recipe".into()},
         filesystems:vec![declared::FilesystemDeclaration{id:"recipe".into(),available_bytes:None,
@@ -228,7 +228,7 @@ pub fn observe_temporal(request:&Request,token:&CancellationToken)->Result<Tempo
     check(token)?;
     Ok(TemporalReport{schema:TEMPORAL_REPORT_SCHEMA.into(),preparation_receipt_sha256:request.preparation.receipt_sha256.clone(),
         configuration_sha256:prepared.configuration_sha256.clone(),source_intent_sha256:review.source_intent_sha256,
-        spatial_backend:if matches!(&review.native,NativeResources::Cpu(_)){"cpu_realesrgan"}else{"upscayl_vulkan"}.into(),
+        spatial_backend:(if matches!(&review.native,NativeResources::Cpu(_)){"cpu_realesrgan"}else{"upscayl_vulkan"}).into(),
         remaining:review.remaining,native_resources:review.native,temporal_configuration_sha256:canonical_sha256(cfg)?,temporal,
         upscale_remaining_additional_allowance_bytes:cost.upscale,future_rife_additional_allowance_bytes:cost.temporal,
         future_assembly_allowance_bytes:cost.assembly,temporal_checkpoint_credit_applied:false,
