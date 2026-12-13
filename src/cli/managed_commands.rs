@@ -35,6 +35,10 @@ pub(super) struct ManagedCommandArguments {
 enum ManagedCommands {
     /// Author an inert CPU catalog from a supplied layout and matching local ZIP; no install/build/download.
     CpuPackagePlan { #[arg(long)] request:PathBuf },
+    /// Write exact local CPU catalog and receipt to a fresh private packet; no install.
+    CpuPackagePrepare { #[arg(long)] request:PathBuf, #[arg(long)] output_directory:PathBuf },
+    /// Install a matching current-host CPU layout/ZIP locally; no network/Python/model/activation.
+    CpuPackageInstall { #[arg(long)] request:PathBuf },
     /// Verify readiness for one package, or all bundled current-platform packages.
     Doctor { package_id: Option<String> },
     /// Inspect exact missing download and installed byte costs without mutation.
@@ -109,7 +113,9 @@ fn report_data(value: impl Serialize) -> Result<Value> {
 fn acquisition_control(offline: bool, timeout: u64) -> Result<ManagedControl> {
     // This is called exactly once in an acquisition branch. Read-only commands
     // never install a process-global signal handler.
-    let cancellation = cli_cancellation_token()?;
+    acquisition_control_with_token(offline,timeout,cli_cancellation_token()?)
+}
+fn acquisition_control_with_token(offline:bool,timeout:u64,cancellation:aniflow::CancellationToken)->Result<ManagedControl>{
     let last_update = Mutex::new(Instant::now());
     let observer = Arc::new(move |event: ManagedProgress| match event {
         ManagedProgress::DownloadStarted { artifact_id, bytes } => {
@@ -171,16 +177,43 @@ pub(super) fn dispatch(
         )
         .into());
     }
-    if let ManagedCommands::CpuPackagePlan{request}=&arguments.command{
-        if arguments.catalog.is_some()||arguments.catalog_sha256.is_some()||arguments.cache_directory.is_some()||arguments.timeout!=300{
-            return Err(Error::new(ErrorCategory::Input,"CPU package-plan uses only explicit request inputs/read limits; store/catalog/download-timeout selectors do not apply").into());
-        }
-        let token=cli_cancellation_token()?;
-        let raw=read_bounded_configuration(request,"CPU package draft",262_144)?;
-        let request=aniflow::toolchain::managed::draft::Request::from_json_slice(&raw)?;
-        let report=aniflow::toolchain::managed::draft::observe(&request,&token)?;
-        return print_result(CommandName::ToolchainManaged,presentation,&report,||
-            println!("CPU catalog draft authored from exact local bytes; no runtime built/installed/published or native/license qualification."));
+    match &arguments.command {
+        ManagedCommands::CpuPackagePlan{request}
+        |ManagedCommands::CpuPackagePrepare{request,..}
+        |ManagedCommands::CpuPackageInstall{request}=>{
+            let installing=matches!(&arguments.command,ManagedCommands::CpuPackageInstall{..});
+            if arguments.catalog.is_some()||arguments.catalog_sha256.is_some()
+                ||(!installing&&arguments.cache_directory.is_some())||arguments.timeout!=300 {
+                return Err(Error::new(ErrorCategory::Input,"CPU package authoring/local install uses its explicit layout/archive request; unrelated catalog/download selectors do not apply").into());
+            }
+            let token=cli_cancellation_token()?;
+            let raw=read_bounded_configuration(request,"CPU package draft",262_144)?;
+            let selected=aniflow::toolchain::managed::draft::Request::from_json_slice(&raw)?;
+            return match &arguments.command {
+                ManagedCommands::CpuPackagePlan{..}=>{
+                    let report=aniflow::toolchain::managed::draft::observe(&selected,&token)?;
+                    print_result(CommandName::ToolchainManaged,presentation,&report,||
+                        println!("CPU catalog draft from exact local bytes; no install/native/license qualification."))
+                },
+                ManagedCommands::CpuPackagePrepare{output_directory,..}=>{
+                    let report=aniflow::toolchain::managed::draft::prepare(&selected,
+                        &absolute_delivery_path(output_directory.clone())?,&token)?;
+                    print_result(CommandName::ToolchainManaged,presentation,&report,||
+                        println!("CPU catalog: {}; SHA-256: {}; no package installed",report.catalog_file.display(),report.catalog_sha256))
+                },
+                ManagedCommands::CpuPackageInstall{..}=>{
+                    let root=arguments.cache_directory.clone()
+                        .map_or_else(aniflow::managed_experience::default_cache_directory,Ok)?;
+                    let store=ManagedStore::new(root)?;
+                    let control=acquisition_control_with_token(true,300,token)?;
+                    let report=aniflow::toolchain::managed::draft::install_local(&selected,&store,&control)?;
+                    print_result(CommandName::ToolchainManaged,presentation,&report,||
+                        println!("Local CPU package installed and byte-verified; Python/model not executed, package not activated or native-qualified."))
+                },
+                _=>unreachable!(),
+            };
+        },
+        _=>{},
     }
     let catalog=match (&arguments.catalog,&arguments.catalog_sha256) {
         (None,None)=>bundled_catalog()?,
@@ -196,7 +229,8 @@ pub(super) fn dispatch(
     let store = ManagedStore::new(root)?;
     let offline = arguments.offline || arguments.no_download;
     let (operation, data) = match arguments.command {
-        ManagedCommands::CpuPackagePlan{..}=>return Err(Error::new(ErrorCategory::Input,"CPU package-plan must not enter the managed store path").into()),
+        ManagedCommands::CpuPackagePlan{..}|ManagedCommands::CpuPackagePrepare{..}|ManagedCommands::CpuPackageInstall{..}=>
+            return Err(Error::new(ErrorCategory::Input,"CPU explicit local command must use its selected request path").into()),
         ManagedCommands::Doctor { package_id } => {
             let platform = ManagedPlatform::current();
             let packages = match package_id {
@@ -484,6 +518,22 @@ mod tests {
         assert!(Cli::try_parse_from(["aniflow","toolchain","managed","--offline","cpu-package-plan","--request","private.json"]).is_ok());
         for flag in ["--install","--publish","--download","--output-directory","--overwrite"]{
             assert!(Cli::try_parse_from(["aniflow","toolchain","managed","cpu-package-plan","--request","private.json",flag]).is_err());
+        }
+    }
+}
+
+#[cfg(test)]
+mod local_cpu_command_controls {
+    use super::*;
+    #[test]
+    fn local_preparation_and_install_require_requests_and_keep_mutation_explicit() {
+        let prefix=["aniflow","toolchain","managed","--offline"];
+        assert!(Cli::try_parse_from(prefix.into_iter().chain(["cpu-package-prepare","--request","private.json"])).is_err());
+        assert!(Cli::try_parse_from(prefix.into_iter().chain(["cpu-package-prepare","--request","private.json","--output-directory","fresh packet"])).is_ok());
+        assert!(Cli::try_parse_from(prefix.into_iter().chain(["cpu-package-install"])).is_err());
+        assert!(Cli::try_parse_from(prefix.into_iter().chain(["cpu-package-install","--request","private.json"])).is_ok());
+        for flag in ["--activate","--repair","--publish","--execute","--download"] {
+            assert!(Cli::try_parse_from(prefix.into_iter().chain(["cpu-package-install","--request","private.json",flag])).is_err());
         }
     }
 }

@@ -1,0 +1,5 @@
+# Local CPU package setup checkpoint
+
+Refs egohygiene/flow#171 A2 and proposed ADR0060. The actual bounded local layout/ZIP byte observer remains the catalog authority. New source facades save a fresh exact catalog/observation/receipt packet and explicitly seed a matching current-host CPU archive into the existing store before ordinary offline installation. No public upload, HTTPS transport, Python/model execution, activation, implicit repair or package-ID repointing is added.
+
+Authored controls cover catalog byte identity, fresh/disjoint packet refusal, local installation with untouched original archive and no execution/activation, cache/store disjointness and corrupt-source refusal before store creation. All compiler/test/schema/native/media/install/CI/release execution is NOT RUN. There is still no curated runtime/model artifact. Real full-prefix construction, native dependency/license/ABI/redistribution/offline/host/quality and final coordinated release remain retained gates, not completed work.

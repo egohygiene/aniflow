@@ -36,3 +36,13 @@ are read/hash-only and media execution remains an independent authority.
 
 Proposed, no approval. Source/controls only; all executable/schema/native/
 package/media/install/release validation remains deferred and NOT RUN.
+
+## Explicit local setup continuation
+
+The existing bounded CPU layout/archive observer may write an exact private
+catalog packet. Local archive seeding belongs to the managed store and must
+reverify bytes before cache admission; ordinary acquisition then runs offline
+with no network transport. This preserves immutable package IDs and existing
+archive/member/receipt/retention owners. It does not build a Python runtime,
+execute code/models, activate or repair a package, approve licensing/ABI or
+manufacture a curated public artifact. Proposed status and null approval remain.

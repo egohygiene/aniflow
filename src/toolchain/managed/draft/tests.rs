@@ -75,3 +75,48 @@ fn write_zip(request:&Request,extra:bool){
     let mut bad=original;bad["observation_limits"]["maximum_read_bytes"]=serde_json::json!(0);
     assert!(Request::from_json_slice(&serde_json::to_vec(&bad).unwrap()).is_err());
 }
+
+#[cfg(unix)]
+#[test]
+fn prepared_catalog_preserves_exact_digest_and_refuses_existing_or_overlapping_packet(){
+    let(root,request)=fixture();
+    let packet=root.path().canonicalize().unwrap().join("packet");
+    let token=CancellationToken::default();
+    let prepared=prepare(&request,&packet,&token).unwrap();
+    let catalog=super::super::read_catalog(&prepared.catalog_file,&prepared.catalog_sha256,&token).unwrap();
+    assert_eq!(catalog.packages[0].id,request.metadata.id);
+    assert!(!prepared.installation_performed&&!prepared.native_qualified);
+    assert!(packet.join("receipt.json").is_file());
+    assert!(prepare(&request,&packet,&token).is_err());
+    assert!(prepare(&request,&request.layout_root.join("packet"),&token).is_err());
+    assert!(!request.layout_root.join("python/bin/python3.launched").exists());
+}
+#[cfg(unix)]
+#[test]
+fn local_cpu_install_uses_supplied_bytes_without_network_execution_or_activation(){
+    let(root,mut request)=fixture();
+    request.metadata.platform=ManagedPlatform::current();
+    if request.metadata.platform.os=="macos"{request.metadata.cpu_profile.minimum_macos_major=Some(11);}
+    let source_before=std::fs::read(&request.archive_file).unwrap();
+    let package_store=ManagedStore::new(root.path().canonicalize().unwrap().join("cache")).unwrap();
+    let control=ManagedControl {offline:true,..Default::default()};
+    let installed=install_local(&request,&package_store,&control).unwrap();
+    assert_eq!(installed.receipt.package.id,request.metadata.id);
+    assert_eq!(std::fs::read(&request.archive_file).unwrap(),source_before);
+    assert!(!request.layout_root.join("python/bin/python3.launched").exists());
+    assert!(!installed.executable().with_extension("launched").exists());
+    assert!(package_store.references().unwrap().active.is_empty());
+    assert_eq!(install_local(&request,&package_store,&control).unwrap().receipt,installed.receipt);
+}
+#[cfg(unix)]
+#[test]
+fn corrupt_supplied_archive_or_overlapping_store_refuses_before_store_creation(){
+    let(root,request)=fixture();
+    let cache=root.path().canonicalize().unwrap().join("untouched-cache");
+    let package_store=ManagedStore::new(&cache).unwrap();
+    std::fs::write(&request.archive_file,b"not the declared ZIP").unwrap();
+    assert!(install_local(&request,&package_store,&ManagedControl::default()).is_err());
+    assert!(!cache.exists());
+    let overlapping=ManagedStore::new(request.layout_root.join("cache")).unwrap();
+    assert!(install_local(&request,&overlapping,&ManagedControl::default()).is_err());
+}

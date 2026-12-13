@@ -321,6 +321,40 @@ impl ManagedStore {
         })
     }
 
+    /// Import one already selected local archive into this store's verified cache.
+    /// Catalog/package policy is checked by the CPU authoring facade first.
+    /// No transport, executable, activation or implicit repair is involved.
+    pub(crate) fn seed_local_archive(
+        &self, artifact: &ManagedArtifact, source: &Path, control: &ManagedControl,
+    ) -> crate::Result<()> {
+        control.check()?;
+        safe_path(source)?;
+        if source.starts_with(&self.root) || self.root.starts_with(source) {
+            return Err(dependency("local archive must be disjoint from its managed store"));
+        }
+        verify_file(source,&artifact.sha256,artifact.length)?;
+        let _writer=self.writer()?;
+        let destination=self.archive(artifact);
+        safe_path(&destination)?;
+        if verify_file(&destination,&artifact.sha256,artifact.length).is_ok() { return Ok(()); }
+        if destination.try_exists().map_err(io)? {
+            return Err(dependency("local artifact cache exists but is corrupt; explicit repair is required"));
+        }
+        let staging=tempfile::Builder::new().prefix("local-archive-")
+            .tempdir_in(self.root.join("staging")).map_err(io)?;
+        let partial=staging.path().join("artifact.partial");
+        crate::frame_io::copy_pinned_with_reserve(source,&partial,
+            &(artifact.sha256.clone(),artifact.length),
+            super::catalog::MAXIMUM_ARTIFACT_BYTES,&control.cancellation,67_108_864)?;
+        control.check()?;
+        verify_file(&partial,&artifact.sha256,artifact.length)?;
+        verify_file(source,&artifact.sha256,artifact.length)?;
+        fs::rename(&partial,&destination).map_err(io)?;
+        sync_directory(&self.root.join("archives"))?;
+        control.emit(ManagedProgress::ArchiveVerified { artifact_id:artifact.id.clone() });
+        Ok(())
+    }
+
     pub fn acquire(
         &self,
         catalog: &ManagedCatalog,

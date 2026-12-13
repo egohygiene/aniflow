@@ -104,3 +104,13 @@ already-supplied complete prefix/model layout and exactly matching ZIP. Byte
 correspondence does not qualify a runtime or publish a curated bundle. Final
 intended-host/Passionate testing, audit/refactor/polish and coordinated releases
 stay at the end.
+
+## Private package setup
+
+The [CPU authoring guide](cpu-package-authoring.md#save-an-installable-local-catalog-packet)
+now provides explicit cpu-package-prepare and local cpu-package-install commands.
+They save exact catalog bytes and use the existing managed store for a supplied
+current-host ZIP without public upload or network transport. Installation does
+not execute Python/model code, activate a package or establish qualification.
+The real complete licensed runtime/checkpoint remains a required input; no
+curated archive or working Homebrew/CPU release is claimed.

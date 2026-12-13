@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.113
+version: 0.1.114
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Local CPU package setup boundary
+
+The existing CPU package byte observer can freeze exact catalog bytes into a fresh private packet. An explicit local-install facade admits one current-host CPU ZIP from the supplied layout/archive request into the managed store's verified cache, then invokes ordinary offline acquisition. The store retains archive/member/receipt/immutable-ID/lifecycle ownership; the facade has no HTTPS transport, Python/model execution, implicit activation, repair or qualification authority. A real full nonsymlink runtime/checkpoint/license closure remains a required input and is not fabricated by these commands.
+
 
 ## Imported video finishing boundary
 
