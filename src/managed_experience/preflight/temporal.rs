@@ -4,6 +4,7 @@ use super::*;
 use crate::video_interpolation::storage;
 use crate::managed_experience::{ManagedRifeConfiguration,ManagedExperiencePlan};
 use crate::upscayl_recovery::storage_preflight::filesystem;
+pub mod cache;
 pub const REPORT_SCHEMA:&str="aniflow.managed-temporal-resource-review/v1";
 #[derive(Debug,Clone,PartialEq,Eq,Serialize)]
 pub struct FileObservation{pub path:PathBuf,pub sha256:String,pub byte_count:u64}
@@ -25,7 +26,7 @@ pub struct Review{
 pub struct Report{
     pub schema:String,pub configuration_sha256:String,pub spatial:native_policy::Report,pub temporal:Review,
     pub capacity_observation:Option<filesystem::Report>,pub capacity_comparison:Option<filesystem::Comparison>,
-    pub managed_cache_composition_complete:bool,pub findings:Vec<advice::Finding>,
+    pub managed_cache_composition_complete:bool,pub managed_caches:Option<cache::CacheSet>,pub findings:Vec<advice::Finding>,
     pub processing_authorized:bool,pub output_reuse_authorized:bool,pub configuration_changed:bool,pub native_qualified:bool,
 }
 fn fail(message:&str)->Error{configuration(message)}
@@ -118,7 +119,7 @@ pub fn observe(request:&Request,catalog:&ManagedCatalog,token:&CancellationToken
     let temporal=assess(&request.configuration,&spatial,selected.clone())?;
     let mut report=Report{schema:REPORT_SCHEMA.into(),configuration_sha256:canonical_sha256(&request.configuration)?,
         spatial,temporal,capacity_observation:None,capacity_comparison:None,
-        managed_cache_composition_complete:false,findings:vec![],processing_authorized:false,
+        managed_cache_composition_complete:false,managed_caches:None,findings:vec![],processing_authorized:false,
         output_reuse_authorized:false,configuration_changed:false,native_qualified:false};
     if let Some(bytes)=report.temporal.workspace_declared_allowance_bytes{
         let temporary=std::env::temp_dir().canonicalize().map_err(|_|fail("validator temporary filesystem unavailable"))?;

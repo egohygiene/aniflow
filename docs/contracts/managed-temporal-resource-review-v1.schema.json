@@ -13,7 +13,8 @@
     "processing_authorized",
     "output_reuse_authorized",
     "configuration_changed",
-    "native_qualified"
+    "native_qualified",
+    "managed_caches"
   ],
   "properties": {
     "schema": {
@@ -35,6 +36,9 @@
           "$ref": "filesystem-storage-observation-v1.schema.json"
         },
         {
+          "$ref": "filesystem-storage-observation-v2.schema.json"
+        },
+        {
           "type": "null"
         }
       ]
@@ -43,6 +47,9 @@
       "anyOf": [
         {
           "$ref": "filesystem-storage-comparison-v1.schema.json"
+        },
+        {
+          "$ref": "filesystem-storage-comparison-v2.schema.json"
         },
         {
           "type": "null"
@@ -100,6 +107,16 @@
     },
     "native_qualified": {
       "const": false
+    },
+    "managed_caches": {
+      "anyOf": [
+        {
+          "$ref": "managed-temporal-cache-demand-v1.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",

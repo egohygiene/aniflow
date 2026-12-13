@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "caches",
+    "selections_reobserved",
+    "existing_occupancy_subtracted",
+    "allocated_blocks_measured",
+    "acquisition_performed",
+    "cleanup_authority",
+    "reservation"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-temporal-cache-demand/v1"
+    },
+    "caches": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "review"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "spatial",
+              "temporal"
+            ]
+          },
+          "review": {
+            "$ref": "managed-cache-demand-v1.schema.json"
+          }
+        }
+      }
+    },
+    "selections_reobserved": {
+      "type": "boolean"
+    },
+    "existing_occupancy_subtracted": {
+      "const": false
+    },
+    "allocated_blocks_measured": {
+      "const": false
+    },
+    "acquisition_performed": {
+      "const": false
+    },
+    "cleanup_authority": {
+      "const": false
+    },
+    "reservation": {
+      "const": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-temporal-cache-demand-v1.schema.json",
+  "$comment": "Rust guarantees one spatial and one temporal role, exact current selection, coherent placement coverage and rename restrictions."
+}
