@@ -109,3 +109,12 @@ fn operation()->Operation {
     assert!(remaining::observe(root.join("absent-run"),&request,remaining::Limits::default(),&token).is_err());
     assert_eq!(std::fs::read_dir(&root).unwrap().count(),0);
 }
+
+#[test]fn cancelled_cpu_resources_do_not_open_missing_source_prefix_or_output(){
+    let directory=tempfile::tempdir().unwrap();let root=directory.path().canonicalize().unwrap();
+    let request=Request{schema:REQUEST.into(),source_video:root.join("absent.mp4"),frames_directory:root.join("absent-frames"),
+        frame_index:root.join("absent-index.json"),settings:settings(),provider_executable:root.join("absent-provider")};
+    let token=CancellationToken::default();token.cancel();
+    assert!(resources::observe(&request,&root.join("absent-output"),&token).is_err());
+    assert_eq!(std::fs::read_dir(&root).unwrap().count(),0);
+}

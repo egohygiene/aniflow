@@ -1,14 +1,10 @@
-//! Resolve the existing accepted source/preparation seam for read-only storage.
+//! Resolve the same exact accepted source/preparation seam for finite spatial profiles.
 use super::*;
-pub(crate) struct Selection {
-    pub request:UpscaylRecoveryRequest,pub run_directory:PathBuf,pub source_intent_sha256:String,
-}
-pub(crate) fn select(root:&Path,source:&Path,configuration:&SourceMusicVideoConfiguration,
-    token:&CancellationToken)->Result<Selection>{
+pub(crate) struct Selection{pub request:UpscaylRecoveryRequest,pub run_directory:PathBuf,pub source_intent_sha256:String}
+pub(crate) struct CpuSelection{pub request:crate::cpu_upscale::Request,pub run_directory:PathBuf,pub source_intent_sha256:String}
+struct PreparedSeam{indexed:MusicVideoRequest,frames:FrameHandoff,run_directory:PathBuf,source_intent_sha256:String}
+fn prepared(root:&Path,source:&Path,configuration:&SourceMusicVideoConfiguration,token:&CancellationToken)->Result<PreparedSeam>{
     cancelled(token)?;
-    if cpu::settings(&configuration.recipe).is_some(){
-        return Err(state("CPU native chunk status/resume remains available; this NCNN remaining-storage credit adapter cannot claim CPU checkpoint credit"));
-    }
     let root=workspace::root(root)?;
     match std::fs::symlink_metadata(root.join("writer.lock")){
         Ok(_)=>return Err(state("source recipe writer requires reconciliation before remaining-storage observation")),
@@ -28,11 +24,25 @@ pub(crate) fn select(root:&Path,source:&Path,configuration:&SourceMusicVideoConf
     let child=workspace::child(&root,MusicVideoPhase::PrepareFrames);
     let manifest=prepared.manifest.as_ref().ok_or_else(||state("prepared-frame acceptance unavailable"))?;
     let frames=handoff(&indexed,MusicVideoPhase::PrepareFrames,&child,manifest,token)?;
-    let request=upscale_request(&indexed,&frames)?;
     let run_directory=workspace::child(&root,MusicVideoPhase::Upscale);
     if !workspace::exists(&run_directory)?{
         return Err(state("remaining-storage requires an existing selected upscale child; a ready or bypassed operation has no checkpoint credit"));
     }
     cancelled(token)?;
-    Ok(Selection{request,run_directory,source_intent_sha256:intent.intent_sha256})
+
+    Ok(PreparedSeam{indexed,frames,run_directory,source_intent_sha256:intent.intent_sha256})
+}
+pub(crate) fn select(root:&Path,source:&Path,configuration:&SourceMusicVideoConfiguration,token:&CancellationToken)->Result<Selection>{
+    if cpu::settings(&configuration.recipe).is_some(){return Err(state("NCNN remaining adapter cannot claim CPU checkpoint credit"));}
+    let selected=prepared(root,source,configuration,token)?;
+    Ok(Selection{request:upscale_request(&selected.indexed,&selected.frames)?,run_directory:selected.run_directory,
+        source_intent_sha256:selected.source_intent_sha256})
+}
+pub(crate) fn select_cpu(root:&Path,source:&Path,configuration:&SourceMusicVideoConfiguration,token:&CancellationToken)->Result<CpuSelection>{
+    if cpu::settings(&configuration.recipe).is_none()||configuration.recipe.uses_interpolation(){
+        return Err(state("CPU remaining review requires explicit spatial CPU without unrepresented RIFE costs"));
+    }
+    let selected=prepared(root,source,configuration,token)?;
+    Ok(CpuSelection{request:cpu::request(&selected.indexed,&selected.frames)?,run_directory:selected.run_directory,
+        source_intent_sha256:selected.source_intent_sha256})
 }

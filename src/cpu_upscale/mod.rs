@@ -3,6 +3,7 @@
 mod types;
 pub mod target;
 pub mod remaining;
+pub mod resources;
 mod planning;
 mod provider;
 pub use types::*;
