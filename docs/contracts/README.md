@@ -1897,3 +1897,32 @@ The side-effect-free release-contract inventory hashes these exact embedded
 source schemas. Discovery establishes no installed/native/model/key/crypto or
 release qualification. The private signing request has no Serialize/Debug
 implementation and is never a public manifest or generic provider payload.
+
+## Existing MP4 admission and local CPU setup
+
+The closed source-video-import
+[request](source-video-import-request-v1.schema.json),
+[intent](source-video-import-intent-v1.schema.json),
+[operation](source-video-import-operation-v1.schema.json),
+[report](source-video-import-report-v1.schema.json) and
+[observation](source-video-import-observation-v1.schema.json) contracts define the
+finite ordinary-MP4 admission path. Every newly converted RGB8 source frame must
+match the decoded retained FFV1 master, with native complete clock/AAC/metadata
+acceptance. Original bytes and unattested history remain independent. Only current
+native completion emits the imported master for ordinary finishing; schema shape
+or a copied report is insufficient. See the [operator guide](../source-video-import.md).
+
+The machine envelope retains its v1 identity with additive
+video_source_import_intent/plan/run/resume/status command names. Existing command
+names and payload identities remain unchanged.
+
+The [prepared CPU packet](managed-cpu-package-prepared-v1.schema.json) records exact
+catalog/request/package/archive identities without qualification or installation.
+Explicit local CPU installation uses the existing managed archive/store/receipt
+owner and has no network transport, Python/model execution, activation or implicit
+repair. A complete real reviewed runtime and checkpoint remain required inputs.
+See the [local setup guide](../cpu-package-authoring.md).
+
+All new compiler/test/schema/native/media/model/host/install/CI/release execution
+remains NOT RUN under the final-sweep deferral. These interfaces are source,
+not an available curated CPU bundle, Homebrew release or green qualification.

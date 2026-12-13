@@ -74,3 +74,13 @@ purge shared archive/quarantine evidence.
 See [catalog evidence](toolchain-managed-catalog-evidence.md) for exact upstream
 sources, model mappings, licenses and OS/runtime bounds. Download readiness,
 native processing qualification and media review remain distinct evidence.
+
+## Supplied CPU packages
+
+The [CPU authoring guide](cpu-package-authoring.md) describes additive explicit
+cpu-package-plan, cpu-package-prepare and cpu-package-install commands. They
+observe a real full-layout/matching ZIP, save exact catalog bytes, or install that
+selected current-host package through the existing store without a public upload
+or network transport. No Python/model executable, activation or implicit repair
+is added. Actual native/install/ABI/license/quality/release qualification remains
+deferred; no ready-to-download CPU runtime is manufactured.
