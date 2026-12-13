@@ -22,7 +22,9 @@
     "files_observed",
     "memory_measured",
     "processing_authorized",
-    "native_qualified"
+    "native_qualified",
+    "native_stage_minimum_reservation_bytes",
+    "minimum_reservation_fits_selected_limit"
   ],
   "properties": {
     "schema": {
@@ -160,6 +162,13 @@
     },
     "native_qualified": {
       "const": false
+    },
+    "native_stage_minimum_reservation_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "minimum_reservation_fits_selected_limit": {
+      "type": "boolean"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
