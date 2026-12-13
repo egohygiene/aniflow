@@ -71,7 +71,11 @@ pub fn build_source_bypass(options:&ManagedMusicVideoConfiguration,decision:&cra
     build_source_selected(options,None,rife,Some(decision),None)
 }
 pub fn build_source_cpu(options:&ManagedMusicVideoConfiguration,cpu:&super::cpu::Resolved)->Result<SourceMusicVideoConfiguration>{
-    build_source_selected(options,None,None,None,Some(cpu))
+    build_source_cpu_with_rife(options,cpu,None)
+}
+pub fn build_source_cpu_with_rife(options:&ManagedMusicVideoConfiguration,cpu:&super::cpu::Resolved,
+    rife:Option<&ResolvedManagedTool>)->Result<SourceMusicVideoConfiguration>{
+    build_source_selected(options,None,rife,None,Some(cpu))
 }
 fn build_source_selected(options:&ManagedMusicVideoConfiguration,upscayl:Option<&ResolvedManagedTool>,
     rife:Option<&ResolvedManagedTool>,bypass:Option<&crate::upscale_target::GeometryDecision>,

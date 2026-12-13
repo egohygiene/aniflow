@@ -64,12 +64,11 @@ pub fn selected(cfg:&ManagedMusicVideoConfiguration)->Option<(&Selection,u32)> {
 pub(crate) fn validate_selection(cfg:&ManagedMusicVideoConfiguration)->Result<()> {
     let Some((selection,tile))=selected(cfg)else{return Ok(());};
     if !(32..=512).contains(&tile)||u32::from(cfg.output_scale)!=selection.model().scale()
-        ||cfg.interpolation.is_some()
         ||cfg.upscayl_gpu_id!=0||cfg.upscayl_tile_size!=32
         ||cfg.tools.upscayl!=ManagedToolOptions::default()||cfg.tools.rife!=ManagedToolOptions::default()
         ||cfg.maximum_working_bytes<1_073_741_824||cfg.maximum_working_bytes>4_398_046_511_104
         ||cfg.minimum_free_bytes<67_108_864 {
-        return Err(invalid("CPU needs its native model scale, finite CPU resources and no conflicting NCNN/GPU/RIFE selection"));
+        return Err(invalid("CPU needs its native model scale, finite CPU resources and no conflicting NCNN/GPU selection"));
     }
     match selection {
         Selection::Local{python,runtime,weights,weights_sha256,..}=>

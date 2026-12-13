@@ -436,7 +436,9 @@ pub(super) fn prepare_source(
     if managed::cpu::selected(configuration).is_some(){
         if plan {
             let selected=managed::cpu::current(configuration,cancellation)?;
-            return Ok(Some(managed::build_source_cpu(configuration,&selected)?));
+            let rife=configuration.interpolation.as_ref().map(|settings|
+                managed::observe_tool(&catalog,&settings.tools,ManagedProvider::Rife,cancellation)).transpose()?;
+            return Ok(Some(managed::build_source_cpu_with_rife(configuration,&selected,rife.as_ref())?));
         }
         let request=managed::preparation::Request{schema:managed::preparation::REQUEST_SCHEMA.into(),
             source_video:source.to_path_buf(),configuration:configuration.clone(),
