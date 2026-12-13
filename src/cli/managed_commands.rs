@@ -33,6 +33,8 @@ pub(super) struct ManagedCommandArguments {
 
 #[derive(Debug, Subcommand)]
 enum ManagedCommands {
+    /// Author an inert CPU catalog from a supplied layout and matching local ZIP; no install/build/download.
+    CpuPackagePlan { #[arg(long)] request:PathBuf },
     /// Verify readiness for one package, or all bundled current-platform packages.
     Doctor { package_id: Option<String> },
     /// Inspect exact missing download and installed byte costs without mutation.
@@ -169,6 +171,17 @@ pub(super) fn dispatch(
         )
         .into());
     }
+    if let ManagedCommands::CpuPackagePlan{request}=&arguments.command{
+        if arguments.catalog.is_some()||arguments.catalog_sha256.is_some()||arguments.cache_directory.is_some()||arguments.timeout!=300{
+            return Err(Error::new(ErrorCategory::Input,"CPU package-plan uses only explicit request inputs/read limits; store/catalog/download-timeout selectors do not apply").into());
+        }
+        let token=cli_cancellation_token()?;
+        let raw=read_bounded_configuration(request,"CPU package draft",262_144)?;
+        let request=aniflow::toolchain::managed::draft::Request::from_json_slice(&raw)?;
+        let report=aniflow::toolchain::managed::draft::observe(&request,&token)?;
+        return print_result(CommandName::ToolchainManaged,presentation,&report,||
+            println!("CPU catalog draft authored from exact local bytes; no runtime built/installed/published or native/license qualification."));
+    }
     let catalog=match (&arguments.catalog,&arguments.catalog_sha256) {
         (None,None)=>bundled_catalog()?,
         (Some(path),Some(sha))=>aniflow::toolchain::managed::read_catalog(
@@ -183,6 +196,7 @@ pub(super) fn dispatch(
     let store = ManagedStore::new(root)?;
     let offline = arguments.offline || arguments.no_download;
     let (operation, data) = match arguments.command {
+        ManagedCommands::CpuPackagePlan{..}=>return Err(Error::new(ErrorCategory::Input,"CPU package-plan must not enter the managed store path").into()),
         ManagedCommands::Doctor { package_id } => {
             let platform = ManagedPlatform::current();
             let packages = match package_id {
@@ -460,5 +474,16 @@ mod tests {
         assert!(Cli::try_parse_from(["aniflow","toolchain","managed","--catalog-url","https://example.invalid/catalog","plan","package"]).is_err());
         assert!(Cli::try_parse_from(["aniflow","toolchain","managed","--catalog","catalog with spaces.json",
             "--catalog-sha256",&"a".repeat(64),"plan","package"]).is_ok());
+    }
+}
+
+#[cfg(test)]mod cpu_package_controls{
+    use super::*;
+    #[test]fn cpu_package_authoring_requires_a_request_and_has_no_install_or_output_switch(){
+        assert!(Cli::try_parse_from(["aniflow","toolchain","managed","cpu-package-plan"]).is_err());
+        assert!(Cli::try_parse_from(["aniflow","toolchain","managed","--offline","cpu-package-plan","--request","private.json"]).is_ok());
+        for flag in ["--install","--publish","--download","--output-directory","--overwrite"]{
+            assert!(Cli::try_parse_from(["aniflow","toolchain","managed","cpu-package-plan","--request","private.json",flag]).is_err());
+        }
     }
 }

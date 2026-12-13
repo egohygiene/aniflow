@@ -42,3 +42,12 @@ CPU source selection and frozen recipe integration follow in the dependent
 drafts. The legacy NCNN role resolver refuses CPU; it cannot fabricate .param/
 .bin paths. All build/tests/schema/native/package/model/install execution in
 this source sprint remains NOT RUN.
+
+## Publisher authoring helper
+
+The [CPU package authoring guide](cpu-package-authoring.md) now describes a
+read-only local-layout/ZIP helper over the same managed archive/member rules.
+It generates actual byte pins and complete regular-file inventory, including
+empty CPU prefix runtime files, without creating a store/install or executing
+Python. Byte correspondence is separate from publisher/license/relocation/
+native/quality evidence; no curated bundle or release row is manufactured.
