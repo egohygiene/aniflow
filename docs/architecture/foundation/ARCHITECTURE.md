@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.101
+version: 0.1.102
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Accepted CPU spatial input to serial RIFE
+
+A distinct CPU input/provider profile binds only a complete current native CPU collector and the exact original-clock spatial index. NCNN and CPU share one finite accepted-collection observer and the existing serial pair renderer/native runner; existing NCNN wire identities remain unchanged. Actual CPU pixels supply held frames, while original inspection, cuts/endpoints and derived timing stay intact. No loose index or process exit supplies native acceptance; actual host/runtime/quality qualification remains separate.
+
 
 ## Managed CPU target selection before acquisition
 

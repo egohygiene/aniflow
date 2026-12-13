@@ -2,6 +2,7 @@
 //! policy, never measured memory or an enforced GPU quota.
 
 pub mod chunks;
+pub mod cpu;
 pub mod preview;
 mod provider;
 pub mod recovered;
@@ -22,6 +23,7 @@ pub use provider::execute_invocation;
 pub(crate) use provider::execute_preview_invocation;
 pub(crate) use provider::execute_recovered_invocation;
 pub(crate) use provider::execute_spatial_invocation;
+pub(crate) use provider::execute_cpu_invocation;
 pub use types::*;
 
 pub(super) fn invalid(message: impl Into<String>) -> Error {

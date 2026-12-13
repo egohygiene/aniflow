@@ -29,6 +29,8 @@ const MAXIMUM_MODEL_BIN_BYTES: u64 = 256 * 1024 * 1024;
 mod preview;
 pub(crate) use preview::execute_preview_invocation;
 mod recovered;
+mod cpu;
+pub(crate) use cpu::execute_cpu_invocation;
 pub(super) mod spatial;
 pub(crate) use recovered::execute_recovered_invocation;
 pub(crate) use spatial::execute_spatial_invocation;

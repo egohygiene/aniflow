@@ -1,0 +1,23 @@
+# CPU spatial frames into RIFE
+
+The explicit CPU RIFE adapter consumes a complete current accepted native CPU
+collector: exact run/manifest/index, source identity, full PNG inventory, actual
+spatial geometry and every PNG digest. It does not relabel CPU evidence as
+NCNN/Upscayl and cannot adopt a loose index, partial run or another provider.
+
+A finite two-profile observer and the existing native spatial runner are shared
+with the existing NCNN path. The existing serial RIFE pair renderer owns native
+inference, held/cut/endpoint frames, finite resource admission and exact output
+mapping. CPU RIFE preserves original temporal inspection/duration/source audio
+policy and hashes its actual CPU spatial index as the RIFE input.
+
+The new provider/capability, configuration and output-index identities are
+distinct. Existing NCNN structures/serialized identities are retained.
+Recipe/assembly/managed integration follows in dependent checkpoints. The
+library CPU runtime delegates plan/exact-child/resume into the same native runner;
+no second scheduler, model acquisition or acceptance engine is introduced.
+
+Synthetic clock/held-frame/provenance/type/loose-input controls are authored,
+not executed. All compiler/tests/schema/native/media/model/host/install/release
+work remains NOT RUN. Real RIFE backend/device/memory/performance/quality and
+CPU runtime/dependency/license/ABI qualification remain unestablished.
