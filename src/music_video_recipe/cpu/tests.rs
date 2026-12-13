@@ -47,3 +47,18 @@ fn config()->MusicVideoConfiguration {
     value["upscale"]["mode"]=json!("automatic_cpu_fallback");
     assert!(serde_json::from_value::<MusicVideoConfiguration>(value).is_err());
 }
+
+#[test]fn explicit_cpu_target_keeps_policy_identity_and_leaves_conditional_neural_files_unobserved(){
+    let mut selected=config();
+    let MusicVideoUpscale::CpuRealesrgan{configuration}=selected.upscale.clone()else{unreachable!()};
+    let policy=crate::upscale_target::UpscaleTargetPolicy{schema:crate::upscale_target::UPSCALE_TARGET_POLICY_SCHEMA_V1.into(),
+        width:64,height:32,mode:crate::upscale_target::UpscaleTargetMode::Exact,force_reprocess:false};
+    selected.upscale=MusicVideoUpscale::CpuTargetResolution{policy:policy.clone(),configuration};
+    selected.validate().unwrap();
+    assert_eq!(serde_json::to_value(&selected).unwrap()["upscale"]["mode"],"cpu_target_resolution");
+    assert!(components(&selected,&CancellationToken::default()).unwrap().is_empty());
+    let before=canonical_sha256(&selected).unwrap();
+    let MusicVideoUpscale::CpuTargetResolution{policy,..}=&mut selected.upscale else{unreachable!()};
+    policy.width=128;policy.height=64;assert_ne!(before,canonical_sha256(&selected).unwrap());
+    // Conditional CPU locations are intentionally absent; no neural lookup occurs.
+}

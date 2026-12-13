@@ -100,6 +100,9 @@ impl MusicVideoConfiguration {
             MusicVideoUpscale::Disabled { reason: why } => reason(why)?,
             MusicVideoUpscale::Upscayl { configuration } => configuration.validate()?,
             MusicVideoUpscale::CpuRealesrgan{configuration}=>cpu::validate(self,configuration)?,
+            MusicVideoUpscale::CpuTargetResolution{policy,configuration}=>{
+                policy.validate()?;cpu::validate(self,configuration)?;
+            }
             MusicVideoUpscale::TargetBypass{policy}=>{
                 policy.validate()?;
                 if policy.force_reprocess{return Err(invalid("policy-only target bypass cannot force neural work"));}
@@ -187,6 +190,14 @@ impl MusicVideoIntent {
                     ));
                 }
             }
+            (MusicVideoUpscale::CpuTargetResolution{policy,configuration},Some(resolution))=>{
+                resolution.decision.validate()?;
+                if resolution.input_phase!=MusicVideoTargetInputPhase::OriginalInput
+                    ||resolution.decision.policy.as_ref()!=Some(policy)
+                    ||resolution.resources!=crate::cpu_upscale::target::resources(&resolution.decision,configuration)?{
+                    return Err(state("CPU target intent differs from its actual original-frame operation"));
+                }
+            }
             (MusicVideoUpscale::TargetBypass{policy},Some(resolution))=>{
                 resolution.decision.validate()?;
                 if resolution.input_phase!=MusicVideoTargetInputPhase::OriginalInput
@@ -195,7 +206,7 @@ impl MusicVideoIntent {
                     return Err(state("recipe bypass intent does not bind its actual original frames/target"));
                 }
             }
-            (MusicVideoUpscale::TargetResolution { .. }|MusicVideoUpscale::TargetBypass{..}, None) | (_, Some(_)) => {
+            (MusicVideoUpscale::TargetResolution { .. }|MusicVideoUpscale::CpuTargetResolution{..}|MusicVideoUpscale::TargetBypass{..}, None) | (_, Some(_)) => {
                 return Err(state(
                     "recipe intent target decision does not match its selected mode",
                 ));
@@ -468,12 +479,15 @@ pub fn plan(request: &MusicVideoRequest, token: &CancellationToken) -> Result<Mu
         frames_directory: request.frames_directory.clone(),
         frame_index: request.frame_index.clone(),
         provider_executable: request.provider_executable.clone(),
-        components: components_for_configuration(
-            &request.configuration,
-            &request.provider_executable,
-            upscale_configuration.as_ref(),
-            token,
-        )?,
+        components: {
+            let mut selected=components_for_configuration(&request.configuration,&request.provider_executable,
+                upscale_configuration.as_ref(),token)?;
+            if cpu::policy(&request.configuration).is_some()
+                &&target_resolution.as_ref().is_some_and(|r|r.decision.output_scale.is_some()){
+                selected.extend(cpu::execution_components(&request.configuration,token)?);
+            }
+            selected
+        },
         initial_inputs: first.payload.inputs.clone(),
         initial_plan_sha256: first.plan_sha256.clone(),
         target_resolution: target_resolution.clone(),
@@ -496,7 +510,7 @@ pub fn plan(request: &MusicVideoRequest, token: &CancellationToken) -> Result<Mu
             reason: Some("awaiting accepted prepared frames".to_owned()),
             plan: None,
         },
-        MusicVideoUpscale::TargetResolution { .. }|MusicVideoUpscale::TargetBypass{..} => {
+        MusicVideoUpscale::TargetResolution { .. }|MusicVideoUpscale::CpuTargetResolution{..}|MusicVideoUpscale::TargetBypass{..} => {
             let resolution = target_resolution
                 .as_ref()
                 .ok_or_else(|| state("target plan lost its original input decision"))?;

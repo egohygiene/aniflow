@@ -11,9 +11,10 @@ fn observe(
     input_phase: MusicVideoTargetInputPhase,
     token: &CancellationToken,
 ) -> Result<Option<MusicVideoTargetResolution>> {
-    let (policy,configuration)=match &request.configuration.upscale{
-        MusicVideoUpscale::TargetResolution{policy,configuration}=>(policy,Some(configuration)),
-        MusicVideoUpscale::TargetBypass{policy}=>(policy,None),
+    let (policy,configuration,cpu)=match &request.configuration.upscale{
+        MusicVideoUpscale::TargetResolution{policy,configuration}=>(policy,Some(configuration),None),
+        MusicVideoUpscale::CpuTargetResolution{policy,configuration}=>(policy,None,Some(configuration)),
+        MusicVideoUpscale::TargetBypass{policy}=>(policy,None,None),
         _=>return Ok(None),
     };
     let bounds = request.configuration.import();
@@ -24,13 +25,16 @@ fn observe(
         bounds.maximum_total_frame_bytes,
         token,
     )?;
-    let decision = upscale_target::decide(&input, Some(policy))?;
-    let resources=match configuration{
+    let decision=match cpu{Some(cpu)=>crate::cpu_upscale::target::decide(cpu,&input,policy)?,
+        None=>upscale_target::decide(&input,Some(policy))?};
+    let resources=if let Some(cpu)=cpu{crate::cpu_upscale::target::resources(&decision,cpu)?}else{match configuration{
         Some(configuration)=>decision.resources(configuration)?,
         None=>decision.bypass_resources().map_err(|_|state(
             "frozen target bypass does not match actual accepted frame geometry; preserve this run and select a new explicit neural preparation"))?,
-    };
-    let required_components = if decision.status == UpscaleTargetStatus::Execute {
+    }};
+    let required_components = if decision.status == UpscaleTargetStatus::Execute && cpu.is_some(){
+        ["cpu-python","cpu-decoder","cpu-checkpoint"].into_iter().map(str::to_owned).collect()
+    }else if decision.status == UpscaleTargetStatus::Execute {
         [
             "upscayl",
             "upscayl-ffmpeg",
@@ -143,7 +147,7 @@ pub(super) fn configuration(
     resolution: Option<&MusicVideoTargetResolution>,
 ) -> Result<Option<UpscaylRecoveryConfiguration>> {
     match &request.configuration.upscale {
-        MusicVideoUpscale::Disabled { .. }|MusicVideoUpscale::CpuRealesrgan{..} => Ok(None),
+        MusicVideoUpscale::Disabled { .. }|MusicVideoUpscale::CpuRealesrgan{..}|MusicVideoUpscale::CpuTargetResolution{..} => Ok(None),
         MusicVideoUpscale::TargetBypass{policy}=>{
             let observed=resolution.ok_or_else(||state("policy-only bypass requires actual current frame observation"))?;
             if observed.decision.policy.as_ref()!=Some(policy){return Err(state("bypass target policy differs"));}

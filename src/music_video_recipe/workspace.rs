@@ -203,7 +203,7 @@ pub(super) fn require_managed_output(
         | MusicVideoUpscale::TargetResolution { configuration, .. } => {
             configuration.managed_runtime.as_ref()
         }
-        MusicVideoUpscale::Disabled { .. }|MusicVideoUpscale::CpuRealesrgan{..}|MusicVideoUpscale::TargetBypass{..} => None,
+        MusicVideoUpscale::Disabled { .. }|MusicVideoUpscale::CpuRealesrgan{..}|MusicVideoUpscale::CpuTargetResolution{..}|MusicVideoUpscale::TargetBypass{..} => None,
     };
     if let Some(cpu)=cpu::settings(configuration){crate::cpu_upscale::disjoint(cpu,path)?;}
     if let Some(runtime) = upscale {
@@ -298,7 +298,7 @@ pub(super) fn create_source(
                 &configuration.model.weights.path,
             ]);
         }
-        MusicVideoUpscale::CpuRealesrgan{configuration}=>{
+        MusicVideoUpscale::CpuRealesrgan{configuration}|MusicVideoUpscale::CpuTargetResolution{configuration,..}=>{
             inputs.extend([&configuration.runtime.root,&configuration.python.executable,
                 &configuration.weights,&configuration.import.ffmpeg.executable]);
         }
