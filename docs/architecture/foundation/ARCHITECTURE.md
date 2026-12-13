@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.103
+version: 0.1.104
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Explicit managed CPU and temporal dependency composition
+
+Managed source preparation can select CPU spatial work plus an independently pinned RIFE dependency/profile. Both are frozen through existing builders, exact current readback and configuration retention, with separate offline/cache/host declarations. Nonlaunching ready plans observe only installed/manual roles through the shared resolver's no-acquisition mode; absent roles refuse rather than invoking a writer. Target bypass skips only unneeded spatial CPU assets, not explicitly selected RIFE. Full combined temporal resource observation remains explicitly unsupported until represented; no selected processing cost is silently omitted.
+
 
 ## CPU temporal recipe and assembly lineage
 

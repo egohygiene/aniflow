@@ -84,8 +84,7 @@ pub fn plan(request:&Request,catalog:&ManagedCatalog,token:&CancellationToken)->
     let before=source(request,token)?;
     guard_cache_separation(&request.configuration.tools,&[request.source_video.clone()])?;
     if let Some(rife)=&request.configuration.interpolation {guard_cache_separation(&rife.tools,&[request.source_video.clone()])?;}
-    let dependencies=if super::cpu::selected(&request.configuration).is_some(){super::cpu::plan(&request.configuration,token)?}
-        else{plan_unobserved_source_dependencies(catalog,&request.configuration)?};
+    let dependencies=plan_unobserved_source_dependencies(catalog,&request.configuration)?;
     if source(request,token)?!=before{return Err(invalid("source changed during preparation planning"));}
     Ok(Plan {schema:PLAN_SCHEMA.into(),request_sha256:canonical_sha256(request)?,source:before,
         dependencies,download_selected:request.allow_download,media_probe_performed:false,
@@ -237,7 +236,7 @@ impl Prepared {
         let native=match (&self.upscayl,&self.target_bypass,&self.cpu){
             (Some(tool),None,None)=>build_source(&self.effective,tool,self.rife.as_ref())?,
             (None,Some(binding),None)=>build_source_bypass(&self.effective,&binding.decision,self.rife.as_ref())?,
-            (None,None,Some(cpu))=>build_source_cpu(&self.effective,cpu)?,
+            (None,None,Some(cpu))=>build_source_cpu_with_rife(&self.effective,cpu,self.rife.as_ref())?,
             _=>return Err(invalid("prepared spatial selection differs")),
         };
         if canonical_sha256(&native)?!=self.configuration_sha256{return Err(invalid("prepared native recipe or FFmpeg bytes changed"));}
@@ -273,7 +272,7 @@ pub fn prepare(request:&Request,catalog:&ManagedCatalog,downloader:&dyn ManagedD
     let native_configuration=match (&upscayl,&target_bypass,&cpu){
         (Some(tool),None,None)=>build_source(&effective,tool,rife.as_ref())?,
         (None,Some(binding),None)=>build_source_bypass(&effective,&binding.decision,rife.as_ref())?,
-        (None,None,Some(cpu))=>build_source_cpu(&effective,cpu)?,
+        (None,None,Some(cpu))=>build_source_cpu_with_rife(&effective,cpu,rife.as_ref())?,
         _=>return Err(invalid("ambiguous managed spatial selection")),
     };
     super::prerequisites::require_same_tools(&prerequisites,

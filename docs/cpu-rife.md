@@ -20,7 +20,18 @@ acceptance, both geometries and the exact derived clock. Original, NCNN and
 recovered carriers keep their existing omitted-CPU serialization. A target
 bypass retains original-frame RIFE; no CPU evidence is fabricated. External
 original-frame RIFE reuse remains refused for the explicit CPU mode.
-Managed selection follows in the dependent checkpoint. The
+Managed source settings now combine explicit CPU spatial_backend and the
+existing interpolation object. Preparation freezes both selected dependency
+sets and lowers the ordinary fresh CPU/RIFE recipe; current status reobserves
+each and retains both managed packages. Ready plans use read-only observe_tool
+for RIFE and never acquire missing roles, even during a race. Explicit runs
+retain separate dependency/media approval. Target bypass skips CPU assets only;
+selected original-frame RIFE remains selected.
+
+Combined managed RIFE resource preflight is still explicitly refused rather
+than silently omitting temporal costs. Native RIFE retains its own finite frame/
+memory/artifact admission. Full temporal resource composition and actual host/
+quality performance remain retained roadmap obligations. The
 library CPU runtime delegates plan/exact-child/resume into the same native runner;
 no second scheduler, model acquisition or acceptance engine is introduced.
 

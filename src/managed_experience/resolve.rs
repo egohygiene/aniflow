@@ -296,13 +296,18 @@ pub fn plan_experience(
 
 /// Acquire only selected managed roles, then hash every effective local byte.
 /// Explicit paths are checked before any installation and are never repaired.
-pub fn resolve_tool(
-    catalog: &ManagedCatalog,
-    options: &ManagedOptions,
-    provider: ManagedProvider,
-    downloader: &dyn ManagedDownloader,
-    control: &ManagedControl,
-) -> Result<ResolvedManagedTool> {
+pub fn resolve_tool(catalog:&ManagedCatalog,options:&ManagedOptions,provider:ManagedProvider,
+    downloader:&dyn ManagedDownloader,control:&ManagedControl)->Result<ResolvedManagedTool>{
+    resolve_selected(catalog,options,provider,Some((downloader,control)),&control.cancellation)
+}
+/// Current installed/manual roles only; no acquire call, writer or transport.
+pub fn observe_tool(catalog:&ManagedCatalog,options:&ManagedOptions,provider:ManagedProvider,
+    token:&crate::CancellationToken)->Result<ResolvedManagedTool>{
+    resolve_selected(catalog,options,provider,None,token)
+}
+fn resolve_selected(catalog:&ManagedCatalog,options:&ManagedOptions,provider:ManagedProvider,
+    acquisition:Option<(&dyn ManagedDownloader,&ManagedControl)>,token:&crate::CancellationToken)->Result<ResolvedManagedTool>{
+    if token.is_cancelled(){return Err(Error::new(ErrorCategory::Execution,"managed role observation cancelled"));}
     let plan = plan_tool(catalog, options, provider)?;
     if plan.package_id.is_empty() {
         return resolve_manual(
@@ -316,13 +321,13 @@ pub fn resolve_tool(
     }
     let package = catalog.package(&plan.package_id)?;
     let store = ManagedStore::new(root(options)?)?;
-    let mut control = control.clone();
-    control.offline |= options.offline || options.no_download;
     let installed = if plan.acquisition.is_some() {
         Some(if plan.ready {
             store.inspect(catalog, &package.id)?
         } else {
-            store.acquire(catalog, &package.id, downloader, &control)?
+            let (downloader,control)=acquisition.ok_or_else(||dependency("selected roles are not currently installed; observation never acquires missing assets"))?;
+            let mut control=control.clone();control.offline|=options.offline||options.no_download;
+            store.acquire(catalog,&package.id,downloader,&control)?
         })
     } else {
         None
@@ -391,6 +396,7 @@ pub fn resolve_tool(
         })
         .unwrap_or_default();
     let identity = installed.map(|value| value.receipt.identity());
+    if token.is_cancelled(){return Err(Error::new(ErrorCategory::Execution,"managed role observation cancelled"));}
     Ok(ResolvedManagedTool {
         executable,
         version: tool
@@ -627,7 +633,7 @@ fn resolve_manual(
 /// No source probe or speculative neural file lookup before a target decision.
 pub fn plan_unobserved_source_dependencies(catalog:&ManagedCatalog,
     configuration:&ManagedMusicVideoConfiguration)->Result<ManagedExperiencePlan>{
-    if configuration.upscale_target.is_none(){return plan_source_dependencies(catalog,configuration);}
+    if super::cpu::selected(configuration).is_some()||configuration.upscale_target.is_none(){return plan_source_dependencies(catalog,configuration);}
     configuration.validate()?;catalog.validate()?;
     let mut tools=vec![];
     if let Some(rife)=&configuration.interpolation{tools.push(plan_tool(catalog,&rife.tools,ManagedProvider::Rife)?);}
@@ -641,8 +647,9 @@ pub fn plan_source_dependencies(
     catalog: &ManagedCatalog,
     configuration: &ManagedMusicVideoConfiguration,
 ) -> Result<ManagedExperiencePlan> {
-    if super::cpu::selected(configuration).is_some(){return super::cpu::plan(configuration,&crate::CancellationToken::default());}
-    let mut report = plan_experience(catalog, &configuration.tools, true, false)?;
+    let mut report=if super::cpu::selected(configuration).is_some(){
+        super::cpu::plan(configuration,&crate::CancellationToken::default())?
+    }else{plan_experience(catalog,&configuration.tools,true,false)?};
     if let Some(settings) = &configuration.interpolation {
         report
             .tools

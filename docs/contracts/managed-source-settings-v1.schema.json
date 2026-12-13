@@ -765,9 +765,6 @@
               4
             ]
           },
-          "interpolation": {
-            "type": "null"
-          },
           "upscayl_gpu_id": {
             "const": 0
           },
