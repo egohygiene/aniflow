@@ -591,6 +591,9 @@ pub fn execute_provider_invocation(path: impl AsRef<Path>) -> crate::Result<()> 
         crate::master_finishing::PROVIDER_ID => {
             crate::master_finishing::execute_invocation(&request)
         }
+        crate::source_video_import::PROVIDER_ID => {
+            crate::source_video_import::execute_invocation(&request)
+        }
         crate::release_evidence::ots::calendar::PROVIDER_ID => {
             crate::release_evidence::ots::calendar::execute_invocation(&request)
         }

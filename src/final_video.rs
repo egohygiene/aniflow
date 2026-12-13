@@ -1,6 +1,7 @@
 //! Read-only completion projection over existing fixed-profile v3 acceptance.
 //! No downstream provider selection, execution, upload or publication authority.
 pub mod finishing_parent;
+mod source_import;
 use crate::provider::{canonical_sha256, decode_json};
 use crate::temporal::{RationalTime, TimeRange};
 use crate::video_assembly::{AssemblyReport, AssemblyStageKind};
@@ -994,6 +995,7 @@ pub fn observe(run_directory: impl AsRef<Path>) -> Result<FinalVideoHandoff> {
             .map_err(|_| invalid("completion plan malformed"))?;
         return match plan.payload.pipeline_name.as_str() {
             "verified-processed-frame-assembly" => observe_assembly(root),
+            "source-video-import" => source_import::observe(root),
             "metadata-only-remux" => observe_remux(root),
             "caption_delivery" => observe_captions(root),
             "selected-destination-video-export" => observe_destination(root),

@@ -31,6 +31,7 @@ pub(crate) mod destination;
 pub(crate) mod share;
 pub(crate) mod creator_watermark;
 pub(crate) mod master_finishing;
+pub(crate) mod source_video_import;
 pub(crate) mod gain_video;
 pub(crate) mod geometry;
 pub(crate) mod rife_preview;

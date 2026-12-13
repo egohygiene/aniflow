@@ -61,6 +61,7 @@ mod final_lossless_qc;
 mod finishing;
 mod watermark;
 mod master_finishing;
+mod source_video_import;
 mod frame_review;
 mod gain_video;
 mod historical_import;
@@ -201,6 +202,11 @@ enum VideoCommands {
     SpatialCarrier {
         #[command(subcommand)]
         command: spatial_carrier::SpatialCarrierCommands,
+    },
+    /// Admit an ordinary MP4 to a retained FFV1 master without extraction/upscaling.
+    ImportSource {
+        #[command(subcommand)]
+        command: source_video_import::ImportCommands,
     },
     /// Explicit full-duration restoration/color over a retained clean master.
     MasterFinish {
@@ -1430,6 +1436,7 @@ impl Commands {
                 VideoCommands::Captions { command } => command.name(),
                 VideoCommands::Watermark { command } => command.name(),
                 VideoCommands::MasterFinish { command } => command.name(),
+                VideoCommands::ImportSource { command } => command.name(),
                 VideoCommands::Finishing { command } => command.name(),
                 VideoCommands::HistoricalImport { command } => command.name(),
                 VideoCommands::UpscaleStorageEstimate(_) => CommandName::VideoUpscaleStorageEstimate,
@@ -2629,6 +2636,7 @@ fn dispatch_video(command: VideoCommands, presentation: Presentation) -> Command
         VideoCommands::Captions { command } => captions::dispatch(command, presentation),
         VideoCommands::Watermark { command } => watermark::dispatch(command, presentation),
         VideoCommands::MasterFinish { command } => master_finishing::dispatch(command, presentation),
+        VideoCommands::ImportSource { command } => source_video_import::dispatch(command, presentation),
         VideoCommands::Finishing { command } => finishing::dispatch(command, presentation),
         VideoCommands::HistoricalImport { command } => {
             historical_import::dispatch(command, presentation)

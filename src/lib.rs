@@ -31,6 +31,7 @@ pub mod frame_selection;
 pub mod lossless_audio;
 pub mod managed_experience;
 pub mod master_finishing;
+pub mod source_video_import;
 pub mod media_bundle;
 pub mod music_video_recipe;
 pub mod release_contract;
