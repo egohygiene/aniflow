@@ -7,7 +7,7 @@ repository:
   continuity_path: CONTINUITY.md
 document:
   status: active
-  updated_at: '2026-12-13T01:17:39Z'
+  updated_at: '2026-12-13T01:22:32Z'
   max_bytes: 16384
   max_lines: 240
   stale_reason: null
@@ -20,6 +20,8 @@ scope:
   - 'Two legacy Vulkan ManagedPackage fixtures now explicitly omit CPU metadata with cpu_profile: None.'
   - PR336–340 are merged in order; PR341 composes managed CPU/RIFE selection and observation-only role
     resolution.
+  - PR342 adds CPU-family current accepted-checkpoint remaining observation and opaque single-copy credit;
+    controls are authored, not executed.
   excludes:
   - Compiler/build/tests/fmt/lint/schema/native/model/host/CI/install/tag/release execution remains deferred
     by the implementation-first instruction.
@@ -45,6 +47,8 @@ scope:
   - docs/cpu-rife.md
   - docs/decisions/ADR-0061-cpu-target-temporal-recovery.md
   - src/managed_experience/resolve.rs
+  - docs/cpu-remaining-resources.md
+  - src/upscayl_recovery/remaining/cpu.rs
 work:
   objective: Integrate CPU target and CPU-to-RIFE source checkpoints while preserving all final execution
     and owner acceptance.
@@ -59,9 +63,9 @@ work:
   next:
     kind: action
     id: integrate-managed-cpu-source-stack
-    description: Confirm PR341 source integration. Continue independent original Flow171/88 scope and
-      accepted-byte remaining-resource work; preserve final fresh-clone/compiler/schema/native/host/install/release
-      qualification and proposed ADR0060/0061 dispositions.
+    description: Confirm PR342 source integration and preserve the original Flow171/88 implementation
+      and final qualification. CPU accepted-checkpoint observation is authored; ordinary combined managed
+      CPU/RIFE resource admission and actual native evidence remain separate.
     readiness: ready
     references:
     - https://github.com/egohygiene/aniflow/pull/332
@@ -72,39 +76,39 @@ work:
     depends_on: []
 state:
   base:
-    revision: 206bffd5ad92f7764f42b1b507a7425310333d54
+    revision: da7ed22891a3ce430e895a1e4d9d5b6a65cc5fa2
     ref: refs/heads/main
-    verified_at: '2026-12-13T01:17:39Z'
+    verified_at: '2026-12-13T01:22:32Z'
   candidate:
-    branch: codex/171-managed-cpu-rife-preparation-20261213
+    branch: codex/171-cpu-accepted-remaining-storage-20261213
     revision: null
     pull_request:
       provider: github
-      id: egohygiene/aniflow#341
-      url: https://github.com/egohygiene/aniflow/pull/341
+      id: egohygiene/aniflow#342
+      url: https://github.com/egohygiene/aniflow/pull/342
     handoff_state: review-reference-recorded
   live:
     status: verified
-    observed_at: '2026-12-13T01:17:39Z'
-    default_branch_revision: 206bffd5ad92f7764f42b1b507a7425310333d54
+    observed_at: '2026-12-13T01:22:32Z'
+    default_branch_revision: da7ed22891a3ce430e895a1e4d9d5b6a65cc5fa2
     issue_state: open
     pull_request_state: draft
-    notes: Aniflow332–340 and Flow176 are merged in dependency order. PR341 is reconciled with freshly
-      fetched main for the renewed source-integration instruction. No execution qualification is inferred.
+    notes: Aniflow332–341 and Flow176 are merged in dependency order. PR342 is reconciled with freshly
+      fetched main under the renewed source-integration instruction. No execution qualification is inferred.
   parallel_changes: []
 review:
   status: partial
-  reviewed_at: '2026-12-13T01:17:39Z'
+  reviewed_at: '2026-12-13T01:22:32Z'
   reviewed_by: Codex
   evidence:
   - command: Static source inspection and Git diff readback
     outcome: limited
-    observed_at: '2026-12-13T01:17:39Z'
+    observed_at: '2026-12-13T01:22:32Z'
     notes: 'Static merge reconciliation only: the two fixture repairs from PR332 are retained; the only
       merge conflict was continuity. No compiler, schema, formatter or test execution occurred.'
   - command: Compiler/build/tests/fmt/lint/schema/native/model/host/CI/install/release
     outcome: not-run
-    observed_at: '2026-12-13T01:17:39Z'
+    observed_at: '2026-12-13T01:22:32Z'
     notes: The implementation-first final-pass deferral persists; source edits and merge authorization
       do not establish runtime qualification.
   environment_limitations:
@@ -138,12 +142,12 @@ Use Flow's managed-CPU ledger for this push. Preserve original P/A/B scope.
 ## Current objective and success conditions
 
 Aniflow327–331 and Flow175 merged in dependency order with exact reviewed
-heads/trees checked. Aniflow332–340 and Flow176 are merged under the renewed source-integration instruction.
-PR341 is next; merged source does not satisfy final qualification.
+heads/trees checked. Aniflow332–341 and Flow176 are merged under the renewed source-integration instruction.
+PR342 is next; merged source does not satisfy final qualification.
 
 ## State snapshot
 
-Aniflow main:206bffd5ad92f7764f42b1b507a7425310333d54 (after PR340).
+Aniflow main:da7ed22891a3ce430e895a1e4d9d5b6a65cc5fa2 (after PR341).
 Flow main:fddb03d60c0ae0d7ad7b985391b312e8aee47145.
 Last issue census:38 tickets excluding PRs:Flow26,Optiflow9,Renderflow2,
 Aniflow1. Ticket consolidation does not remove outstanding obligations.
@@ -177,7 +181,7 @@ There is no curated CPU bundle or verified runtime URL/checksum. Local CPU needs
 a full sealed nonsymlink CPython prefix and licensed official checkpoint;
 managed selection needs a real reviewed exact pinned catalog/package.
 CPU target and CPU-to-RIFE source are authored in PR336–341 and remain
-unexecuted. CPU accepted-byte remaining-resource credit remains unintegrated. Native per-chunk exact resume remains its existing owner.
+unexecuted. CPU accepted-checkpoint remaining observation and opaque credit are authored in PR342; actual execution and combined managed resource admission remain unqualified. Native per-chunk exact resume remains its existing owner.
 Accepted-export finishing still requires a supported native chain and clean
 master; arbitrary raw/foreign MP4 import is not admitted.
 ABI/dependency/system-library/license/offline/relocation/RSS/performance/quality,
@@ -214,3 +218,5 @@ approval boundaries or deferred verification and release requirements.
 Source-only December13 integration: both legacy `cpu_profile: None` fixture repairs survive. Only this handoff conflicted; no production/schema blob changed during reconciliation. All execution remains deferred, and ADR0060 remains proposed with null approval. Refs egohygiene/.github#96.
 
 December13 continuation:336–338 add exact native-scale target/bypass and managed preparation;339–340 bind current accepted CPU pixels into the existing RIFE runner/recipe/assembly;341 composes explicit managed selection and observation-only roles. Combined managed CPU/RIFE resource admission remains refused until complete costs exist. Existing controls are authored, NOT RUN. ADR0061 remains proposed/null. No compiler/build/test/fmt/lint/schema/native/media/model/host/CI/download/install/tag/release execution occurred. Refs egohygiene/.github#96.
+
+PR342 source continuation: CPU-family accepted same-run PNG bytes receive opaque single-copy credit only through the existing runtime acceptance observer. Current source/prefix/tool/model/provider/settings identities are rebuilt before/after observation; legacy resolver I/O limits remain explicit. No writer/process/acquisition/reuse authority is added. Meaningful synthetic controls are authored, NOT RUN. All original execution deferrals and proposed/null ADR0061 remain.

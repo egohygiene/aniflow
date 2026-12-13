@@ -100,3 +100,12 @@ fn operation()->Operation {
     assert_eq!(crate::provider::canonical_sha256(&c).unwrap(),before);
     // All selected executable/model paths are absent; this arithmetic performs no lookup.
 }
+
+#[test]fn cancelled_cpu_remaining_observation_creates_no_workspace_and_reads_no_missing_runtime(){
+    let directory=tempfile::tempdir().unwrap();let root=directory.path().canonicalize().unwrap();
+    let request=Request{schema:REQUEST.into(),source_video:root.join("absent.mp4"),frames_directory:root.join("absent-frames"),
+        frame_index:root.join("absent-index.json"),settings:settings(),provider_executable:root.join("absent-provider")};
+    let token=CancellationToken::default();token.cancel();
+    assert!(remaining::observe(root.join("absent-run"),&request,remaining::Limits::default(),&token).is_err());
+    assert_eq!(std::fs::read_dir(&root).unwrap().count(),0);
+}

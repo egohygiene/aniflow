@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.104
+version: 0.1.105
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## CPU accepted-checkpoint remaining storage
+
+The CPU remaining entry composes the current native CPU planner and the same bounded runtime acceptance observer used by existing spatial credit. Only exact same-run accepted chunk PNG outputs count; collector copies and caller counts cannot create credit. The existing opaque single-use credit/estimator owner keeps a distinct CPU profile and prevents cross-family rebind. Source/runtime/model/provider/settings are reobserved before the volatile token is issued; actual resume independently revalidates. Logical one-copy allowance is not measured physical placement, free space, quota, cleanup or reuse authority.
+
 
 ## Explicit managed CPU and temporal dependency composition
 
