@@ -16,7 +16,7 @@ fn request() -> declared::Request {
     })).unwrap()).unwrap()
 }
 fn token(request: &declared::Request, bytes: u64) -> ValidatedCredit {
-    ValidatedCredit { source: request.source.clone(), native_scale: request.native_scale,
+    ValidatedCredit { profile:Profile::Ncnn,source: request.source.clone(), native_scale: request.native_scale,
         output_scale: request.output_scale, frames_per_checkpoint: request.frames_per_checkpoint,
         units: vec![Unit { frames: 1, bytes }],
         summary: VerifiedSummary { plan_sha256:"a".repeat(64), manifest_sha256:"b".repeat(64),
@@ -118,4 +118,28 @@ fn duplicate_fields_and_oversize_documents_are_not_normalized_away() {
     let duplicated=bytes.replacen("\"schema\":","\"schema\":\"aniflow.upscayl-storage-remaining-request/v1\",\"schema\":",1);
     assert!(request::Request::from_json_slice(duplicated.as_bytes()).is_err());
     assert!(request::Request::from_json_slice(&vec![b' ';request::MAXIMUM_REQUEST_BYTES+1]).is_err());
+}
+
+#[test]fn cpu_credit_uses_distinct_schema_and_never_rebinds_as_ncnn_with_matching_geometry(){
+    let mut selected=request();selected.schema=declared::CPU_REQUEST_SCHEMA.into();
+    selected.native_scale=4;selected.output_scale=4;selected.frames_per_checkpoint=2;
+    for role in &mut selected.prerequisites{if role.role=="upscayl"{role.role="python".into();}}
+    selected.validate().unwrap();
+    let mut credit=token(&selected,5);credit.profile=Profile::Cpu;
+    let report=credit.remaining_estimate(&selected).unwrap();
+    assert_eq!(report.schema,CPU_REPORT_SCHEMA);assert_eq!(report.fresh.schema,declared::CPU_REPORT_SCHEMA);
+    assert_eq!(report.verified_single_copy_credit_bytes,5);
+    assert!(!report.processing_authorized&&!report.native_qualified&&!report.free_space_observed);
+    let mut credit=token(&selected,5);credit.profile=Profile::Cpu;
+    selected.schema=declared::REQUEST_SCHEMA.into();
+    for role in &mut selected.prerequisites{if role.role=="python"{role.role="upscayl".into();}}
+    selected.validate().unwrap();assert!(credit.remaining_estimate(&selected).is_err());
+    // Synthetic private arithmetic token only, never a claim of native acceptance.
+}
+#[test]fn absent_cpu_native_units_cannot_become_credit_from_caller_stage_weights(){
+    let accepted=std::collections::BTreeMap::new();let token=CancellationToken::default();
+    let budget=Budget::new(Limits::default(),&token).unwrap();
+    let(units,frames,bytes)=current_units(&accepted,[("cpu_chunk_000000",2),("collect_cpu_chunks",2)],
+        Profile::Cpu,&budget).unwrap();
+    assert!(units.is_empty());assert_eq!((frames,bytes),(0,0));
 }

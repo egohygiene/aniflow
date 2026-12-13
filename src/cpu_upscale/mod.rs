@@ -2,6 +2,7 @@
 //! immutable chunk acceptance/resume; supplied PNG history remains declared.
 mod types;
 pub mod target;
+pub mod remaining;
 mod planning;
 mod provider;
 pub use types::*;
@@ -268,3 +269,10 @@ pub fn status(request:&Request,root:&Path,token:&CancellationToken)->Result<crat
     crate::status_v3(root)
 }
 #[cfg(test)] mod tests;
+
+/// Same current native planner/bindings; no run/writer/cache session is created.
+pub(crate) fn remaining_inputs(request:&Request,token:&CancellationToken)
+    ->Result<(crate::PipelineV3Plan,Vec<crate::PipelineInputBinding>,crate::ProviderExecutionLimits)>{
+    let(plan,_registry,bindings,_required)=planning::prepare(request,token)?;
+    Ok((plan,bindings,request.limits()))
+}

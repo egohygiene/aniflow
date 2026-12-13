@@ -10,6 +10,11 @@ use std::path::Path;
 pub use crate::read_only_budget::{Cost, Limits};
 
 pub mod request;
+mod cpu;
+pub use cpu::observe as observe_cpu;
+pub const CPU_REPORT_SCHEMA:&str="aniflow.cpu-storage-remaining-report/v1";
+#[derive(Clone,Copy,PartialEq,Eq)]
+enum Profile{Ncnn,Cpu}
 pub const REPORT_SCHEMA: &str = "aniflow.upscayl-storage-remaining-report/v1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -31,6 +36,7 @@ struct Unit { frames: u64, bytes: u64 }
 /// one. Callers cannot replace owner observations with booleans, counts or hashes.
 /// All facts are volatile; actual resume independently revalidates acceptance.
 pub struct ValidatedCredit {
+    profile:Profile,
     source: declared::Geometry,
     native_scale: u8,
     output_scale: u8,
@@ -81,45 +87,11 @@ fn observe_inner(
     let budget = Budget::new(limits, cancellation)?;
     let prepared = prepare(current, cancellation)?;
     budget.check()?;
-    let index_bytes = budget.read_evidence(&current.frame_index)?;
-    let index = crate::video_interpolation::RifeFrameIndex::from_json_slice(&index_bytes)?;
-    use sha2::{Digest, Sha256};
-    let index_sha256 = format!("{:x}", Sha256::digest(&index_bytes));
-    if !prepared.plan.payload.inputs.iter().any(|input| input.id == "source_index"
-        && input.content_sha256 == index_sha256 && input.byte_count == index_bytes.len() as u64)
-    {
-        return Err(refusal(ErrorCategory::State, "current frame index changed during preparation"));
-    }
-    let timeline = index.temporal_inspection.video_timeline()
-        .map_err(|_| refusal(ErrorCategory::Media, "current source clock unavailable"))?;
-    let period = timeline.frame_period
-        .ok_or_else(|| refusal(ErrorCategory::Media, "remaining storage requires a supported exact source clock"))?;
-    let rate_denominator = u64::try_from(period.numerator())
-        .ok().filter(|n| *n > 0)
-        .ok_or_else(|| refusal(ErrorCategory::Media, "remaining storage source clock must be positive"))?;
-    let source = declared::Geometry { width: index.width, height: index.height,
-        frame_count: index.frames.len() as u64, frame_rate_numerator: period.denominator(),
-        frame_rate_denominator: rate_denominator };
+    let source=current_geometry(&prepared.plan,&current.frame_index,&budget)?;
     let observed = crate::run_v3::observe_reusable(run, &prepared.plan, &prepared.bindings,
         current.execution_limits.into(), &budget)?;
-    let mut units = Vec::new();
-    let mut verified_accepted_pngs = 0;
-    let mut verified_accepted_png_bytes = 0;
-    for (stage_id, weight) in &prepared.frame_weights {
-        budget.check()?;
-        let Some(outputs) = observed.accepted.get(stage_id) else { continue; };
-        let pngs: Vec<_> = outputs.iter().filter(|output| (output.artifact_type == "image/png" && output.port == "frame")
-            || (output.artifact_type == "application/vnd.aniflow.upscayl-chunk-frames" && output.port == "frames")).collect();
-        // Exactly one output object is admitted for each existing frame/chunk
-        // unit. Its actual file_count must equal the current planner's weight.
-        if pngs.len() != 1 || pngs[0].file_count != *weight || pngs[0].byte_count == 0 {
-            continue;
-        }
-        let bytes = pngs[0].byte_count;
-        verified_accepted_pngs = add(verified_accepted_pngs, *weight)?;
-        verified_accepted_png_bytes = add(verified_accepted_png_bytes, bytes)?;
-        units.push(Unit { frames: *weight, bytes });
-    }
+    let (units,verified_accepted_pngs,verified_accepted_png_bytes)=current_units(&observed.accepted,
+        prepared.frame_weights.iter().map(|(id,weight)|(id.as_str(),*weight)),Profile::Ncnn,&budget)?;
     if verified_accepted_pngs > source.frame_count {
         return Err(refusal(ErrorCategory::Internal, "verified frame set exceeds current source"));
     }
@@ -138,7 +110,7 @@ fn observe_inner(
         current_configuration_sha256: canonical_sha256(&current.configuration)?,
         checked_stages: observed.checked_stages, uncredited_stages: observed.uncredited_stages,
         verified_checkpoint_units: units.len() as u64, verified_accepted_pngs, verified_accepted_png_bytes };
-    Ok(ValidatedCredit { source, native_scale: current.configuration.model.native_scale,
+    Ok(ValidatedCredit { profile:Profile::Ncnn,source, native_scale: current.configuration.model.native_scale,
         output_scale: current.configuration.output_scale, frames_per_checkpoint,
         units, summary, limits, cost: budget.cost() })
 }
@@ -196,7 +168,8 @@ impl ValidatedCredit {
     pub fn remaining_estimate(self, request: &declared::Request) -> Result<Report> {
         request.validate()?;
         let c = &request.existing_frame_claims;
-        if request.source != self.source || request.native_scale != self.native_scale
+        if request.schema!=(if self.profile==Profile::Cpu{declared::CPU_REQUEST_SCHEMA}else{declared::REQUEST_SCHEMA})
+            || request.source != self.source || request.native_scale != self.native_scale
             || request.output_scale != self.output_scale || request.frames_per_checkpoint != self.frames_per_checkpoint
             || c.extracted_frames != 0 || c.extracted_bytes != 0 || c.upscaled_frames != 0 || c.upscaled_bytes != 0
         {
@@ -234,7 +207,7 @@ impl ValidatedCredit {
                 remaining_additional_allowance_bytes: remaining, required_free_after_verified_credit_bytes: required,
                 planning_fits_declared_free_after_verified_credit: filesystem.declared_available_bytes.map(|free| free >= required) });
         }
-        Ok(Report { schema: REPORT_SCHEMA.into(), verified: self.summary,
+        Ok(Report { schema:(if self.profile==Profile::Cpu{CPU_REPORT_SCHEMA}else{REPORT_SCHEMA}).into(), verified: self.summary,
             checkpoint_observation_limits: self.limits, checkpoint_observation_cost: self.cost,
             preparation_io_cost: "existing source/component planning caps apply; resolver rereads are not metered by checkpoint_observation_cost".into(),
             fresh, items, filesystems, verified_single_copy_credit_bytes: credit,
@@ -247,3 +220,53 @@ impl ValidatedCredit {
 }
 #[cfg(test)]
 mod tests;
+
+fn current_geometry(plan:&crate::PipelineV3Plan,index_path:&Path,budget:&Budget<'_>)->Result<declared::Geometry>{
+    let index_bytes = budget.read_evidence(index_path)?;
+    let index = crate::video_interpolation::RifeFrameIndex::from_json_slice(&index_bytes)?;
+    use sha2::{Digest, Sha256};
+    let index_sha256 = format!("{:x}", Sha256::digest(&index_bytes));
+    if !plan.payload.inputs.iter().any(|input| input.id == "source_index"
+        && input.content_sha256 == index_sha256 && input.byte_count == index_bytes.len() as u64)
+    {
+        return Err(refusal(ErrorCategory::State, "current frame index changed during preparation"));
+    }
+    let timeline = index.temporal_inspection.video_timeline()
+        .map_err(|_| refusal(ErrorCategory::Media, "current source clock unavailable"))?;
+    let period = timeline.frame_period
+        .ok_or_else(|| refusal(ErrorCategory::Media, "remaining storage requires a supported exact source clock"))?;
+    let rate_denominator = u64::try_from(period.numerator())
+        .ok().filter(|n| *n > 0)
+        .ok_or_else(|| refusal(ErrorCategory::Media, "remaining storage source clock must be positive"))?;
+    let source = declared::Geometry { width: index.width, height: index.height,
+        frame_count: index.frames.len() as u64, frame_rate_numerator: period.denominator(),
+        frame_rate_denominator: rate_denominator };
+    Ok(source)
+}
+
+fn current_units<'a>(accepted:&std::collections::BTreeMap<String,Vec<crate::ArtifactEvidence>>,
+    weights:impl IntoIterator<Item=(&'a str,u64)>,profile:Profile,budget:&Budget<'_>)->Result<(Vec<Unit>,u64,u64)>{
+    let mut units = Vec::new();
+    let mut verified_accepted_pngs = 0;
+    let mut verified_accepted_png_bytes = 0;
+    for (stage_id,weight) in weights {
+        budget.check()?;
+        let Some(outputs) = accepted.get(stage_id) else { continue; };
+        let pngs:Vec<_>=outputs.iter().filter(|output|match profile{
+            Profile::Ncnn=>(output.artifact_type=="image/png"&&output.port=="frame")
+                ||(output.artifact_type=="application/vnd.aniflow.upscayl-chunk-frames"&&output.port=="frames"),
+            Profile::Cpu=>output.artifact_type==crate::cpu_upscale::FRAMES_TYPE&&output.port=="frames"
+                &&output.kind==crate::ArtifactKind::Directory,
+        }).collect();
+        // Exactly one output object is admitted for each existing frame/chunk
+        // unit. Its actual file_count must equal the current planner's weight.
+        if pngs.len() != 1 || pngs[0].file_count != weight || pngs[0].byte_count == 0 {
+            continue;
+        }
+        let bytes = pngs[0].byte_count;
+        verified_accepted_pngs = add(verified_accepted_pngs, weight)?;
+        verified_accepted_png_bytes = add(verified_accepted_png_bytes, bytes)?;
+        units.push(Unit { frames: weight, bytes });
+    }
+    Ok((units,verified_accepted_pngs,verified_accepted_png_bytes))
+}
