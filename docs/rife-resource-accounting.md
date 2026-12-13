@@ -58,3 +58,27 @@ managed_cache_composition_complete describes represented cache placements,
 not successful processing. Unknown source/temporal geometry or unavailable
 filesystems cannot become a fit. Host/RAM values remain declarations and
 logical costs are not actual physical peaks or limits on arbitrary retries.
+
+## Remaining accepted source runs
+
+The existing video prepare-source remaining command selects a distinct
+managed-temporal-resume-resource-review/v1 when frozen RIFE is selected. The
+same exact prepared-frame/native spatial seam and opaque single-use observer
+supply CPU or NCNN chunk credit. Native family identities stay distinct.
+
+The report adds a full future RIFE child allowance and derives assembly costs
+from the2x temporal frame count. No temporal checkpoint credit is granted, even
+if a RIFE child already exists; current free space already includes its occupied
+bytes. This is a conservative future allowance, not exact remaining physical
+writes. It bounds neither arbitrary repeated failures nor a shared backing pool.
+
+Actual prospective interpolation/assembly child directories feed the existing
+filesystem observer, so existing child mounts are not assumed to share their
+parent device. Exact source intent, preparation/native configuration, current
+accepted spatial manifest and frozen RIFE tool/model/runtime are reobserved.
+Changed input refuses. Native resume independently revalidates all work.
+
+A bypass/never-started spatial operation has no existing child credit and still
+refuses this optional query. Raw/foreign MP4 finishing admission, a real curated
+CPU bundle and all actual compiler/schema/native/host/quality/release gates
+remain retained. Controls are authored, not run.

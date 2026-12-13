@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.110
+version: 0.1.111
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Complete temporal remaining-capacity composition
+
+Frozen source preparation, current native spatial acceptance and the existing opaque credit owner now compose with full future serial RIFE and derived-frame assembly allowances. CPU/NCNN branches share the exact source/checkpoint/capacity coordinator while preserving distinct native report identities. Only spatial chunks can earn single-copy credit; no temporal checkpoint credit or arbitrary PNG adoption occurs. Future native child paths are observed directly. Current source/configuration/manifest and frozen RIFE components are rechecked; physical placement, actual resume, arbitrary failure lifetime and qualification remain separate.
+
 
 ## Independent spatial and temporal cache capacity
 
