@@ -390,6 +390,9 @@ pub(super) fn prepare_source(
     presentation: Presentation,
 ) -> Result<Option<aniflow::music_video_recipe::SourceMusicVideoConfiguration>> {
     configuration.validate()?;
+    if managed::cpu::selected(configuration).is_some(){
+        return Err(Error::new(ErrorCategory::Input,"CPU managed source currently uses explicit prepare-source plan/run/status and its frozen ordinary native configuration; the direct convenience route follows in the next checkpoint"));
+    }
     let catalog = bundled_catalog()?;
     let report = managed::plan_unobserved_source_dependencies(&catalog, configuration)?;
     if plan && !report.ready {

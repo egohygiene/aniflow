@@ -53,6 +53,13 @@ fn protected(output:&Path,prepared:&Prepared)->Result<()> {
         paths.extend([tool.executable.as_path(),tool.param_path.as_path(),tool.weights_path.as_path()]);
         paths.extend(tool.runtime_files.iter().map(|file|file.path.as_path()));
     }
+    if let Some(cpu)=&prepared.cpu {
+        paths.extend([cpu.python.executable.as_path(),cpu.runtime.root.as_path(),cpu.weights.as_path()]);
+        if let Some(binding)=&cpu.managed{
+            paths.extend([binding.catalog.as_path(),binding.cache_root.as_path(),binding.installation_root.as_path()]);
+        }
+    }
+    paths.extend(super::super::cpu::paths(&prepared.effective));
     for input in paths {
         if output.starts_with(input)||input.starts_with(output){return Err(invalid("preparation output overlaps source/dependency bytes"));}
     }

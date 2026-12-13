@@ -1,0 +1,66 @@
+//! Authored synthetic contract/effect controls; NOT RUN in this sprint.
+use super::*;
+use serde_json::json;
+fn local_settings()->ManagedMusicVideoConfiguration {
+    let mut cfg=ManagedMusicVideoConfiguration{output_scale:2,..Default::default()};
+    cfg.spatial_backend=Some(Backend::CpuRealesrgan{tile_size:64,selection:Selection::Local{
+        python:AudioToolPin{executable:"/runtime/bin/python3".into(),version:"3.11.11".into(),sha256:"a".repeat(64)},
+        runtime:RuntimePin{root:"/runtime".into(),sha256:"b".repeat(64),byte_count:1,file_count:1,site_packages:"lib/python3.11/site-packages".into()},
+        model:Model::RealesrganX2plus,weights:"/models/official.pth".into(),weights_sha256:"c".repeat(64)}});
+    cfg
+}
+#[test]fn legacy_omission_and_explicit_backend_have_distinct_stable_meaning(){
+    let legacy=ManagedMusicVideoConfiguration::default();
+    assert!(serde_json::to_value(&legacy).unwrap().get("spatial_backend").is_none());
+    assert!(selected(&legacy).is_none());
+    let cfg=local_settings();cfg.validate().unwrap();assert_eq!(selected(&cfg).unwrap().0.model().scale(),2);
+    assert_ne!(canonical_sha256(&legacy).unwrap(),canonical_sha256(&cfg).unwrap());
+    let mixed=json!({"backend":"upscayl_vulkan","selection":{"source":"managed"}});
+    assert!(serde_json::from_value::<Backend>(mixed).is_err());
+}
+#[test]fn cpu_rejects_conflicting_gpu_model_scale_target_and_rife_settings_before_io(){
+    let mutations:[fn(&mut ManagedMusicVideoConfiguration);5]=[
+        |c:&mut ManagedMusicVideoConfiguration|c.output_scale=3,
+        |c:&mut ManagedMusicVideoConfiguration|c.upscayl_gpu_id=1,
+        |c:&mut ManagedMusicVideoConfiguration|c.upscayl_tile_size=64,
+        |c:&mut ManagedMusicVideoConfiguration|c.tools.upscayl.model=Some("ncnn".into()),
+        |c:&mut ManagedMusicVideoConfiguration|c.minimum_free_bytes=0,
+    ];
+    for mutate in mutations {
+        let mut cfg=local_settings();mutate(&mut cfg);assert!(cfg.validate().is_err());
+    }
+    let mut raw=serde_json::to_value(local_settings()).unwrap();
+    raw["spatial_backend"]["selection"]["model"]=json!({"realesrgan_x2plus":null});
+    assert!(serde_json::from_value::<ManagedMusicVideoConfiguration>(raw).is_err());
+}
+#[cfg(unix)]
+#[test]fn manual_cpu_preparation_does_not_launch_python_download_or_process_source(){
+    use crate::toolchain::managed::{ManagedArtifact,ManagedControl};
+    struct NoTransport;
+    impl ManagedDownloader for NoTransport {
+        fn download(&self,_:&ManagedArtifact,_:&Path,_:&ManagedControl)->Result<()> {panic!("manual CPU must not acquire anything")}
+    }
+    let (temporary,mut request)=super::super::preparation::tests::fixture();
+    let root=temporary.path().canonicalize().unwrap();
+    let prefix=root.join("python");std::fs::create_dir_all(prefix.join("bin")).unwrap();
+    std::fs::create_dir_all(prefix.join("lib/python3.11/site-packages")).unwrap();
+    let python=prefix.join("bin/python3");
+    let marker=PathBuf::from(format!("{}.calls",python.display()));
+    std::fs::write(&python,"#!/bin/sh\n: > \"$0.calls\"\nexit 77\n").unwrap();
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&python,std::fs::Permissions::from_mode(0o700)).unwrap();
+    let weights=root.join("cpu.pth");std::fs::write(&weights,b"synthetic checkpoint; never loaded").unwrap();
+    let runtime=crate::cpu_upscale::inspect_runtime(&prefix,"lib/python3.11/site-packages".into(),&CancellationToken::default()).unwrap();
+    request.configuration.tools.upscayl=ManagedToolOptions::default();
+    request.configuration.spatial_backend=Some(Backend::CpuRealesrgan{tile_size:64,selection:Selection::Local{
+        python:AudioToolPin{executable:python.clone(),version:"3.11.11".into(),sha256:identity(&python,1048576).unwrap().0},
+        runtime,model:Model::RealesrganX2plus,weights:weights.clone(),weights_sha256:identity(&weights,1048576).unwrap().0}});
+    let source_before=std::fs::read(&request.source_video).unwrap();
+    let prepared=super::super::preparation::prepare(&request,&managed::bundled_catalog().unwrap(),&NoTransport,&ManagedControl::default()).unwrap();
+    assert!(prepared.cpu.is_some());assert!(prepared.upscayl.is_none());assert!(prepared.rife.is_none());
+    assert!(!prepared.media_processing_performed&&!prepared.native_qualified);
+    assert!(matches!(&prepared.native_configuration.recipe.upscale,crate::music_video_recipe::MusicVideoUpscale::CpuRealesrgan{..}));
+    assert!(!marker.exists());assert_eq!(source_before,std::fs::read(&request.source_video).unwrap());
+    std::fs::write(weights,b"changed").unwrap();assert!(prepared.recheck(&CancellationToken::default()).is_err());
+    assert!(!marker.exists());
+}

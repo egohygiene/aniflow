@@ -44,6 +44,20 @@ pub(super) fn check(prepared:&Prepared,token:&CancellationToken)->Result<Report>
     };
     if let Some(tool)=&prepared.upscayl{inspect("upscayl",&prepared.effective.tools,tool)?;}
     if let (Some(config),Some(tool))=(&prepared.effective.interpolation,&prepared.rife){inspect("rife",&config.tools,tool)?;}
+    if let Some(cpu)=&prepared.cpu {
+        let identity=cpu.managed.as_ref().map(|binding|binding.identity.clone());
+        let reference=if let Some(binding)=&cpu.managed {
+            let reference=format!("configuration-{}",prepared.configuration_sha256);
+            let retained=ManagedStore::new(&binding.cache_root)?.inspect_retained(&binding.identity,&reference)?;
+            if retained.root!=binding.installation_root {
+                return Err(invalid("CPU retained installation differs from the frozen package"));
+            }
+            Some(reference)
+        }else{None};
+        dependencies.push(Dependency{provider:"cpu_realesrgan".into(),
+            ownership:if identity.is_some(){"managed_retained_configuration"}else{"manual_external"}.into(),
+            current_retention_observed:identity.is_some(),identity,retention_reference:reference});
+    }
     stopped(token)?;
     Ok(Report {schema:SCHEMA.into(),configuration_sha256:prepared.configuration_sha256.clone(),dependencies,
         policy:"configuration_scoped; explicit lifecycle release only after all matching runs/packets are reconciled".into(),

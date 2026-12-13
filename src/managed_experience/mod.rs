@@ -3,6 +3,7 @@
 //! Execution acquires only selected missing managed roles, then freezes their
 //! bytes in the ordinary source recipe and native stage configurations.
 mod builders;
+pub mod cpu;
 pub mod preflight;
 pub mod prerequisites;
 pub mod preparation;
@@ -10,7 +11,7 @@ pub mod recovered_chunks;
 mod resolve;
 mod types;
 pub use builders::{
-    build_rife, build_source, build_source_bypass, local_ffmpeg_pin, source_assembly_working_bytes,
+    build_rife, build_source, build_source_bypass, build_source_cpu, local_ffmpeg_pin, source_assembly_working_bytes,
     source_validator_storage_admission,
 };
 pub use resolve::*;

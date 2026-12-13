@@ -319,6 +319,8 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("managed-cpu-selection-v1",include_bytes!("../docs/contracts/managed-cpu-selection-v1.schema.json")),
+            schema("managed-cpu-resolved-v1",include_bytes!("../docs/contracts/managed-cpu-resolved-v1.schema.json")),
             schema("cpu-upscale-configuration-v1",include_bytes!("../docs/contracts/cpu-upscale-configuration-v1.schema.json")),
             schema("cpu-python-runtime-pin-v1",include_bytes!("../docs/contracts/cpu-python-runtime-pin-v1.schema.json")),
             schema("cpu-upscale-request-v1",include_bytes!("../docs/contracts/cpu-upscale-request-v1.schema.json")),

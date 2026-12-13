@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.managed-cpu-resolved/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "python",
+    "runtime",
+    "model",
+    "weights",
+    "weights_sha256"
+  ],
+  "properties": {
+    "python": {
+      "$ref": "managed-source-settings-v1.schema.json#/$defs/cpu_python"
+    },
+    "runtime": {
+      "$ref": "managed-source-settings-v1.schema.json#/$defs/cpu_runtime"
+    },
+    "model": {
+      "$ref": "managed-source-settings-v1.schema.json#/$defs/cpu_model"
+    },
+    "weights": {
+      "$ref": "managed-source-settings-v1.schema.json#/$defs/cpu_path"
+    },
+    "weights_sha256": {
+      "$ref": "managed-source-settings-v1.schema.json#/$defs/cpu_sha256"
+    },
+    "managed": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "catalog",
+            "catalog_sha256",
+            "identity",
+            "cache_root",
+            "installation_root"
+          ],
+          "properties": {
+            "catalog": {
+              "$ref": "managed-source-settings-v1.schema.json#/$defs/cpu_path"
+            },
+            "catalog_sha256": {
+              "$ref": "managed-source-settings-v1.schema.json#/$defs/cpu_sha256"
+            },
+            "identity": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "package_id",
+                "package_sha256",
+                "catalog_revision"
+              ],
+              "properties": {
+                "package_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "package_sha256": {
+                  "$ref": "managed-source-settings-v1.schema.json#/$defs/cpu_sha256"
+                },
+                "catalog_revision": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            },
+            "cache_root": {
+              "$ref": "managed-source-settings-v1.schema.json#/$defs/cpu_path"
+            },
+            "installation_root": {
+              "$ref": "managed-source-settings-v1.schema.json#/$defs/cpu_path"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}
