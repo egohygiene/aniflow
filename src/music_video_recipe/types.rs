@@ -33,6 +33,7 @@ pub enum MusicVideoRepair {
 pub enum MusicVideoUpscale {
     /// Explicit CPU/FP32 backend. It never inherits NCNN pins or falls back.
     CpuRealesrgan {configuration:crate::cpu_upscale::Configuration},
+    CpuTargetResolution {policy:UpscaleTargetPolicy,configuration:crate::cpu_upscale::Configuration},
     Disabled {
         reason: String,
     },

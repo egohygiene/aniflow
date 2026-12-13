@@ -93,7 +93,7 @@ fn components(
     // in configuration, and the existing indexed planner checks them on execute.
     let upscale = match &request.configuration.recipe.upscale {
         MusicVideoUpscale::Upscayl { configuration } => Some(configuration),
-        MusicVideoUpscale::Disabled { .. } | MusicVideoUpscale::CpuRealesrgan{..} | MusicVideoUpscale::TargetResolution { .. } | MusicVideoUpscale::TargetBypass{..} => None,
+        MusicVideoUpscale::Disabled { .. } | MusicVideoUpscale::CpuRealesrgan{..}|MusicVideoUpscale::CpuTargetResolution{..} | MusicVideoUpscale::TargetResolution { .. } | MusicVideoUpscale::TargetBypass{..} => None,
     };
     let mut values = components_for_configuration(
         &request.configuration.recipe,

@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.99
+version: 0.1.100
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## CPU targets within the fixed source recipe
+
+An explicit CPU target mode uses the same original/prepared-frame observations and requires the disclosed operation to remain unchanged. Neural components are observed only on execute; bypass preserves the exact accepted input and refuses any unexpected neural child. The fixed recipe/native checkpoint and assembly owners retain authority, with source declaration and actual execution separate.
+
 
 ## CPU target admission through the shared policy
 
