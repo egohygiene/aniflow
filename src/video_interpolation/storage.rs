@@ -20,6 +20,7 @@ pub struct Allowance{
     pub width:u32,pub height:u32,pub source_frame_count:u64,pub output_frame_count:u64,
     pub maximum_png_bytes_per_frame:u64,pub input_frame_bytes:u64,pub output_frame_bytes:u64,
     pub component_bytes:u64,pub native_stage_allowance_bytes:u64,
+    pub native_stage_minimum_reservation_bytes:u64,pub minimum_reservation_fits_selected_limit:bool,
     pub declared_child_additional_bytes:u64,pub fits_selected_native_artifact_limit:bool,
     pub resources:RifeResources,pub selected_device_id:i32,
     pub copy_basis:String,pub actual_clock_validated:bool,pub files_observed:bool,
@@ -59,6 +60,7 @@ pub fn declare(input:&Declaration)->Result<Allowance>{
     let resources=super::resolve_resources_for(&input.host,input.preset,input.width,input.height)?;
     let output=input.source_frame_count.checked_mul(2).ok_or_else(||invalid("RIFE output count overflow"))?;
     let frame=png_frame_bound(input.width,input.height,input.maximum_frame_bytes)?;
+    let minimum=native_stage_allowance(frame,output,0,0,0,0)?;
     let native=native_stage_allowance(frame,output,input.input_frame_bytes,input.component_bytes,
         input.input_index_bytes,input.output_index_bytes)?;
     // Conservative logical copies across child input/candidate/accepted state.
@@ -70,6 +72,7 @@ pub fn declare(input:&Declaration)->Result<Allowance>{
         maximum_png_bytes_per_frame:frame,input_frame_bytes:input.input_frame_bytes,
         output_frame_bytes:frame.checked_mul(output).ok_or_else(||invalid("RIFE output allowance overflow"))?,
         component_bytes:input.component_bytes,native_stage_allowance_bytes:native,
+        native_stage_minimum_reservation_bytes:minimum,minimum_reservation_fits_selected_limit:minimum<=input.maximum_artifact_bytes,
         declared_child_additional_bytes:child,fits_selected_native_artifact_limit:native<=input.maximum_artifact_bytes,
         resources,selected_device_id:input.device_id,
         copy_basis:"three native-stage logical allowances plus128MiB child metadata and two captures; conservative selected ceilings, not physical peak or retry lifetime".into(),
@@ -99,6 +102,8 @@ pub fn declare(input:&Declaration)->Result<Allowance>{
         let d=declaration();let mut changed=d.clone();changed.width*=2;changed.height*=2;
         assert_ne!(declare(&d).unwrap().declaration_sha256,declare(&changed).unwrap().declaration_sha256);
         let mut changed=d;changed.maximum_artifact_bytes=1_048_576;changed.component_bytes=2_097_152;
-        assert!(!declare(&changed).unwrap().fits_selected_native_artifact_limit);
+        let allowance=declare(&changed).unwrap();assert!(!allowance.fits_selected_native_artifact_limit);
+        assert!(allowance.minimum_reservation_fits_selected_limit);
+        changed.source_frame_count=50000;assert!(!declare(&changed).unwrap().minimum_reservation_fits_selected_limit);
     }
 }

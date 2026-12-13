@@ -39,10 +39,15 @@ pub(crate) fn select(root:&Path,source:&Path,configuration:&SourceMusicVideoConf
         source_intent_sha256:selected.source_intent_sha256})
 }
 pub(crate) fn select_cpu(root:&Path,source:&Path,configuration:&SourceMusicVideoConfiguration,token:&CancellationToken)->Result<CpuSelection>{
-    if cpu::settings(&configuration.recipe).is_none()||configuration.recipe.uses_interpolation(){
-        return Err(state("CPU remaining review requires explicit spatial CPU without unrepresented RIFE costs"));
+    if cpu::settings(&configuration.recipe).is_none(){
+        return Err(state("CPU remaining seam requires explicit CPU; the selected report owner must represent temporal costs"));
     }
     let selected=prepared(root,source,configuration,token)?;
     Ok(CpuSelection{request:cpu::request(&selected.indexed,&selected.frames)?,run_directory:selected.run_directory,
         source_intent_sha256:selected.source_intent_sha256})
+}
+
+pub(crate) fn capacity_locations(root:&Path)->Result<(PathBuf,PathBuf)>{
+    let root=workspace::root(root)?;
+    Ok((workspace::child(&root,MusicVideoPhase::Interpolate),workspace::child(&root,MusicVideoPhase::Assembly)))
 }

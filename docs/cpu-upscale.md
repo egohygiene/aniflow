@@ -116,8 +116,11 @@ CPU-to-RIFE and same-run accepted-byte capacity reporting are now authored in th
 dependent journey. They reuse the native owners and keep distinct CPU identities.
 A bypass avoids CPU package/model lookup; executing geometry must equal the
 explicitly selected model's native scale. RIFE keeps an independent device and
-resource policy. Combined temporal resource accounting remains unfinished; no
-partial estimate is presented as complete. No curated default CPU archive exists.
+resource policy. Combined temporal resource accounting is now source-authored,
+including independent caches and derived assembly. Only spatial chunks earn
+current logical credit; no temporal credit, physical peak or measured RAM is
+claimed. See [RIFE resource accounting](rife-resource-accounting.md).
+No curated default CPU archive exists.
 See [managed CPU journey](managed-cpu-journey.md), [CPU target policy](cpu-targets.md)
 and [package authoring](cpu-package-authoring.md). Real runtime/checkpoint/host/
 quality/performance/license and release evidence remain deferred.

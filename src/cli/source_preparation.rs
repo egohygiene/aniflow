@@ -113,6 +113,9 @@ pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResul
             print_result(name,presentation,&report,||{
                 let(accepted,remaining,assembly)=report.summary();
                 println!("Owner-verified accepted PNGs: {accepted}; remaining native upscale allowance {remaining} bytes; future assembly {assembly} bytes");
+                if let aniflow::managed_experience::preflight::remaining::SelectedReport::Temporal(report)=&report{
+                    println!("Full future RIFE child allowance {} bytes; no temporal checkpoint credit applied.",report.future_rife_additional_allowance_bytes);
+                }
                 println!("Capacity uses conditional accepted-copy placement; actual resume revalidates. No processing, reuse, cleanup or reservation authority.");
             })
         }

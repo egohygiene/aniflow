@@ -179,7 +179,7 @@ impl Observation {
             });
         }
         Ok(Comparison {
-            schema: if self.report.schema==EXTENDED_REPORT_SCHEMA{EXTENDED_COMPARISON_SCHEMA}else{COMPARISON_SCHEMA}.into(),
+            schema: (if self.report.schema==EXTENDED_REPORT_SCHEMA{EXTENDED_COMPARISON_SCHEMA}else{COMPARISON_SCHEMA}).into(),
             filesystems,
             unavailable_roles: self.report.placements.iter()
                 .filter(|p| p.state != PlacementState::Observed)

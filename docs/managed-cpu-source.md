@@ -18,8 +18,10 @@ Never keep stale NCNN settings while selecting CPU. Explicit target policy now
 uses the same original/prepared-frame decision owner; an executing factor must
 match the selected CPU model, while admitted bypass avoids CPU assets.
 Optional interpolation resolves its own RIFE binding, configuration and device;
-it never changes CPU inference into GPU inference. Combined temporal resource
-reporting remains explicitly unavailable.
+it never changes CPU inference into GPU inference. Complete temporal resource
+and retained-run reports now compose RIFE/cache/derived-assembly allowances
+through the same native owners; see [resource accounting](rife-resource-accounting.md).
+These remain unexecuted logical declarations.
 
 ## Preparation and readback
 

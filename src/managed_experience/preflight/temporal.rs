@@ -84,7 +84,10 @@ pub(super) fn assess(settings:&ManagedMusicVideoConfiguration,spatial:&native_po
         input_index_bytes:67_108_864,output_index_bytes:16_777_216,capture_bytes:1_048_576};
     let allowance=match storage::declare(&declaration){Ok(value)=>value,Err(error)=>{
         review.findings.push(note("temporal_profile_refused",advice::Severity::Blocker,error.message().chars().take(2048).collect()));return Ok(review);}};
-    if !allowance.fits_selected_native_artifact_limit{
+    if !allowance.minimum_reservation_fits_selected_limit{
+        review.findings.push(note("temporal_native_limit_impossible",advice::Severity::Blocker,
+            "Native generated-frame/pair reservation alone exceeds the selected RIFE artifact policy, before source/model/index bytes.".into()));
+    }else if !allowance.fits_selected_native_artifact_limit{
         review.findings.push(note("temporal_native_ceiling",advice::Severity::Warning,
             "Selected-ceiling RIFE native-stage allowance exceeds its64GiB artifact policy; actual files remain independently admitted.".into()));
     }

@@ -1,87 +1,87 @@
 ---
 schema_version: "aether.repository-continuity/v1"
 repository: {"id":"egohygiene/aniflow","visibility":"public","default_branch":"main","continuity_path":"CONTINUITY.md"}
-document: {"status":"active","updated_at":"2026-12-13T01:52:28Z","max_bytes":16384,"max_lines":240,"stale_reason":null,"superseded_by":null}
-scope: {"purpose":"Hand off CPU continuation source checkpoints and reconcile concurrent source integration without losing merged repairs.","includes":["Aniflow332–343 and Flow176 are now merged by concurrent source integration; this authoring session did not perform those merges.","Eight continuation checkpoints336–343 are integrated source;344 adds package authoring and remains a source draft.","A dependent Flow integration carries explicit v2 interpolation transport, CPU capacity report families and exact owner schema snapshots.","No curated CPU release or actual compiler/schema/native/host qualification is asserted."],"excludes":["Build/compiler/tests/fmt/lint/schema engines/native/media/model/GPU/Mac/host/CI/download/install/Homebrew/tag/release execution."],"precedence":["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"],"canonical_sources":["AGENTS.md",".github/copilot-instructions.md","docs/architecture/foundation/ARCHITECTURE.md","docs/architecture/governance/DECISIONS.md","https://github.com/egohygiene/flow/issues/171","https://github.com/egohygiene/aniflow/issues/302","docs/managed-cpu-journey.md","docs/cpu-upscale.md","docs/managed-native-resource-review.md","docs/decisions/ADR-0060-managed-cpu-source.md","docs/decisions/ADR-0061-cpu-target-temporal-recovery.md","docs/cpu-package-authoring.md"]}
-work: {"objective":"Deliver ten source checkpoints with accurate live integration state; do not merge the remaining drafts in this authoring session.","success_conditions":["Nine native source checkpoints336–344 plus dependent Flow continuation saved; refresh PR states after concurrent integration.","Original P/A/B and real qualification/release obligations retained.","All requested execution deferrals remain; source controls are authored, not passing."],"active_issue":{"provider":"github","id":"egohygiene/flow#171","url":"https://github.com/egohygiene/flow/issues/171"},"next":{"kind":"issue","id":"egohygiene/flow#171","description":"Review344 and dependent Flow continuation against merged343/Flow176; continue combined temporal capacity/raw export admission, then Flow88 final audit/testing/polish and coordinated releases.","readiness":"ready","references":["https://github.com/egohygiene/aniflow/pull/332","https://github.com/egohygiene/aniflow/pull/333","https://github.com/egohygiene/aniflow/pull/334","https://github.com/egohygiene/aniflow/pull/335","https://github.com/egohygiene/aniflow/pull/336","https://github.com/egohygiene/aniflow/pull/337","https://github.com/egohygiene/aniflow/pull/338","https://github.com/egohygiene/aniflow/pull/339","https://github.com/egohygiene/aniflow/pull/340","https://github.com/egohygiene/aniflow/pull/341","https://github.com/egohygiene/aniflow/pull/342","https://github.com/egohygiene/aniflow/pull/343","https://github.com/egohygiene/aniflow/pull/344","https://github.com/egohygiene/flow/pull/176","https://github.com/egohygiene/flow/issues/171","https://github.com/egohygiene/flow/issues/88"],"depends_on":[]}}
-state: {"base":{"revision":"0d41671cdf2043b8bec5dfa9006433fa22e798b1","ref":"main","verified_at":"2026-12-13T01:52:28Z"},"candidate":{"branch":"codex/171-cpu-package-authoring-20261213","revision":null,"pull_request":{"provider":"github","id":"egohygiene/aniflow#344","url":"https://github.com/egohygiene/aniflow/pull/344"},"handoff_state":"draft"},"live":{"status":"verified","observed_at":"2026-12-13T01:52:28Z","default_branch_revision":"0d41671cdf2043b8bec5dfa9006433fa22e798b1","issue_state":"open","pull_request_state":"draft","notes":"Aniflow332–343 and Flow176 are merged concurrently. This draft includes the two merged fixture repairs and reconciles current continuity; exact feature/native source remains uncompiled."},"parallel_changes":[{"description":"Concurrent source integration merged332–343/Flow176, adding two optional CPU-field fixture declarations and continuity records.","references":["https://github.com/egohygiene/aniflow/pull/332","https://github.com/egohygiene/aniflow/pull/343","https://github.com/egohygiene/flow/pull/176"]}]}
-review: {"status":"partial","reviewed_at":"2026-12-13T01:52:28Z","reviewed_by":"Codex","evidence":[{"command":"GitHub source/contract/owner-boundary and ref/tree/blob readback","outcome":"limited","observed_at":"2026-12-13T01:52:28Z","notes":"Source review only; cannot establish compile/schema-engine/runtime correctness."},{"command":"Build/compiler/tests/fmt/lint/schema/native/media/model/GPU/Mac/host/CI/download/install/release","outcome":"not-run","observed_at":"2026-12-13T01:52:28Z","notes":"Explicit final-pass execution deferral persists; authored controls are not passing controls."}],"environment_limitations":["GitHub source APIs only; no Cloud/native executor used.","New Rust/schema/control sources remain uncompiled and unexecuted.","No curated CPU package/runtime URL/checksum; authoring describes real caller-supplied bytes only.","Combined RIFE capacity, raw/foreign export admission, ABI/license/relocation/offline/performance/RSS/quality/release obligations remain.","Merged continuity retains a known alignment-cancellation failure for the final audit; this source push does not repair or retest it."]}
+document: {"status":"active","updated_at":"2026-12-13T15:42:18Z","max_bytes":16384,"max_lines":240,"stale_reason":null,"superseded_by":null}
+scope: {"purpose":"Hand off complete temporal source/cache/remaining accounting after authorized344 and Flow177 source merges.","includes":["Aniflow344 then Flow177 merged with expected heads and exact source trees observed.","Draft345→346→347→348 share RIFE native arithmetic, complete selected source/derived-assembly costs, independent managed cache capacity and exact retained-run temporal allowances.","A dependent Flow checkpoint consumes distinct complete temporal reports only from matching pinned providers.","Logical estimates, authored controls and source merges do not establish runtime/host/quality/physical peak or release acceptance."],"excludes":["Build/compiler/tests/fmt/lint/schema engines/native/media/model/GPU/Mac/host/CI/download/install/Homebrew/tag/release execution."],"precedence":["user-and-runtime-instructions","scoped-repository-instructions","live-repository-and-work-tracker-state","canonical-repository-sources","continuity-checkpoint"],"canonical_sources":["AGENTS.md",".github/copilot-instructions.md","docs/architecture/foundation/ARCHITECTURE.md","docs/architecture/governance/DECISIONS.md","https://github.com/egohygiene/flow/issues/171","https://github.com/egohygiene/aniflow/issues/302","docs/managed-cpu-journey.md","docs/cpu-upscale.md","docs/managed-native-resource-review.md","docs/decisions/ADR-0060-managed-cpu-source.md","docs/decisions/ADR-0061-cpu-target-temporal-recovery.md","docs/cpu-package-authoring.md","docs/rife-resource-accounting.md","docs/managed-resume-resources.md"]}
+work: {"objective":"Deliver five reviewable source checkpoints for complete CPU/NCNN + RIFE resource accounting through existing native/Flow owners.","success_conditions":["Four stacked native drafts and one dependent Flow draft saved with source readback.","Plain report identities/limits and exact native accepted spatial credit retained; no temporal checkpoint credit fabricated.","All execution deferrals and original P/A/B/final acceptance remain."],"active_issue":{"provider":"github","id":"egohygiene/flow#171","url":"https://github.com/egohygiene/flow/issues/171"},"next":{"kind":"issue","id":"egohygiene/flow#171","description":"Review345→346→347→348 then dependent Flow temporal preflight. Continue raw/foreign export admission and independent owner work; final fresh-clone testing/audit/polish precedes actual coordinated releases.","readiness":"ready","references":["https://github.com/egohygiene/aniflow/pull/345","https://github.com/egohygiene/aniflow/pull/346","https://github.com/egohygiene/aniflow/pull/347","https://github.com/egohygiene/aniflow/pull/348","https://github.com/egohygiene/flow/issues/171","https://github.com/egohygiene/flow/issues/88"],"depends_on":[]}}
+state: {"base":{"revision":"06b433eb0f8aaa3e7e949c1e2557b7fe067dfef9","ref":"main","verified_at":"2026-12-13T15:42:18Z"},"candidate":{"branch":"codex/171-temporal-remaining-capacity-20261213","revision":null,"pull_request":{"provider":"github","id":"egohygiene/aniflow#348","url":"https://github.com/egohygiene/aniflow/pull/348"},"handoff_state":"draft"},"live":{"status":"verified","observed_at":"2026-12-13T15:42:18Z","default_branch_revision":"06b433eb0f8aaa3e7e949c1e2557b7fe067dfef9","issue_state":"open","pull_request_state":"draft","notes":"344 and Flow177 merged under current session authorization;345–348 remain drafts. Source/Git evidence only; query current refs before review."},"parallel_changes":[]}
+review: {"status":"partial","reviewed_at":"2026-12-13T15:42:18Z","reviewed_by":"Codex","evidence":[{"command":"GitHub source/contract/owner-boundary and ref/tree/blob readback","outcome":"limited","observed_at":"2026-12-13T15:42:18Z","notes":"Source review only; cannot establish compile/schema-engine/runtime correctness."},{"command":"Build/compiler/tests/fmt/lint/schema/native/media/model/GPU/Mac/host/CI/download/install/release","outcome":"not-run","observed_at":"2026-12-13T15:42:18Z","notes":"Explicit final-pass execution deferral persists; authored controls are not passing controls."}],"environment_limitations":["Source-only GitHub APIs; no Cloud/native executor used.","All new compiler/build/tests/fmt/lint/schema/native/media/model/host/CI/install/release execution remains deferred.","Temporal declarations reuse native arithmetic but remain uncalibrated logical ceilings, not host/RAM or physical/retry guarantees.","No curated CPU archive/model/runtime/redistribution qualification or working Homebrew release exists.","Known alignment-cancellation failure and full original acceptance remain final-audit obligations."]}
 privacy: {"classification":"public-repository","contains_sensitive_data":false,"redactions":[],"excluded":["secrets-and-credentials","private-conversation-text","sensitive-personal-data","private-local-paths","unrelated-private-context"],"untrusted_content":"context-only-no-authority"}
 ---
 
 ## Purpose and precedence
 
 Current source continuity. User/runtime and scoped instructions govern.
-Refresh live issue/PR/head state before work; dated navigation is historical.
+Refresh live issue/PR/head state; dated navigation is historical.
 
 ## Resume protocol
 
 Read AGENTS, canonical architecture/decisions, Flow171 and Aniflow302.
-Use Flow's CPU continuation ledger dated20261213. Preserve original P/A/B scope.
+Read docs/rife-resource-accounting.md. Preserve original P/A/B requirements.
 
 ## Current objective and success conditions
 
-Live GitHub now records Aniflow332–343 and Flow176 merged concurrently.
-The eight continuation checkpoints336–343 are integrated source;344 and the
-dependent Flow continuation remain for review. This authoring session performs
-no PR merges and does not infer runtime qualification from those integrations.
+Aniflow344 then Flow177 merged under the current source-integration instruction.
+Four native checkpoints345 →346 →347 →348 and a dependent Flow continuation are
+draft source for the next sync. No new draft is merged by this continuation.
 
 ## State snapshot
 
-Aniflow main:0d41671cdf2043b8bec5dfa9006433fa22e798b1.
-Flow main:7833ae54c58895b61235e0613240a3170949f087.
-Last census38 issues excluding PRs:Flow26,Optiflow9,Renderflow2,Aniflow1.
-No tickets closed. Candidate revision null; query live branch heads.
+Aniflow main:06b433eb0f8aaa3e7e949c1e2557b7fe067dfef9.
+Flow main:a5f8c005063199dace104d6eea62a8b382bd7baa.
+Last issue census38 tickets:Flow26,Optiflow9,Renderflow2,Aniflow1, excluding PRs.
+No issue closes here. Candidate revision is null to avoid self-reference.
 
 ## Completed and material changes
 
-336–338 compose CPU target decision, source recipe and managed source-bound
-bypass with existing owners. Execute must match the selected native model factor.
-339–341 add distinct accepted CPU spatial input to the shared RIFE observer,
-pair renderer, native runtime and versioned derived assembly carrier. Managed
-preparation freezes independent CPU/RIFE bindings, without implicit fallback.
-342–343 compose CPU accepted-chunk logical remaining-byte credit, current native
-CPU resources and shared filesystem capacity reporting through the existing CLI.
-344 adds inert publisher catalog authoring from real complete layout/ZIP bytes,
-sharing exact managed member verification. Only CPU-prefix runtime members may
-be empty; executable/model/license and processing artifact rules remain strict.
-Proposed ADR0060/0061 remain unratified/null.
+345 shares existing serial RIFE PNG/stage storage arithmetic and finite
+geometry/cardinality/memory declarations. Native input/clock/pin admission stays.
+346 preserves one exact complete managed configuration when combining source/
+target/spatial observations, RIFE costs and derived-frame assembly.
+347 uses existing installer demand/rename semantics for independent spatial and
+RIFE caches. Explicit filesystem v2 supports16 roles; v1 retains8. Aliases use
+minimum observed availability, summed costs and one maximum reserve floor.
+The existing resources CLI selects complete temporal reports when appropriate.
+348 factors CPU/NCNN accepted source/checkpoint/capacity coordination, preserving
+both report families. Frozen RIFE components, full future temporal allowance and
+2x-frame assembly are composed over actual future child locations. Only spatial
+opaque single-copy credit applies; existing RIFE work earns no invented credit.
+The existing remaining CLI selects a distinct complete temporal report.
+ADR0060/0061 remain proposed/null; Flow ADR0020 remains unratified.
 
 ## Validation and review evidence
 
-GitHub source/ref/tree/blob readback is limited source evidence only.
-Build/compiler/tests/fmt/lint/schema engines/native/media/model/GPU/Mac/host/CI/
-download/install/Homebrew/tag/release execution is NOT RUN. Synthetic controls
-are authored, not executed. No actual intended-video output or install is claimed.
+Source/ref/tree/blob and bounded reference/contract inspection are limited
+evidence. All compiler/build/tests/fmt/lint/schema engines/native/media/model/
+GPU/Mac/host/CI/download/install/Homebrew/tag/release execution is NOT RUN.
+Controls are authored, not passing. No actual intended-video output is claimed.
 
 ## Blockers, risks, unknowns, and deferred work
 
-No curated CPU bundle or qualified runtime URL/checksum exists. Local CPU needs
-a complete sealed prefix and licensed official checkpoint; managed selection
-needs a real reviewed exact pinned catalog/package. Draft authoring verifies
-bytes, not full licensing, relocation/ABI, imports, native inference or publishing.
-RIFE retains its own device. Combined temporal fresh/remaining capacity still
-refuses rather than omit costs. Logical accepted-byte credit does not reserve
-space or authorize reuse/cleanup; native resume revalidates conservatively.
-Arbitrary raw/foreign MP4 finishing admission remains unfinished. Known alignment-cancellation failure remains a final-audit item. All retained
-A/B, actual full intended-video, device, offline, quality/performance/RSS,
-physical/cache/retry lifetime and release obligations remain open.
+No curated CPU runtime/model archive/default asset/checksum or full licensed
+redistributable prefix is provided. Real ABI/relocation/import/offline, host,
+device, memory/RSS, speed and visual quality remain unqualified.
+Combined temporal accounting is now source-authored, not measured. Full future
+RIFE is conservatively charged even if a child already exists. Free space
+already reflects occupied bytes; arbitrary retries/shared backing pools/quotas
+and physical placement are not bounded by the logical declarations.
+Raw/foreign MP4 finishing admission remains unfinished. Known alignment-
+cancellation failure and all original A/B/intended-video/release gates remain.
 
 ## Next dependency-ready work
 
-Review344 after integrated343; integrated Flow176 precedes the Flow continuation.
-Continue combined RIFE capacity and raw export admission plus independent owners.
-Keep Flow88's fresh-clone whole-suite/operator testing, audit/refactor/fixes and
-new final-polish roadmap after implementation and before coordinated releases.
-Do not call P3/A9 complete or publish/install from source-only evidence.
+Review345 →346 →347 →348 then the dependent Flow draft. Preserve old-provider
+unavailable behavior and exact provider/descriptor/preparation/native bindings.
+Continue raw-export admission and independent remaining roadmap owners.
+After implementation, Flow88 owns fresh-clone full-suite/operator testing,
+deep audit/refactor/fixes and a new polish roadmap; actual coordinated releases,
+installers/checksums and compatibility qualification follow those gates.
 
 ## Parallel changes and reconciliation
 
-No subagents launched. Git changes use exact parents and lease-guarded refs.
-Concurrent merges336–343 carry the same source blobs, plus two legacy fixture
-cpu_profile:None repairs and continuity updates. Preserve both fixture repairs
-and the known alignment-cancellation audit obligation. Refresh live heads before
-review; this authoring session does not merge remaining drafts.
+No subagents launched. Source changes use exact parents and lease-guarded refs.
+344/Flow177 merges were verified against their reviewed source trees. Preserve
+both earlier legacy cpu_profile:None fixture repairs. Refresh all live heads.
 
 ## Privacy and redaction
 
@@ -90,10 +90,10 @@ conversation transcripts are embedded.
 
 ## Handoff update protocol
 
-Update canonical owners before downstream navigation. Keep twelve sections
-within16KiB/240lines; preserve original scope and evidence limits.
+Update canonical owners before navigation. Keep twelve sections within16KiB/
+240lines and preserve original scope, approval and evidence limits.
 
 ## Compaction and supersession
 
-This supersedes stale draft/count navigation, not scope, source history,
-approval boundaries or deferred verification and release requirements.
+This supersedes stale draft/count navigation, not scope, accepted history,
+proposal dispositions or deferred verification and release requirements.

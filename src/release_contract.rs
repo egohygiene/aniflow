@@ -371,6 +371,7 @@ pub fn describe() -> ReleaseContract {
             schema("managed-temporal-resource-policy-v1",include_bytes!("../docs/contracts/managed-temporal-resource-policy-v1.schema.json")),
             schema("managed-temporal-resource-review-v1",include_bytes!("../docs/contracts/managed-temporal-resource-review-v1.schema.json")),
             schema("managed-temporal-cache-demand-v1",include_bytes!("../docs/contracts/managed-temporal-cache-demand-v1.schema.json")),
+            schema("managed-temporal-resume-resource-review-v1",include_bytes!("../docs/contracts/managed-temporal-resume-resource-review-v1.schema.json")),
             schema("filesystem-storage-observation-v2",include_bytes!("../docs/contracts/filesystem-storage-observation-v2.schema.json")),
             schema("filesystem-storage-comparison-v2",include_bytes!("../docs/contracts/filesystem-storage-comparison-v2.schema.json")),
             schema("upscayl-native-probe-request-v1",include_bytes!("../docs/contracts/upscayl-native-probe-request-v1.schema.json")),

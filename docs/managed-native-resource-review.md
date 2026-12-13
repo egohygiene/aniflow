@@ -56,8 +56,12 @@ no reuse credit or cleanup authority. Accepted checkpoint/native owners still
 reconstruct exact compatibility on resume. One bounded retained failure is in
 native allowances; arbitrarily repeated explicit failures and separate managed
 cache acquisitions are not a finite lifetime cost. Observe those locations
-and each next operation independently. Selected finishing/RIFE retain their
-own profiles and are not silently omitted by this fixed plain-upscale review.
+and each next operation independently. This legacy plain report keeps its
+scope. Explicit RIFE selection now emits a distinct complete temporal report
+through the existing resources command, including both selected caches when
+--include-managed-cache is supplied. See
+[RIFE resource accounting](rife-resource-accounting.md). Selected finishing
+retains its separate profile and is not silently omitted.
 
 All source controls are authored, **NOT RUN**. Actual disk/model/Mac/failure/
 recovery and output-size observations remain in Flow88. See

@@ -91,8 +91,11 @@ permission to adopt loose frames, clean retained bytes or reserve disk space.
 
 CPU-to-RIFE uses the original clock with distinct CPU spatial bindings and a
 versioned derived assembly carrier. Current full CPU and RIFE inputs/outputs are
-reobserved before assembly. Combined RIFE fresh/remaining capacity is still
-explicitly unavailable; neither backend silently omits temporal costs. See
+reobserved before assembly. Combined RIFE fresh/remaining capacity is now
+source-authored in distinct complete report families, including separate cache
+policies and2x-frame assembly. Only spatial native chunks earn credit; full
+future RIFE remains charged. These are logical declarations, not measured
+capacity, native acceptance or retry/physical peak guarantees. See
 [CPU RIFE source bridge](cpu-rife.md) and
 [remaining capacity](cpu-remaining-resources.md).
 
