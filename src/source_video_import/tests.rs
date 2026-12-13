@@ -58,3 +58,29 @@ fn operation_pin_and_finite_working_bound_are_required() {
     op.intent.payload.source_bytes+=1;
     assert!(op.validate().is_err());
 }
+
+#[test]
+fn bundled_import_contracts_retain_every_local_definition_reference() {
+    fn walk(value:&serde_json::Value,root:&serde_json::Value) {
+        if let Some(reference)=value.get("$ref").and_then(serde_json::Value::as_str) {
+            if let Some(pointer)=reference.strip_prefix('#') {
+                assert!(root.pointer(pointer).is_some(),"unresolved bundled source reference: {reference}");
+            }
+        }
+        match value {
+            serde_json::Value::Object(fields)=>for child in fields.values(){walk(child,root);},
+            serde_json::Value::Array(values)=>for child in values{walk(child,root);},
+            _=>{},
+        }
+    }
+    for raw in [
+        include_bytes!("../../docs/contracts/source-video-import-request-v1.schema.json").as_slice(),
+        include_bytes!("../../docs/contracts/source-video-import-intent-v1.schema.json").as_slice(),
+        include_bytes!("../../docs/contracts/source-video-import-operation-v1.schema.json").as_slice(),
+        include_bytes!("../../docs/contracts/source-video-import-report-v1.schema.json").as_slice(),
+        include_bytes!("../../docs/contracts/source-video-import-observation-v1.schema.json").as_slice(),
+    ] {
+        let schema:serde_json::Value=serde_json::from_slice(raw).unwrap();
+        walk(&schema,&schema);
+    }
+}
