@@ -2,8 +2,8 @@
 
 Flow171 P3/A9 retains CPU usability, model/runtime/license, native recovery and
 actual host/quality qualification. This draft implements a bounded native
-CLI/library CPU option. Automatic fallback and a managed CPU installer are
-outside this implemented profile and remain retained work.
+CLI/library CPU option. Automatic fallback is not selected. Explicit managed CPU package preparation is
+authored in the dependent source journey, without a curated default CPU bundle.
 
 ## Current source interface
 
@@ -111,4 +111,13 @@ AAC-packet/silence policy, lossless master, separate lossy delivery, full decode
 and final-file checks. A loose index declares mapping and cannot prove historical
 CPU processing or visual quality.
 
-Explicit managed source preparation and the direct source CLI are now authored in the dependent CPU journey. They can acquire only an explicitly pinned reviewed catalog/package; there is no curated default CPU archive. Flow selection follows in its separate draft. CPU-to-RIFE, target policy, accepted-byte credit and real runtime/checkpoint/host/quality/performance/license/release evidence remain retained. See [managed CPU journey](managed-cpu-journey.md). The Vulkan defaults remain unchanged.
+Explicit managed source preparation, target execution or source-bound bypass,
+CPU-to-RIFE and same-run accepted-byte capacity reporting are now authored in the
+dependent journey. They reuse the native owners and keep distinct CPU identities.
+A bypass avoids CPU package/model lookup; executing geometry must equal the
+explicitly selected model's native scale. RIFE keeps an independent device and
+resource policy. Combined temporal resource accounting remains unfinished; no
+partial estimate is presented as complete. No curated default CPU archive exists.
+See [managed CPU journey](managed-cpu-journey.md), [CPU target policy](cpu-targets.md)
+and [package authoring](cpu-package-authoring.md). Real runtime/checkpoint/host/
+quality/performance/license and release evidence remain deferred.

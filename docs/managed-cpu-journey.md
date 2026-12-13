@@ -22,8 +22,12 @@ The existing managed-music-video/v1 configuration accepts spatial_backend:
 
 This fragment belongs in spatial_backend; it is not a whole configuration.
 For that model set output_scale=2, select the mandatory FFmpeg/ffprobe paths,
-preserve any reviewed expected tool pins, and leave inactive NCNN/target/RIFE
+preserve any reviewed expected tool pins and leave inactive NCNN spatial role
 settings at their defaults. Model x4plus_anime6b instead requires native4x.
+An explicit upscale_target may execute only at the selected model's native scale;
+an admitted already/above-target bypass skips CPU package lookup/acquisition.
+Optional interpolation selects a separate managed RIFE configuration and device;
+CPU spatial selection does not imply that RIFE can run without Vulkan.
 The [schema](contracts/managed-cpu-selection-v1.schema.json) also defines exact
 local prefix/interpreter/checkpoint pins when no managed package is available.
 
@@ -72,10 +76,28 @@ is the CPU tile.
 
 These reports remain advisory and nonauthoritative: no Python import/inference,
 measured tensor/RSS peak, true full native quality/ABI/license/offline qualification,
-space reservation, accepted-byte reuse credit or cleanup permission follows.
+space reservation, output reuse or cleanup permission follows.
 The actual CPU native run independently checks full frames, clocks, model/runtime
 and conservative disk bounds.
 
-CPU-to-RIFE, CPU target policy and CPU-specific current accepted-byte remaining
-credit remain explicit retained follow-through. Final intended-host/Passionate
-testing, audit/refactor/polish and coordinated releases stay at the end.
+## Current-run remaining capacity and temporal limits
+
+The existing video prepare-source remaining command now selects a distinct CPU
+report family from the exact retained preparation and current source run. It
+reuses native accepted-checkpoint observation; only currently reusable CPU chunks
+receive a single logical future-copy deduction. Native resume still revalidates
+independently and may require its conservative fresh allowance. This is not
+permission to adopt loose frames, clean retained bytes or reserve disk space.
+
+CPU-to-RIFE uses the original clock with distinct CPU spatial bindings and a
+versioned derived assembly carrier. Current full CPU and RIFE inputs/outputs are
+reobserved before assembly. Combined RIFE fresh/remaining capacity is still
+explicitly unavailable; neither backend silently omits temporal costs. See
+[CPU RIFE source bridge](cpu-rife.md) and
+[remaining capacity](cpu-remaining-resources.md).
+
+The read-only [CPU package author](cpu-package-authoring.md) can describe an
+already-supplied complete prefix/model layout and exactly matching ZIP. Byte
+correspondence does not qualify a runtime or publish a curated bundle. Final
+intended-host/Passionate testing, audit/refactor/polish and coordinated releases
+stay at the end.
