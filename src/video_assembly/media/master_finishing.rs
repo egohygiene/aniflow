@@ -10,6 +10,21 @@ fn arguments(
     before: &Observation,
 ) -> Result<Vec<OsString>> {
     let p = &operation.intent.payload;
+    let count = usize::try_from(p.artifact.frame_count)
+        .map_err(|_| refused("master finishing frame count exceeds this host"))?;
+    observed_arguments(&p.geometry, count, &p.filter, operation.output_limit(),
+        settings, source, output, before)
+}
+pub(super) fn observed_arguments(
+    geometry: &crate::destination::video::ResolvedGeometry,
+    frame_count: usize,
+    filter: &str,
+    output_limit: u64,
+    settings: &AssemblyConfiguration,
+    source: &Path,
+    output: &Path,
+    before: &Observation,
+) -> Result<Vec<OsString>> {
     let period = before
         .temporal
         .video_timeline()
@@ -18,10 +33,10 @@ fn arguments(
         .ok_or_else(|| refused("master finishing source period unavailable"))?;
     let frames = FrameSet {
         directory: None,
-        width: p.geometry.width,
-        height: p.geometry.height,
+        width: geometry.width,
+        height: geometry.height,
         period,
-        frame_count: p.artifact.frame_count as usize,
+        frame_count: frame_count,
         source_inspection: before.temporal.clone(),
         derived_video_clock: None,
     };
@@ -48,7 +63,7 @@ fn arguments(
             "native export requires one fixed video-filter slot",
         ));
     }
-    args[filters[0] + 1] = p.filter.clone().into();
+    args[filters[0] + 1] = filter.into();
     // Reuse the existing complete-video input, AAC and exact MP4 clock builder;
     // replace only its fixed delivery encoder slots with the existing RGB8
     // archival codec profile. No caller-supplied argv/filter program is accepted.
@@ -73,7 +88,7 @@ fn arguments(
         0,
         audio,
     )?;
-    args.extend(["-fs".into(), operation.output_limit().to_string().into()]);
+    args.extend(["-fs".into(), output_limit.to_string().into()]);
     args.push(output.as_os_str().into());
     Ok(args)
 }
@@ -114,19 +129,33 @@ pub(crate) fn execute(
     }
     let args = arguments(operation, settings, source, output, &before)?;
     run(&settings.ffmpeg, "ffmpeg", &args, settings, scratch, token)?;
+    postflight(before, &selection, &operation.intent.payload.geometry,
+        operation.output_limit(), settings, source, output, scratch, token)
+}
+
+pub(super) fn postflight(
+    before: Observation,
+    selection: &StreamSelection,
+    g: &crate::destination::video::ResolvedGeometry,
+    output_limit: u64,
+    settings: &AssemblyConfiguration,
+    source: &Path,
+    output: &Path,
+    scratch: &Path,
+    token: &CancellationToken,
+) -> Result<VideoExportMedia> {
     let after = observe(
         output,
-        &selection,
+        selection,
         settings,
         scratch,
         token,
-        operation.output_limit(),
+        output_limit,
         &GroupPolicy::Inherit,
     )?;
     admitted_source_video(&after)?;
     crate::temporal::validate_reconstruction(&before.temporal, &after.temporal, false)
         .map_err(media_error)?;
-    let g = &operation.intent.payload.geometry;
     let timeline = before.temporal.video_timeline().map_err(media_error)?;
     let frames = FrameSet {
         directory: None,
@@ -145,6 +174,7 @@ pub(crate) fn execute(
             "master finishing export changed AAC packet payload/configuration/timing",
         ));
     }
+    let before_tags = crate::delivery_metadata::inventory(&before.inventory)?;
     let after_tags = crate::delivery_metadata::inventory(&after.inventory)?;
     let mut metadata = crate::delivery_metadata::verify(
         settings
@@ -159,7 +189,7 @@ pub(crate) fn execute(
         before.audio.as_ref().map(|_| 1),
     )?;
     let container =
-        crate::delivery_metadata::mp4::inspect(output, operation.output_limit(), token)?;
+        crate::delivery_metadata::mp4::inspect(output, output_limit, token)?;
     crate::delivery_metadata::mp4::agrees(&container, &metadata.after)?;
     if metadata.public_summary.status
         != crate::delivery_metadata::MetadataInspectionStatus::Unsupported
@@ -174,7 +204,7 @@ pub(crate) fn execute(
     metadata.public_summary.unsupported_scope =
         "signal marks, credential authenticity, native/platform/quality qualification".into();
     full_decode(output, after.audio.is_some(), settings, scratch, token)?;
-    if !faststart(output, operation.output_limit())? {
+    if !faststart(output, output_limit)? {
         return Err(refused("master finishing MP4 lacks faststart layout"));
     }
     verify_versions(settings, scratch, token, &GroupPolicy::Inherit)?;
@@ -183,7 +213,7 @@ pub(crate) fn execute(
             before.temporal.source_sha256.clone(),
             before.temporal.source_size_bytes,
         )
-        || crate::frame_io::identity(output, operation.output_limit())?
+        || crate::frame_io::identity(output, output_limit)?
             != (
                 after.temporal.source_sha256.clone(),
                 after.temporal.source_size_bytes,

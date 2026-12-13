@@ -1538,6 +1538,20 @@ fn master_hashes(
     scratch: &Path,
     cancellation: &CancellationToken,
 ) -> Result<Vec<String>> {
+    decoded_hashes(path, frames, settings, scratch, cancellation,
+        "scale=in_range=full:out_range=full,format=pix_fmts=rgb24")
+}
+
+/// Internal fixed-profile caller supplies the same explicit conversion used by
+/// its encoder. This remains within the native media owner, not a public argv port.
+fn decoded_hashes(
+    path: &Path,
+    frames: &FrameSet,
+    settings: &AssemblyConfiguration,
+    scratch: &Path,
+    cancellation: &CancellationToken,
+    filter: &str,
+) -> Result<Vec<String>> {
     let mut args = strings(&[
         "-hide_banner",
         "-nostdin",
@@ -1562,7 +1576,7 @@ fn master_hashes(
         "-sn",
         "-dn",
         "-vf",
-        "scale=in_range=full:out_range=full,format=pix_fmts=rgb24",
+        filter,
         "-c:v",
         "rawvideo",
         "-pix_fmt",
