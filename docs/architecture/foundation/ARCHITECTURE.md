@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.111
+version: 0.1.112
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Observed master media helpers
+
+The native video-assembly media owner exposes crate-private helpers for complete-video FFV1 RGB8 argument construction, postflight observation and fixed-profile decoded frame hashing. Master finishing retains its accepted-parent policy and passes its existing exact intent to these helpers. A caller must own source admission, explicit conversion intent, original-file retention, native runtime acceptance and any final projection; reuse of a media helper grants none of those authorities.
+
 
 ## Complete temporal remaining-capacity composition
 
