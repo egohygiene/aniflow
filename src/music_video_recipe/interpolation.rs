@@ -73,6 +73,7 @@ fn require_inputs(plan: &crate::PipelineV3Plan, frames: &FrameHandoff) -> Result
         .find(|s| {
             s.capability.id == RIFE_CAPABILITY_ID
                 || s.capability.id == crate::video_interpolation::spatial::CAPABILITY_ID
+                || s.capability.id == crate::video_interpolation::cpu::CAPABILITY_ID
         })
         .ok_or_else(|| state("RIFE input producer missing"))?;
     for (port, digest) in [
@@ -133,6 +134,8 @@ pub(super) fn handoff(
             option.configuration.clone(),
             &frames.index,
         )?,
+        crate::video_assembly::AssemblyFrameIndex::Cpu(_)=>rife::observe_cpu_run(&option.accepted_run,
+            option.configuration.clone(),&frames.owner_run,&frames.index)?,
         crate::video_assembly::AssemblyFrameIndex::Upscaled(_) => rife::observe_spatial_run(
             &option.accepted_run,
             option.configuration.clone(),
@@ -232,6 +235,8 @@ pub(super) fn fresh_plan(
                 token,
             )
         }
+        crate::video_assembly::AssemblyFrameIndex::Cpu(_)=>crate::video_interpolation::cpu::runtime::plan(
+            &spatial_request(request,frames)?,token),
         crate::video_assembly::AssemblyFrameIndex::Upscaled(_) => {
             crate::video_interpolation::spatial::runtime::plan(
                 &spatial_request(request, frames)?,
@@ -262,6 +267,11 @@ pub(super) fn fresh_execute<F: FnMut(&crate::PipelineV3RunProgress)>(
                     request, child, expected, token, progress,
                 )
             }
+        }
+        crate::video_assembly::AssemblyFrameIndex::Cpu(_)=>{
+            let selected=spatial_request(request,frames)?;
+            if resume{crate::video_interpolation::cpu::runtime::resume(selected,child,token,progress)}
+            else{crate::video_interpolation::cpu::runtime::run_at(selected,child,expected,token,progress)}
         }
         crate::video_assembly::AssemblyFrameIndex::Upscaled(_) => {
             let request = spatial_request(request, frames)?;

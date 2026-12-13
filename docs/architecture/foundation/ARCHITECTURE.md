@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.102
+version: 0.1.103
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## CPU temporal recipe and assembly lineage
+
+The fixed recipe routes explicitly selected fresh RIFE from accepted CPU frames through the same native child plan/run/resume owner. A distinct versioned CPU-derived assembly carrier revalidates both accepted producers, actual spatial pixels and unchanged original inspection before deriving the output clock. Existing original/NCNN/recovered carriers keep their serialization. External original-frame RIFE cannot authorize newly processed CPU pixels. Full-source audio, cuts/endpoints, finite geometry/frame admission and all native/creative acceptance remain existing owners.
+
 
 ## Accepted CPU spatial input to serial RIFE
 

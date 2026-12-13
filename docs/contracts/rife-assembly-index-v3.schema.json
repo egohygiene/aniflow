@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.rife-assembly-index/v3",
+  "description": "Explicit CPU-to-RIFE accepted carrier. Rust rechecks current complete CPU and RIFE native acceptance, exact provider/config/source/index/PNG mappings and the original source/derived clocks. No NCNN or loose input authority; no quality/host qualification inferred.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "accepted_run",
+    "accepted_manifest_sha256",
+    "source_index_sha256",
+    "configuration",
+    "source_index",
+    "output_index",
+    "cpu_input"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.rife-assembly-index/v3"
+    },
+    "accepted_run": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/"
+    },
+    "accepted_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_index_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "configuration": {
+      "$ref": "../../providers/rife/configuration.schema.json"
+    },
+    "source_index": {
+      "$ref": "rife-frame-index-v1.schema.json"
+    },
+    "output_index": {
+      "$ref": "rife-cpu-output-index-v1.schema.json"
+    },
+    "cpu_input": {
+      "$ref": "rife-cpu-input-v1.schema.json"
+    }
+  }
+}

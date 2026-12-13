@@ -20,9 +20,10 @@ use sha2::{Digest, Sha256};
 use std::ffi::OsString;
 use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
+const CPU_RIFE_OPERATION_SCHEMA:&str="aniflow.video-assembly-operation/v4";
 const RECOVERED_RIFE_OPERATION_SCHEMA: &str = "aniflow.video-assembly-operation/v3";
 fn operation_schema(index: &str) -> &'static str {
-    if index == rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2 {
+    if index==rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V3{CPU_RIFE_OPERATION_SCHEMA}else if index == rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2 {
         RECOVERED_RIFE_OPERATION_SCHEMA
     } else if index == RECOVERED_INDEX_SCHEMA {
         RECOVERED_OPERATION_SCHEMA
@@ -141,7 +142,10 @@ pub fn operation_schema_reference() -> crate::ConfigurationSchemaReference {
 
 impl AssemblyOperation {
     fn operation_reference(&self) -> crate::ConfigurationSchemaReference {
-        if self.index_schema == rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2 {
+        if self.index_schema==rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V3{
+            crate::ConfigurationSchemaReference{id:CPU_RIFE_OPERATION_SCHEMA.into(),version:"4.0.0".into(),
+                sha256:format!("{:x}",Sha256::digest(include_bytes!("../../providers/video-assembly/operation-cpu-rife.schema.json")))}
+        }else if self.index_schema == rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2 {
             crate::ConfigurationSchemaReference {
                 id: RECOVERED_RIFE_OPERATION_SCHEMA.into(),
                 version: "3.0.0".into(),
@@ -182,6 +186,7 @@ impl AssemblyOperation {
                     | UPSCAYL_OUTPUT_INDEX_SCHEMA_V1
                     | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V1
                     | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2
+                    | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V3
                     | RECOVERED_INDEX_SCHEMA
             )
             || self.width < 2
@@ -200,7 +205,7 @@ impl AssemblyOperation {
                 clock.validate()?;
                 if !matches!(
                     self.index_schema.as_str(),
-                    rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V1 | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2
+                    rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V1 | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2 | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V3
                 ) || clock.source_sha256 != self.source_sha256
                     || clock.output_frames != self.frame_count
                 {
@@ -211,7 +216,7 @@ impl AssemblyOperation {
             }
             None if matches!(
                 self.index_schema.as_str(),
-                rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V1 | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2
+                rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V1 | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2 | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V3
             ) =>
             {
                 return Err(invalid("RIFE assembly requires an explicit derived clock"));
@@ -329,7 +334,7 @@ impl AssemblyFrameIndex {
             Self::Upscaled(_) => UPSCAYL_OUTPUT_INDEX_SCHEMA_V1,
             Self::Cpu(_) => crate::cpu_upscale::OUTPUT_INDEX,
             Self::Interpolated(v, ..) => {
-                if v.schema == rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2 {
+                if v.schema==rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V3{rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V3}else if v.schema == rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2 {
                     rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2
                 } else {
                     rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V1
@@ -390,7 +395,7 @@ pub(crate) fn read_index(path: &Path) -> Result<(AssemblyFrameIndex, (String, u6
             value.validate()?;
             AssemblyFrameIndex::Upscaled(value)
         }
-        Some(rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V1 | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2) => {
+        Some(rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V1 | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V2 | rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V3) => {
             let value: rife::RifeAssemblyIndex =
                 decode_json(&bytes, "accepted RIFE assembly index")?;
             value.validate_binding()?;

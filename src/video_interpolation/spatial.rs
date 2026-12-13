@@ -263,6 +263,7 @@ mod tests {
                 index: index.clone(),
             }),
             recovered_input: None,
+            cpu_input:None,
         };
         let clock = carrier.clock().unwrap();
         assert_eq!(

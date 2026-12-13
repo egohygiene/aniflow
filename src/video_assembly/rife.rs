@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 
 pub const RIFE_ASSEMBLY_INDEX_SCHEMA_V1: &str = "aniflow.rife-assembly-index/v1";
 pub const RIFE_ASSEMBLY_INDEX_SCHEMA_V2: &str = "aniflow.rife-assembly-index/v2";
+pub const RIFE_ASSEMBLY_INDEX_SCHEMA_V3:&str="aniflow.rife-assembly-index/v3";
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RifeAssemblyIndex {
@@ -25,6 +26,8 @@ pub struct RifeAssemblyIndex {
     pub output_index: RifeOutputIndex,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spatial_input: Option<crate::video_interpolation::spatial::SpatialInput>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub cpu_input:Option<crate::video_interpolation::cpu::CpuInput>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recovered_input: Option<crate::video_interpolation::recovered::RecoveredInput>,
 }
@@ -74,16 +77,21 @@ fn output_path(root: &Path, record: &crate::ArtifactEvidence) -> Result<PathBuf>
 impl RifeAssemblyIndex {
     pub fn clock(&self) -> Result<DerivedVideoClock> {
         if self.schema
-            != (if self.recovered_input.is_some() {
+            != (if self.cpu_input.is_some(){RIFE_ASSEMBLY_INDEX_SCHEMA_V3}else if self.recovered_input.is_some() {
                 RIFE_ASSEMBLY_INDEX_SCHEMA_V2
             } else {
                 RIFE_ASSEMBLY_INDEX_SCHEMA_V1
             })
-            || self.recovered_input.is_some() && self.spatial_input.is_some()
+            || usize::from(self.cpu_input.is_some())+usize::from(self.recovered_input.is_some())+usize::from(self.spatial_input.is_some())>1
         {
             return Err(invalid("RIFE carrier version/source kinds differ"));
         }
-        if let Some(recovered) = &self.recovered_input {
+        if let Some(cpu)=&self.cpu_input{
+            if cpu.index.source_index!=self.source_index||cpu.binding.index_sha256!=self.source_index_sha256{
+                return Err(invalid("CPU RIFE carrier lost original inspection or its exact CPU spatial index"));
+            }
+            crate::video_interpolation::cpu::validate_output(&self.output_index,&self.configuration,&cpu.index)?;
+        }else if let Some(recovered) = &self.recovered_input {
             if recovered.carrier.selection.source_index != self.source_index
                 || recovered.binding.carrier_sha256 != self.source_index_sha256
             {
@@ -134,7 +142,7 @@ impl RifeAssemblyIndex {
         Ok(clock)
     }
     pub(crate) fn dimensions(&self) -> (u32, u32) {
-        if let Some(v) = &self.recovered_input {
+        if let Some(v)=&self.cpu_input{(v.index.output_width,v.index.output_height)}else if let Some(v) = &self.recovered_input {
             (
                 v.carrier.selection.request.output_width,
                 v.carrier.selection.request.output_height,
@@ -152,7 +160,7 @@ impl RifeAssemblyIndex {
     pub fn validate_binding(&self) -> Result<PathBuf> {
         if !matches!(
             self.schema.as_str(),
-            RIFE_ASSEMBLY_INDEX_SCHEMA_V1 | RIFE_ASSEMBLY_INDEX_SCHEMA_V2
+            RIFE_ASSEMBLY_INDEX_SCHEMA_V1 | RIFE_ASSEMBLY_INDEX_SCHEMA_V2 | RIFE_ASSEMBLY_INDEX_SCHEMA_V3
         ) {
             return Err(invalid("unsupported RIFE assembly index"));
         }
@@ -176,6 +184,7 @@ impl RifeAssemblyIndex {
         if plan.plan_sha256 != before.payload.plan_sha256 {
             return Err(invalid("accepted RIFE plan changed"));
         }
+        let cpu=self.cpu_input.as_ref();
         let spatial = self.spatial_input.as_ref();
         let recovered = self.recovered_input.as_ref();
         if let Some(input) = recovered {
@@ -184,6 +193,7 @@ impl RifeAssemblyIndex {
         if let Some(input) = spatial {
             input.validate_binding()?;
         }
+        if let Some(input)=cpu{input.validate_binding()?;}
         if plan.payload.pipeline_name == crate::video_interpolation::chunks::PIPELINE {
             let input = recovered.ok_or_else(|| {
                 invalid("chunked RIFE assembly requires explicit recovered lineage")
@@ -201,7 +211,7 @@ impl RifeAssemblyIndex {
             }
             return Ok(directory);
         }
-        let capability = if recovered.is_some() {
+        let capability = if cpu.is_some(){crate::video_interpolation::cpu::CAPABILITY_ID}else if recovered.is_some() {
             crate::video_interpolation::recovered::CAPABILITY_ID
         } else if spatial.is_some() {
             crate::video_interpolation::spatial::CAPABILITY_ID
@@ -216,7 +226,11 @@ impl RifeAssemblyIndex {
         let stage = stages
             .next()
             .ok_or_else(|| invalid("accepted run has no RIFE producer"))?;
-        let (provider, configuration, manifest) = if let Some(input) = recovered {
+        let (provider, configuration, manifest) = if let Some(input)=cpu{
+            let wrapper=crate::video_interpolation::cpu::Wrapper{schema:"aniflow.cpu-rife-configuration/v1".into(),
+                configuration:self.configuration.clone(),spatial:input.binding.clone()};
+            (crate::video_interpolation::cpu::PROVIDER_ID,wrapper.provider_configuration()?,wrapper.manifest()?)
+        }else if let Some(input) = recovered {
             let wrapper = crate::video_interpolation::recovered::Wrapper {
                 schema: "aniflow.recovered-rife-configuration/v1".into(),
                 configuration: self.configuration.clone(),
@@ -276,7 +290,7 @@ impl RifeAssemblyIndex {
         }
         let index = selected(
             &before,
-            if recovered.is_some() {
+            if cpu.is_some(){crate::video_interpolation::cpu::OUTPUT_TYPE}else if recovered.is_some() {
                 crate::video_interpolation::recovered::OUTPUT_TYPE
             } else if spatial.is_some() {
                 crate::video_interpolation::spatial::OUTPUT_TYPE
@@ -365,6 +379,7 @@ pub fn observe_accepted_run(
         output_index,
         spatial_input: None,
         recovered_input: None,
+        cpu_input:None,
     };
     value.validate_binding()?;
     if identity(
@@ -409,6 +424,45 @@ pub(crate) fn observe_spatial_run(
         output_index,
         spatial_input: Some(input.input),
         recovered_input: None,
+        cpu_input:None,
+    };
+    value.validate_binding()?;
+    Ok(value)
+}
+
+pub(crate) fn observe_cpu_run(
+    run: &Path,
+    configuration: RifeConfiguration,
+    upscale: &Path,
+    source_path: &Path,
+) -> Result<RifeAssemblyIndex> {
+    let input = crate::video_interpolation::cpu::observe_cpu(upscale)?;
+    if input.index_path != source_path {
+        return Err(invalid(
+            "spatial RIFE assembly source must be the exact accepted spatial index port",
+        ));
+    }
+    let before = crate::status_v3(run)?;
+    let output = selected(&before, crate::video_interpolation::cpu::OUTPUT_TYPE)?;
+    let (bytes, observed) = read(
+        &output_path(run, output)?,
+        crate::video_interpolation::RIFE_MAXIMUM_INDEX_BYTES,
+    )?;
+    if observed != (output.sha256.clone(), output.byte_count) {
+        return Err(invalid("spatial RIFE output changed"));
+    }
+    let output_index = RifeOutputIndex::from_json_slice(&bytes)?;
+    let value = RifeAssemblyIndex {
+        schema: RIFE_ASSEMBLY_INDEX_SCHEMA_V3.into(),
+        accepted_run: run.to_path_buf(),
+        accepted_manifest_sha256: before.manifest_sha256,
+        source_index_sha256: input.input.binding.index_sha256.clone(),
+        configuration,
+        source_index: input.input.index.source_index.clone(),
+        output_index,
+        spatial_input: None,
+        recovered_input: None,
+        cpu_input:Some(input.input),
     };
     value.validate_binding()?;
     Ok(value)
@@ -444,6 +498,7 @@ pub fn observe_recovered_run(
         output_index,
         spatial_input: None,
         recovered_input: Some(input),
+        cpu_input:None,
     };
     value.validate_binding()?;
     Ok(value)
@@ -475,6 +530,7 @@ pub(crate) fn publish_carrier(value: &RifeAssemblyIndex, destination: &Path) -> 
         .recovered_input
         .as_ref()
         .is_some_and(|v| destination.starts_with(&v.binding.carrier_directory))
+        || value.cpu_input.as_ref().is_some_and(|v|destination.starts_with(&v.binding.run_directory))
         || destination.starts_with(&value.accepted_run)
         || value
             .spatial_input

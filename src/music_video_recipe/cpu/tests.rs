@@ -62,3 +62,18 @@ fn config()->MusicVideoConfiguration {
     policy.width=128;policy.height=64;assert_ne!(before,canonical_sha256(&selected).unwrap());
     // Conditional CPU locations are intentionally absent; no neural lookup occurs.
 }
+
+#[test]fn cpu_recipe_only_admits_explicit_fresh_rife_and_keeps_clock_choice_in_identity(){
+    let selected=config();let mut raw=serde_json::to_value(&selected).unwrap();
+    raw["interpolation_run"]=serde_json::json!({
+        "schema":"aniflow.rife-configuration/v1","enabled":true,
+        "host":{"operating_system":"linux","architecture":"x86_64","total_memory_mib":16384,"available_memory_mib":8192},
+        "settings":{"tool":{"executable":"/tools/rife","version":"2022.10.29","sha256":"f".repeat(64)},
+            "model":{"directory":"/models/rife-v4.6","param_sha256":"a".repeat(64),"param_bytes":16,
+                "bin_sha256":"b".repeat(64),"bin_bytes":32},"device_id":-1}});
+    let fresh:MusicVideoConfiguration=serde_json::from_value(raw.clone()).unwrap();fresh.validate().unwrap();
+    assert_ne!(canonical_sha256(&selected).unwrap(),canonical_sha256(&fresh).unwrap());
+    raw["interpolation"]=serde_json::json!({"accepted_run":"/unrelated/original-rife","configuration":raw["interpolation_run"]});
+    raw.as_object_mut().unwrap().remove("interpolation_run");
+    assert!(serde_json::from_value::<MusicVideoConfiguration>(raw).unwrap().validate().is_err());
+}

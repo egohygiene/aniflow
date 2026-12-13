@@ -13,7 +13,14 @@ policy and hashes its actual CPU spatial index as the RIFE input.
 
 The new provider/capability, configuration and output-index identities are
 distinct. Existing NCNN structures/serialized identities are retained.
-Recipe/assembly/managed integration follows in dependent checkpoints. The
+The fixed recipe now supports an explicit fresh interpolation_run after CPU
+spatial processing (including explicit CPU target execute). A distinct v3
+assembly carrier and v4 native assembly operation bind current CPU/RIFE
+acceptance, both geometries and the exact derived clock. Original, NCNN and
+recovered carriers keep their existing omitted-CPU serialization. A target
+bypass retains original-frame RIFE; no CPU evidence is fabricated. External
+original-frame RIFE reuse remains refused for the explicit CPU mode.
+Managed selection follows in the dependent checkpoint. The
 library CPU runtime delegates plan/exact-child/resume into the same native runner;
 no second scheduler, model acquisition or acceptance engine is introduced.
 

@@ -8,8 +8,8 @@ pub(super) fn policy(config:&MusicVideoConfiguration)->Option<&crate::upscale_ta
 }
 pub(super) fn validate(config:&MusicVideoConfiguration,selected:&crate::cpu_upscale::Configuration)->Result<()> {
     selected.validate()?;
-    if &selected.import!=config.import()||config.uses_interpolation() {
-        return Err(invalid("CPU recipe requires matching importer bounds/pins and no RIFE selection; no implicit backend/clock fallback"));
+    if &selected.import!=config.import()||config.interpolation.is_some() {
+        return Err(invalid("CPU recipe requires matching importer bounds/pins and fresh-only RIFE selection; no implicit backend/clock fallback"));
     }
     Ok(())
 }
@@ -24,6 +24,10 @@ pub(super) fn geometry(request:&MusicVideoRequest,index:&crate::video_assembly::
         return Err(invalid("CPU source partition exceeds its native complete-frame/chunk bound"));
     }
     crate::frame_import::admit_geometry(&config.import,original)?;
+    if let Some(rife)=&request.configuration.interpolation_run{
+        let temporal=crate::video_interpolation::plan(rife,original)?;
+        if temporal.output_frame_count>100_000{return Err(invalid("CPU-to-RIFE exceeds its complete serial output-frame bound"));}
+    }
     let dimensions=if let Some(policy)=policy(&request.configuration){
         let decision=crate::cpu_upscale::target::geometry(config,original.width,original.height,policy)?;
         (decision.effective_width,decision.effective_height)

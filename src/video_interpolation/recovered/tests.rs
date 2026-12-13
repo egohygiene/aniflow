@@ -147,6 +147,7 @@ fn recovered_rife_assembly_needs_v2_and_never_adopts_loose_native_evidence() {
         output_index: output(&c, &carrier),
         spatial_input: None,
         recovered_input: Some(input),
+        cpu_input:None,
     };
     assembly.clock().unwrap();
     assert_eq!(
