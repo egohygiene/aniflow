@@ -366,6 +366,8 @@ pub fn describe() -> ReleaseContract {
             schema("managed-resume-resource-request-v1",include_bytes!("../docs/contracts/managed-resume-resource-request-v1.schema.json")),
             schema("managed-resume-resource-review-v1",include_bytes!("../docs/contracts/managed-resume-resource-review-v1.schema.json")),
             schema("managed-source-resource-review-v1",include_bytes!("../docs/contracts/managed-source-resource-review-v1.schema.json")),
+            schema("rife-storage-declaration-v1",include_bytes!("../docs/contracts/rife-storage-declaration-v1.schema.json")),
+            schema("rife-storage-allowance-v1",include_bytes!("../docs/contracts/rife-storage-allowance-v1.schema.json")),
             schema("upscayl-native-probe-request-v1",include_bytes!("../docs/contracts/upscayl-native-probe-request-v1.schema.json")),
             schema("upscayl-native-probe-plan-v1",include_bytes!("../docs/contracts/upscayl-native-probe-plan-v1.schema.json")),
             schema("upscayl-native-probe-report-v1",include_bytes!("../docs/contracts/upscayl-native-probe-report-v1.schema.json")),

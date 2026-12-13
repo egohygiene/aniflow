@@ -8,6 +8,7 @@ mod provider;
 pub mod recovered;
 pub mod runtime;
 pub mod spatial;
+pub mod storage;
 mod types;
 
 use std::collections::BTreeSet;
@@ -229,8 +230,10 @@ fn resolve_resources(
     width: u32,
     height: u32,
 ) -> Result<RifeResources> {
-    let host = &configuration.host;
-    let preset = match configuration.settings.preset {
+    resolve_resources_for(&configuration.host,configuration.settings.preset,width,height)
+}
+fn resolve_resources_for(host:&RifeHost,selected_preset:RifePreset,width:u32,height:u32)->Result<RifeResources>{
+    let preset = match selected_preset {
         RifePreset::Auto
             if host.operating_system == "linux"
                 && host.architecture == "x86_64"

@@ -235,14 +235,7 @@ pub(super) fn frame_byte_bound_dimensions(
     height: u32,
     settings: &RifeSettings,
 ) -> Result<u64> {
-    let raw = u64::from(width)
-        .checked_mul(3)
-        .and_then(|row| row.checked_add(1))
-        .and_then(|row| row.checked_mul(u64::from(height)))
-        .and_then(|raw| raw.checked_mul(2))
-        .and_then(|raw| raw.checked_add(65_536))
-        .ok_or_else(|| fail("RIFE PNG storage arithmetic overflow"))?;
-    Ok(raw.min(settings.maximum_frame_bytes))
+    super::storage::png_frame_bound(width,height,settings.maximum_frame_bytes)
 }
 
 pub(super) fn model_identities(
@@ -296,27 +289,11 @@ pub(super) fn admit_storage(
     output_index_bytes: u64,
     output_frames: u64,
 ) -> Result<()> {
-    let frame = frame_byte_bound(index, settings)?;
-    let output = frame
-        .checked_mul(output_frames)
-        .ok_or_else(|| fail("RIFE output storage reservation overflow"))?;
-    let pair = frame
-        .checked_mul(3)
-        .ok_or_else(|| fail("RIFE pair storage reservation overflow"))?;
-    let reserved = checked_sum(&[
-        source_bytes,
-        output,
-        pair,
-        tool_bytes,
-        settings
-            .managed_runtime
-            .as_ref()
-            .map_or(Ok(0), |runtime| runtime.observed_bytes())?,
-        settings.model.param_bytes,
-        settings.model.bin_bytes,
-        input_index_bytes,
-        output_index_bytes,
-    ])?;
+    let components=checked_sum(&[tool_bytes,
+        settings.managed_runtime.as_ref().map_or(Ok(0),|runtime|runtime.observed_bytes())?,
+        settings.model.param_bytes,settings.model.bin_bytes])?;
+    let reserved=super::storage::native_stage_allowance(frame_byte_bound(index,settings)?,output_frames,
+        source_bytes,components,input_index_bytes,output_index_bytes)?;
     if reserved > settings.maximum_artifact_bytes {
         return Err(fail(
             "RIFE bounded input/output/model/pair storage reservation exceeds maximum_artifact_bytes",

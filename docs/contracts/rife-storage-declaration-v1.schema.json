@@ -1,0 +1,122 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "host",
+    "preset",
+    "device_id",
+    "width",
+    "height",
+    "source_frame_count",
+    "maximum_frame_bytes",
+    "maximum_artifact_bytes",
+    "input_frame_bytes",
+    "component_bytes",
+    "input_index_bytes",
+    "output_index_bytes",
+    "capture_bytes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.rife-storage-declaration/v1"
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operating_system",
+        "architecture",
+        "total_memory_mib",
+        "available_memory_mib"
+      ],
+      "properties": {
+        "operating_system": {
+          "enum": [
+            "macos",
+            "linux"
+          ]
+        },
+        "architecture": {
+          "enum": [
+            "aarch64",
+            "x86_64"
+          ]
+        },
+        "total_memory_mib": {
+          "type": "integer",
+          "minimum": 4096,
+          "maximum": 9007199254740991
+        },
+        "available_memory_mib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "preset": {
+      "enum": [
+        "auto",
+        "conservative",
+        "balanced"
+      ]
+    },
+    "device_id": {
+      "type": "integer",
+      "minimum": -1,
+      "maximum": 31
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "source_frame_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50000
+    },
+    "maximum_frame_bytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 67108864
+    },
+    "maximum_artifact_bytes": {
+      "type": "integer",
+      "minimum": 1048576,
+      "maximum": 1099511627776
+    },
+    "input_frame_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "component_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "input_index_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 67108864
+    },
+    "output_index_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16777216
+    },
+    "capture_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 67108864
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/rife-storage-declaration-v1.schema.json",
+  "$comment": "Pure finite declarations; cross-field/overflow/native memory profile is Rust-owned, with no file/clock/host observation."
+}

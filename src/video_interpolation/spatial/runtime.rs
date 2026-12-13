@@ -74,17 +74,10 @@ fn prepare(request:&SpatialRequest,kind:Kind,token:&CancellationToken)->Result<P
         ));
     }
     let index_bytes = identity(&source.index_path, 67_108_864)?.1;
-    let reserved = source
-        .bytes
-        .checked_add(
-            maximum
-                .checked_mul(template.plan.output_frame_count + 3)
-                .ok_or_else(|| invalid("spatial RIFE byte overflow"))?,
-        )
-        .and_then(|n| n.checked_add(components.iter().map(|c| c.byte_count).sum::<u64>()))
-        .and_then(|n| n.checked_add(index_bytes))
-        .and_then(|n| n.checked_add(report_bytes))
-        .ok_or_else(|| invalid("spatial RIFE byte overflow"))?;
+    let component_bytes=components.iter().try_fold(0u64,|n,c|n.checked_add(c.byte_count)
+        .ok_or_else(||invalid("spatial RIFE component allowance overflow")))?;
+    let reserved=super::super::storage::native_stage_allowance(maximum,template.plan.output_frame_count,
+        source.bytes,component_bytes,index_bytes,report_bytes)?;
     if reserved > configuration.settings.maximum_artifact_bytes {
         return Err(invalid(
             "spatial RIFE input/model/tool/pair/output admission exceeds selected bytes",

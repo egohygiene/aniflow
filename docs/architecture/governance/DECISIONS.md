@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.22
+version: 0.1.23
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,11 @@ supersedes: []
 ---
 
 # aniflow Decisions
+
+## Temporal resource composition proposal
+
+ADR0061 includes shared RIFE declarations and complete temporal/cache/derived-assembly cost composition through existing owners. Its proposed status and null approval remain. Authored source controls do not establish native, schema or host qualification.
+
 
 ## Purpose
 
