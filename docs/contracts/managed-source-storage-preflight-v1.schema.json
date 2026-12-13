@@ -1316,9 +1316,29 @@
             }
           },
           "else": {
-            "properties": {
-              "roles": {
-                "minItems": 3
+            "if": {
+              "required": [
+                "native_scale_basis"
+              ],
+              "properties": {
+                "native_scale_basis": {
+                  "const": "explicit_cpu_model_profile"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "roles": {
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "roles": {
+                  "minItems": 3
+                }
               }
             }
           }
