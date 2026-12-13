@@ -35,3 +35,12 @@ curated archives or publication.
 Proposed, approval null. Source and authored controls only. No test/compiler/
 schema/native/media/model/host/install/release execution is claimed. Existing
 runtime/license/ABI/quality/intended-video and coordinated release gates remain.
+
+## Temporal resource continuation
+
+Pure finite temporal resource declarations now share native RIFE geometry/memory
+and stage storage arithmetic. Managed composition must retain independent RIFE
+device/host declarations, the derived2x clock/cardinality and complete selected
+cache/component/assembly costs. Source declarations do not establish actual
+frame acceptance, measured memory, physical peak, reservation or retry bounds.
+Approval remains null; all execution/qualification remains deferred.

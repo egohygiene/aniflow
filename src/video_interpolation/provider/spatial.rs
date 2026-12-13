@@ -173,21 +173,11 @@ pub(crate) fn render_bound_range<
         n.checked_add(i.1)
             .ok_or_else(|| fail("spatial RIFE input byte overflow"))
     })?;
-    let needed = checked_sum(&[
-        total,
-        maximum
-            .checked_mul(report.frames.len() as u64 + 3)
-            .ok_or_else(|| fail("spatial RIFE output byte overflow"))?,
-        original_tool.1,
-        settings
-            .managed_runtime
-            .as_ref()
-            .map_or(Ok(0), |runtime| runtime.observed_bytes())?,
-        settings.model.param_bytes,
-        settings.model.bin_bytes,
-        identity(source_index, 67_108_864)?.1,
-        report_bytes,
-    ])?;
+    let components=checked_sum(&[original_tool.1,
+        settings.managed_runtime.as_ref().map_or(Ok(0),|runtime|runtime.observed_bytes())?,
+        settings.model.param_bytes,settings.model.bin_bytes])?;
+    let needed=crate::video_interpolation::storage::native_stage_allowance(maximum,report.frames.len() as u64,
+        total,components,identity(source_index,67_108_864)?.1,report_bytes)?;
     if needed > settings.maximum_artifact_bytes {
         return Err(fail("spatial RIFE native admission exceeds selected bytes"));
     }

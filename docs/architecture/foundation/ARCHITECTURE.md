@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.107
+version: 0.1.108
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Shared temporal resource declaration owner
+
+The serial RIFE owner now exposes finite geometry/cardinality/memory and logical storage declarations. The ordinary and accepted-spatial native adapters use the same stage arithmetic, preserving existing admission and input/clock validation. Managed and suite consumers can compose declared ceilings without manufacturing source indices, observing a host or copying the media algorithm. Logical child-copy allowances remain estimates; actual temporal/native admission, checkpoint recovery, physical allocation and qualification stay separate.
+
 
 ## Inert CPU package authoring from actual bytes
 

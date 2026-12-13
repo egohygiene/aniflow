@@ -1,0 +1,167 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "declaration_sha256",
+    "width",
+    "height",
+    "source_frame_count",
+    "output_frame_count",
+    "maximum_png_bytes_per_frame",
+    "input_frame_bytes",
+    "output_frame_bytes",
+    "component_bytes",
+    "native_stage_allowance_bytes",
+    "declared_child_additional_bytes",
+    "fits_selected_native_artifact_limit",
+    "resources",
+    "selected_device_id",
+    "copy_basis",
+    "actual_clock_validated",
+    "files_observed",
+    "memory_measured",
+    "processing_authorized",
+    "native_qualified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.rife-storage-allowance/v1"
+    },
+    "declaration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "source_frame_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50000
+    },
+    "output_frame_count": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 100000
+    },
+    "maximum_png_bytes_per_frame": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "input_frame_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "output_frame_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "component_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "native_stage_allowance_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "declared_child_additional_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fits_selected_native_artifact_limit": {
+      "type": "boolean"
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "preset",
+        "maximum_active_pairs",
+        "threads",
+        "padded_width",
+        "padded_height",
+        "maximum_padded_pixels",
+        "estimated_working_memory_mib",
+        "working_memory_budget_mib",
+        "memory_estimate_method",
+        "memory_limit_enforced"
+      ],
+      "properties": {
+        "preset": {
+          "enum": [
+            "conservative",
+            "balanced"
+          ]
+        },
+        "maximum_active_pairs": {
+          "const": 1
+        },
+        "threads": {
+          "const": "1:1:1"
+        },
+        "padded_width": {
+          "type": "integer",
+          "minimum": 32
+        },
+        "padded_height": {
+          "type": "integer",
+          "minimum": 32
+        },
+        "maximum_padded_pixels": {
+          "enum": [
+            2100000,
+            8400000
+          ]
+        },
+        "estimated_working_memory_mib": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "working_memory_budget_mib": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "memory_estimate_method": {
+          "const": "uncalibrated:512MiB+512B_per_padded_pixel/v1"
+        },
+        "memory_limit_enforced": {
+          "const": false
+        }
+      }
+    },
+    "selected_device_id": {
+      "type": "integer",
+      "minimum": -1,
+      "maximum": 31
+    },
+    "copy_basis": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actual_clock_validated": {
+      "const": false
+    },
+    "files_observed": {
+      "const": false
+    },
+    "memory_measured": {
+      "const": false
+    },
+    "processing_authorized": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/rife-storage-allowance-v1.schema.json"
+}
