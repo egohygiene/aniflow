@@ -31,6 +31,8 @@ pub enum MusicVideoRepair {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
 pub enum MusicVideoUpscale {
+    /// Explicit CPU/FP32 backend. It never inherits NCNN pins or falls back.
+    CpuRealesrgan {configuration:crate::cpu_upscale::Configuration},
     Disabled {
         reason: String,
     },

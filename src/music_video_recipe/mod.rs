@@ -2,6 +2,7 @@
 //! The immutable intent locates children; only their existing acceptance
 //! records can authorize a handoff. No recipe completion file is written.
 mod audio;
+mod cpu;
 pub mod finishing;
 mod interpolation;
 pub mod lyrics;
@@ -98,6 +99,7 @@ impl MusicVideoConfiguration {
         match &self.upscale {
             MusicVideoUpscale::Disabled { reason: why } => reason(why)?,
             MusicVideoUpscale::Upscayl { configuration } => configuration.validate()?,
+            MusicVideoUpscale::CpuRealesrgan{configuration}=>cpu::validate(self,configuration)?,
             MusicVideoUpscale::TargetBypass{policy}=>{
                 policy.validate()?;
                 if policy.force_reprocess{return Err(invalid("policy-only target bypass cannot force neural work"));}
@@ -337,6 +339,7 @@ fn components_for_configuration(
             });
         }
     }
+    values.extend(cpu::components(configuration,token)?);
     cancelled(token)?;
     let observed = identity(provider_executable, 1_073_741_824)?;
     values.push(MusicVideoComponent {
@@ -403,7 +406,7 @@ pub fn plan(request: &MusicVideoRequest, token: &CancellationToken) -> Result<Mu
     }
     let target_resolution = target::initial(request, &first, token)?;
     let upscale_configuration = target::configuration(request, target_resolution.as_ref())?;
-    let (width, height) = match &upscale_configuration {
+    let (width, height) = if let Some(dimensions)=cpu::geometry(request,&index)? {dimensions} else {match &upscale_configuration {
         None => index.dimensions(),
         Some(configuration) => {
             let count = index.frames().len();
@@ -433,7 +436,7 @@ pub fn plan(request: &MusicVideoRequest, token: &CancellationToken) -> Result<Mu
             crate::frame_import::admit_geometry(&configuration.import, original)?;
             configuration.output_dimensions(original.width, original.height)?
         }
-    };
+    }};
     if width < 2
         || height < 2
         || width % 2 != 0
@@ -487,7 +490,7 @@ pub fn plan(request: &MusicVideoRequest, token: &CancellationToken) -> Result<Mu
             reason: Some(reason.clone()),
             plan: None,
         },
-        MusicVideoUpscale::Upscayl { .. } => MusicVideoPhasePlan {
+        MusicVideoUpscale::Upscayl { .. }|MusicVideoUpscale::CpuRealesrgan{..} => MusicVideoPhasePlan {
             phase: MusicVideoPhase::Upscale,
             state: MusicVideoPhaseState::Pending,
             reason: Some("awaiting accepted prepared frames".to_owned()),
@@ -627,6 +630,7 @@ fn handoff(
             MusicVideoRepair::Disabled { .. } => ("imported_frames", None),
             MusicVideoRepair::Allenk { .. } => ("repaired_frames", Some("repaired_index")),
         },
+        MusicVideoPhase::Upscale if cpu::settings(&request.configuration).is_some()=>("cpu_frames",Some("cpu_index")),
         MusicVideoPhase::Upscale => ("upscaled_frames", Some("upscaled_index")),
         MusicVideoPhase::Assembly | MusicVideoPhase::Interpolate => {
             return Err(state(
@@ -747,6 +751,9 @@ fn downstream_plan(
     token: &CancellationToken,
 ) -> Result<crate::PipelineV3Plan> {
     let plan = match phase {
+        MusicVideoPhase::Upscale if cpu::settings(&request.configuration).is_some()=>{
+            crate::cpu_upscale::plan(&cpu::request(request,handoff)?,token)?
+        }
         MusicVideoPhase::Upscale => {
             crate::upscayl_recovery::plan(&upscale_request(request, handoff)?, token)?
         }
@@ -793,12 +800,15 @@ fn downstream_plan(
             ));
         }
     } else {
-        // Upscayl expands the accepted complete set into per-frame/chunk inputs.
+        // Each selected native owner expands its complete accepted PNG set.
+        let prefix=if cpu::settings(&request.configuration).is_some()&&phase==MusicVideoPhase::Upscale {
+            "cpu_input_"
+        }else{"source_frame_"};
         let frames: Vec<_> = plan
             .payload
             .inputs
             .iter()
-            .filter(|input| input.id.starts_with("source_frame_"))
+            .filter(|input| input.id.starts_with(prefix))
             .collect();
         if frames.len() != handoff.frame_hashes.len() {
             return Err(state(
@@ -807,7 +817,7 @@ fn downstream_plan(
         }
         for (position, expected) in handoff.frame_hashes.iter().enumerate() {
             if !frames.iter().any(|input| {
-                input.id == format!("source_frame_{position:06}")
+                input.id == format!("{prefix}{position:06}")
                     && &input.content_sha256 == expected
             }) {
                 return Err(state(
@@ -1220,6 +1230,11 @@ where
                 }
             }
         },
+        MusicVideoPhase::Upscale if cpu::settings(&request.configuration).is_some()=>{
+            let selected=cpu::request(request,frames.ok_or_else(||state("CPU has no accepted prepared frames"))?)?;
+            if resume {crate::cpu_upscale::resume(selected,child,token,report)}
+            else {crate::cpu_upscale::run_at(selected,child,expected,token,report)}
+        }
         MusicVideoPhase::Upscale => {
             let child_request = upscale_request(
                 request,

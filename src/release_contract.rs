@@ -206,6 +206,7 @@ pub fn describe() -> ReleaseContract {
                 acceptance_argv: &["--output", "json", "video", "completion", "{native_run}"],
                 requirements: &[
                     "exact external FFmpeg/FFprobe and recipe tool/model pins",
+                    "explicit CPU branch uses its own pinned prefix/checkpoint and native complete-frame acceptance; no fallback",
                     "Unix native execution",
                     "fresh disjoint output parent",
                 ],

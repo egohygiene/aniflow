@@ -5,7 +5,11 @@ pub(crate) struct Selection {
 }
 pub(crate) fn select(root:&Path,source:&Path,configuration:&SourceMusicVideoConfiguration,
     token:&CancellationToken)->Result<Selection>{
-    cancelled(token)?;let root=workspace::root(root)?;
+    cancelled(token)?;
+    if cpu::settings(&configuration.recipe).is_some(){
+        return Err(state("CPU native chunk status/resume remains available; this NCNN remaining-storage credit adapter cannot claim CPU checkpoint credit"));
+    }
+    let root=workspace::root(root)?;
     match std::fs::symlink_metadata(root.join("writer.lock")){
         Ok(_)=>return Err(state("source recipe writer requires reconciliation before remaining-storage observation")),
         Err(error) if error.kind()==std::io::ErrorKind::NotFound=>{},

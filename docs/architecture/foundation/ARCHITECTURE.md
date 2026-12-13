@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.95
+version: 0.1.96
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,18 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## CPU branch in the fixed source recipe
+
+Explicit CPU selection composes the same extraction, accepted-frame preparation,
+native chunk acceptance and original-clock assembly boundaries. The coordinator
+binds the CPU owner's exact outputs and current file identities through the
+ordinary native child plan/run/resume APIs. Runtime-prefix/model identity stays
+in the frozen intent and is reobserved before handoff; no loose report or
+process exit substitutes for native acceptance. Temporal interpolation and
+remaining-credit adapters require their own declared CPU bridge rather than
+inheriting NCNN evidence. See the unratified ADR-0060.
+
 
 ## Managed CPU package boundary
 
