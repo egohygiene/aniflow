@@ -181,4 +181,69 @@ pub fn observe(request:&Request,token:&CancellationToken)->crate::Result<Report>
     if serde_json::to_vec(&report).map_err(io)?.len()>16_777_216{return Err(invalid("CPU draft report exceeds bounded output"));}
     budget.check()?;Ok(report)
 }
+
+/// Exact catalog bytes written to a fresh private packet; no package installation.
+#[derive(Debug,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Prepared {
+    pub schema:String,pub directory:PathBuf,pub catalog_file:PathBuf,pub catalog_sha256:String,
+    pub package_id:String,pub package_sha256:String,pub archive_sha256:String,pub archive_bytes:u64,
+    pub request_sha256:String,pub native_qualified:bool,pub installation_performed:bool,
+}
+pub fn prepare(request:&Request,directory:&Path,token:&CancellationToken)->crate::Result<Prepared>{
+    request.validate()?;absolute(directory)?;
+    for input in [&request.layout_root,&request.archive_file] {
+        if directory.starts_with(input)||input.starts_with(directory) {
+            return Err(invalid("CPU catalog packet must be disjoint from layout/archive inputs"));
+        }
+    }
+    crate::destination::local::parent(directory)?;
+    let observed=observe(request,token)?;
+    let catalog_file=directory.join("catalog.json");
+    let prepared=Prepared {schema:"aniflow.managed-cpu-package-prepared/v1".into(),
+        directory:directory.into(),catalog_file:catalog_file.clone(),catalog_sha256:observed.catalog_sha256.clone(),
+        package_id:request.metadata.id.clone(),package_sha256:observed.package_sha256.clone(),
+        archive_sha256:observed.archive_sha256.clone(),archive_bytes:observed.archive_bytes,
+        request_sha256:crate::provider::canonical_sha256(request)?,native_qualified:false,installation_performed:false};
+    if token.is_cancelled(){return Err(invalid("CPU catalog preparation cancelled before writing"));}
+    crate::destination::local::directory(directory)?;
+    crate::destination::local::write_bounded(&catalog_file,observed.catalog_json.as_bytes(),8_388_608)?;
+    // Exact bytes, with no added newline, match the existing pinned local-catalog reader.
+    super::read_catalog(&catalog_file,&prepared.catalog_sha256,token)?;
+    crate::destination::local::write_bounded(&directory.join("observation.json"),
+        &crate::provider::canonical_json_bytes(&observed)?,16_777_216)?;
+    if token.is_cancelled(){return Err(invalid("CPU catalog preparation cancelled; retain partial packet"));}
+    crate::destination::local::write(&directory.join("receipt.json"),
+        &crate::provider::canonical_json_bytes(&prepared)?)?;
+    Ok(prepared)
+}
+struct NoTransport;
+impl ManagedDownloader for NoTransport {
+    fn download(&self,_:&ManagedArtifact,_:&Path,_:&ManagedControl)->crate::Result<()> {
+        Err(invalid("local CPU install has no network transport"))
+    }
+}
+/// Install actual supplied bytes through the existing managed archive/store owner.
+/// This never imports Python, executes a model, activates a package or repairs it.
+pub fn install_local(request:&Request,store:&ManagedStore,control:&ManagedControl)->crate::Result<InstalledManagedPackage>{
+    request.validate()?;control.check()?;
+    for input in [&request.layout_root,&request.archive_file] {
+        if store.root().starts_with(input)||input.starts_with(store.root()) {
+            return Err(invalid("local CPU install store must be disjoint from layout/archive inputs"));
+        }
+    }
+    let observed=observe(request,&control.cancellation)?;
+    let catalog:ManagedCatalog=crate::provider::decode_json(observed.catalog_json.as_bytes(),"observed CPU catalog")?;
+    catalog.validate()?;
+    let package=catalog.package(&request.metadata.id)?;
+    if package.provider!=ManagedProvider::CpuRealesrgan||package.platform!=ManagedPlatform::current()
+        ||package.artifacts.len()!=1||package.artifacts[0].format!=ManagedArtifactFormat::Zip
+        ||super::package_sha256(package)?!=observed.package_sha256 {
+        return Err(invalid("local CPU install requires a matching current-host single-ZIP CPU package"));
+    }
+    store.seed_local_archive(&package.artifacts[0],&request.archive_file,control)?;
+    let offline=ManagedControl { offline:true,cancellation:control.cancellation.clone(),
+        timeout_seconds:control.timeout_seconds,observer:control.observer.clone() };
+    store.acquire(&catalog,&package.id,&NoTransport,&offline)
+}
 #[cfg(test)]mod tests;

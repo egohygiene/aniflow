@@ -45,3 +45,48 @@ and official checkpoint, test actual acquisition/native behavior and follow the
 final coordinated release gates. These fixtures use wholly synthetic bytes and
 cannot qualify or publish a real model. All new tests/compiler/schema/native/
 media/model/host/install/release execution remains NOT RUN in this sprint.
+
+## Save an installable local catalog packet
+
+The explicit preparation command writes a new private directory with exact
+`catalog.json` bytes, bounded `observation.json` and `receipt.json` last:
+
+```sh
+aniflow --output json toolchain managed cpu-package-prepare --request /absolute/project/cpu-package.json --output-directory /absolute/project/.cache/cpu-catalog
+```
+
+The directory must be fresh and disjoint from the source layout/archive.
+No whitespace/newline editing or extracting an escaped JSON string is needed.
+The receipt carries the actual catalog SHA256 and package declaration identity.
+An interrupted packet is retained and cannot be silently adopted or overwritten.
+
+## Install the supplied CPU archive without publishing it first
+
+With the same explicit full-layout/ZIP request, this command reobserves actual
+bytes, requires the package to match this machine, and uses the existing managed
+archive/store owner. It has no network transport:
+
+```sh
+aniflow --output json toolchain managed --offline --cache-directory /absolute/project/.cache/aniflow-managed cpu-package-install --request /absolute/project/cpu-package.json
+```
+
+It seeds only the exact selected archive in the verified cache, then performs
+ordinary offline installation/member/receipt verification. Source layout and ZIP
+remain unchanged. The dedicated store must be disjoint from both and must be
+new or already owned by Aniflow. Existing corrupt cache/package state refuses
+and retains the ordinary explicit repair requirement; immutable IDs cannot be
+repointed. No Python/model executable runs and no active selection changes.
+
+Use the receipt's actual catalog hash and package ID with ordinary read-only
+commands after the later native verification session:
+
+```sh
+aniflow --output json toolchain managed --catalog /absolute/project/.cache/cpu-catalog/catalog.json --catalog-sha256 ACTUAL_CATALOG_SHA256 --cache-directory /absolute/project/.cache/aniflow-managed --offline doctor EXACT_PACKAGE_ID
+```
+
+The same catalog/package digest can feed the explicit CPU source configuration.
+These are authored source commands, NOT RUN here. They remove manual catalog
+escaping, public-upload and cache-seeding work; a real reviewed CPython/PyTorch/
+RealESRGAN/BasicSR dependency closure and supported official checkpoint still
+have to be supplied. Runtime creation, licenses/redistribution, relocation,
+ABI/offline/native/media/quality and release remain separate gates.
