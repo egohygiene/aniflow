@@ -80,7 +80,7 @@
         },
         "length": {
           "type": "integer",
-          "minimum": 1,
+          "minimum": 0,
           "maximum": 1073741824
         },
         "role": {
@@ -96,7 +96,28 @@
         "executable": {
           "type": "boolean"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "length"
+            ],
+            "properties": {
+              "length": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "role": {
+                "const": "runtime"
+              }
+            }
+          }
+        }
+      ]
     },
     "artifact": {
       "type": "object",
@@ -324,6 +345,38 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "provider"
+            ],
+            "properties": {
+              "provider": {
+                "const": "cpu_realesrgan"
+              }
+            }
+          },
+          "then": {},
+          "else": {
+            "properties": {
+              "artifacts": {
+                "items": {
+                  "properties": {
+                    "files": {
+                      "items": {
+                        "properties": {
+                          "length": {
+                            "minimum": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -358,5 +411,6 @@
       }
     }
   },
-  "description": "Pinned inert package data. CPU packages have an explicit full CPython prefix and PyTorch checkpoint; they do not invent NCNN roles or imply native/license/relocation qualification. Existing finite archive/member/installed limits remain unchanged."
+  "description": "Pinned inert package data. CPU packages have an explicit full CPython prefix and PyTorch checkpoint; they do not invent NCNN roles or imply native/license/relocation qualification. Existing finite archive/member/installed limits remain unchanged.",
+  "$comment": " Empty selected files are admitted only as CPU prefix runtime members; Rust additionally binds the selected prefix to each empty runtime path. Executables/models/licenses and all legacy providers remain nonempty."
 }

@@ -196,7 +196,9 @@ impl ManagedPackage {
                     return Err(dependency("raw artifact must have an empty archive member"));
                 }
                 digest(&file.sha256)?;
-                if file.length == 0
+                if (file.length==0&&!(self.provider==ManagedProvider::CpuRealesrgan
+                        &&file.role==ManagedFileRole::Runtime&&self.cpu_profile.as_ref()
+                            .is_some_and(|layout|file.path.starts_with(&format!("{}/",layout.prefix)))))
                     || file.length > MAXIMUM_ARTIFACT_BYTES
                     || !paths.insert(file.path.to_ascii_lowercase())
                     || !members.insert(file.member.to_ascii_lowercase())

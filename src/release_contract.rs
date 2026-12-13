@@ -319,6 +319,8 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("managed-cpu-package-draft-request-v1",include_bytes!("../docs/contracts/managed-cpu-package-draft-request-v1.schema.json")),
+            schema("managed-cpu-package-draft-v1",include_bytes!("../docs/contracts/managed-cpu-package-draft-v1.schema.json")),
             schema("cpu-resource-report-v1",include_bytes!("../docs/contracts/cpu-resource-report-v1.schema.json")),
             schema("managed-cpu-resume-resource-review-v1",include_bytes!("../docs/contracts/managed-cpu-resume-resource-review-v1.schema.json")),
             schema("cpu-storage-remaining-report-v1",include_bytes!("../docs/contracts/cpu-storage-remaining-report-v1.schema.json")),

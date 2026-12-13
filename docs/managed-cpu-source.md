@@ -13,9 +13,13 @@ existing managed store owns all actual permitted artifact acquisition,
 verification, receipt, cache and retention; no pip/package manager is invoked.
 
 CPU requires output_scale equal to its selected native2x/4x model, tile32..512,
-finite native CPU resources, and no conflicting upscayl/rife role settings, GPU,
-target-resolution policy or interpolation. The latter combinations remain
-explicit follow-through. Never keep stale NCNN settings while selecting CPU.
+finite native CPU resources and no conflicting Upscayl spatial role/GPU settings.
+Never keep stale NCNN settings while selecting CPU. Explicit target policy now
+uses the same original/prepared-frame decision owner; an executing factor must
+match the selected CPU model, while admitted bypass avoids CPU assets.
+Optional interpolation resolves its own RIFE binding, configuration and device;
+it never changes CPU inference into GPU inference. Combined temporal resource
+reporting remains explicitly unavailable.
 
 ## Preparation and readback
 
@@ -27,13 +31,15 @@ Python/model/media process.
 
 Explicit preparation checks mandatory FFmpeg/ffprobe8.0.1 first, freezes default
 paths/cache, resolves only the selected CPU dependency set, and lowers an ordinary
-source-music-video-recipe/v1 with upscale.mode=cpu_realesrgan. Actual
+source-music-video-recipe/v1 with an explicit CPU scale or target mode. Selected
+RIFE uses the existing independent managed resolver and retained binding. Actual
 network/cache writes remain controlled by allow_download, offline/no_download
 and the existing acquisition cancellation/limits. A source-only preparation is
 not a media approval.
 
-The immutable prepared packet carries an optional CPU resolved binding. Legacy
-packets omit that field. Readback reobserves the exact catalog/package receipt,
+The immutable prepared packet carries an optional CPU resolved binding and,
+when selected, the ordinary independent RIFE binding. Legacy packets omit the CPU
+field. Readback reobserves the exact catalog/package receipt,
 full runtime membership/content, interpreter, checkpoint, original video,
 mandatory tools and resulting native configuration. It never reselects today's
 default model/cache/paths or performs transport. Managed packages retain the same

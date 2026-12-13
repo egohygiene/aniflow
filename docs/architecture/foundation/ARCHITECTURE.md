@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.106
+version: 0.1.107
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Inert CPU package authoring from actual bytes
+
+CPU catalog authoring observes a supplied bounded layout and real ZIP, sharing managed structural ZIP/member hashing with installation while selecting a sink that writes nothing. It emits exact catalog/package/archive/member identities without creating cache/store state, executing Python, fetching assets or publishing. Empty files are admitted only as CPU prefix runtime members; processing artifacts, executables/models and legacy package rules retain nonempty admission. Byte/member correspondence and repeated file stability are distinct from publisher authentication, license coverage, relocation/ABI or native quality qualification.
+
 
 ## Managed CPU remaining capacity composition
 
