@@ -1,0 +1,107 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "configuration_sha256",
+    "spatial",
+    "temporal",
+    "capacity_observation",
+    "capacity_comparison",
+    "managed_cache_composition_complete",
+    "findings",
+    "processing_authorized",
+    "output_reuse_authorized",
+    "configuration_changed",
+    "native_qualified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-temporal-resource-review/v1"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "spatial": {
+      "$ref": "managed-source-resource-review-v1.schema.json"
+    },
+    "temporal": {
+      "$ref": "managed-temporal-resource-policy-v1.schema.json"
+    },
+    "capacity_observation": {
+      "anyOf": [
+        {
+          "$ref": "filesystem-storage-observation-v1.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "capacity_comparison": {
+      "anyOf": [
+        {
+          "$ref": "filesystem-storage-comparison-v1.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "managed_cache_composition_complete": {
+      "type": "boolean"
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "next_action"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "severity": {
+            "enum": [
+              "information",
+              "warning",
+              "blocker"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "next_action": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        }
+      }
+    },
+    "processing_authorized": {
+      "const": false
+    },
+    "output_reuse_authorized": {
+      "const": false
+    },
+    "configuration_changed": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-temporal-resource-review-v1.schema.json"
+}

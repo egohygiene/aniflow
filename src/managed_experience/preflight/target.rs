@@ -4,7 +4,6 @@ pub(super) fn observe_without_neural(request:&Request,token:&CancellationToken)-
     let settings=&request.configuration;
     let policy=settings.upscale_target.as_ref().ok_or_else(||configuration("missing selected target policy"))?;
     check(token)?;settings.validate()?;request.scan.validate()?;
-    if settings.interpolation.is_some(){return Err(configuration("target storage review does not yet represent selected RIFE costs"));}
     if let Some(path)=&settings.ffmpeg{super::super::resolve::hash_file(&super::super::resolve::absolute(path.clone())?,true)?;}
     let parent=super::super::resolve::absolute(request.output_directory.clone())?;
     let cpu=super::super::cpu::selected(settings);

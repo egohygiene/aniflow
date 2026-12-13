@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.108
+version: 0.1.109
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Complete temporal source resource composition
+
+A distinct managed temporal resource report composes source-bound spatial observations, the RIFE declaration owner and derived-frame assembly allowances under the original complete configuration identity. Independent RIFE device/memory/model selection stays explicit; target bypass skips only spatial assets. Plain resource reports continue to refuse unrepresented interpolation. Unknown geometry or refused temporal admission cannot become zero cost or readiness. Workspace and validator observations remain advisory; selected cache composition follows its own bounded owner.
+
 
 ## Shared temporal resource declaration owner
 
