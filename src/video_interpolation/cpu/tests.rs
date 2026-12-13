@@ -48,3 +48,19 @@ fn output(cfg:&RifeConfiguration,index:&crate::cpu_upscale::SpatialIndex)->RifeO
     assert!(observe_cpu(&path).is_err());assert_eq!(std::fs::read_dir(&path).unwrap().count(),1);
     assert_eq!(std::fs::read(path.join("index.json")).unwrap(),before);
 }
+
+#[test]fn cpu_assembly_carrier_retains_both_geometries_and_refuses_version_or_authority_substitution(){
+    let(_root,cfg,index)=fixture();let result=output(&cfg,&index);
+    let carrier=crate::video_assembly::rife::RifeAssemblyIndex{
+        schema:crate::video_assembly::rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V3.into(),accepted_run:"/synthetic/rife".into(),
+        accepted_manifest_sha256:"a".repeat(64),source_index_sha256:"b".repeat(64),configuration:cfg,
+        source_index:index.source_index.clone(),output_index:result,spatial_input:None,recovered_input:None,
+        cpu_input:Some(CpuInput{binding:SpatialBinding{run_directory:"/synthetic/cpu".into(),
+            manifest_sha256:"c".repeat(64),index_sha256:"b".repeat(64)},index:index.clone()})};
+    carrier.clock().unwrap().validate_source(&index.source_index.temporal_inspection).unwrap();
+    assert_eq!(carrier.dimensions(),(index.output_width,index.output_height));
+    assert_eq!(carrier.source_index.width,index.source_index.width);
+    assert!(carrier.validate_binding().is_err());
+    let mut changed=carrier;changed.schema=crate::video_assembly::rife::RIFE_ASSEMBLY_INDEX_SCHEMA_V1.into();
+    assert!(changed.clock().is_err());
+}

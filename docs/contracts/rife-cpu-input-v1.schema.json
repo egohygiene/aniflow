@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.rife-cpu-input/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "binding",
+    "index"
+  ],
+  "properties": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_directory",
+        "manifest_sha256",
+        "index_sha256"
+      ],
+      "properties": {
+        "run_directory": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "index_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "index": {
+      "$ref": "cpu-spatial-index-v1.schema.json"
+    }
+  }
+}

@@ -319,6 +319,10 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("rife-cpu-input-v1",include_bytes!("../docs/contracts/rife-cpu-input-v1.schema.json")),
+            schema("rife-cpu-output-index-v1",include_bytes!("../docs/contracts/rife-cpu-output-index-v1.schema.json")),
+            schema("rife-assembly-index-v3",include_bytes!("../docs/contracts/rife-assembly-index-v3.schema.json")),
+            schema("video-assembly-operation-cpu-rife-v4",include_bytes!("../providers/video-assembly/operation-cpu-rife.schema.json")),
             schema("cpu-rife-configuration-v1",include_bytes!("../docs/contracts/cpu-rife-configuration-v1.schema.json")),
             schema("cpu-rife-configuration-managed-v1",include_bytes!("../docs/contracts/cpu-rife-configuration-managed-v1.schema.json")),
             schema("cpu-storage-preflight-request-v1",include_bytes!("../docs/contracts/cpu-storage-preflight-request-v1.schema.json")),

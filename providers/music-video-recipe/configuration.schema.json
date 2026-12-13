@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/egohygiene/aniflow/providers/music-video-recipe/configuration.schema.json",
   "title": "aniflow fixed music-video recipe configuration v1",
-  "description": "Explicit fixed sequence over existing Pipeline v3 child runs: immutable indexed-frame preparation, optional named allenk repair, optional Upscayl, then mandatory verified assembly. Disabled steps require a reason. This facade adds no provider, arbitrary stage graph, completion database or native qualification. Initial admission checks selected identities, settings and predicted geometry. Each child performs fresh resource and compatibility admission against actual predecessor bytes before execution; future output sizes are not guessed or reserved. Explicit cpu_realesrgan uses the native pinned CPU owner and original-clock assembly. Import settings must agree exactly; cpu_target_resolution explicitly reuses current-frame policy and skips neural bytes only for a rechecked bypass. CPU-to-RIFE is not inferred. Existing legacy shapes remain explicit.",
+  "description": "Explicit fixed sequence over existing Pipeline v3 child runs: immutable indexed-frame preparation, optional named allenk repair, optional Upscayl, then mandatory verified assembly. Disabled steps require a reason. This facade adds no provider, arbitrary stage graph, completion database or native qualification. Initial admission checks selected identities, settings and predicted geometry. Each child performs fresh resource and compatibility admission against actual predecessor bytes before execution; future output sizes are not guessed or reserved. Explicit cpu_realesrgan uses the native pinned CPU owner and original-clock assembly. Import settings must agree exactly; cpu_target_resolution explicitly reuses current-frame policy and skips neural bytes only for a rechecked bypass. Explicit fresh interpolation_run now binds current accepted CPU pixels through a distinct CPU-RIFE provider/assembly carrier. External original-frame RIFE reuse cannot authorize CPU pixels. Existing legacy shapes remain explicit.",
   "type": "object",
   "additionalProperties": false,
   "not": {
@@ -264,17 +264,8 @@
       },
       "then": {
         "not": {
-          "anyOf": [
-            {
-              "required": [
-                "interpolation"
-              ]
-            },
-            {
-              "required": [
-                "interpolation_run"
-              ]
-            }
+          "required": [
+            "interpolation"
           ]
         }
       }
