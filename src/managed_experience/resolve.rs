@@ -226,6 +226,7 @@ pub fn plan_tool(
     let tool = match provider {
         ManagedProvider::Upscayl => &options.upscayl,
         ManagedProvider::Rife => &options.rife,
+        ManagedProvider::CpuRealesrgan => return Err(configuration("CPU requires the explicit typed CPU selection owner")),
     };
     validate_tool_declarations(provider, tool)?;
     if fully_manual(tool) {
@@ -309,6 +310,7 @@ pub fn resolve_tool(
             match provider {
                 ManagedProvider::Upscayl => &options.upscayl,
                 ManagedProvider::Rife => &options.rife,
+                ManagedProvider::CpuRealesrgan => return Err(configuration("CPU requires the explicit typed CPU selection owner")),
             },
         );
     }
@@ -332,6 +334,7 @@ pub fn resolve_tool(
     let tool = match provider {
         ManagedProvider::Upscayl => &options.upscayl,
         ManagedProvider::Rife => &options.rife,
+        ManagedProvider::CpuRealesrgan => return Err(configuration("CPU requires the explicit typed CPU selection owner")),
     };
     let roles = role_paths(package, tool, &install_root)?;
     let path = |role: &str| {
@@ -509,13 +512,11 @@ fn manual_paths(
             "an explicit executable requires its declared --*-version or config version",
         ));
     }
-    let model = options.model.clone().unwrap_or_else(|| {
-        match provider {
-            ManagedProvider::Upscayl => "realesr-animevideov3",
-            ManagedProvider::Rife => "rife-v4.6",
-        }
-        .to_owned()
-    });
+    let default_model=match provider {
+        ManagedProvider::Upscayl=>"realesr-animevideov3",ManagedProvider::Rife=>"rife-v4.6",
+        ManagedProvider::CpuRealesrgan=>return Err(configuration("CPU cannot use the NCNN manual role resolver")),
+    };
+    let model=options.model.clone().unwrap_or_else(||default_model.to_owned());
     let stem = if model == "realesr-animevideov3" {
         format!("{model}-x4")
     } else {
@@ -742,6 +743,7 @@ fn check_host_compatibility(package: &ManagedPackage) -> Result<()> {
             }
         }
         ManagedProvider::Rife => 11,
+        ManagedProvider::CpuRealesrgan=>return Err(configuration("CPU host objectives belong to its explicit package profile")),
     };
     if major < minimum {
         return Err(dependency(format!(

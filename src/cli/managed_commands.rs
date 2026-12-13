@@ -13,6 +13,11 @@ pub(super) struct ManagedCommandArguments {
     /// Select the dedicated managed cache; defaults to the platform user cache.
     #[arg(long, global = true)]
     cache_directory: Option<PathBuf>,
+    /// Explicit local catalog. Its SHA-256 is mandatory; no policy URL is fetched.
+    #[arg(long,global=true,requires="catalog_sha256")]
+    catalog:Option<PathBuf>,
+    #[arg(long,global=true,requires="catalog")]
+    catalog_sha256:Option<String>,
     /// Use verified local packages or cached archives without network access.
     #[arg(long, global = true)]
     offline: bool,
@@ -164,13 +169,18 @@ pub(super) fn dispatch(
         )
         .into());
     }
+    let catalog=match (&arguments.catalog,&arguments.catalog_sha256) {
+        (None,None)=>bundled_catalog()?,
+        (Some(path),Some(sha))=>aniflow::toolchain::managed::read_catalog(
+            &absolute_delivery_path(path.clone())?,sha,&cli_cancellation_token()?)?,
+        _=>return Err(Error::new(ErrorCategory::Input,"explicit catalog and exact SHA-256 must be selected together").into()),
+    };
     let root = arguments
         .cache_directory
         .map_or_else(aniflow::managed_experience::default_cache_directory, Ok)?;
     // Constructing the store, reading its catalog and preparing read-only
     // reports do not create the cache, ownership marker or writer lock.
     let store = ManagedStore::new(root)?;
-    let catalog = bundled_catalog()?;
     let offline = arguments.offline || arguments.no_download;
     let (operation, data) = match arguments.command {
         ManagedCommands::Doctor { package_id } => {
@@ -439,5 +449,16 @@ mod tests {
             doctor.arguments.command,
             ManagedCommands::Doctor { package_id: None }
         ));
+    }
+}
+
+#[cfg(test)]mod pinned_catalog_tests {
+    use super::*;
+    #[test]fn custom_catalog_requires_its_digest_and_never_accepts_policy_url_flag(){
+        assert!(Cli::try_parse_from(["aniflow","toolchain","managed","--catalog","catalog.json","plan","package"]).is_err());
+        assert!(Cli::try_parse_from(["aniflow","toolchain","managed","--catalog-sha256","abc","plan","package"]).is_err());
+        assert!(Cli::try_parse_from(["aniflow","toolchain","managed","--catalog-url","https://example.invalid/catalog","plan","package"]).is_err());
+        assert!(Cli::try_parse_from(["aniflow","toolchain","managed","--catalog","catalog with spaces.json",
+            "--catalog-sha256",&"a".repeat(64),"plan","package"]).is_ok());
     }
 }

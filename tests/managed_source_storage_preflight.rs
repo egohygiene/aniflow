@@ -40,7 +40,7 @@ fn catalog() -> ManagedCatalog {
         packages: vec![ManagedPackage {
             id: "upscayl-fixture-anime".into(), provider: ManagedProvider::Upscayl,
             version: "1.0.0".into(), platform: ManagedPlatform::current(),
-            backend: "vulkan".into(), source_revision: "synthetic-source-only".into(),
+            backend: "vulkan".into(), cpu_profile: None, source_revision: "synthetic-source-only".into(),
             model_id: "anime".into(), model_scale: 4, executable: "upscayl-bin".into(),
             artifacts, licenses: vec![ManagedLicense {
                 spdx: "MIT".into(), path: "LICENSE".into(),

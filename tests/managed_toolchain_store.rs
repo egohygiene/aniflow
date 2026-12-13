@@ -99,6 +99,7 @@ fn fixture() -> (ManagedCatalog, FixtureDownloader) {
             arch: "x86_64".to_owned(),
         },
         backend: "vulkan".to_owned(),
+                cpu_profile: None,
         source_revision: "fixture-source-revision".to_owned(),
         model_id: "anime".to_owned(),
         model_scale: 4,
