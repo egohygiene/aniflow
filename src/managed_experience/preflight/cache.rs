@@ -20,7 +20,7 @@ pub(crate) fn selection(configuration:&ManagedMusicVideoConfiguration,catalog:&M
     let cpu_catalog=crate::managed_experience::cpu::catalog(configuration,token)?;
     let catalog=cpu_catalog.as_ref().unwrap_or(catalog);
     let planned=if crate::managed_experience::cpu::selected(configuration).is_some(){
-        crate::managed_experience::cpu::plan(configuration,token)?
+        crate::managed_experience::cpu::plan_execution(configuration,token)?
     }else{plan_source_dependencies(catalog,configuration)?};
     if planned.tools.len()!=1{return Err(configuration_error("cache review requires one plain spatial selection"));}
     let tool=&planned.tools[0];

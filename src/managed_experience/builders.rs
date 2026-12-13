@@ -82,7 +82,9 @@ fn build_source_selected(options:&ManagedMusicVideoConfiguration,upscayl:Option<
     super::prerequisites::require_pins_match(options,&ffmpeg,&ffprobe)?;
     let import = json!({"schema":"aniflow.frame-import-configuration/v1","ffmpeg":ffmpeg,"maximum_source_bytes":options.maximum_source_bytes,"maximum_frame_bytes":options.maximum_input_frame_bytes,"maximum_pixels":options.maximum_source_pixels,"maximum_total_frame_bytes":options.maximum_total_frame_bytes});
     let selected_upscale=if let Some(cpu)=cpu{
-        json!({"mode":"cpu_realesrgan","configuration":super::cpu::native_configuration(options,cpu,&ffmpeg)?})
+        let configuration=super::cpu::native_configuration(options,cpu,&ffmpeg)?;
+        if let Some(policy)=&options.upscale_target{json!({"mode":"cpu_target_resolution","policy":policy,"configuration":configuration})}
+        else{json!({"mode":"cpu_realesrgan","configuration":configuration})}
     }else if let Some(upscayl)=upscayl{
     let mut upscale = json!({"schema":"aniflow.upscayl-recovery-configuration/v1","import":import,"upscayl":{"executable":upscayl.executable,"version":native_version(upscayl,"upscayl"),"sha256":upscayl.executable_sha256},"model":{"name":upscayl.model_id,"native_scale":upscayl.model_scale,"param":{"path":upscayl.param_path,"sha256":upscayl.param_sha256},"weights":{"path":upscayl.weights_path,"sha256":upscayl.weights_sha256}},"output_scale":options.output_scale,"gpu_id":options.upscayl_gpu_id,"tile_size":options.upscayl_tile_size,"execution":{"mode":"bounded_chunk","frames_per_chunk":options.frames_per_chunk,"timeout_milliseconds":options.chunk_timeout_milliseconds},"maximum_working_bytes":options.maximum_working_bytes,"minimum_free_bytes":options.minimum_free_bytes,"maximum_output_frame_bytes":options.maximum_output_frame_bytes,"maximum_output_pixels":options.maximum_output_pixels});
     if !runtime(upscayl).is_null() {

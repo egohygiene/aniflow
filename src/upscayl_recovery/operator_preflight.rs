@@ -405,7 +405,6 @@ pub fn observe(request: &Request, token: &CancellationToken) -> Result<Report> {
 /// neural estimate; its extraction/assembly allowances belong to the caller.
 pub fn observe_target(request:&Request,policy:&crate::upscale_target::UpscaleTargetPolicy,
     token:&CancellationToken)->Result<(Report,Option<crate::upscale_target::GeometryDecision>)>{
-    if request.schema==CPU_REQUEST_SCHEMA{return Err(configuration("CPU target policy is not part of this explicit operator profile"));}
     policy.validate()?;observe_selected(request,Some(policy),token)
 }
 fn observe_selected(request:&Request,policy:Option<&crate::upscale_target::UpscaleTargetPolicy>,
@@ -440,6 +439,9 @@ fn observe_selected(request:&Request,policy:Option<&crate::upscale_target::Upsca
     };
     let report=if let Some(target)=&target {
         if let Some(scale)=target.output_scale{
+            if request.schema==CPU_REQUEST_SCHEMA&&scale!=request.native_scale{
+                return Err(configuration("CPU target geometry requires another native model factor; no implicit substitution or resize"));
+            }
             let mut lowered=request.clone();lowered.output_scale=scale;
             finish_report(&lowered,source,storage,diagnostics,attempted,&deadline,token)?
         }else{

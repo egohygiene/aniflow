@@ -220,7 +220,7 @@ fn observe_selected(request: &Request, catalog: &ManagedCatalog, token: &Cancell
     read_only::validate_selection_intent(&settings.source_selection)?;
     let started = Instant::now();
     let cpu_selected=super::cpu::selected(settings).is_some();
-    let planned = (if cpu_selected{super::cpu::plan(settings,token)}else{plan_source_dependencies(catalog, settings)})
+    let planned = (if cpu_selected{super::cpu::plan_execution(settings,token)}else{plan_source_dependencies(catalog, settings)})
         .map_err(|_| configuration("selected managed dependencies are invalid or unavailable; inspect explicit paths and catalog selection"))?;
     check(token)?;
     if planned.tools.len() != 1 || planned.tools[0].provider != (if cpu_selected{ManagedProvider::CpuRealesrgan}else{ManagedProvider::Upscayl}) {

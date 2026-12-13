@@ -64,12 +64,12 @@ pub fn selected(cfg:&ManagedMusicVideoConfiguration)->Option<(&Selection,u32)> {
 pub(crate) fn validate_selection(cfg:&ManagedMusicVideoConfiguration)->Result<()> {
     let Some((selection,tile))=selected(cfg)else{return Ok(());};
     if !(32..=512).contains(&tile)||u32::from(cfg.output_scale)!=selection.model().scale()
-        ||cfg.upscale_target.is_some()||cfg.interpolation.is_some()
+        ||cfg.interpolation.is_some()
         ||cfg.upscayl_gpu_id!=0||cfg.upscayl_tile_size!=32
         ||cfg.tools.upscayl!=ManagedToolOptions::default()||cfg.tools.rife!=ManagedToolOptions::default()
         ||cfg.maximum_working_bytes<1_073_741_824||cfg.maximum_working_bytes>4_398_046_511_104
         ||cfg.minimum_free_bytes<67_108_864 {
-        return Err(invalid("CPU needs its native model scale, finite CPU resources and no conflicting NCNN/GPU/target/RIFE selection"));
+        return Err(invalid("CPU needs its native model scale, finite CPU resources and no conflicting NCNN/GPU/RIFE selection"));
     }
     match selection {
         Selection::Local{python,runtime,weights,weights_sha256,..}=>
@@ -161,11 +161,34 @@ fn host(package:&ManagedPackage)->Result<()> {
 }
 /// Read-only dependency byte readiness; never imports Python or selects a fallback.
 pub fn plan(cfg:&ManagedMusicVideoConfiguration,token:&CancellationToken)->Result<ManagedExperiencePlan> {
+    plan_selected(cfg,token,false)
+}
+pub(crate) fn plan_execution(cfg:&ManagedMusicVideoConfiguration,token:&CancellationToken)->Result<ManagedExperiencePlan>{
+    plan_selected(cfg,token,true)
+}
+pub(crate) fn require_target_scale(cfg:&ManagedMusicVideoConfiguration,decision:&crate::upscale_target::GeometryDecision)->Result<()>{
+    if let (Some((selection,_)),Some(scale))=(selected(cfg),decision.output_scale){
+        if u32::from(scale)!=selection.model().scale(){
+            return Err(invalid("CPU target execute must equal the explicitly selected native model factor; no model substitution"));
+        }
+    }Ok(())
+}
+fn plan_selected(cfg:&ManagedMusicVideoConfiguration,token:&CancellationToken,observe_neural:bool)->Result<ManagedExperiencePlan>{
     cfg.validate()?;check(token)?;
     let (selection,_)=selected(cfg).ok_or_else(||invalid("CPU is not selected"))?;
     let cache=cache_root(cfg)?;
     let mut acquisition=None;let mut notes=vec!["Byte readiness only; ABI, native CPU inference, complete licensing and quality remain unqualified".into()];
-    let (ready,package_id,roles)=match selection {
+    let conditional=cfg.upscale_target.is_some()&&!observe_neural;
+    let (ready,package_id,roles)=if conditional{
+        notes.push("Target geometry is unobserved; no CPU runtime/catalog/checkpoint bytes looked up. Explicit preparation observes the source before neural acquisition.".into());
+        let (id,roles)=match selection{
+            Selection::Local{runtime,weights,..}=>(String::new(),vec![
+                ManagedRolePlan{role:"python_prefix".into(),path:runtime.root.clone(),origin:"conditional_local_pin".into(),ready:false},
+                ManagedRolePlan{role:"pytorch_checkpoint".into(),path:weights.clone(),origin:"conditional_local_pin".into(),ready:false}]),
+            Selection::Managed{catalog,package_id,..}=>(package_id.clone(),vec![
+                ManagedRolePlan{role:"cpu_catalog".into(),path:catalog.clone(),origin:"conditional_catalog_pin".into(),ready:false}]),
+        };(false,id,roles)
+    }else{match selection {
         Selection::Local{python,runtime,model,weights,weights_sha256}=>{
             let observed=local(python,runtime,*model,weights,weights_sha256,token);
             let ready=observed.is_ok();
@@ -189,7 +212,7 @@ pub fn plan(cfg:&ManagedMusicVideoConfiguration,token:&CancellationToken)->Resul
                     .ok_or_else(||invalid("CPU checkpoint missing"))?.path.clone()),origin:"managed_exact_inventory".into(),ready}];
             acquisition=Some(planned);(ready,package_id.clone(),roles)
         }
-    };
+    }};
     Ok(ManagedExperiencePlan{schema:MANAGED_EXPERIENCE_PLAN_SCHEMA.into(),cache_directory:cache,
         offline:cfg.tools.offline,no_download:cfg.tools.no_download,ready,
         tools:vec![ManagedToolPlan{provider:ManagedProvider::CpuRealesrgan,platform:ManagedPlatform::current(),
