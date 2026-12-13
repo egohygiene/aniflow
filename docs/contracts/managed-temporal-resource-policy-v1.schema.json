@@ -99,22 +99,10 @@
         ],
         "properties": {
           "code": {
-            "enum": [
-              "requested_pixel_limit",
-              "unsupported_temporal_profile",
-              "input_frame_allowance",
-              "output_frame_allowance",
-              "extracted_frame_set_allowance",
-              "upscaled_frame_set_allowance",
-              "video_limit_below_raw_reference",
-              "source_observation_unavailable",
-              "workspace_capacity_shortfall",
-              "filesystem_observation_incomplete",
-              "selected_dependencies_pending",
-              "source_admission_pending",
-              "native_gpu_and_codec_checks_pending",
-              "independent_cache_and_retry_costs"
-            ]
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[a-z][a-z0-9_]*$"
           },
           "severity": {
             "enum": [
