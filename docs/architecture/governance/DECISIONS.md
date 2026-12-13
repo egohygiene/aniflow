@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.23
+version: 0.1.24
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,11 @@ supersedes: []
 ---
 
 # aniflow Decisions
+
+## Imported master admission proposal
+
+ADR0062 proposes native admission of foreign source videos into the existing complete-video master and finishing owners. Approval remains null; source implementation and PR merge do not certify imported history or establish native/creative/release qualification.
+
 
 ## Temporal resource composition proposal
 
@@ -74,6 +79,7 @@ records remain discoverable.
 
 | ID | Proposal | Status | Review trigger |
 | --- | --- | --- | --- |
+| [ADR-0062](../../decisions/ADR-0062-imported-video-master.md) | Admit explicit foreign MP4 into a current accepted RGB8 master before ordinary finishing | Proposed; no acceptance recorded | Native decoded identity, clock/audio, metadata, host/quality and release review |
 | [ADR-0061](../../decisions/ADR-0061-cpu-target-temporal-recovery.md) | Compose explicit CPU targets, temporal handoff and exact remaining-resource observations through existing owners | Proposed; no acceptance recorded | Native target/clock/recovery, runtime/host/license/quality and release review |
 | [ADR-0060](../../decisions/ADR-0060-managed-cpu-source.md) | Select explicit CPU archives and lower frozen source recipes through existing owners | Proposed; no acceptance recorded | Full runtime/model licensing, native ABI/offline/host/quality and release review |
 | [ADR-0059](../../decisions/ADR-0059-explicit-cpu-spatial.md) | Compose explicit pinned CPU/FP32 chunks with existing native acceptance and original-clock assembly | Proposed; no acceptance recorded | Actual runtime/checkpoint/license/host/quality and managed integration review |

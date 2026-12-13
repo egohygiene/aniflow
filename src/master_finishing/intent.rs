@@ -34,7 +34,7 @@ pub fn intent(request: &Request, token: &crate::CancellationToken) -> Result<Int
     cancelled(token)?;
     request.validate()?;
     request.configuration.profile.observe_assets(token)?;
-    // Initial clean-parent support is assembly/recipe-owned. Refuse recursive
+    // Clean-parent support is assembly/recipe or fixed native-import owned. Refuse recursive
     // derivative roots before following any authored parent pointer.
     if !request.source_run_directory.join("intent.json").try_exists()
         .map_err(|_| invalid("cannot inspect master finishing source entry"))?
@@ -45,10 +45,11 @@ pub fn intent(request: &Request, token: &crate::CancellationToken) -> Result<Int
     {
         let workspace = crate::PipelineV3Workspace::open_read_only(&request.source_run_directory)?;
         let value: serde_json::Value = read_document(&workspace.plan())?;
-        if value.get("payload").and_then(|p| p.get("pipeline_name"))
-            .and_then(serde_json::Value::as_str) != Some("verified-processed-frame-assembly")
+        if !matches!(value.get("payload").and_then(|p| p.get("pipeline_name"))
+            .and_then(serde_json::Value::as_str),
+            Some("verified-processed-frame-assembly" | "source-video-import"))
         {
-            return Err(invalid("select an original accepted clean assembly/recipe master; recursive derivative parents are unsupported"));
+            return Err(invalid("select an original accepted clean assembly/recipe/import master; recursive derivative parents are unsupported"));
         }
     }
     let source = final_video::observe(&request.source_run_directory)?;

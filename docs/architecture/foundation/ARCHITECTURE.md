@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.112
+version: 0.1.113
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Imported video finishing boundary
+
+A fixed source-video-import facade admits explicitly selected local H264/BT709 limited YUV420p8 MP4 plus exact optional 48k AAC audio through the existing serial v3 provider/runtime/validator owner. It retains the original and creates an FFV1 RGB8 master under a declared color conversion, comparing every decoded frame in that conversion domain and preserving complete clocks/audio packets. Only current accepted native completion projects that new artifact as a clean archival master for the existing finishing coordinator; clean denotes no newly authored finish, not removal of baked source marks or certification of foreign history. Source hashing and intent alone grant no media acceptance. Proposed ADR0062 records this boundary; native, visual, installation and release qualification remain separate.
+
 
 ## Observed master media helpers
 

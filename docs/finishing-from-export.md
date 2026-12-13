@@ -6,8 +6,8 @@ master, then generate an ordinary finite finishing request. They launch no media
 extract no frames, acquire no models and request no upscale. Subsequent
 `video variants plan/run/status/resume` keep all existing native acceptance.
 
-Supported roots are current accepted assembly/source recipes with one clean
-master, and fixed native destination-video, share, text/PNG branding or caption
+Supported roots are current accepted assembly/source recipes and native
+[source-video imports](source-video-import.md) with one clean master, and fixed native destination-video, share, text/PNG branding or caption
 delivery children with their exact accepted parent references. Navigation is
 limited to eight owners and rechecks every current completion/plan. Select the
 actual exported artifact ID and original source-lineage ID; ambiguity refuses.
@@ -38,5 +38,6 @@ The final variants are encoded directly from the retained master and preserve
 their native exact clock/audio/QC/byte-cap requirements.
 
 Source and refusal controls are authored; compiler/tests/schema/native/media/
-Mac execution are NOT RUN. This is accepted-export navigation, not external
-video import, creative review, publication or release qualification.
+Mac execution are NOT RUN. This is accepted-export navigation. Foreign MP4 files first need the separate
+native import owner; navigation grants no creative review, publication or
+release qualification.
