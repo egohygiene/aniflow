@@ -14,3 +14,17 @@ Managed source integration follows in the dependent checkpoint.
 
 The pure geometry/resource controls are authored, not executed. No working model,
 native ABI/quality, install or release is established. Proposed ADR0061 is null.
+
+## Managed source selection
+
+Managed settings may now combine explicit CPU selection and upscale_target.
+Nonlaunching plans leave geometry/dependencies conditional and do not read
+absent CPU prefix/model/catalog bytes. Explicit preparation observes the source
+before neural acquisition. Already/above-target uses the existing source-bound
+bypass packet and ordinary policy-only recipe; no CPU dependency is resolved.
+Execute must match the selected native model factor before acquisition.
+
+Explicit resource review uses the CPU observer schema and the same target
+geometry policy. Bypass needs no CPU cache/acquisition demand; extraction,
+mandatory tools, assembly and validator costs remain. This is source wiring,
+not executed native/host/quality or installation qualification.

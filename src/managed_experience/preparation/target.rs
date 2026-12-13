@@ -44,6 +44,7 @@ pub(super) fn observe(request:&Request,effective:&ManagedMusicVideoConfiguration
         return Err(invalid("source changed during target profile observation"));
     }
     let decision=decide_geometry(observed.width,observed.height,Some(policy))?;
+    super::super::cpu::require_target_scale(effective,&decision)?;
     if decision.output_scale.is_some(){return Ok(None);}
     let binding=BypassBinding{source_sha256:source.sha256.clone(),source_byte_count:source.byte_count,
         width:observed.width,height:observed.height,frame_count:observed.frame_count,ffprobe,

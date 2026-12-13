@@ -7,8 +7,10 @@ pub(super) fn observe_without_neural(request:&Request,token:&CancellationToken)-
     if settings.interpolation.is_some(){return Err(configuration("target storage review does not yet represent selected RIFE costs"));}
     if let Some(path)=&settings.ffmpeg{super::super::resolve::hash_file(&super::super::resolve::absolute(path.clone())?,true)?;}
     let parent=super::super::resolve::absolute(request.output_directory.clone())?;
+    let cpu=super::super::cpu::selected(settings);
+    let native_scale=cpu.map_or(4,|(selection,_)|selection.model().scale() as u8);
     let input=operator_preflight::Request{
-        schema:operator_preflight::REQUEST_SCHEMA.into(),
+        schema:(if cpu.is_some(){operator_preflight::CPU_REQUEST_SCHEMA}else{operator_preflight::REQUEST_SCHEMA}).into(),
         source_video:super::super::resolve::absolute(request.source_video.clone())?,
         ffprobe:available_probe(settings)?,stream_selection:settings.source_selection.clone(),
         source_limits:read_only::Limits{maximum_source_bytes:settings.maximum_source_bytes,
@@ -16,7 +18,7 @@ pub(super) fn observe_without_neural(request:&Request,token:&CancellationToken)-
             maximum_video_frames:usize::try_from(settings.maximum_frames).map_err(|_|configuration("target frame count unsupported"))?,
             maximum_observations:1_000_000,maximum_source_pixels:settings.maximum_source_pixels},
         maximum_elapsed_milliseconds:request.scan.maximum_elapsed_milliseconds,
-        native_scale:4,output_scale:settings.output_scale,frames_per_checkpoint:u16::try_from(settings.frames_per_chunk)
+        native_scale,output_scale:settings.output_scale,frames_per_checkpoint:u16::try_from(settings.frames_per_chunk)
             .map_err(|_|configuration("target checkpoint partition unsupported"))?,
         selected_component_bytes:2*TOOL_COPY_ALLOWANCE,
         workspaces:WorkspacePaths{extracted:parent.clone(),upscaled:parent.clone(),assembly:parent.clone(),components:parent},
@@ -32,7 +34,7 @@ pub(super) fn observe_without_neural(request:&Request,token:&CancellationToken)-
     Ok(Some(Report{schema:REPORT_SCHEMA.into(),configuration_sha256:canonical_sha256(settings)?,
         selected:Selection{package_id:String::new(),version:"not_selected".into(),model:"not_selected".into(),
             backend:if unknown{"target_geometry_pending"}else{"target_bypass_no_neural_selection"}.into(),
-            declared_native_scale:4,native_scale_basis:"conditional_model_profile_not_selected".into(),
+            declared_native_scale:native_scale,native_scale_basis:"conditional_model_profile_not_selected".into(),
             requested_output_scale:settings.output_scale,target_geometry,frames_per_checkpoint:settings.frames_per_chunk,
             offline:settings.tools.offline,no_download:settings.tools.no_download,roles:vec![],acquisition:None},
         processing_policy:ProcessingPolicy{maximum_source_bytes:settings.maximum_source_bytes,

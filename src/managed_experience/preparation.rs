@@ -192,7 +192,7 @@ impl Prepared {
             ||canonical_json_bytes(self)?.len() as u64>DOCUMENT_BYTES
         {return Err(invalid("prepared source identity, fields or authority differ"));}
         self.native_configuration.validate()?;
-        if super::cpu::selected(&self.effective).is_some()!=self.cpu.is_some(){
+        if (super::cpu::selected(&self.effective).is_some()&&self.target_bypass.is_none())!=self.cpu.is_some(){
             return Err(invalid("prepared CPU/backend ownership differs from the selected request"));
         }
         match (&self.upscayl,&self.target_bypass,&self.cpu){
@@ -207,8 +207,12 @@ impl Prepared {
             }
             (None,None,Some(cpu))=>{
                 super::cpu::validate_frozen(&self.effective,cpu)?;
-                let crate::music_video_recipe::MusicVideoUpscale::CpuRealesrgan{configuration}=&self.native_configuration.recipe.upscale
-                    else{return Err(invalid("CPU preparation lost its exact native backend"));};
+                let configuration=match &self.native_configuration.recipe.upscale{
+                    crate::music_video_recipe::MusicVideoUpscale::CpuRealesrgan{configuration} if self.effective.upscale_target.is_none()=>configuration,
+                    crate::music_video_recipe::MusicVideoUpscale::CpuTargetResolution{policy,configuration}
+                        if Some(policy)==self.effective.upscale_target.as_ref()=>configuration,
+                    _=>return Err(invalid("CPU preparation lost its exact native backend/target policy")),
+                };
                 if *configuration!=super::cpu::native_configuration(&self.effective,cpu,&self.native_configuration.extraction.ffmpeg)? {
                     return Err(invalid("CPU native settings differ from the frozen request"));
                 }
@@ -260,7 +264,7 @@ pub fn prepare(request:&Request,catalog:&ManagedCatalog,downloader:&dyn ManagedD
         &local_ffmpeg_pin(effective.ffprobe.as_deref(),"ffprobe")?)?;
     let mut selected=control.clone();selected.offline|=!request.allow_download;
     let target_bypass=target::observe(request,&effective,&source_before,&selected.cancellation)?;
-    let cpu=if super::cpu::selected(&effective).is_some(){Some(super::cpu::resolve(&effective,downloader,&selected)?)}else{None};
+    let cpu=if target_bypass.is_none()&&super::cpu::selected(&effective).is_some(){Some(super::cpu::resolve(&effective,downloader,&selected)?)}else{None};
     let upscayl=if target_bypass.is_some()||cpu.is_some(){None}else{
         Some(resolve_tool(catalog,&effective.tools,ManagedProvider::Upscayl,downloader,&selected)?)
     };

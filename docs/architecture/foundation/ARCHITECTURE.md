@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.100
+version: 0.1.101
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Managed CPU target selection before acquisition
+
+Managed CPU target preparation observes exact source geometry before selecting neural bytes. An admitted bypass freezes the existing source/probe/policy binding and ordinary policy-only recipe, without resolving a CPU runtime/checkpoint/catalog. Execute requires the chosen native model factor. Nonlaunching plans disclose conditional dependencies; explicit resource scans reuse the CPU source/filesystem observer and keep cache demand separate. Actual native/runtime/quality evidence remains unestablished.
+
 
 ## CPU targets within the fixed source recipe
 

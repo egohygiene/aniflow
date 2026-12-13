@@ -18,7 +18,7 @@ fn local_settings()->ManagedMusicVideoConfiguration {
     let mixed=json!({"backend":"upscayl_vulkan","selection":{"source":"managed"}});
     assert!(serde_json::from_value::<Backend>(mixed).is_err());
 }
-#[test]fn cpu_rejects_conflicting_gpu_model_scale_target_and_rife_settings_before_io(){
+#[test]fn cpu_rejects_conflicting_gpu_model_scale_and_rife_settings_before_io(){
     let mutations:[fn(&mut ManagedMusicVideoConfiguration);5]=[
         |c:&mut ManagedMusicVideoConfiguration|c.output_scale=3,
         |c:&mut ManagedMusicVideoConfiguration|c.upscayl_gpu_id=1,
@@ -63,4 +63,25 @@ fn local_settings()->ManagedMusicVideoConfiguration {
     assert!(!marker.exists());assert_eq!(source_before,std::fs::read(&request.source_video).unwrap());
     std::fs::write(weights,b"changed").unwrap();assert!(prepared.recheck(&CancellationToken::default()).is_err());
     assert!(!marker.exists());
+}
+
+#[test]fn target_planning_does_not_read_cpu_prefix_or_catalog_and_factor_changes_refuse(){
+    let mut cfg=local_settings();
+    cfg.upscale_target=Some(crate::upscale_target::UpscaleTargetPolicy{
+        schema:crate::upscale_target::UPSCALE_TARGET_POLICY_SCHEMA_V1.into(),width:64,height:32,
+        mode:crate::upscale_target::UpscaleTargetMode::Exact,force_reprocess:false});
+    cfg.validate().unwrap();
+    let before=canonical_sha256(&cfg).unwrap();
+    let planned=plan(&cfg,&CancellationToken::default()).unwrap();
+    assert!(!planned.ready);assert!(planned.tools.iter().all(|t|t.acquisition.is_none()));
+    assert!(planned.tools[0].notes.iter().any(|n|n.contains("no CPU runtime/catalog/checkpoint")));
+    let matching=crate::upscale_target::decide_geometry(32,16,cfg.upscale_target.as_ref()).unwrap();
+    require_target_scale(&cfg,&matching).unwrap();
+    let wrong=crate::upscale_target::GeometryDecision{output_scale:Some(4),..matching};
+    assert!(require_target_scale(&cfg,&wrong).is_err());
+    assert_eq!(canonical_sha256(&cfg).unwrap(),before);
+    cfg.spatial_backend=Some(Backend::CpuRealesrgan{tile_size:64,selection:Selection::Managed{
+        catalog:"/absent/catalog.json".into(),catalog_sha256:"a".repeat(64),package_id:"absent-package".into(),
+        package_sha256:"b".repeat(64),model:Model::RealesrganX2plus}});
+    assert!(plan(&cfg,&CancellationToken::default()).is_ok());
 }

@@ -353,3 +353,13 @@ fn explicit_cpu_operator_keeps_native_two_and_python_roles_separate_from_ncnn() 
     assert!(!report.source_observation_attempted&&!report.application_outputs_created&&!report.native_qualified);
     selected.schema=REQUEST_SCHEMA.into();assert!(selected.validate().is_err());
 }
+
+#[test]fn cpu_target_without_selected_probe_stays_pending_without_writes_or_neural_lookup(){
+    let temporary=tempfile::tempdir().unwrap();let root=temporary.path().canonicalize().unwrap();
+    let mut selected=request(&root);selected.schema=CPU_REQUEST_SCHEMA.into();selected.native_scale=2;selected.output_scale=2;
+    let policy=crate::upscale_target::UpscaleTargetPolicy{schema:crate::upscale_target::UPSCALE_TARGET_POLICY_SCHEMA_V1.into(),
+        width:64,height:32,mode:crate::upscale_target::UpscaleTargetMode::Exact,force_reprocess:false};
+    let before=names(&root);let(report,target)=observe_target(&selected,&policy,&CancellationToken::default()).unwrap();
+    assert_eq!(report.schema,CPU_REPORT_SCHEMA);assert!(target.is_none());assert!(report.source_observation.is_none());
+    assert!(!report.processing_authorized&&!report.native_qualified);assert_eq!(names(&root),before);
+}
