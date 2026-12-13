@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.105
+version: 0.1.106
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Managed CPU remaining capacity composition
+
+Exact frozen preparation and accepted source/prepared-frame seams now select the CPU remaining owner and native disk formula. The same grouped filesystem/assembly/validator comparison combines conditional one-copy credit without subtracting existing allocation twice. Distinct CPU resource/report identities are delivered through the existing explicit remaining command; legacy NCNN delivery remains. Selected RIFE costs refuse this spatial-only observation rather than disappearing. Native source, manifest, model/prefix and preparation identities are rechecked; physical placement, arbitrary retry lifetime and actual resume remain separate.
+
 
 ## CPU accepted-checkpoint remaining storage
 

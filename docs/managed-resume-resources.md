@@ -40,3 +40,18 @@ the nested checkpoint observation cost. Blocked kernel I/O is not preempted.
 All new code/controls are authored, NOT RUN. Intended Mac/native recovery,
 physical volume faults, size/quality and final release acceptance remain
 Flow88/Aniflow302 work.
+
+## Explicit CPU source selection
+
+The existing remaining command now dispatches the exact frozen CPU source packet
+to the CPU native/current-chunk owner and emits a distinct
+aniflow.managed-cpu-resume-resource-review/v1 report. See
+[CPU remaining resources](cpu-remaining-resources.md). Plain and CPU-target
+execute routes share the same source/prepared seam and grouped capacity owner.
+No CPU bypass, loose index or missing native child creates checkpoint credit.
+
+This is spatial-only: selected RIFE is explicitly refused for both backends until
+its full remaining costs are represented. Current byte/role-root observations
+remain conditional and cannot establish actual output-device placement, quota,
+arbitrary repeated failure bounds, native readiness, reuse or cleanup authority.
+All compiler/tests/schema/native/media/host/install/release work is NOT RUN.

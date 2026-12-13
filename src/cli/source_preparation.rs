@@ -109,11 +109,10 @@ pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResul
                     maximum_elapsed_milliseconds:checkpoint_timeout_milliseconds,
                     maximum_read_bytes:checkpoint_read_bytes,..Default::default()},
             };
-            let report=aniflow::managed_experience::preflight::remaining::observe(&request,&token)?;
+            let report=aniflow::managed_experience::preflight::remaining::observe_selected(&request,&token)?;
             print_result(name,presentation,&report,||{
-                println!("Owner-verified accepted PNGs: {}; remaining native upscale allowance {} bytes; future assembly {} bytes",
-                    report.remaining.verified.verified_accepted_pngs,report.upscale_remaining_additional_allowance_bytes,
-                    report.future_assembly_allowance_bytes);
+                let(accepted,remaining,assembly)=report.summary();
+                println!("Owner-verified accepted PNGs: {accepted}; remaining native upscale allowance {remaining} bytes; future assembly {assembly} bytes");
                 println!("Capacity uses conditional accepted-copy placement; actual resume revalidates. No processing, reuse, cleanup or reservation authority.");
             })
         }

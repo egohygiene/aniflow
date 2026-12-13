@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aniflow.cpu-resource-report/v1",
+  "description": "Current native CPU source/component bytes and the same finite disk admission math. Prefix is external, RSS/host/quality not qualified; capacity is volatile and grants no authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "configuration_sha256",
+    "plan_sha256",
+    "source_sha256",
+    "frame_index_sha256",
+    "disk",
+    "cpu_prefix_verified_bytes",
+    "cpu_prefix_verified_files",
+    "measured_rss_bytes",
+    "native_qualified",
+    "output_reuse_authority"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.cpu-resource-report/v1"
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "plan_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "frame_index_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "disk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frame_count",
+        "checkpoint_units",
+        "maximum_frames_for_selected_partition",
+        "frames_per_unit",
+        "original_source_bytes",
+        "original_index_bytes",
+        "original_png_bytes",
+        "external_original_component_bytes",
+        "output_candidates_and_accepted_copies_bound_bytes",
+        "append_only_metadata_bound_bytes",
+        "simultaneous_component_copies_bound_bytes",
+        "active_png_scratch_bound_bytes",
+        "shared_reports_bound_bytes",
+        "additional_disk_bound_bytes",
+        "working_bound_bytes",
+        "maximum_working_bytes",
+        "minimum_free_bytes",
+        "required_free_including_margin_bytes",
+        "fits_working_policy",
+        "available_bytes_observed",
+        "fits_available_storage",
+        "reservation_or_quota",
+        "retry_scope"
+      ],
+      "properties": {
+        "frame_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "checkpoint_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maximum_frames_for_selected_partition": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "frames_per_unit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "original_source_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "original_index_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "original_png_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "external_original_component_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_candidates_and_accepted_copies_bound_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "append_only_metadata_bound_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "simultaneous_component_copies_bound_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active_png_scratch_bound_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shared_reports_bound_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "additional_disk_bound_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "working_bound_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maximum_working_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minimum_free_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "required_free_including_margin_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fits_working_policy": {
+          "type": "boolean"
+        },
+        "available_bytes_observed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "fits_available_storage": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "reservation_or_quota": {
+          "const": false
+        },
+        "retry_scope": {
+          "type": "string"
+        }
+      }
+    },
+    "cpu_prefix_verified_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cpu_prefix_verified_files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "measured_rss_bytes": {
+      "type": "null"
+    },
+    "native_qualified": {
+      "const": false
+    },
+    "output_reuse_authority": {
+      "const": "none; actual resume revalidates independently"
+    }
+  }
+}
