@@ -27,7 +27,7 @@ fn fixture()->(tempfile::TempDir,Prepared,ManagedCatalog,Downloads) {
     }
     let catalog=ManagedCatalog {schema:MANAGED_CATALOG_SCHEMA.into(),revision:"fixture-v1".into(),
         packages:vec![ManagedPackage {id:"retained-anime-fixture".into(),provider:ManagedProvider::Upscayl,
-            version:"1.0.0".into(),platform:ManagedPlatform::current(),backend:"vulkan".into(),
+            version:"1.0.0".into(),platform:ManagedPlatform::current(),backend:"vulkan".into(),cpu_profile:None,
             source_revision:"synthetic-source-only".into(),model_id:"realesr-animevideov3".into(),
             model_scale:4,executable:"upscayl-bin".into(),artifacts,
             licenses:vec![ManagedLicense {spdx:"MIT".into(),path:"LICENSE".into(),source_url:"https://github.com/example/source/LICENSE".into()}],
