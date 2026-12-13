@@ -212,3 +212,20 @@ fn available_bytes_key_is_explicit_but_null_remains_unknown() {
     value["filesystems"][0].as_object_mut().unwrap().remove("available_bytes");
     assert!(Request::from_json_slice(&serde_json::to_vec(&value).unwrap()).is_err());
 }
+
+#[test]
+fn explicit_cpu_two_preserves_clock_without_changing_legacy_ncnn_admission() {
+    let mut r=request();r.native_scale=2;r.output_scale=2;
+    assert!(r.validate().is_err());
+    r.schema=CPU_REQUEST_SCHEMA.into();
+    for prerequisite in &mut r.prerequisites {if prerequisite.role=="upscayl"{prerequisite.role="python".into();}}
+    let report=estimate(&r).unwrap();
+    assert_eq!(report.schema,CPU_REPORT_SCHEMA);
+    assert_eq!((report.geometry.native_width,report.geometry.native_height),(64,32));
+    assert_eq!((report.geometry.duration_numerator,report.geometry.duration_denominator),(4004,30000));
+    assert!(!report.processing_authorized&&!report.native_qualified&&!report.free_space_observed);
+    assert_eq!(report.output_reuse_authority,"none");
+    r.output_scale=4;assert!(r.validate().is_err());
+    r.native_scale=4;r.output_scale=4;r.validate().unwrap();
+    r.frames_per_checkpoint=1;assert!(r.validate().is_err());
+}

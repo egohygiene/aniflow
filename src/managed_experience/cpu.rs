@@ -213,19 +213,23 @@ pub fn resolve(cfg:&ManagedMusicVideoConfiguration,downloader:&dyn ManagedDownlo
         }
     }
 }
-pub fn recheck(cfg:&ManagedMusicVideoConfiguration,resolved:&Resolved,token:&CancellationToken)->Result<()> {
+/// Existing installed/manual byte observation only; never takes a store writer
+/// or performs acquisition/native execution.
+pub fn current(cfg:&ManagedMusicVideoConfiguration,token:&CancellationToken)->Result<Resolved> {
     cfg.validate()?;check(token)?;
     let (selection,_)=selected(cfg).ok_or_else(||invalid("CPU is not selected"))?;
-    let current=match selection {
-        Selection::Local{python,runtime,model,weights,weights_sha256}=>local(python,runtime,*model,weights,weights_sha256,token)?,
+    match selection {
+        Selection::Local{python,runtime,model,weights,weights_sha256}=>local(python,runtime,*model,weights,weights_sha256,token),
         Selection::Managed{package_id,..}=>{
             let catalog=catalog(cfg,token)?.ok_or_else(||invalid("CPU catalog missing"))?;
             host(package(&catalog,selection)?)?;
             let store=ManagedStore::new(cache_root(cfg)?)?;
-            installed(cfg,selection,&catalog,store.inspect(&catalog,package_id)?,token)?
+            installed(cfg,selection,&catalog,store.inspect(&catalog,package_id)?,token)
         }
-    };
-    if current!=*resolved{return Err(invalid("frozen CPU selection/runtime/checkpoint/package changed"));}
+    }
+}
+pub fn recheck(cfg:&ManagedMusicVideoConfiguration,resolved:&Resolved,token:&CancellationToken)->Result<()> {
+    if current(cfg,token)?!=*resolved{return Err(invalid("frozen CPU selection/runtime/checkpoint/package changed"));}
     Ok(())
 }
 pub(crate) fn retain(resolved:&Resolved,configuration_sha256:&str)->Result<Option<String>> {

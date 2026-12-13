@@ -44,9 +44,7 @@ CPU output/protection covers the full runtime prefix, checkpoint, selected
 catalog and managed roots. A changed dependency, mixed CPU/NCNN binding, forged
 ownership, source or prepared configuration refuses reuse.
 
-The direct managed music-video convenience route is added by the next dependent
-checkpoint; the frozen native configuration already uses the established native
-source recipe. No curated CPU package/asset/checksum is invented. Real ABI/
+The direct managed music-video convenience route now lowers the same frozen native configuration; see [the operator journey](managed-cpu-journey.md). No curated CPU package/asset/checksum is invented. Real ABI/
 relocation/license/offline/native/performance/RSS/quality and release checks
 remain final existing gates. All builds/tests/schema/native/install execution
 in this sprint remains NOT RUN.

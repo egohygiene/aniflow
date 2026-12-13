@@ -136,6 +136,11 @@ impl ManagedCatalog {
 impl ManagedPackage {
     pub fn validate(&self) -> crate::Result<()> {
         identifier(&self.id)?;
+        // Leave room for the enclosing receipt inside the store's existing
+        // 8 MiB document reader; never install a receipt it cannot read back.
+        if serde_json::to_vec(self).map_err(io)?.len()>7_340_032 {
+            return Err(dependency("managed package declaration exceeds the bounded receipt allowance"));
+        }
         relative(&self.executable)?;
         if self.version.is_empty()
             || self.source_revision.is_empty()

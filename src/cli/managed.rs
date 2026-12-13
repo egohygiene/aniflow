@@ -390,9 +390,6 @@ pub(super) fn prepare_source(
     presentation: Presentation,
 ) -> Result<Option<aniflow::music_video_recipe::SourceMusicVideoConfiguration>> {
     configuration.validate()?;
-    if managed::cpu::selected(configuration).is_some(){
-        return Err(Error::new(ErrorCategory::Input,"CPU managed source currently uses explicit prepare-source plan/run/status and its frozen ordinary native configuration; the direct convenience route follows in the next checkpoint"));
-    }
     let catalog = bundled_catalog()?;
     let report = managed::plan_unobserved_source_dependencies(&catalog, configuration)?;
     if plan && !report.ready {
@@ -435,6 +432,18 @@ pub(super) fn prepare_source(
         })
         .map_err(|failure| failure.error)?;
         return Ok(None);
+    }
+    if managed::cpu::selected(configuration).is_some(){
+        if plan {
+            let selected=managed::cpu::current(configuration,cancellation)?;
+            return Ok(Some(managed::build_source_cpu(configuration,&selected)?));
+        }
+        let request=managed::preparation::Request{schema:managed::preparation::REQUEST_SCHEMA.into(),
+            source_video:source.to_path_buf(),configuration:configuration.clone(),
+            allow_download:!configuration.tools.offline&&!configuration.tools.no_download};
+        let prepared=managed::preparation::prepare(&request,&catalog,&HttpsDownloader,
+            &managed_control(cancellation,presentation))?;
+        return Ok(Some(prepared.native_configuration));
     }
     if !plan&&configuration.upscale_target.is_some(){
         let request=managed::preparation::Request{schema:managed::preparation::REQUEST_SCHEMA.into(),

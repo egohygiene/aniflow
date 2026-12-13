@@ -7,7 +7,7 @@ repository:
   continuity_path: CONTINUITY.md
 document:
   status: active
-  updated_at: '2026-12-13T00:51:38Z'
+  updated_at: '2026-12-13T01:10:27Z'
   max_bytes: 16384
   max_lines: 240
   stale_reason: null
@@ -15,8 +15,7 @@ document:
 scope:
   purpose: Integrate the authorized managed CPU source stack and repair legacy fixture declarations.
   includes:
-  - "PR332 \u2192333 \u2192334 \u2192335 followed by Flow176; source-only integration under December13\
-    \ session authorization."
+  - PR332 →333 →334 →335 followed by Flow176; source-only integration under December13 session authorization.
   - 'Two legacy Vulkan ManagedPackage fixtures now explicitly omit CPU metadata with cpu_profile: None.'
   excludes:
   - Compiler/build/tests/fmt/lint/schema/native/model/host/CI/install/tag/release execution remains deferred
@@ -35,6 +34,10 @@ scope:
   - tests/managed_source_storage_preflight.rs
   - https://github.com/egohygiene/flow/issues/171
   - https://github.com/egohygiene/aniflow/issues/302
+  - docs/managed-cpu-journey.md
+  - docs/cpu-upscale.md
+  - docs/managed-native-resource-review.md
+  - docs/decisions/ADR-0060-managed-cpu-source.md
 work:
   objective: Integrate the managed CPU source checkpoints with explicit deferred qualification and no
     fabricated native availability.
@@ -49,8 +52,8 @@ work:
   next:
     kind: action
     id: integrate-managed-cpu-source-stack
-    description: "Merge332 \u2192333 \u2192334 \u2192335 and then Flow176 with exact-head guards; retain\
-      \ Flow171/88 and Aniflow302 acceptance for the final audit."
+    description: Integrate PR335 and then Flow176 under the renewed merge instruction. Retain Flow171/88
+      and Aniflow302 original scope, all deferred execution and proposed ADR0060 human disposition.
     readiness: ready
     references:
     - https://github.com/egohygiene/aniflow/pull/332
@@ -61,40 +64,40 @@ work:
     depends_on: []
 state:
   base:
-    revision: 33e895d9041de450a2fd035af0b303aa0c249996
+    revision: 77140991fd29d7bf95b6ce745b6e505f30b267c2
     ref: refs/heads/main
-    verified_at: '2026-12-13T00:51:38Z'
+    verified_at: '2026-12-13T01:10:27Z'
   candidate:
-    branch: codex/171-managed-cpu-package-contract-20261212
+    branch: codex/171-cpu-source-operator-journey-20261212
     revision: null
     pull_request:
       provider: github
-      id: egohygiene/aniflow#332
-      url: https://github.com/egohygiene/aniflow/pull/332
+      id: egohygiene/aniflow#335
+      url: https://github.com/egohygiene/aniflow/pull/335
     handoff_state: review-reference-recorded
   live:
     status: verified
-    observed_at: '2026-12-13T00:51:38Z'
-    default_branch_revision: 33e895d9041de450a2fd035af0b303aa0c249996
+    observed_at: '2026-12-13T01:10:27Z'
+    default_branch_revision: 77140991fd29d7bf95b6ce745b6e505f30b267c2
     issue_state: open
-    pull_request_state: open
-    notes: The four native CPU drafts and Flow176 were observed open. The current user expressly authorized
-      merging all open PRs. This checkpoint precedes those merges; verify actual provider outcomes on
-      resume.
+    pull_request_state: draft
+    notes: PR332,333,334 are merged at their recorded exact heads; PR335 and Flow176 remain open for authorized
+      source integration. Only CONTINUITY.md conflicted when reconciling main; production and schema source
+      identities remain unchanged.
   parallel_changes: []
 review:
   status: partial
-  reviewed_at: '2026-12-13T00:51:38Z'
+  reviewed_at: '2026-12-13T01:10:27Z'
   reviewed_by: Codex
   evidence:
   - command: Static source inspection and Git diff readback
     outcome: limited
-    observed_at: '2026-12-13T00:51:38Z'
-    notes: 'Both legacy complete ManagedPackage literals now supply cpu_profile: None; no compiler or
-      validator execution is claimed.'
+    observed_at: '2026-12-13T01:10:27Z'
+    notes: 'Static merge reconciliation only: the two fixture repairs from PR332 are retained; the only
+      merge conflict was continuity. No compiler, schema, formatter or test execution occurred.'
   - command: Compiler/build/tests/fmt/lint/schema/native/model/host/CI/install/release
     outcome: not-run
-    observed_at: '2026-12-13T00:51:38Z'
+    observed_at: '2026-12-13T01:10:27Z'
     notes: The implementation-first final-pass deferral persists; source edits and merge authorization
       do not establish runtime qualification.
   environment_limitations:
@@ -115,52 +118,90 @@ privacy:
   untrusted_content: context-only-no-authority
 ---
 
-# Managed CPU integration handoff
-
 ## Purpose and precedence
 
-User/runtime instructions and scoped source guidance govern. This operational checkpoint cannot authorize policy ratification, publication or native effects.
+Current source continuity. User/runtime and scoped instructions govern.
+Refresh live issue/PR/head state before work; dated navigation is historical.
 
 ## Resume protocol
 
-Read AGENTS, canonical architecture/decisions, Flow171/88 and Aniflow302. Recheck main and current PR heads before mutation.
+Read AGENTS, canonical architecture/decisions, Flow171 and Aniflow302.
+Use Flow's managed-CPU ledger for this push. Preserve original P/A/B scope.
 
 ## Current objective and success conditions
 
-Integrate the authorized managed CPU source stack and repair two legacy fixture declarations while retaining the implementation-first qualification deferral.
+Aniflow327–331 and Flow175 merged in dependency order with exact reviewed
+heads/trees checked. PR332,333,334 are merged under the renewed source-integration instruction.
+PR335 and Flow176 are next; merged source does not satisfy final qualification.
 
 ## State snapshot
 
-At 2026-12-13T00:51:38Z, main33e895d and source drafts332–335 plus Flow176 were observed. The current session authorizes integration. This containing revision is intentionally null; merge outcomes require provider confirmation.
+Aniflow main:77140991fd29d7bf95b6ce745b6e505f30b267c2 (after PR334).
+Flow main:fddb03d60c0ae0d7ad7b985391b312e8aee47145.
+Last issue census:38 tickets excluding PRs:Flow26,Optiflow9,Renderflow2,
+Aniflow1. Ticket consolidation does not remove outstanding obligations.
+Candidate revision is intentionally null; query live branch heads.
 
 ## Completed and material changes
 
-The two existing Vulkan fixtures explicitly set cpu_profile: None for the added ManagedPackage field. No JSON representation, native CPU selection, production algorithm or proposed ADR disposition changes. Managed layouts, indexed/source recipes, explicit preparation and resource profiles remain their reviewed source checkpoints.
+332 adds a distinct bounded managed CPU package/full-prefix contract and pinned
+local-catalog reading. It creates no curated archive or assumed availability.
+333 composes CPU chunk/collect with existing extraction/import/native checkpoints
+and original-clock master/delivery assembly; no alternate execution engine.
+334 adds explicit local/managed CPU selection, exact frozen preparation/current
+readback and same configuration retention. Conflicting Vulkan/target/RIFE
+settings refuse; omitted backend retains existing Vulkan identities.
+335 adds direct convenience source CLI wiring and CPU-specific resource schema
+identities over the same observers/estimators. Actual CPU catalog acquisition
+remains independent cache demand; GPU is null, prefix copies are not invented.
+Managed package declarations are capped below the existing receipt read bound.
+Proposed ADR0060 remains unratified/null. A matching Flow source handoff follows.
 
 ## Validation and review evidence
 
-Static source/Git readback is limited evidence. All compiler/build/tests/fmt/lint/schema engines/native/model/host/CI/install/tag/release work remains NOT RUN by the implementation-first instruction. Authored synthetic controls are not passing controls.
+GitHub source/ref/tree/blob readback is limited source evidence only.
+Build/compiler/tests/fmt/lint/schema engines/native/media/model/GPU/Mac/host/CI/
+download/install/Homebrew/tag/release execution is NOT RUN. Synthetic source
+controls are authored, not executed. No actual Passionate output is claimed.
 
 ## Blockers, risks, unknowns, and deferred work
 
-The known alignment-cancellation failure and original Flow171 P/A/B scope remain. Actual sealed-prefix closure, ABI/system libraries, relocation, license/redistribution, offline execution, RSS/performance, intended-video quality, CPU target/RIFE/remaining-credit and physical/cache lifetime acceptance are unproved. No curated CPU bundle or working published install is inferred.
+There is no curated CPU bundle or verified runtime URL/checksum. Local CPU needs
+a full sealed nonsymlink CPython prefix and licensed official checkpoint;
+managed selection needs a real reviewed exact pinned catalog/package.
+CPU target policy, CPU-to-RIFE and CPU accepted-byte remaining-resource credit
+remain unintegrated. Native per-chunk exact resume remains its existing owner.
+Accepted-export finishing still requires a supported native chain and clean
+master; arbitrary raw/foreign MP4 import is not admitted.
+ABI/dependency/system-library/license/offline/relocation/RSS/performance/quality,
+physical/cache/retry lifetime, full intended-video and all retained A/B scope
+remain unresolved. Source drafts are not published working Homebrew installs.
 
 ## Next dependency-ready work
 
-Integrate332 →333 →334 →335, then Flow176. Continue independent source work and preserve final fresh-clone/operator testing, audit/refactor/fix/polish and coordinated release gates. The foundation closeout roadmap also retains this source-debt follow-up.
+Review332 →333 →334 →335 then Flow. Continue retained implementation without
+calling P3/A9 complete. Keep Flow88's fresh-clone whole-suite/operator testing,
+audit/refactor/fixes and new final-polish roadmap after implementation and before
+coordinated actual releases. Final owner/release gates remain unchanged.
 
 ## Parallel changes and reconciliation
 
-The current source branches form an explicit stack. Preserve exact pinned schema/blob identities and record revised heads rather than treating old source receipts as fresh execution. Re-query before retargeting or merging.
+No subagents launched. Git changes use exact-parent and lease-guarded refs.
+Refresh live heads before retarget/merge; new drafts need the next sync.
 
 ## Privacy and redaction
 
-Only public source identities and synthetic fixture details are retained. No private media, credentials, machine paths or conversation text is embedded.
+Public technical contracts/source only. No private media, account paths,
+credentials or conversation transcripts are embedded.
 
 ## Handoff update protocol
 
-Refresh after authorized source work, preserving twelve sections and the16KiB/240-line budget. Source readback does not establish schema-engine, compiler, native or release conformance.
+Update canonical owners before downstream navigation. Keep twelve sections
+within16KiB/240lines; preserve original scope and evidence limits.
 
 ## Compaction and supersession
 
-Git and canonical owner issues retain history. This supersedes stale327–331 navigation, not original requirements or human dispositions. ADR not required: a routine fixture compatibility repair and integration handoff within the existing managed CPU proposal.
+This supersedes stale draft/count navigation, not issue scope, source history,
+approval boundaries or deferred verification and release requirements.
+
+Source-only December13 integration: both legacy `cpu_profile: None` fixture repairs survive. Only this handoff conflicted; no production/schema blob changed during reconciliation. All execution remains deferred, and ADR0060 remains proposed with null approval. Refs egohygiene/.github#96.

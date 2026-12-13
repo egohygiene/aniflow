@@ -17,7 +17,11 @@ pub(crate) fn selection(configuration:&ManagedMusicVideoConfiguration,catalog:&M
         cache_directory:match &configuration.tools.cache_directory{Some(path)=>super::super::resolve::absolute(path.clone())?,None=>super::super::default_cache_directory()?},
         package:None,settings_permit_transport:!configuration.tools.offline&&!configuration.tools.no_download,
         preparation_approval_required:true,same_filesystem_install_observed:None,acquisition_performed:false,cleanup_authority:false,reservation:false});}
-    let planned=plan_source_dependencies(catalog,configuration)?;
+    let cpu_catalog=crate::managed_experience::cpu::catalog(configuration,token)?;
+    let catalog=cpu_catalog.as_ref().unwrap_or(catalog);
+    let planned=if crate::managed_experience::cpu::selected(configuration).is_some(){
+        crate::managed_experience::cpu::plan(configuration,token)?
+    }else{plan_source_dependencies(catalog,configuration)?};
     if planned.tools.len()!=1{return Err(configuration_error("cache review requires one plain spatial selection"));}
     let tool=&planned.tools[0];
     let package=if tool.acquisition.is_some(){

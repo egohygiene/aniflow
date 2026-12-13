@@ -134,7 +134,7 @@ pub fn describe() -> ReleaseContract {
                     "separately reviewed/licensed exact local RRDB checkpoint; native 2x general or 4x anime",
                     "current exact source/index/runtime/decoder/model bindings and bounded whole-chunk retries",
                     "actual host/ABI/RSS/performance/quality/offline and release qualification remain deferred",
-                    "native CLI/library plus existing assembly; managed/Flow CPU selection and CPU-to-RIFE not implemented"],
+                    "native CLI/library and explicit managed source selection; Flow adapter evidence and CPU-to-RIFE remain separate"],
                 source_mutation:false,
             },
             Profile {
@@ -319,6 +319,10 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("cpu-storage-preflight-request-v1",include_bytes!("../docs/contracts/cpu-storage-preflight-request-v1.schema.json")),
+            schema("cpu-storage-preflight-report-v1",include_bytes!("../docs/contracts/cpu-storage-preflight-report-v1.schema.json")),
+            schema("cpu-operator-preflight-request-v1",include_bytes!("../docs/contracts/cpu-operator-preflight-request-v1.schema.json")),
+            schema("cpu-operator-preflight-report-v1",include_bytes!("../docs/contracts/cpu-operator-preflight-report-v1.schema.json")),
             schema("managed-cpu-selection-v1",include_bytes!("../docs/contracts/managed-cpu-selection-v1.schema.json")),
             schema("managed-cpu-resolved-v1",include_bytes!("../docs/contracts/managed-cpu-resolved-v1.schema.json")),
             schema("cpu-upscale-configuration-v1",include_bytes!("../docs/contracts/cpu-upscale-configuration-v1.schema.json")),

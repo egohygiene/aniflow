@@ -111,8 +111,4 @@ AAC-packet/silence policy, lossless master, separate lossy delivery, full decode
 and final-file checks. A loose index declares mapping and cannot prove historical
 CPU processing or visual quality.
 
-Managed source-preparation/Flow CPU selection, automatic frozen runtime/model
-acquisition and CPU-to-RIFE orchestration are **not implemented** here. They
-remain Flow171 P3/A9 follow-through with real runtime/checkpoint licensing,
-intended-host/quality/performance observations and final packaging. The managed
-Vulkan path retains its current behavior.
+Explicit managed source preparation and the direct source CLI are now authored in the dependent CPU journey. They can acquire only an explicitly pinned reviewed catalog/package; there is no curated default CPU archive. Flow selection follows in its separate draft. CPU-to-RIFE, target policy, accepted-byte credit and real runtime/checkpoint/host/quality/performance/license/release evidence remain retained. See [managed CPU journey](managed-cpu-journey.md). The Vulkan defaults remain unchanged.

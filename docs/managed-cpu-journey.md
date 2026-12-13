@@ -1,0 +1,81 @@
+# Managed CPU operator journey
+
+This is proposed source behavior. No build/schema/native/model/install command
+was executed in this sprint, and no working Homebrew/CPU release is claimed.
+
+## Select the backend explicitly
+
+The existing managed-music-video/v1 configuration accepts spatial_backend:
+
+    {
+      "backend": "cpu_realesrgan",
+      "selection": {
+        "source": "managed",
+        "catalog": "/absolute/reviewed-catalog.json",
+        "catalog_sha256": "ACTUAL_CATALOG_SHA256",
+        "package_id": "EXACT_REVIEWED_CPU_PACKAGE",
+        "package_sha256": "ACTUAL_PACKAGE_DECLARATION_SHA256",
+        "model": "realesrgan_x2plus"
+      },
+      "tile_size": 64
+    }
+
+This fragment belongs in spatial_backend; it is not a whole configuration.
+For that model set output_scale=2, select the mandatory FFmpeg/ffprobe paths,
+preserve any reviewed expected tool pins, and leave inactive NCNN/target/RIFE
+settings at their defaults. Model x4plus_anime6b instead requires native4x.
+The [schema](contracts/managed-cpu-selection-v1.schema.json) also defines exact
+local prefix/interpreter/checkpoint pins when no managed package is available.
+
+The compiled catalog still has no curated CPU archive. A real reviewed complete
+runtime/model package with actual immutable assets/digests/licenses must exist
+before managed acquisition is possible. Full-prefix/manual setup remains an
+available explicit alternative. Catalog/member/receipt byte limits are finite;
+oversized package metadata is refused before creating an unreadable receipt.
+
+## Direct source CLI
+
+The ordinary command now recognizes explicit CPU managed settings:
+
+    aniflow --output json video music-video --source-video /absolute/original.mp4 --configuration /absolute/managed-cpu.json --plan
+
+A plan with missing dependencies reports the existing source/dependency preview.
+A byte-ready plan observes existing local/installed pins and lowers the native
+configuration without taking a store writer, importing Python or acquiring
+anything. No Vulkan lookup or fallback is performed.
+
+During the final explicitly scheduled native pass, a normal --output-directory
+run uses the existing preparation owner to check mandatory tools first,
+acquire only the selected permitted package, freeze all dependencies/retention,
+then run the ordinary source recipe. Offline/no_download requires currently
+verified installed/cached data. Exact resume uses the retained native recipe
+and its accepted native child checkpoints; do not rewrite a retained packet.
+
+For Flow, keep dependency preparation and media approvals separate through
+the existing prepare-source packet. The dependent Flow checkpoint carries the
+same selector and exact schema snapshot; it does not choose a different model.
+
+## Resource observation
+
+Existing explicit source inspection/resource commands select a distinct CPU
+operator/declaration profile, retaining the same bounded source and filesystem
+owners. CPU2x/4x and Python prerequisites are explicit; legacy NCNN headers still
+require their declared native4x. The CPU estimate is not an NCNN observation.
+
+CPU prefix bytes stay outside each processing chunk and are recorded as declared
+runtime bytes. Its checkpoint + one decoder + bounded job/script copies receive
+the processing component allowance; selected package acquisition uses the
+existing independent cache-demand owner. Current installed occupancy is not
+subtracted from free space twice. Native CPU recovery uses the shared exact
+candidate/copy/checkpoint disk formula. GPU id is null for CPU and selected tile
+is the CPU tile.
+
+These reports remain advisory and nonauthoritative: no Python import/inference,
+measured tensor/RSS peak, true full native quality/ABI/license/offline qualification,
+space reservation, accepted-byte reuse credit or cleanup permission follows.
+The actual CPU native run independently checks full frames, clocks, model/runtime
+and conservative disk bounds.
+
+CPU-to-RIFE, CPU target policy and CPU-specific current accepted-byte remaining
+credit remain explicit retained follow-through. Final intended-host/Passionate
+testing, audit/refactor/polish and coordinated releases stay at the end.

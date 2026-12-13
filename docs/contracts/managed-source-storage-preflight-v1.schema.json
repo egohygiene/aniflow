@@ -37,7 +37,14 @@
       "$ref": "#/$defs/defs_allowanceBasis"
     },
     "operator": {
-      "$ref": "#/$defs/defs_operatorReport"
+      "oneOf": [
+        {
+          "$ref": "#/$defs/defs_operatorReport"
+        },
+        {
+          "$ref": "cpu-operator-preflight-report-v1.schema.json"
+        }
+      ]
     },
     "selection_elapsed_milliseconds": {
       "$ref": "#/$defs/defs_u64"
@@ -1159,13 +1166,17 @@
           "enum": [
             "executable",
             "model_parameter",
-            "model_weights"
+            "model_weights",
+            "python_prefix",
+            "pytorch_checkpoint"
           ]
         },
         "origin": {
           "enum": [
             "explicit",
-            "managed"
+            "managed",
+            "explicit_local_pin",
+            "managed_exact_inventory"
           ]
         },
         "observed_present": {
@@ -1234,13 +1245,17 @@
           "minLength": 1
         },
         "declared_native_scale": {
-          "const": 4
+          "enum": [
+            2,
+            4
+          ]
         },
         "native_scale_basis": {
           "enum": [
             "catalog_declaration",
             "current_manual_provider_profile_assumption",
-            "conditional_model_profile_not_selected"
+            "conditional_model_profile_not_selected",
+            "explicit_cpu_model_profile"
           ]
         },
         "requested_output_scale": {
@@ -1444,6 +1459,11 @@
         "interpretation": {
           "type": "string",
           "minLength": 1
+        },
+        "cpu_runtime_declared_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 68719476736
         }
       }
     },

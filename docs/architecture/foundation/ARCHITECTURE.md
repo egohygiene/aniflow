@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.97
+version: 0.1.98
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,18 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## CPU source delivery and resource profile
+
+The direct source CLI lowers explicit CPU settings through the current
+preparation and native source owners. Byte-ready plans use only current
+read/hash observation; acquisition remains a distinct explicit run effect.
+Source/storage review selects distinct CPU schema identities over the same
+bounded observer and pure estimator, preserving legacy NCNN constraints.
+CPU prefix occupancy and package acquisition stay separate from chunk copies;
+model-native geometry and Python prerequisites do not imply GPU or measured
+tensor/RSS readiness. Native admission and final qualification remain unchanged.
+
 
 ## Explicit managed spatial selection
 
