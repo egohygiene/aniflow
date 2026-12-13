@@ -125,6 +125,30 @@ pub(super) fn dispatch(command:Commands,presentation:Presentation)->CommandResul
                 },
             };
             let catalog=aniflow::toolchain::managed::bundled_catalog()?;
+            if request.configuration.interpolation.is_some(){
+                let report=if include_managed_cache{
+                    aniflow::managed_experience::preflight::temporal::cache::observe(&request,&catalog,&token)?
+                }else{aniflow::managed_experience::preflight::temporal::observe(&request,&catalog,&token)?};
+                return print_result(name,presentation,&report,||{
+                    if let Some(allowance)=&report.temporal.allowance{
+                        println!("RIFE {}x{}, {} originals -> {} derived; declared child {} bytes, device {}",
+                            allowance.width,allowance.height,allowance.source_frame_count,allowance.output_frame_count,
+                            allowance.declared_child_additional_bytes,allowance.selected_device_id);
+                    }
+                    for finding in report.spatial.inspection.advice.findings.iter()
+                        .chain(&report.spatial.native_policy.findings).chain(&report.temporal.findings).chain(&report.findings){
+                        println!("{:?} {}: {} {}",finding.severity,finding.code,finding.message,finding.next_action);
+                    }
+                    if let Some(capacity)=&report.capacity_comparison{
+                        for filesystem in &capacity.filesystems{
+                            println!("{}: required {} bytes, available {} bytes; conditional planning fits {}",
+                                filesystem.filesystem_id,filesystem.required_free_bytes,filesystem.observed_available_bytes,filesystem.planning_fits);
+                        }
+                    }
+                    println!("Combined temporal resource declarations only; cache composition complete {}. No model/media execution, reservation or qualification.",
+                        report.managed_cache_composition_complete);
+                });
+            }
             let report=if include_managed_cache {
                 aniflow::managed_experience::preflight::cache::observe(&request,&catalog,&token)?
             }else{aniflow::managed_experience::preflight::native_policy::observe(&request,&catalog,&token)?};

@@ -38,3 +38,23 @@ clock and actual accepted PNGs remain native admission. Two current observations
 refuse changed RIFE dependency pins. This report does not yet compose selected
 cache acquisition; managed_cache_composition_complete remains false until the
 dependent cache checkpoint. No partial report is called complete or published.
+
+## Independent caches and CLI delivery
+
+The existing video prepare-source resources command now selects the temporal
+report for explicit interpolation. With --include-managed-cache it observes
+both spatial and temporal selected package demand, including each cache's root,
+archives, staging and versions. Distinct root policies/offline selections are
+retained; a spatial target bypass does not skip selected RIFE.
+
+The existing filesystem owner has an explicit v2 maximum16-role entry point.
+V1 still accepts at most8 roles. Shared device aliases use minimum observed
+free space; all costs sum and one maximum reserve floor applies. Package rename
+assumptions and blocked offline/corrupt acquisition remain findings. Existing
+occupancy is not deducted again; no store writer, download, repair or cleanup
+is invoked. Catalog/cache selection is reobserved before the result is returned.
+
+managed_cache_composition_complete describes represented cache placements,
+not successful processing. Unknown source/temporal geometry or unavailable
+filesystems cannot become a fit. Host/RAM values remain declarations and
+logical costs are not actual physical peaks or limits on arbitrary retries.

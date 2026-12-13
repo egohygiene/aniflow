@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.109
+version: 0.1.110
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,11 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Independent spatial and temporal cache capacity
+
+Combined temporal resource review retains independent selected cache roots/policies for spatial and RIFE dependencies. Existing installer demand and rename rules feed the same descriptor-bound filesystem grouping. An explicit sixteen-role v2 profile composes both four-location caches plus workspace/validator costs; legacy v1 keeps eight roles. Minimum alias availability and maximum reserve floor remain, with no duplicated free-space credit, acquisition, cleanup or reservation authority. The existing resource CLI selects the distinct complete temporal report and retains legacy plain delivery.
+
 
 ## Complete temporal source resource composition
 

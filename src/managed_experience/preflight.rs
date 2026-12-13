@@ -1,6 +1,6 @@
 //! Managed-source delivery into the existing read-only operator observer.
 //! This module plans dependencies; it never resolves/acquires/retains them.
-use super::{local_ffmpeg_pin, plan_source_dependencies, ManagedMusicVideoConfiguration};
+use super::{local_ffmpeg_pin, ManagedMusicVideoConfiguration};
 use crate::audio_inspection::AudioToolPin;
 use crate::provider::canonical_sha256;
 use crate::temporal::read_only;
@@ -202,6 +202,11 @@ pub(super) fn observe_spatial(request:&Request,catalog:&ManagedCatalog,token:&Ca
     }
     observe_selected(request,catalog,token)
 }
+pub(super) fn spatial_dependencies(settings:&ManagedMusicVideoConfiguration,catalog:&ManagedCatalog,token:&CancellationToken)
+    ->Result<super::ManagedExperiencePlan>{
+    if super::cpu::selected(settings).is_some(){super::cpu::plan_execution(settings,token)}
+    else{super::plan_experience(catalog,&settings.tools,true,false)}
+}
 fn observe_selected(request: &Request, catalog: &ManagedCatalog, token: &CancellationToken) -> Result<Report> {
     check(token)?;
     request.scan.validate()?;
@@ -222,7 +227,7 @@ fn observe_selected(request: &Request, catalog: &ManagedCatalog, token: &Cancell
     read_only::validate_selection_intent(&settings.source_selection)?;
     let started = Instant::now();
     let cpu_selected=super::cpu::selected(settings).is_some();
-    let planned = (if cpu_selected{super::cpu::plan_execution(settings,token)}else{super::plan_experience(catalog,&settings.tools,true,false)})
+    let planned = spatial_dependencies(settings,catalog,token)
         .map_err(|_| configuration("selected managed dependencies are invalid or unavailable; inspect explicit paths and catalog selection"))?;
     check(token)?;
     if planned.tools.len() != 1 || planned.tools[0].provider != (if cpu_selected{ManagedProvider::CpuRealesrgan}else{ManagedProvider::Upscayl}) {

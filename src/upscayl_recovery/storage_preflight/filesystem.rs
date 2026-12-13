@@ -11,6 +11,9 @@ use std::path::PathBuf;
 pub const REPORT_SCHEMA: &str = "aniflow.filesystem-storage-observation/v1";
 pub const COMPARISON_SCHEMA: &str = "aniflow.filesystem-storage-comparison/v1";
 const MAXIMUM_PLACEMENTS: usize = 8;
+const EXTENDED_PLACEMENTS:usize=16;
+pub const EXTENDED_REPORT_SCHEMA:&str="aniflow.filesystem-storage-observation/v2";
+pub const EXTENDED_COMPARISON_SCHEMA:&str="aniflow.filesystem-storage-comparison/v2";
 const MAXIMUM_PATH_BYTES: usize = 4096;
 const MAXIMUM_COMPONENTS: usize = 512;
 
@@ -176,7 +179,7 @@ impl Observation {
             });
         }
         Ok(Comparison {
-            schema: COMPARISON_SCHEMA.into(),
+            schema: if self.report.schema==EXTENDED_REPORT_SCHEMA{EXTENDED_COMPARISON_SCHEMA}else{COMPARISON_SCHEMA}.into(),
             filesystems,
             unavailable_roles: self.report.placements.iter()
                 .filter(|p| p.state != PlacementState::Observed)
@@ -189,9 +192,10 @@ impl Observation {
     }
 }
 
-fn validate(placements: &[Placement]) -> Result<()> {
-    if placements.is_empty() || placements.len() > MAXIMUM_PLACEMENTS {
-        return Err(invalid("filesystem observation requires one to eight placements"));
+fn validate(placements:&[Placement])->Result<()>{validate_with_limit(placements,MAXIMUM_PLACEMENTS)}
+fn validate_with_limit(placements:&[Placement],maximum:usize)->Result<()>{
+    if placements.is_empty()||placements.len()>maximum{
+        return Err(invalid(if maximum==MAXIMUM_PLACEMENTS{"filesystem observation requires one to eight placements"}else{"filesystem observation requires one to sixteen placements"}));
     }
     let mut roles = BTreeSet::new();
     for placement in placements {
@@ -377,10 +381,21 @@ pub fn observe(placements: &[Placement], token: &CancellationToken) -> Result<Ob
 
 // A private between-pass seam supports deterministic path/cancellation controls.
 // The public owner always supplies an empty closure.
-fn observe_with<F: FnOnce()>(
-    placements: &[Placement], token: &CancellationToken, between_passes: F,
-) -> Result<Observation> {
-    validate(placements)?;
+fn observe_with<F:FnOnce()>(placements:&[Placement],token:&CancellationToken,between_passes:F)->Result<Observation>{
+    observe_with_limit(placements,token,between_passes,MAXIMUM_PLACEMENTS)
+}
+/// Explicit v2 bound for two independently selected caches plus media/validator roles.
+/// The same descriptor-bound snapshot/comparison owner serves both versions.
+pub fn observe_extended(placements:&[Placement],token:&CancellationToken)->Result<Observation>{
+    observe_with_limit(placements,token,||{},EXTENDED_PLACEMENTS)
+}
+fn selected_report(placements:Vec<PlacementObservation>,filesystems:Vec<FilesystemObservation>,maximum:usize)->Observation{
+    let mut observed=report(placements,filesystems);
+    if maximum==EXTENDED_PLACEMENTS{observed.report.schema=EXTENDED_REPORT_SCHEMA.into();}
+    observed
+}
+fn observe_with_limit<F:FnOnce()>(placements:&[Placement],token:&CancellationToken,between_passes:F,maximum:usize)->Result<Observation>{
+    if maximum==MAXIMUM_PLACEMENTS{validate(placements)?;}else{validate_with_limit(placements,maximum)?;}
     cancelled(token)?;
     #[cfg(not(unix))]
     {
@@ -388,7 +403,7 @@ fn observe_with<F: FnOnce()>(
         let values = placements.iter().map(|p| unavailable(
             &p.role, PlacementState::UnsupportedPlatform, Reason::UnsupportedPlatform,
         )).collect();
-        Ok(report(values, Vec::new()))
+        Ok(selected_report(values,Vec::new(),maximum))
     }
     #[cfg(unix)]
     {
@@ -445,9 +460,35 @@ fn observe_with<F: FnOnce()>(
         cancelled(token)?;
         let results = results.into_iter().collect::<Option<Vec<_>>>()
             .ok_or_else(|| invalid("filesystem observation lost a bounded placement outcome"))?;
-        Ok(report(results, groups.into_values().collect()))
+        Ok(selected_report(results,groups.into_values().collect(),maximum))
     }
 }
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]mod extended_controls{
+    use super::*;
+    #[test]fn legacy_stays_eight_and_explicit_extension_is_finite_and_cancellable(){
+        let paths=(0..10).map(|i|Placement{role:format!("role_{i}"),directory:PathBuf::from(format!("/missing-{i}"))}).collect::<Vec<_>>();
+        assert!(validate(&paths).is_err());assert!(validate_with_limit(&paths,EXTENDED_PLACEMENTS).is_ok());
+        let token=CancellationToken::default();token.cancel();
+        assert_eq!(observe_extended(&paths,&token).unwrap_err().category(),crate::ErrorCategory::Execution);
+        let seventeen=(0..17).map(|i|Placement{role:format!("role_{i}"),directory:PathBuf::from("/missing")}).collect::<Vec<_>>();
+        assert!(validate_with_limit(&seventeen,EXTENDED_PLACEMENTS).is_err());
+    }
+    #[test]fn aliases_sum_costs_and_apply_headroom_once_across_ten_roles(){
+        let roles=(0..10).map(|i|format!("role_{i}")).collect::<Vec<_>>();
+        let placements=roles.iter().map(|role|PlacementObservation{role:role.clone(),state:PlacementState::Observed,
+            reason:None,filesystem_id:Some("unix-device-1".into()),target_exists:Some(true),missing_components:Some(0)}).collect();
+        let observed=selected_report(placements,vec![FilesystemObservation{id:"unix-device-1".into(),
+            identity:FilesystemIdentity{unix_device:1},roles:roles.clone(),minimum_available_bytes:150,
+            maximum_available_bytes:200,sample_count:20}],EXTENDED_PLACEMENTS);
+        let demands=roles.iter().map(|role|Demand{role:role.clone(),additional_bytes:10,minimum_free_bytes:20}).collect::<Vec<_>>();
+        let compared=observed.compare(&demands).unwrap();
+        assert_eq!(observed.report().schema,EXTENDED_REPORT_SCHEMA);assert_eq!(compared.schema,EXTENDED_COMPARISON_SCHEMA);
+        assert_eq!(compared.filesystems.len(),1);assert_eq!(compared.filesystems[0].required_free_bytes,120);
+        assert_eq!(compared.filesystems[0].headroom_bytes,30);assert!(!compared.processing_authorized);
+        let mut missing=demands;missing.pop();assert!(observed.compare(&missing).is_err());
+    }
+}

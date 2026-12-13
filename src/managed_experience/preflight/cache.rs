@@ -19,9 +19,7 @@ pub(crate) fn selection(configuration:&ManagedMusicVideoConfiguration,catalog:&M
         preparation_approval_required:true,same_filesystem_install_observed:None,acquisition_performed:false,cleanup_authority:false,reservation:false});}
     let cpu_catalog=crate::managed_experience::cpu::catalog(configuration,token)?;
     let catalog=cpu_catalog.as_ref().unwrap_or(catalog);
-    let planned=if crate::managed_experience::cpu::selected(configuration).is_some(){
-        crate::managed_experience::cpu::plan_execution(configuration,token)?
-    }else{plan_source_dependencies(catalog,configuration)?};
+    let planned=super::spatial_dependencies(configuration,catalog,token)?;
     if planned.tools.len()!=1{return Err(configuration_error("cache review requires one plain spatial selection"));}
     let tool=&planned.tools[0];
     let package=if tool.acquisition.is_some(){
@@ -36,18 +34,42 @@ pub(crate) fn selection(configuration:&ManagedMusicVideoConfiguration,catalog:&M
 }
 fn configuration_error(message:&str)->Error{Error::new(ErrorCategory::Configuration,message)}
 pub(crate) fn placements(review:&Review,minimum:u64)->(Vec<filesystem::Placement>,Vec<filesystem::Demand>){
+    placements_named(review,minimum,"managed_cache")
+}
+pub(super) fn placements_named(review:&Review,minimum:u64,prefix:&str)->(Vec<filesystem::Placement>,Vec<filesystem::Demand>){
     let Some(package)=&review.package else{return(vec![],vec![]);};
     let mut locations=vec![];let mut demands=vec![];
     for (role,suffix,bytes) in [
-        ("managed_cache_root","",package.additional_root_metadata_bytes),
-        ("managed_cache_archives","archives",package.additional_archive_bytes),
-        ("managed_cache_staging","staging",package.additional_staging_bytes),
-        ("managed_cache_versions","versions",package.additional_version_bytes),
+        ("root","",package.additional_root_metadata_bytes),
+        ("archives","archives",package.additional_archive_bytes),
+        ("staging","staging",package.additional_staging_bytes),
+        ("versions","versions",package.additional_version_bytes),
     ] {
-        locations.push(filesystem::Placement{role:role.into(),directory:review.cache_directory.join(suffix)});
-        demands.push(filesystem::Demand{role:role.into(),additional_bytes:bytes,minimum_free_bytes:minimum});
+        locations.push(filesystem::Placement{role:format!("{prefix}_{role}"),directory:review.cache_directory.join(suffix)});
+        demands.push(filesystem::Demand{role:format!("{prefix}_{role}"),additional_bytes:bytes,minimum_free_bytes:minimum});
     }
     (locations,demands)
+}
+pub(super) fn assess_observed(cache:&mut Review,observed:&filesystem::Report,prefix:&str)->(bool,Vec<advice::Finding>){
+    let mut findings=vec![];
+    let Some(package)=&cache.package else{return(true,findings);};
+    let selected_prefix=format!("{prefix}_");
+    let ids:Vec<_>=observed.placements.iter().filter(|p|p.role.starts_with(&selected_prefix))
+        .map(|p|p.filesystem_id.as_deref()).collect();
+    let complete=ids.len()==4&&ids.iter().all(Option::is_some);
+    let same=complete&&ids.windows(2).all(|p|p[0]==p[1]);
+    cache.same_filesystem_install_observed=complete.then_some(same);
+    if package.acquisition_blocked{
+        findings.push(advice::Finding{code:"managed_acquisition_blocked".into(),severity:advice::Severity::Blocker,
+            message:"Selected package requires unavailable offline artifacts or explicit corrupt-store repair; space does not grant acquisition authority.".into(),
+            next_action:"Preserve offline/no-download and originals; select verified/manual assets or separately approved acquisition/repair.".into()});
+    }
+    if package.requires_same_filesystem_rename&&complete&&!same{
+        findings.push(advice::Finding{code:"managed_cross_filesystem_install".into(),severity:advice::Severity::Blocker,
+            message:"Selected cache root/archive/staging/version paths span devices; the installer requires same-filesystem renames.".into(),
+            next_action:"Select a compatible cache filesystem explicitly; do not adopt partial package trees.".into()});
+    }
+    (complete,findings)
 }
 /// Explicit source scan, cache selection and grouped current capacity snapshots.
 /// Original observe() remains unchanged unless the caller opts into this join.
@@ -78,24 +100,8 @@ pub fn observe(request:&Request,catalog:&ManagedCatalog,token:&CancellationToken
     locations.extend(cache_locations);demands.extend(cache_demands);
     let observed=filesystem::observe(&locations,token)?;
     let comparison=observed.compare(&demands)?;
-    if let Some(package)=&cache.package{
-        let cache_ids:Vec<_>=observed.report().placements.iter()
-            .filter(|p|p.role.starts_with("managed_cache_")).map(|p|p.filesystem_id.as_deref()).collect();
-        let complete=cache_ids.len()==4&&cache_ids.iter().all(Option::is_some);
-        let same=complete&&cache_ids.windows(2).all(|p|p[0]==p[1]);
-        cache.same_filesystem_install_observed=complete.then_some(same);
-        report.native_policy.cache_capacity_compared=complete;
-        if package.acquisition_blocked{
-            report.native_policy.findings.push(advice::Finding{code:"managed_acquisition_blocked".into(),
-                severity:advice::Severity::Blocker,message:"Selected package requires unavailable offline artifacts or explicit corrupt-store repair; a space allowance grants no acquisition/repair authority.".into(),
-                next_action:"Keep offline/no-download and originals intact; explicitly select supported manual/verified assets or a separate approved acquisition/repair.".into()});
-        }
-        if package.requires_same_filesystem_rename&&complete&&!same{
-            report.native_policy.findings.push(advice::Finding{code:"managed_cross_filesystem_install".into(),
-                severity:advice::Severity::Blocker,message:"Selected cache root/archive/staging/version directories span devices; the existing installer requires atomic same-filesystem renames.".into(),
-                next_action:"Select one compatible cache filesystem explicitly; do not copy/adopt partial package trees.".into()});
-        }
-    }
+    let (complete,findings)=assess_observed(&mut cache,observed.report(),"managed_cache");
+    report.native_policy.cache_capacity_compared=complete;report.native_policy.findings.extend(findings);
     report.capacity_observation=Some(observed.report().clone());
     report.capacity_comparison=Some(comparison);report.managed_cache=Some(cache);
     check(token)?;Ok(report)
