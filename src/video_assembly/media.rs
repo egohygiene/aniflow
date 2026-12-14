@@ -1164,6 +1164,12 @@ fn validate_output(
             "AAC passthrough changed packet payload, exact timing, configuration or skip/discard semantics",
         ));
     }
+    validate_picture_profile(observation,frames,kind)
+}
+
+/// Shared fixed codec/geometry/color admission; callers independently bind the
+/// expected clock grid and source/audio relationships.
+fn validate_picture_profile(observation:&Observation,frames:&FrameSet,kind:AssemblyStageKind)->Result<()>{
     let video = stream(&observation.inventory, 0)?;
     let (codec, pixel_format, color_space, color_range) = match kind {
         AssemblyStageKind::Master => ("ffv1", "bgr0", "gbr", "pc"),

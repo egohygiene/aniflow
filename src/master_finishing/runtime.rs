@@ -241,6 +241,11 @@ pub(crate) fn accepted(
     let report_path = locate(evidence)?;
     let report: Report = read_document(&report_path)?;
     report.operation.validate()?;
+    match (&report.operation.intent.payload.request.configuration.profile.temporal,&report.temporal_evidence){
+        (Some(_),Some(evidence))=>evidence.validate(&report.operation)?,
+        (None,None)=>{},
+        _=>return Err(invalid("accepted temporal report selection/evidence differs")),
+    }
     let expected = prepare(&report.operation.intent.payload.request, token)?;
     if expected.plan != plan || expected.operation != report.operation {
         return Err(invalid("master finishing native plan differs from current source/profile/provider closure"));

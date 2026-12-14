@@ -11,6 +11,13 @@ frames, with optional exact 48k AAC-LC mono/stereo audio. Caller locators,
 accepted flags and loose reports do not admit it. The current original owner,
 master bytes, source clock and parent evidence must remain available.
 
+## Additive cut-aware temporal v3
+
+The [explicit temporal guide](cut-aware-master-finishing.md) describes full-master
+shot-isolated deflicker/adaptive denoise and selected SDR16 intermediate arithmetic.
+It reuses this owner, native media validation and ordinary commands; old v1/v2
+wire meanings remain. The processing section below describes legacy v1.
+
 ## Select and run
 
 Start with the [synthetic request](contracts/examples/master-finishing-request-v1.example.json).
@@ -32,7 +39,7 @@ run. Use the actual run directory returned by run/progress, never the placeholde
 Plan/intent are read-only. The native filter inventory is not probed by intent;
 the selected run refuses a build missing any required filter.
 
-## Processing and precision
+## Legacy v1 processing and precision
 
 The profile requires `processing_precision: bt709_sdr_yuv444p8_to_bgr0`.
 Processing order is fixed and bound into request, profile/filter hashes and report:

@@ -22,7 +22,7 @@ pub(super) fn finishing(p:&Plan,root:&Path,cube:&[u8])->Result<super::super::Req
         byte_count:cube.len() as u64,size:17};
     let profile=super::super::profile::Profile{schema:super::super::profile::SCHEMA_LUT.into(),
         processing_precision:super::super::profile::PRECISION_LUT.into(),
-        spatial:None,color:None,lut3d:Some(lut)};
+        spatial:None,color:None,lut3d:Some(lut),temporal:None};
     let request=super::super::Request{schema:"aniflow.master-finishing-request/v2".into(),
         source_run_directory:p.request.source_run_directory.clone(),artifact_id:p.request.artifact_id.clone(),
         configuration:super::super::Configuration{schema:"aniflow.master-finishing-configuration/v2".into(),

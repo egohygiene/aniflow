@@ -1,5 +1,6 @@
 //! Explicit full-duration restoration/color candidate from a retained clean master.
 pub mod profile;
+pub mod temporal;
 pub mod automatic;
 pub mod ocio;
 pub mod lut;
@@ -181,10 +182,12 @@ impl Operation {
     fn reference(&self) -> crate::ConfigurationSchemaReference {
         crate::ConfigurationSchemaReference {
             id: self.intent.payload.request.configuration.profile.versioned_schema(OPERATION_SCHEMA),
-            version: if self.intent.payload.request.configuration.profile.lut3d.is_some(){"2.0.0"}else{"1.0.0"}.into(),
-            sha256: local::hash(if self.intent.payload.request.configuration.profile.lut3d.is_some() {
-                include_bytes!("../../docs/contracts/master-finishing-operation-v2.schema.json").as_slice()
-            }else{include_bytes!("../../docs/contracts/master-finishing-operation-v1.schema.json").as_slice()}),
+            version: match self.intent.payload.request.configuration.profile.wire_version(){3=>"3.0.0",2=>"2.0.0",_=>"1.0.0"}.into(),
+            sha256: local::hash(match self.intent.payload.request.configuration.profile.wire_version(){
+                3=>include_bytes!("../../docs/contracts/master-finishing-operation-v3.schema.json").as_slice(),
+                2=>include_bytes!("../../docs/contracts/master-finishing-operation-v2.schema.json").as_slice(),
+                _=>include_bytes!("../../docs/contracts/master-finishing-operation-v1.schema.json").as_slice(),
+            }),
         }
     }
     pub(crate) fn configuration(&self) -> Result<crate::ProviderConfiguration> {
@@ -234,6 +237,7 @@ impl Operation {
             .and_then(|v| v.checked_add(self.output_limit().checked_mul(3)?))
             .and_then(|v| v.checked_add(REPORT_BYTES * 3 + 268_435_456))
             .and_then(|v|v.checked_add(p.request.configuration.profile.lut3d.as_ref().map_or(0,|a|a.byte_count.checked_mul(2).unwrap_or(u64::MAX))))
+            .and_then(|v|v.checked_add(p.request.configuration.profile.temporal.as_ref().map_or(0,|t|t.maximum_segment_bytes)))
             .ok_or_else(|| invalid("master finishing working allowance overflow"))?;
         if value > p.request.configuration.tools.maximum_working_bytes {
             return Err(invalid("master finishing source/candidate/report allowance exceeds maximum_working_bytes"));
@@ -262,6 +266,8 @@ pub struct Report {
     pub output_artifact_id: String,
     pub output_relative_path: String,
     pub precision_scope: String,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub temporal_evidence:Option<temporal::Evidence>,
     pub clean_parent_role: String,
     pub output_role: String,
     pub media: VideoExportMedia,

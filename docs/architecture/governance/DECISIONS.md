@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.31
+version: 0.1.32
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,14 @@ supersedes: []
 ---
 
 # aniflow Decisions
+
+## Cut-aware full-master temporal proposal
+
+[ADR0064](../../decisions/ADR-0064-cut-aware-temporal-master.md) proposes
+explicit shot-isolated deflicker/adaptive denoise and bounded SDR16 intermediate
+arithmetic in the existing finishing/media/v3 owners. Old wire contracts remain
+closed, Rust source migration is explicit and all genuine native/creative/host
+acceptance remains unperformed. Source inclusion is not ADR ratification.
 
 ## Private packet admission continuation
 
@@ -141,6 +149,7 @@ records remain discoverable.
 
 | ID | Proposal | Status | Review trigger |
 | --- | --- | --- | --- |
+| [ADR-0064](../../decisions/ADR-0064-cut-aware-temporal-master.md) | Reset explicitly selected full-master temporal filters at declared cuts | Proposed; no acceptance recorded | Exact cut/clock/audio, endpoint, native resource/perceptual and public API review |
 | [ADR-0062](../../decisions/ADR-0062-imported-video-master.md) | Admit explicit foreign MP4 into a current accepted RGB8 master before ordinary finishing | Proposed; no acceptance recorded | Native decoded identity, clock/audio, metadata, host/quality and release review |
 | [ADR-0061](../../decisions/ADR-0061-cpu-target-temporal-recovery.md) | Compose explicit CPU targets, temporal handoff and exact remaining-resource observations through existing owners | Proposed; no acceptance recorded | Native target/clock/recovery, runtime/host/license/quality and release review |
 | [ADR-0060](../../decisions/ADR-0060-managed-cpu-source.md) | Select explicit CPU archives and lower frozen source recipes through existing owners | Proposed; no acceptance recorded | Full runtime/model licensing, native ABI/offline/host/quality and release review |
