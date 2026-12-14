@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.30
+version: 0.1.31
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,14 @@ supersedes: []
 ---
 
 # aniflow Decisions
+
+## Private packet admission continuation
+
+Proposed ADR0063/0049 retain full plan-shape/resource checks before retained
+frame operations and exact current final credential projections. Hash integrity,
+validity/identity, native proof and actual approval remain separate. No proposal
+is ratified and no compiler/native/crypto check is reported as passed.
+
 
 ## Explicit credential setup continuation
 

@@ -102,6 +102,45 @@ pub struct Plan{
     pub memory_bytes:u64,pub timeout_milliseconds:u64,pub required_working_bytes:u64,
     pub source_mutation:bool,pub video_audio_timing_examined:bool,pub production_qualified:bool,
 }
+impl Plan{
+    fn validate(&self)->Result<()>{
+        let mut copy=self.clone();copy.plan_sha256.clear();
+        let mut names=BTreeSet::new();let mut source_bytes=0_u64;
+        for f in &self.frames{
+            require_sha256(&f.sha256,"watermark retained source")?;
+            if !id(&f.id)||f.id.starts_with("source-")||!names.insert(&f.id)||!normalized(&f.file)
+                ||f.byte_count==0||f.byte_count>FRAME_BYTES||!(256..=2048).contains(&f.width)
+                ||!(256..=2048).contains(&f.height)||f.width%8!=0||f.height%8!=0
+                ||u64::from(f.width)*u64::from(f.height)>1_048_576{
+                return Err(invalid("watermark retained frame bounds differ"));
+            }
+            source_bytes=source_bytes.checked_add(f.byte_count).ok_or_else(||invalid("watermark retained source overflow"))?;
+        }
+        let expected=source_bytes.checked_add(self.frames.len()as u64*FRAME_BYTES*4+16_777_216)
+            .ok_or_else(||invalid("watermark retained allowance overflow"))?;
+        require_sha256(&self.python.sha256,"watermark retained Python")?;
+        require_sha256(&self.runtime.sha256,"watermark retained runtime")?;
+        require_sha256(&self.private_job_sha256,"watermark retained job")?;
+        let site=Path::new(&self.runtime.site_packages);
+        let version=semver::Version::parse(&self.python.version).map_err(|_|invalid("retained Python version"))?;
+        if self.schema!="aniflow.invisible-watermark-frame-plan/v1"||self.plan_sha256!=canonical_sha256(&copy)?
+            ||!(1..=8).contains(&self.frames.len())||!id(&self.payload_id)
+            ||self.worker_sha256!=local::hash(WORKER)||self.algorithm_git_blob!=ALGORITHM_BLOB
+            ||self.algorithm_reference_revision!=ALGORITHM_REVISION||self.required_working_bytes!=expected
+            ||expected>1_073_741_824||!(536_870_912..=8_589_934_592).contains(&self.memory_bytes)
+            ||!(1..=120_000).contains(&self.timeout_milliseconds)
+            ||version.major!=3||!(10..=12).contains(&version.minor)||!version.pre.is_empty()||!version.build.is_empty()
+            ||!normalized(&self.python.executable)||!normalized(&self.runtime.root)
+            ||!self.python.executable.starts_with(&self.runtime.root)
+            ||self.runtime.file_count==0||self.runtime.file_count>200_000
+            ||self.runtime.byte_count==0||self.runtime.byte_count>68_719_476_736
+            ||site.is_absolute()||site.components().any(|c|!matches!(c,std::path::Component::Normal(_)))
+            ||!self.runtime.site_packages.ends_with("/site-packages")
+            ||self.source_mutation||self.video_audio_timing_examined||self.production_qualified{
+            return Err(invalid("watermark retained plan identity/resource/method differs"));
+        }Ok(())
+    }
+}
 pub fn read_request_bytes(path:&Path)->Result<Vec<u8>>{local::read_bytes_bounded(path,65_536)}
 pub fn plan(request:&Request,token:&CancellationToken)->Result<Plan>{
     request.validate()?;cancelled(token)?;private_payload(request)?;
@@ -130,7 +169,7 @@ pub fn plan(request:&Request,token:&CancellationToken)->Result<Plan>{
         algorithm_git_blob:ALGORITHM_BLOB.into(),algorithm_reference_revision:ALGORITHM_REVISION.into(),
         memory_bytes:request.memory_bytes,timeout_milliseconds:request.timeout_milliseconds,required_working_bytes:required,
         source_mutation:false,video_audio_timing_examined:false,production_qualified:false};
-    value.plan_sha256=canonical_sha256(&value)?;cancelled(token)?;Ok(value)
+    value.plan_sha256=canonical_sha256(&value)?;value.validate()?;cancelled(token)?;Ok(value)
 }
 #[derive(Debug,Clone,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -274,13 +313,9 @@ pub fn inspect(pin:&Pin,token:&CancellationToken)->Result<Inspection>{
     if local::hash(&raw)!=pin.receipt_sha256{return Err(invalid("watermark retained receipt changed"));}
     let receipt:Receipt=crate::provider::decode_json(&raw,"watermark receipt")?;
     let plan:Plan=local::read(&root.join("plan.json"))?;
-    let mut unsigned=plan.clone();unsigned.plan_sha256.clear();
-    if plan.schema!="aniflow.invisible-watermark-frame-plan/v1"||plan.plan_sha256!=canonical_sha256(&unsigned)?
-        ||receipt.schema!="aniflow.invisible-watermark-frame-receipt/v1"||receipt.plan_sha256!=plan.plan_sha256
-        ||!(1..=8).contains(&plan.frames.len())||plan.worker_sha256!=local::hash(WORKER)
-        ||plan.algorithm_git_blob!=ALGORITHM_BLOB||plan.algorithm_reference_revision!=ALGORITHM_REVISION
-        ||plan.source_mutation||plan.video_audio_timing_examined||plan.production_qualified{
-        return Err(invalid("watermark retained plan identity differs"));
+    plan.validate()?;
+    if receipt.schema!="aniflow.invisible-watermark-frame-receipt/v1"||receipt.plan_sha256!=plan.plan_sha256{
+        return Err(invalid("watermark retained receipt/plan differs"));
     }
     let names=membership(&plan);let refs=names.iter().map(String::as_str).collect::<Vec<_>>();
     local::entries(&root.join("work"),&refs,&[],false)?;
@@ -325,5 +360,30 @@ mod tests{
         assert!(id("synthetic_frame_01"));
         assert!(Request::from_json_slice(br#"[]"#).is_err());
         assert!(Pin::from_json_slice(br#"[]"#).is_err());
+    }
+}
+
+#[cfg(test)]
+mod retained_bounds_tests{
+    use super::*;
+    fn synthetic_plan()->Plan{
+        let mut p=Plan{schema:"aniflow.invisible-watermark-frame-plan/v1".into(),plan_sha256:String::new(),
+            frames:vec![Frame{id:"synthetic".into(),file:"/private/synthetic.png".into(),sha256:"a".repeat(64),
+                byte_count:1,width:256,height:256}],
+            runtime:RuntimePin{root:"/runtime".into(),sha256:"b".repeat(64),byte_count:1,file_count:1,site_packages:"lib/python3.12/site-packages".into()},
+            python:AudioToolPin{executable:"/runtime/bin/python3".into(),version:"3.12.0".into(),sha256:"c".repeat(64)},
+            payload_id:"synthetic".into(),private_job_sha256:"d".repeat(64),worker_sha256:local::hash(WORKER),
+            algorithm_git_blob:ALGORITHM_BLOB.into(),algorithm_reference_revision:ALGORITHM_REVISION.into(),
+            memory_bytes:1_073_741_824,timeout_milliseconds:60000,required_working_bytes:1+FRAME_BYTES*4+16_777_216,
+            source_mutation:false,video_audio_timing_examined:false,production_qualified:false};
+        p.plan_sha256=canonical_sha256(&p).unwrap();p
+    }
+    fn resign(p:&mut Plan){p.plan_sha256.clear();p.plan_sha256=canonical_sha256(p).unwrap();}
+    #[test]
+    fn self_consistent_retained_plan_still_cannot_underflow_geometry_or_escape_roles(){
+        let mut p=synthetic_plan();p.validate().unwrap();
+        p.frames[0].width=0;resign(&mut p);assert!(p.validate().is_err());
+        let mut p=synthetic_plan();p.frames[0].id="../outside".into();resign(&mut p);assert!(p.validate().is_err());
+        let mut p=synthetic_plan();p.required_working_bytes=1;resign(&mut p);assert!(p.validate().is_err());
     }
 }
