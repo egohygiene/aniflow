@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.27
+version: 0.1.28
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,15 @@ supersedes: []
 ---
 
 # aniflow Decisions
+
+## Trusted-node OTS continuation
+
+Proposed ADR0046 now records an explicit selected Bitcoin Core loopback adapter
+over existing isolated execution and exact retained OTS/header mathematics.
+Active-chain observations are bound to current public proof bytes and selected
+node trust, not inferred from a header or Boolean. No credentials enter public
+records, UTC/ownership is not certified, and actual node/native tests remain open.
+
 
 ## Encrypted-key continuation
 

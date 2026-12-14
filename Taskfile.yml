@@ -2,6 +2,16 @@
 version: "3"
 
 tasks:
+  proof:verify:trusted-node:
+    desc: Explicitly query a selected trusted loopback Bitcoin node for an exact retained proof/header
+    requires:
+      vars: [ANIFLOW_BIN, REQUEST]
+    env:
+      ANIFLOW_OTS_BINARY: '{{.ANIFLOW_BIN}}'
+      ANIFLOW_OTS_REQUEST: '{{.REQUEST}}'
+    cmds:
+      - '"$ANIFLOW_OTS_BINARY" --output json delivery proof-verify-trusted-node --request "$ANIFLOW_OTS_REQUEST"'
+
   color:ocio:plan:
     desc: Inspect selected self-contained OCIO configuration without native execution
     requires:

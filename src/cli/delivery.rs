@@ -57,6 +57,8 @@ pub(super) enum DeliveryCommands {
     /// Reobserve current native proof bytes; trusted time remains unverified.
     ProofCalendarStatus { #[arg(long)] run_directory: PathBuf },
     /// Verify exact OTS commitments against an explicit pinned header, without chain trust.
+    /// Verify a matched retained OTS header through one explicitly selected trusted local Bitcoin Core node.
+    ProofVerifyTrustedNode { #[arg(long)] request:PathBuf },
     ProofVerifyHeader {
         #[arg(long)]
         request: PathBuf,
@@ -215,6 +217,7 @@ impl DeliveryCommands {
             Self::ProofCalendarRun { .. } => CommandName::DeliveryProofCalendarRun,
             Self::ProofCalendarResume { .. } => CommandName::DeliveryProofCalendarResume,
             Self::ProofCalendarStatus { .. } => CommandName::DeliveryProofCalendarStatus,
+            Self::ProofVerifyTrustedNode { .. } => CommandName::DeliveryProofVerifyTrustedNode,
             Self::ProofVerifyHeader { .. } => CommandName::DeliveryProofVerifyHeader,
             Self::ProofInspectOts { .. } => CommandName::DeliveryProofInspectOts,
             Self::ProofRestoreBound { .. } => CommandName::DeliveryProofRestoreBound,
@@ -433,6 +436,12 @@ pub(super) fn dispatch(command: DeliveryCommands, presentation: Presentation) ->
             print_result(name, presentation, &value.public_summary(), || {
                 println!("Calendar candidate: {:?}; trusted chain/time/ownership not established", value.candidate_state);
             })
+        }
+        DeliveryCommands::ProofVerifyTrustedNode { request } => {
+            let selected=aniflow::release_evidence::ots::trusted_node::Request::from_json_slice(
+                &read_bounded_configuration(&request,"private trusted Bitcoin node request",65_536)?)?;
+            let value=aniflow::release_evidence::ots::trusted_node::verify(&selected,&cli_cancellation_token()?)?;
+            print_result(name,presentation,&value,||println!("Selected trusted-node anchor: {} confirmations; node trust, recorded block time and creator identity remain distinct.",value.confirmations))
         }
         DeliveryCommands::ProofVerifyHeader { request } => {
             let request = aniflow::release_evidence::ots::header::Request::from_json_slice(
@@ -1049,4 +1058,16 @@ mod tests {
         assert!(Cli::try_parse_from(["aniflow","delivery","proof-calendar-resume","--run-directory","private run"]).is_err());
     }
 
+}
+
+#[cfg(test)]
+mod trusted_node_cli_tests{
+    use super::*;
+    #[test]
+    fn trusted_node_requires_explicit_private_request_and_has_no_trust_header_shortcut(){
+        let args=["aniflow","delivery","proof-verify-trusted-node","--request","private-node.json"];
+        assert_eq!(Cli::try_parse_from(args).unwrap().command.name(),CommandName::DeliveryProofVerifyTrustedNode);
+        assert!(Cli::try_parse_from(["aniflow","delivery","proof-verify-trusted-node"]).is_err());
+        assert!(Cli::try_parse_from(args.into_iter().chain(["--verified-chain"])).is_err());
+    }
 }

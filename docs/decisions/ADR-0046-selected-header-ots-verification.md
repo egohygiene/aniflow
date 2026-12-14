@@ -93,3 +93,20 @@ be inferred from this selected-header result or a local clock.
 #258 retains creator/signature/key/rights concerns. Flow#88 retains actual
 platform, security, fault, native and final release qualification. No proposal
 ratification, runtime evidence, account publishing or software release occurs.
+
+## Explicit trusted-node continuation — December14,2026
+
+A separate selected Bitcoin Core28.0 loopback adapter can execute fixed read-only
+chain/header calls through the existing byte-pinned isolated process owner.
+It requires a matched retained subject/proof/header first; explicit network
+selection; private current credential config; synchronized mainnet status;
+selected active-chain hash, exact raw header, height/time/work and bounded
+confirmations; and an active-hash recheck to catch an observed reorg.
+The existing offline conditional-header result is not rewritten.
+
+Results explicitly trust the operator-selected full node/client and retain
+actual public observations. They do not independently implement consensus,
+authenticate a remote operator, prove accurate UTC from nTime, establish creator
+ownership, approve media or qualify the native/released profile. Credentials,
+their pins and deployment locators stay outside public reports. Actual chain/
+calendar/crypto/clock and host qualification remains required. Approval is null.
