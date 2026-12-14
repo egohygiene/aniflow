@@ -2,6 +2,37 @@
 version: "3"
 
 tasks:
+  color:ocio:plan:
+    desc: Inspect selected self-contained OCIO configuration without native execution
+    requires:
+      vars: [ANIFLOW_BIN, REQUEST]
+    env:
+      ANIFLOW_OCIO_BINARY: '{{.ANIFLOW_BIN}}'
+      ANIFLOW_OCIO_REQUEST: '{{.REQUEST}}'
+    cmds:
+      - '"$ANIFLOW_OCIO_BINARY" --output json video master-finish ocio-plan --request "$ANIFLOW_OCIO_REQUEST"'
+
+  color:ocio:bake:
+    desc: Bake one selected self-contained OCIO configuration into a new private SDR LUT
+    requires:
+      vars: [ANIFLOW_BIN, REQUEST, OUTPUT]
+    env:
+      ANIFLOW_OCIO_BINARY: '{{.ANIFLOW_BIN}}'
+      ANIFLOW_OCIO_REQUEST: '{{.REQUEST}}'
+      ANIFLOW_OCIO_OUTPUT: '{{.OUTPUT}}'
+    cmds:
+      - '"$ANIFLOW_OCIO_BINARY" --output json video master-finish ocio-bake --request "$ANIFLOW_OCIO_REQUEST" --output-directory "$ANIFLOW_OCIO_OUTPUT"'
+
+  color:ocio:status:
+    desc: Inspect an exact retained OCIO preparation without a native bake or render
+    requires:
+      vars: [ANIFLOW_BIN, PIN]
+    env:
+      ANIFLOW_OCIO_BINARY: '{{.ANIFLOW_BIN}}'
+      ANIFLOW_OCIO_PIN: '{{.PIN}}'
+    cmds:
+      - '"$ANIFLOW_OCIO_BINARY" --output json video master-finish ocio-status --pin "$ANIFLOW_OCIO_PIN"'
+
   color:automatic:plan:
     desc: Inspect selected automatic SDR look source without launching a provider
     requires:

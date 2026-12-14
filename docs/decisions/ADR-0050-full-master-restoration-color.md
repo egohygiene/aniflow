@@ -104,3 +104,16 @@ The assumed global neutral scene, mild gain limits and unchanged bypass remain
 visible. Actual native/color/visual qualification and compatible OCIO/temporal/
 other precision work remain unfinished under Flow171 A9. This continuation
 does not ratify the proposal or supply an approval.
+
+## Compatible OCIO continuation — December14,2026
+
+A separate explicit preparation can bake a selected self-contained OCIO2.3.2
+configuration to a17-cubed unit-SDR CUBE through the existing isolated owner.
+Only fixed input/output color spaces and a closed non-file transform subset are
+allowed; external assets, context/environment substitution and aliases are
+refused. OCIO owns transform semantics; the existing CUBE reader owns finite
+unit-range/order/grid admission. A new private receipt-last result can feed
+ordinary master-finishing v2. It does not render, alter defaults or approve a look.
+Declared source/version and actual binary/configuration bytes do not attest
+linked library versions, native fidelity, HDR/other precision or visual quality.
+Those remain explicit qualification requirements; proposed approval is unchanged.

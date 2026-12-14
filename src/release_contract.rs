@@ -122,6 +122,17 @@ pub fn describe() -> ReleaseContract {
         inventory_scope: "initial_flow_profiles; other native commands remain independently available",
         profiles: vec![
             Profile{
+                id:"ocio-sdr-cube-bake-v1",input:"explicit self-contained OCIO2.3.2 config and exact native tool pin",
+                output:"bounded unit-SDR17-cubed LUT for ordinary master finishing; no render or creative approval",
+                plan_argv:&["--output","json","video","master-finish","ocio-plan","--request","{configuration}"],
+                run_argv:&["--output","json","video","master-finish","ocio-bake","--request","{configuration}","--output-directory","{output_parent}"],
+                status_argv:&["--output","json","video","master-finish","ocio-status","--pin","{pin}"],resume_argv:&[],
+                acceptance_argv:&["--output","json","video","master-finish","ocio-status","--pin","{pin}"],
+                requirements:&["fixed self-contained non-file transforms; no context/environment/aliases or external assets",
+                    "exact binary/config snapshots; declared version is not actual linked-library attestation",
+                    "existing unit-SDR CUBE admission and full-master owner; native/visual qualification remains"],source_mutation:false,
+            },
+            Profile{
                 id:"automatic-sdr-look-v1",input:"current accepted clean FFV1 RGB8 BT709 master",
                 output:"sampled gray-world/look LUT and ordinary reviewable master-finishing request",
                 plan_argv:&["--output","json","video","master-finish","automatic-plan","--request","{configuration}"],
@@ -347,6 +358,7 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("ocio-bake-request-v1",include_bytes!("../docs/contracts/ocio-bake-request-v1.schema.json")),
             schema("automatic-color-v1",include_bytes!("../docs/contracts/automatic-color-v1.schema.json")),
             schema("managed-cpu-package-draft-request-v1",include_bytes!("../docs/contracts/managed-cpu-package-draft-request-v1.schema.json")),
             schema("managed-cpu-package-draft-v1",include_bytes!("../docs/contracts/managed-cpu-package-draft-v1.schema.json")),

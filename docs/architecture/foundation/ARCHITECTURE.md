@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.115
+version: 0.1.116
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,21 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Explicit self-contained OCIO LUT preparation
+
+Master finishing can explicitly bake a selected self-contained OpenColorIO2.3.2
+configuration through the existing byte-pinned isolated process owner. A small
+configuration admission policy forbids external transforms, environment/context
+substitution, aliases and unknown transform tags; OCIO retains color semantics.
+Fixed stdout arguments produce a bounded17-cubed LUT admitted by the existing
+unit-SDR CUBE parser. Receipt-last private output and snapshot readback retain
+source/tool/configuration identities without claiming loaded-library/version,
+HDR, linear-light, other precision, perceptual fidelity or creative approval.
+The selected LUT feeds ordinary full-master finishing with its existing clocks,
+audio, bypass/control and native validation. No renderer or process engine is
+added, and default profiles remain unchanged.
+
 
 ## Explicit automatic SDR look preparation
 

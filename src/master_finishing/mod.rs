@@ -1,6 +1,7 @@
 //! Explicit full-duration restoration/color candidate from a retained clean master.
 pub mod profile;
 pub mod automatic;
+pub mod ocio;
 pub mod lut;
 mod intent;
 mod provider;
