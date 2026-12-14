@@ -3,6 +3,8 @@ use super::*;
 use aniflow::destination;
 #[derive(Debug, Subcommand)]
 pub(super) enum DeliveryCommands {
+    /// Explicit private experimental DWT/DCT frame lab; no production or authorship approval.
+    WatermarkLab{#[command(subcommand)] command:invisible_watermark_lab::Commands},
     /// Prepare public statement bytes or explicitly verify detached creator signatures.
     CreatorSignature { #[command(subcommand)] command:creator_signature::SignatureCommands },
     /// Structured handoff over existing selected gain, final-QC and video owners.
@@ -200,6 +202,7 @@ pub(super) enum DeliveryCommands {
 impl DeliveryCommands {
     pub(super) fn name(&self) -> CommandName {
         match self {
+            Self::WatermarkLab { command } => command.name(),
             Self::CreatorSignature { command } => command.name(),
             Self::AudioProcessing { command } => command.name(),
             Self::GainVideo { command } => command.name(),
@@ -245,6 +248,7 @@ impl DeliveryCommands {
 pub(super) fn dispatch(command: DeliveryCommands, presentation: Presentation) -> CommandResult<()> {
     let name = command.name();
     match command {
+        DeliveryCommands::WatermarkLab { command } => invisible_watermark_lab::dispatch(command,presentation),
         DeliveryCommands::CreatorSignature { command } => creator_signature::dispatch(command,presentation),
         DeliveryCommands::AudioProcessing { command } => {
             audio_processing::dispatch(command, presentation)

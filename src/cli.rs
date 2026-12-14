@@ -56,6 +56,7 @@ mod captions;
 mod deflicker;
 mod delivery;
 mod creator_signature;
+mod invisible_watermark_lab;
 mod final_audio_qc;
 mod final_lossless_qc;
 mod finishing;

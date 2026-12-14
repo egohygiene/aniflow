@@ -1,3 +1,13 @@
+## December14,2026 creator-watermark continuation
+
+A separate [explicit creator DWT/DCT frame lab](../invisible-watermark-frame-lab.md)
+now exists in source under `invisible_watermark_lab`. It selects a different
+MIT algorithm and retains its own exact source/license/profile. It does not
+adopt the archived removal prototype, its model/private API hooks or historical
+results. The source-intake disposition and references below remain unchanged;
+its earlier no-module statement is historical to that inspected revision.
+No lab, model, detector, native media or qualification operation ran.
+
 # Optional watermark-lab reference (#231)
 
 Disposition: retain the supplied lab as a separate optional experiment. There

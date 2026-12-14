@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.118
+version: 0.1.119
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,20 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Bounded invisible-watermark frame lab
+
+An explicit experimental still-frame lab delegates the exact reviewed MIT
+DWT/DCT helper to a byte-pinned sealed CPython prefix through the existing
+isolated process/copy/storage owner. It selects no model or algorithm secret key;
+a private32-byte payload token is unauthenticated and recoverable from the signal.
+Unmarked control, candidate, wrong-token, recompression, crop and resize
+observations remain separate. Existing PNG admission independently checks every
+original/candidate image. The lab adds no video renderer, source replacement,
+provider router or production-profile default. Whole-video timing/audio/final
+encode and real perceptual/detection qualification remain explicit later gates.
+Private token/deployment/job metadata never becomes a public proof or bundle.
+
 
 ## Explicit trusted Bitcoin-node verification
 
