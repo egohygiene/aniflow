@@ -69,7 +69,7 @@ fn unsigned_roots(request:&SigningRequest)->Result<Vec<PathBuf>> {
     unsigned_paths(request).into_iter().map(|file|file.parent().map(Path::to_owned)
         .ok_or_else(||invalid("signing input root missing"))).collect()
 }
-fn private_file_pin(key:&ExistingKey,control:&WorkControl<'_>)->Result<()> {
+pub(super) fn private_file_pin(key:&ExistingKey,control:&WorkControl<'_>)->Result<()> {
     control.check()?;
     #[cfg(unix)]
     {
@@ -89,7 +89,7 @@ fn private_file_pin(key:&ExistingKey,control:&WorkControl<'_>)->Result<()> {
     if observed.0!=key.sha256{return Err(invalid("selected private key bytes changed"));}
     control.check()
 }
-fn key_header(key:&ExistingKey,encrypted:bool,control:&WorkControl<'_>)->Result<()> {
+pub(super) fn key_header(key:&ExistingKey,encrypted:bool,control:&WorkControl<'_>)->Result<()> {
     private_file_pin(key,control)?;
     let header=if encrypted {b"-----BEGIN ENCRYPTED PRIVATE KEY-----\n".as_slice()}
         else {b"-----BEGIN PRIVATE KEY-----\n".as_slice()};

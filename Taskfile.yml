@@ -2,6 +2,17 @@
 version: "3"
 
 tasks:
+  credentials:setup:
+    desc: Explicitly generate/import an encrypted private credential set; never part of ordinary media processing
+    requires:
+      vars: [ANIFLOW_BIN, REQUEST, OUTPUT]
+    env:
+      ANIFLOW_CREDENTIAL_BINARY: '{{.ANIFLOW_BIN}}'
+      ANIFLOW_CREDENTIAL_REQUEST: '{{.REQUEST}}'
+      ANIFLOW_CREDENTIAL_OUTPUT: '{{.OUTPUT}}'
+    cmds:
+      - '"$ANIFLOW_CREDENTIAL_BINARY" --output json delivery creator-signature setup-credentials --request "$ANIFLOW_CREDENTIAL_REQUEST" --output-directory "$ANIFLOW_CREDENTIAL_OUTPUT"'
+
   watermark:lab:plan:
     desc: Inspect an explicit private experimental still-frame lab selection without native execution
     requires:

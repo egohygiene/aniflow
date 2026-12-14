@@ -107,3 +107,21 @@ generic provider payloads or returned signing/verification evidence.
 The original unencrypted contract remains available explicitly. This adds
 encrypted use, not key generation/import, an OS keystore, chain/identity trust,
 C2PA, signing-time proof or actual cryptographic qualification. Approval is null.
+
+## Separate encrypted setup continuation — December14,2026
+
+A new explicit setup request may generate RSA3072 or import one encrypted PKCS8
+key into a new private credential directory. It selects an existing private
+passphrase file, exact OpenSSL3 identity, finite resource bounds, an explicit
+self-declared creator label and certificate lifetime at most365days.
+Fixed encrypted rewrapping uses PBES2 AES256-CBC, PBKDF2-HMAC-SHA256 with600000
+iterations and inspected native ASN.1 metadata. Generated bootstrap and imported
+scratch remain encrypted; no plaintext key is captured or persisted.
+
+The resulting leaf certificate, SPKI and nonsecret public record retain key
+fingerprint and actual certificate interval, distinct from external identity/
+chain/C2PA/signing-time trust. Public distribution selects only those files,
+never the credential directory, private-key receipt or input passphrase.
+Actual encryption/crypto, native RNG, lifecycle/rotation/revocation/backup and
+host/storage qualification remains required. No setup/identity operation was
+performed or ADR approval granted by source authoring.

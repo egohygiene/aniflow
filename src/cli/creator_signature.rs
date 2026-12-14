@@ -3,6 +3,8 @@ use super::*;
 use aniflow::release_evidence::creator_signature::{self as signature,PrepareRequest,Request};
 #[derive(Debug,Subcommand)]
 pub(super) enum SignatureCommands{
+    /// Separately generate/import encrypted credentials in a new private directory; self-declared certificate only.
+    SetupCredentials{#[arg(long)] request:PathBuf,#[arg(long)] output_directory:PathBuf},
     /// Sign with an explicit encrypted PKCS8 key and owner-only pinned passphrase file.
     SignEncrypted{#[arg(long)] request:PathBuf},
     /// Sign with one explicitly selected existing private PKCS8 key; never discover or create credentials.
@@ -21,7 +23,8 @@ pub(super) enum SignatureCommands{
 }
 impl SignatureCommands{
     pub(super) fn name(&self)->CommandName{
-        match self{Self::SignEncrypted{..}=>CommandName::DeliveryCreatorSignatureSignEncrypted,
+        match self{Self::SetupCredentials{..}=>CommandName::DeliveryCreatorCredentialSetup,
+            Self::SignEncrypted{..}=>CommandName::DeliveryCreatorSignatureSignEncrypted,
             Self::Sign{..}=>CommandName::DeliveryCreatorSignatureSign,
             Self::Prepare{..}=>CommandName::DeliveryCreatorSignaturePrepare,
             Self::Plan{..}=>CommandName::DeliveryCreatorSignaturePlan,Self::Verify{..}=>CommandName::DeliveryCreatorSignatureVerify,
@@ -36,6 +39,12 @@ fn read(path:&Path)->Result<Request>{
 pub(super) fn dispatch(command:SignatureCommands,presentation:Presentation)->CommandResult<()>{
     let name=command.name();let token=cli_cancellation_token()?;
     match command{
+        SignatureCommands::SetupCredentials{request,output_directory}=>{
+            let selected=signature::credentials::SetupRequest::from_json_slice(
+                &read_bounded_configuration(&request,"private credential setup request",65_536)?)?;
+            let value=signature::credentials::setup(&selected,&absolute_delivery_path(output_directory)?,&token)?;
+            print_result(name,presentation,&value,||println!("Private encrypted credential set: {}; public identity remains self-declared and unqualified.",value.directory.display()))
+        }
         SignatureCommands::SignEncrypted{request}=>{
             let selected=signature::signing::EncryptedSigningRequest::from_json_slice(
                 &read_bounded_configuration(&request,"private encrypted-key signing request",65_536)?)?;
@@ -103,5 +112,18 @@ mod encrypted_cli_tests{
         let args=["aniflow","delivery","creator-signature","sign-encrypted","--request","private.json"];
         assert_eq!(Cli::try_parse_from(args).unwrap().command.name(),CommandName::DeliveryCreatorSignatureSignEncrypted);
         assert!(Cli::try_parse_from(args.into_iter().chain(["--password","inline-secret"])).is_err());
+    }
+}
+
+#[cfg(test)]
+mod setup_cli_tests{
+    use super::*;
+    #[test]
+    fn key_setup_needs_its_own_explicit_request_and_output_without_inline_password(){
+        let args=["aniflow","delivery","creator-signature","setup-credentials","--request","private.json"];
+        assert!(Cli::try_parse_from(args).is_err());
+        assert_eq!(Cli::try_parse_from(args.into_iter().chain(["--output-directory","private credentials"])).unwrap()
+            .command.name(),CommandName::DeliveryCreatorCredentialSetup);
+        assert!(Cli::try_parse_from(args.into_iter().chain(["--password","secret"])).is_err());
     }
 }

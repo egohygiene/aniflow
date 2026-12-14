@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.119
+version: 0.1.120
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,22 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Separate encrypted credential setup
+
+A separately selected setup facade can generate a new RSA3072 credential or
+import one explicitly selected encrypted PKCS8 key into a fresh owner-only
+credential directory. It reuses strict isolated OpenSSL, private-file admission,
+copy/storage/deadline guards and the existing public SPKI/certificate semantics.
+A caller-owned passphrase file never becomes argv/environment/log data or a
+retained copy. Only encrypted key files are created. Fixed PBES2/AES256-CBC/
+PBKDF2-HMAC-SHA256600000-iteration rewrapping is checked through native ASN.1
+metadata before public projection. Self-signed leaf certificates and public
+SPKI/expiry records remain self-declared, without external identity/chain/C2PA
+or release authority. The entire credential directory remains private; explicit
+public certificate/SPKI/record copies are a separate distribution selection.
+Actual crypto, OS/storage/backup/rotation policy and host qualification remain.
+
 
 ## Bounded invisible-watermark frame lab
 
