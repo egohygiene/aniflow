@@ -147,19 +147,28 @@ pub(crate) fn execute(
     }
     let args = arguments(operation, settings, source, output, &before)?;
     run(&settings.ffmpeg, "ffmpeg", &args, settings, scratch, token)?;
+    postflight(&before,&selection,&operation.intent.payload.geometry,operation.output_limit(),
+        settings,source,output,scratch,token)
+}
+#[allow(clippy::too_many_arguments)]
+pub(super) fn postflight(
+    before:&Observation,selection:&StreamSelection,geometry:&crate::destination::video::ResolvedGeometry,
+    output_limit:u64,settings:&AssemblyConfiguration,source:&Path,output:&Path,scratch:&Path,token:&CancellationToken,
+)->Result<VideoExportMedia>{
+    let before_tags=crate::delivery_metadata::inventory(&before.inventory)?;
     let after = observe(
         output,
         &selection,
         settings,
         scratch,
         token,
-        operation.output_limit(),
+        output_limit,
         &GroupPolicy::Inherit,
     )?;
     admitted_source_video(&after)?;
     crate::temporal::validate_reconstruction(&before.temporal, &after.temporal, false)
         .map_err(media_error)?;
-    let g = &operation.intent.payload.geometry;
+    let g = geometry;
     let timeline = before.temporal.video_timeline().map_err(media_error)?;
     let frames = FrameSet {
         directory: None,
@@ -172,7 +181,7 @@ pub(crate) fn execute(
         source_inspection: before.temporal.clone(),
         derived_video_clock: None,
     };
-    validate_output(&after, &before, &frames, AssemblyStageKind::Delivery)?;
+    validate_output(&after, before, &frames, AssemblyStageKind::Delivery)?;
     if before.audio != after.audio {
         return Err(refused(
             "destination export changed AAC packet payload/configuration/timing",
@@ -192,7 +201,7 @@ pub(crate) fn execute(
         before.audio.as_ref().map(|_| 1),
     )?;
     let container =
-        crate::delivery_metadata::mp4::inspect(output, operation.output_limit(), token)?;
+        crate::delivery_metadata::mp4::inspect(output, output_limit, token)?;
     crate::delivery_metadata::mp4::agrees(&container, &metadata.after)?;
     if metadata.public_summary.status
         != crate::delivery_metadata::MetadataInspectionStatus::Unsupported
@@ -207,7 +216,7 @@ pub(crate) fn execute(
     metadata.public_summary.unsupported_scope =
         "signal marks, credential authenticity, native/platform/quality qualification".into();
     full_decode(output, after.audio.is_some(), settings, scratch, token)?;
-    if !faststart(output, operation.output_limit())? {
+    if !faststart(output, output_limit)? {
         return Err(refused("destination MP4 lacks faststart layout"));
     }
     verify_versions(settings, scratch, token, &GroupPolicy::Inherit)?;
@@ -216,7 +225,7 @@ pub(crate) fn execute(
             before.temporal.source_sha256.clone(),
             before.temporal.source_size_bytes,
         )
-        || crate::frame_io::identity(output, operation.output_limit())?
+        || crate::frame_io::identity(output, output_limit)?
             != (
                 after.temporal.source_sha256.clone(),
                 after.temporal.source_size_bytes,
@@ -256,7 +265,7 @@ pub(crate) fn execute(
         audio,
     };
     Ok(VideoExportMedia {
-        source: before.temporal,
+        source: before.temporal.clone(),
         candidate: after.temporal,
         geometry: g.clone(),
         playback,

@@ -41,7 +41,7 @@ def write(path, value):
     return {"path": str(path), "sha256": hashlib.sha256(value).hexdigest(), "byte_count": len(value)}
 
 
-def run(job):
+def selected_algorithm(job):
     root = Path(job["runtime"]["root"])
     site = root / job["runtime"]["site_packages"]
     if (root.resolve(strict=True) != root or site.resolve(strict=True) != site
@@ -74,9 +74,14 @@ def run(job):
     if len(payload) != 32 or hashlib.sha256(payload).hexdigest() != job["payload"]["sha256"]:
         refuse()
     bits = np.unpackbits(np.frombuffer(payload, dtype=np.uint8))
+    algorithm = module.EmbedMaxDct(watermarks=bits.tolist(), wmLen=256, scales=[0, 36, 36], block=4)
+    return cv2, np, pywt, algorithm, bits
+
+
+def run(job):
+    cv2, np, pywt, algorithm, bits = selected_algorithm(job)
     wrong = bits.copy()
     wrong[0] ^= 1
-    algorithm = module.EmbedMaxDct(watermarks=bits.tolist(), wmLen=256, scales=[0, 36, 36], block=4)
 
     def detect(image, expected):
         observed = np.asarray(algorithm.decode(image), dtype=np.uint8)

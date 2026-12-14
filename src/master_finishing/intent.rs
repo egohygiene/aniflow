@@ -16,7 +16,7 @@ pub(crate) fn check_source(a: &FinalVideoArtifact, configuration: &Configuration
     }
     Ok(())
 }
-pub(super) fn check_source_with_tools(a:&FinalVideoArtifact,tools:&AssemblyConfiguration)->Result<()> {
+pub(crate) fn check_source_with_tools(a:&FinalVideoArtifact,tools:&AssemblyConfiguration)->Result<()> {
     tools.validate()?;
     if tools.delivery_metadata.is_none(){return Err(invalid("explicit master metadata policy required"));}
     if a.variant != FinalVideoVariant::CleanArchivalMaster || a.video_codec != "ffv1"
@@ -39,7 +39,7 @@ pub(super) fn check_source_with_tools(a:&FinalVideoArtifact,tools:&AssemblyConfi
     Ok(())
 }
 
-pub(super) fn observe_clean_parent(
+pub(crate) fn observe_clean_parent(
     source_run_directory:&std::path::Path,artifact_id:&str,tools:&AssemblyConfiguration,
     token:&crate::CancellationToken,
 )->Result<(FinalVideoHandoff,FinalVideoArtifact)> {

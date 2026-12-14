@@ -1,4 +1,6 @@
 //! Experimental fixed DWT/DCT still-frame lab; never an authorship or video proof.
+pub mod clip;
+mod detector;
 use crate::{CancellationToken,Result};
 use crate::destination::{local,invalid,cancelled};
 use crate::frame_io::{identity,inspect_png,copy_pinned_with_reserve_guarded};
@@ -42,23 +44,29 @@ impl Request{
         let value:Self=crate::provider::decode_json(bytes,"private watermark lab request")?;
         value.validate()?;Ok(value)
     }
-    fn validate(&self)->Result<()>{
+    fn validate_common(&self)->Result<()>{
         let v=semver::Version::parse(&self.python.version).map_err(|_|invalid("watermark lab exact Python version"))?;
         require_sha256(&self.python.sha256,"watermark Python")?;require_sha256(&self.runtime.sha256,"watermark sealed prefix")?;
         require_sha256(&self.payload.sha256,"private watermark token")?;
-        if self.schema!="aniflow.invisible-watermark-frame-request/v1"||!cfg!(unix)
+        if !cfg!(unix)
             ||!self.unmanaged_rgb8_declared||!id(&self.payload_id)
             ||v.major!=3||!(10..=12).contains(&v.minor)||!v.pre.is_empty()||!v.build.is_empty()
             ||!self.python.executable.starts_with(&self.runtime.root)
             ||self.runtime.file_count==0||self.runtime.file_count>200_000
             ||self.runtime.byte_count==0||self.runtime.byte_count>68_719_476_736
-            ||!(1..=8).contains(&self.frames.len())
             ||!(536_870_912..=8_589_934_592).contains(&self.memory_bytes)
             ||!(1..=120_000).contains(&self.timeout_milliseconds)
             ||self.maximum_working_bytes==0||self.maximum_working_bytes>1_073_741_824
             ||self.minimum_free_bytes>1_099_511_627_776
             ||[&self.python.executable,&self.runtime.root,&self.payload.file,&self.algorithm_license].iter().any(|p|!normalized(p)){
             return Err(invalid("watermark lab requires explicit bounded sealed CPython/RGB8 frames/token and finite resources"));
+        }
+        Ok(())
+    }
+    fn validate(&self)->Result<()>{
+        self.validate_common()?;
+        if self.schema!="aniflow.invisible-watermark-frame-request/v1"||!(1..=8).contains(&self.frames.len()){
+            return Err(invalid("watermark frame schema or count differs"));
         }
         let mut names=BTreeSet::new();
         for f in &self.frames{
@@ -366,7 +374,7 @@ mod tests{
 #[cfg(test)]
 mod retained_bounds_tests{
     use super::*;
-    fn synthetic_plan()->Plan{
+    pub(super) fn synthetic_plan()->Plan{
         let mut p=Plan{schema:"aniflow.invisible-watermark-frame-plan/v1".into(),plan_sha256:String::new(),
             frames:vec![Frame{id:"synthetic".into(),file:"/private/synthetic.png".into(),sha256:"a".repeat(64),
                 byte_count:1,width:256,height:256}],
