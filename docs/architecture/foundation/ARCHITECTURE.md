@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.120
+version: 0.1.121
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,17 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Retained private-packet admission
+
+Read-only frame-lab inspection revalidates the full saved plan's geometry,
+identifiers, prefix/tool declarations, resource arithmetic and method before
+using derived crop/resize paths or dimensions. A self-consistent receipt hash
+alone cannot make an unsupported plan admissible. Credential setup also
+reobserves every final public projection and protected stored key before return;
+encrypted-signing wire admission keeps nested public request records as objects.
+These checks add no execution, trust, qualification or publication authority.
+
 
 ## Separate encrypted credential setup
 

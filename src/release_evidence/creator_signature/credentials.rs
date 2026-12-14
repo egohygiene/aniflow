@@ -224,6 +224,13 @@ pub fn setup(request:&SetupRequest,root:&Path,token:&CancellationToken)->Result<
     scratch.close().map_err(|_|invalid("private encrypted scratch cleanup incomplete; credential set requires inspection"))?;
     local::entries(root,&["private-key.pem","public-key.der","certificate.der","public-record.json"],&[],false)?;
     control.check()?;
+    for(name,expected)in [("public-key.der",(local::hash(&spki),spki.len()as u64)),
+        ("certificate.der",(local::hash(&cert_der),cert_der.len()as u64)),
+        ("public-record.json",(local::hash(&local::bytes(&record)?),local::bytes(&record)?.len()as u64))]{
+        if identity(&root.join(name),DOCUMENT_BYTES)?!=expected{return Err(invalid("credential public projection changed before completion"));}
+    }
+    signing::key_header(&stored,true,&control)?;
+    control.check()?;
     Ok(SetupResult{schema:"aniflow.creator-credential-setup-result/v1".into(),directory:root.into(),public_record:record,
         private_storage:"owner-only encrypted private-key.pem; whole credential directory stays private; passphrase file is not copied".into(),
         next_action:"retain protected backups; distribute only explicitly selected public record/certificate/SPKI; select exact current key/passphrase pins separately for sign-encrypted; identity and native qualification remain separate".into()})

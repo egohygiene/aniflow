@@ -279,7 +279,7 @@ impl EncryptedSigningRequest{
     pub fn from_json_slice(bytes:&[u8])->Result<Self>{
         if bytes.len()as u64>DOCUMENT_BYTES{return Err(invalid("private encrypted signing request exceeds64KiB"));}
         let wire:serde_json::Value=decode_json(bytes,"private encrypted signing request")?;
-        for p in ["","/verification","/key","/passphrase"]{
+        for p in ["","/verification","/verification/openssl","/verification/limits","/verification/revocation","/key","/passphrase"]{
             if !wire.pointer(p).is_some_and(serde_json::Value::is_object){return Err(invalid("encrypted signing requires closed objects"));}
         }
         let value:Self=decode_json(bytes,"private encrypted signing request")?;
