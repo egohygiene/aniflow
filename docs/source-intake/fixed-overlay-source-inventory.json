@@ -1,0 +1,63 @@
+{
+  "schema": "aniflow.private-prototype-source-review/v1",
+  "reviewed_on": "2026-12-14",
+  "owner": "egohygiene/flow#171:A19",
+  "package": {
+    "version": "0.1.0",
+    "bytes": 30749,
+    "sha256": "cabf6354878d31e34f143c658c40ebdd02b917e71cff3ba39a5510a8e9ae7e89"
+  },
+  "text_members": [
+    {
+      "member": "pyproject.toml",
+      "bytes": 549,
+      "sha256": "7c576ea884ff7c3c45c47d4a5f8dfb302b2dd977f4a9f2bd06264f4baa73e0fe"
+    },
+    {
+      "member": "README.md",
+      "bytes": 7547,
+      "sha256": "ddcfa5c2eff8df22522249b51c1216491316288dd44369c7a3436fcf2754444e"
+    },
+    {
+      "member": "src/descript_template_tool/__init__.py",
+      "bytes": 98,
+      "sha256": "2c8bea1f19368c74040104eafd364644a81bdbefd6361101f50059c3de70484c"
+    },
+    {
+      "member": "src/descript_template_tool/__main__.py",
+      "bytes": 97,
+      "sha256": "0e0d5d4c4641b4b426b8ebfa35365d469d1c519e1a828e509ad215b36d186d85"
+    },
+    {
+      "member": "src/descript_template_tool/cli.py",
+      "bytes": 7516,
+      "sha256": "037e38c45ae3627fc3665883114b392aa5dbc05785d5f7e32a114c170c91fca8"
+    },
+    {
+      "member": "src/descript_template_tool/core.py",
+      "bytes": 8862,
+      "sha256": "7cb5acc13e368771aff0fb723501064f557356703a633ec403b95ba54dcf5b7c"
+    },
+    {
+      "member": "src/descript_template_tool/video.py",
+      "bytes": 8578,
+      "sha256": "b9b294252af3f467369d56e816afe4051946e85205c28a5c97d41ddd31f687b5"
+    },
+    {
+      "member": "src/descript_template_tool/assets/provenance.json",
+      "bytes": 1043,
+      "sha256": "6497cded3e2de6af736bd150e967fc6242d6a578453150e9a80759fa9de485bf"
+    }
+  ],
+  "missing_files": [
+    "dependency lock",
+    "LICENSE",
+    "COPYING",
+    "NOTICE"
+  ],
+  "source_copied": false,
+  "calibration_copied": false,
+  "code_executed": false,
+  "redistribution_authorized": false,
+  "disposition": "private_reference_only_for_this_artifact; no supported provider or optional-feature waiver"
+}
