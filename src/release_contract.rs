@@ -379,6 +379,7 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("creator-credential-setup-v1",include_bytes!("../docs/contracts/creator-credential-setup-v1.schema.json")),
             schema("invisible-watermark-frame-request-v1",include_bytes!("../docs/contracts/invisible-watermark-frame-request-v1.schema.json")),
             schema("ots-trusted-node-request-v1",include_bytes!("../docs/contracts/ots-trusted-node-request-v1.schema.json")),
             schema("ots-trusted-node-verification-v1",include_bytes!("../docs/contracts/ots-trusted-node-verification-v1.schema.json")),

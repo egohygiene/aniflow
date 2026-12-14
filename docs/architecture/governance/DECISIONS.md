@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.29
+version: 0.1.30
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,15 @@ supersedes: []
 ---
 
 # aniflow Decisions
+
+## Explicit credential setup continuation
+
+Proposed ADR0049 now records separately invoked encrypted generation/import,
+owner-only storage and a self-declared public certificate/SPKI projection using
+the same strict OpenSSL owner. No automatic media-workflow setup, keystore or
+identity trust is added. Cryptographic/encryption/lifecycle/host qualification
+remains actual final work; the proposal and public trust flags stay unchanged.
+
 
 ## Experimental invisible watermark selection
 

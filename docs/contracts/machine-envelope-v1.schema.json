@@ -311,7 +311,8 @@
         "delivery_proof_verify_trusted_node",
         "delivery_invisible_watermark_lab_plan",
         "delivery_invisible_watermark_lab_run",
-        "delivery_invisible_watermark_lab_status"
+        "delivery_invisible_watermark_lab_status",
+        "delivery_creator_credential_setup"
       ]
     },
     "status": {

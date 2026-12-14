@@ -12,6 +12,7 @@ pub const MACHINE_SCHEMA_VERSION: u32 = 1;
 #[serde(rename_all = "snake_case")]
 #[non_exhaustive]
 pub enum CommandName {
+    DeliveryCreatorCredentialSetup,
     DeliveryInvisibleWatermarkLabPlan,
     DeliveryInvisibleWatermarkLabRun,
     DeliveryInvisibleWatermarkLabStatus,
@@ -323,6 +324,7 @@ pub enum CommandName {
 impl fmt::Display for CommandName {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let name = match self {
+            Self::DeliveryCreatorCredentialSetup=>"delivery_creator_credential_setup",
             Self::DeliveryInvisibleWatermarkLabPlan=>"delivery_invisible_watermark_lab_plan",
             Self::DeliveryInvisibleWatermarkLabRun=>"delivery_invisible_watermark_lab_run",
             Self::DeliveryInvisibleWatermarkLabStatus=>"delivery_invisible_watermark_lab_status",

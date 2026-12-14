@@ -196,3 +196,11 @@ crypto/identity/host/release tests remain final B5/B6 work. Separate requested
 credential generation/import/storage lifecycle, public chain distribution,
 rotation policy, old-release archival verification and independently proven
 identity/C2PA retain their original scopes; encrypted use does not complete them.
+
+
+The separate [encrypted credential setup](creator-credential-setup.md) now
+provides explicit generation/import and private storage, with self-declared
+public certificate/SPKI export and documented rotation/revocation/expiry/
+old-release policy. It does not create an OS keystore, verified creator identity,
+C2PA trust or actual native qualification. Earlier setup-absence notes retain
+their historical scope.

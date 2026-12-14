@@ -7,6 +7,7 @@ mod crypto;
 mod native;
 mod runtime;
 pub mod signing;
+pub mod credentials;
 pub use types::*;
 pub use binding::{prepare,write_statement};
 pub use crypto::verify;
