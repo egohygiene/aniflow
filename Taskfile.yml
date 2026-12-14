@@ -2,6 +2,37 @@
 version: "3"
 
 tasks:
+  watermark:lab:plan:
+    desc: Inspect an explicit private experimental still-frame lab selection without native execution
+    requires:
+      vars: [ANIFLOW_BIN, REQUEST]
+    env:
+      ANIFLOW_LAB_BINARY: '{{.ANIFLOW_BIN}}'
+      ANIFLOW_LAB_REQUEST: '{{.REQUEST}}'
+    cmds:
+      - '"$ANIFLOW_LAB_BINARY" --output json delivery watermark-lab plan --request "$ANIFLOW_LAB_REQUEST"'
+
+  watermark:lab:run:
+    desc: Explicitly run one bounded experimental DWT/DCT frame lab; no production approval
+    requires:
+      vars: [ANIFLOW_BIN, REQUEST, OUTPUT]
+    env:
+      ANIFLOW_LAB_BINARY: '{{.ANIFLOW_BIN}}'
+      ANIFLOW_LAB_REQUEST: '{{.REQUEST}}'
+      ANIFLOW_LAB_OUTPUT: '{{.OUTPUT}}'
+    cmds:
+      - '"$ANIFLOW_LAB_BINARY" --output json delivery watermark-lab run --request "$ANIFLOW_LAB_REQUEST" --output-directory "$ANIFLOW_LAB_OUTPUT"'
+
+  watermark:lab:status:
+    desc: Recheck an exact private retained lab without rerunning a detector
+    requires:
+      vars: [ANIFLOW_BIN, PIN]
+    env:
+      ANIFLOW_LAB_BINARY: '{{.ANIFLOW_BIN}}'
+      ANIFLOW_LAB_PIN: '{{.PIN}}'
+    cmds:
+      - '"$ANIFLOW_LAB_BINARY" --output json delivery watermark-lab status --pin "$ANIFLOW_LAB_PIN"'
+
   proof:verify:trusted-node:
     desc: Explicitly query a selected trusted loopback Bitcoin node for an exact retained proof/header
     requires:

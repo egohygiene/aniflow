@@ -122,6 +122,17 @@ pub fn describe() -> ReleaseContract {
         inventory_scope: "initial_flow_profiles; other native commands remain independently available",
         profiles: vec![
             Profile{
+                id:"invisible-watermark-frame-lab-v1",input:"explicit1..8 pinned RGB8 still frames, sealed CPython prefix and private32-byte unauthenticated token",
+                output:"private original/candidate/detection/wrong-token/JPEG/crop/resize metrics; no video or authorship proof",
+                plan_argv:&["--output","json","delivery","watermark-lab","plan","--request","{configuration}"],
+                run_argv:&["--output","json","delivery","watermark-lab","run","--request","{configuration}","--output-directory","{output_parent}"],
+                status_argv:&["--output","json","delivery","watermark-lab","status","--pin","{pin}"],resume_argv:&[],
+                acceptance_argv:&["--output","json","delivery","watermark-lab","status","--pin","{pin}"],
+                requirements:&["exact reviewed MIT DWT/DCT helper; no model or algorithm secret key",
+                    "explicit private experimental frames/token; strict native prefix/PNG/timeout/memory/file bounds",
+                    "no whole-video/audio/timing, creative, authorship, production or native qualification; real controls remain"],source_mutation:false,
+            },
+            Profile{
                 id:"ots-trusted-bitcoin-core-v1",input:"exact matched retained OTS subject/proof/header and explicit private local Core28.0 deployment",
                 output:"selected trusted active-mainnet membership/header/confirmation observations; no accurate UTC or creator identity claim",
                 plan_argv:&[],run_argv:&["--output","json","delivery","proof-verify-trusted-node","--request","{configuration}"],
@@ -368,6 +379,7 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("invisible-watermark-frame-request-v1",include_bytes!("../docs/contracts/invisible-watermark-frame-request-v1.schema.json")),
             schema("ots-trusted-node-request-v1",include_bytes!("../docs/contracts/ots-trusted-node-request-v1.schema.json")),
             schema("ots-trusted-node-verification-v1",include_bytes!("../docs/contracts/ots-trusted-node-verification-v1.schema.json")),
             schema("creator-encrypted-signing-request-v1",include_bytes!("../docs/contracts/creator-encrypted-signing-request-v1.schema.json")),

@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.28
+version: 0.1.29
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,15 @@ supersedes: []
 ---
 
 # aniflow Decisions
+
+## Experimental invisible watermark selection
+
+[Proposed ADR0063](../../decisions/ADR-0063-invisible-watermark-frame-lab.md)
+selects one exact MIT DWT/DCT source for a bounded original-preserving frame lab
+through existing process/PNG/prefix owners. No model, algorithm secret key,
+authorship proof, universal robustness or qualified production integration is
+inferred. Actual clip/encode/quality/native/host qualification remains open.
+
 
 ## Trusted-node OTS continuation
 
