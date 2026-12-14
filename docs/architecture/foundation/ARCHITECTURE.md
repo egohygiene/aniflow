@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.116
+version: 0.1.117
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,20 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Encrypted existing-key signing boundary
+
+The existing private signing facade adds an explicit encrypted-PKCS8 request
+with a separately pinned owner-only passphrase file. Existing plaintext-key
+behavior stays on its original contract. Both modes reuse the same strict
+OpenSSL process, exact statement/SPKI/certificate/subject checks, RSA-PSS profile,
+independent verification and final no-clobber signature write. Neither secret
+file is copied into retained work or serialized output; passphrase values are
+never argv/environment/log data. Fixed private file locators are passed directly
+to OpenSSL. Changed/missing/wrong credentials fail without prompting or fallback.
+Generation/import/OS keystore/identity-chain policies remain separate selected
+setup and actual qualification work; encrypted signing grants none of them.
+
 
 ## Explicit self-contained OCIO LUT preparation
 

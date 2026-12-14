@@ -92,3 +92,18 @@ fingerprints after key rotation; labels never reassign old SPKI identity.
 key lifecycle/trusted identity and intended-host qualification. Existing clean
 unsigned delivery does not depend on optional proof execution. Final Flow #88
 retains native/release/operator verification. ADR0049 is proposed/null approval.
+
+## Encrypted existing-key continuation — December14,2026
+
+A distinct private creator-encrypted-signing-request/v1 selects one encrypted
+PKCS8 PEM key and one current-user-owned owner-only pinned passphrase file.
+Neither request is serializable/debuggable. Existing original-protection,
+time/space, strict OpenSSL isolation, SPKI/certificate/current-validity/local
+denylist, exact RSA3072-PSS and independent verifier ownership remain unchanged.
+A direct file: locator carries no passphrase value, prompt or fallback.
+
+No decrypted key or passphrase file is copied into work/public manifests,
+generic provider payloads or returned signing/verification evidence.
+The original unencrypted contract remains available explicitly. This adds
+encrypted use, not key generation/import, an OS keystore, chain/identity trust,
+C2PA, signing-time proof or actual cryptographic qualification. Approval is null.
