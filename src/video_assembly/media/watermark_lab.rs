@@ -57,10 +57,12 @@ pub(crate) fn extract(
     args.extend(["-frames:v".into(),(a.frame_count+1).to_string().into(),"-start_number".into(),"0".into(),
         "-f".into(),"image2".into(),format!("{pattern}/frame-%08d.png").into()]);
     run_with_group(&settings.ffmpeg,"ffmpeg",&args,settings,scratch,token,&GroupPolicy::Own)?;
-    let mut values=Vec::new();let mut names=Vec::new();
+    let mut values=Vec::new();let mut names=Vec::new();let mut total=0_u64;
     for i in 0..a.frame_count{
         let name=format!("frame-{i:08}.png");let file=directory.join(&name);
-        let(sha256,byte_count)=crate::frame_io::inspect_png(&file,a.width,a.height,PNG_BYTES)?;
+        let(sha256,byte_count)=crate::frame_io::inspect_png(&file,a.width,a.height,settings.maximum_frame_bytes.min(PNG_BYTES))?;
+        total=total.checked_add(byte_count).filter(|n|*n<=settings.maximum_total_frame_bytes)
+            .ok_or_else(||refused("clip extracted sequence exceeds selected total-frame bound"))?;
         values.push(Frame{id:format!("f{i:08}"),file,sha256,byte_count,width:a.width,height:a.height});names.push(name);
     }
     let refs=names.iter().map(String::as_str).collect::<Vec<_>>();local::entries(directory,&refs,&[],false)?;
@@ -77,6 +79,13 @@ pub(crate) fn encode(
     master:&Path,delivery:&Path,scratch:&Path,token:&CancellationToken,
 )->Result<(VideoExportMedia,VideoExportMedia)>{
     let before=observe_source(settings,a,source,scratch,token)?;
+    let mut total=0_u64;
+    for i in 0..a.frame_count{
+        let(_,bytes)=crate::frame_io::inspect_png(&marked.join(format!("frame-{i:08}.png")),a.width,a.height,
+            settings.maximum_frame_bytes.min(PNG_BYTES))?;
+        total=total.checked_add(bytes).filter(|n|*n<=settings.maximum_total_frame_bytes)
+            .ok_or_else(||refused("clip marked sequence exceeds selected total-frame bound"))?;
+    }
     let frames=frame_set(a,&before.temporal,Some(marked.into()))?;
     let geometry=crate::destination::video::resolve_geometry(a.width,a.height,
         &crate::destination::video::GeometryRule::ExactAspect{width:a.width,height:a.height},false)?;

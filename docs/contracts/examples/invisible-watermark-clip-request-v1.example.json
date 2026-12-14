@@ -1,0 +1,58 @@
+{
+  "schema": "aniflow.invisible-watermark-clip-request/v1",
+  "source_run_directory": "/absolute/accepted-short-clean-clip-run",
+  "artifact_id": "lossless_master",
+  "tools": {
+    "schema": "aniflow.video-assembly-configuration/v1",
+    "ffmpeg": {
+      "executable": "/absolute/bin/ffmpeg",
+      "version": "8.0.1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "ffprobe": {
+      "executable": "/absolute/bin/ffprobe",
+      "version": "8.0.1",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "timeout_milliseconds": 60000,
+    "maximum_capture_bytes": 16777216,
+    "maximum_source_bytes": 268435456,
+    "maximum_output_bytes": 134217728,
+    "maximum_frame_bytes": 16777216,
+    "maximum_total_frame_bytes": 1073741824,
+    "maximum_pixels": 1048576,
+    "maximum_working_bytes": 8589934592,
+    "minimum_free_bytes": 1073741824,
+    "delivery_crf": 18,
+    "preset": "slow",
+    "delivery_metadata": {
+      "schema": "aniflow.delivery-metadata-policy/v1",
+      "mode": "preserve",
+      "approved": {}
+    }
+  },
+  "algorithm": {
+    "python": {
+      "executable": "/absolute/selected-prefix/bin/python3",
+      "version": "3.12.0",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "runtime": {
+      "root": "/absolute/selected-prefix",
+      "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "file_count": 1,
+      "byte_count": 1,
+      "site_packages": "lib/python3.12/site-packages"
+    },
+    "payload": {
+      "file": "/absolute/private-token/payload.bin",
+      "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "payload_id": "private_lab_01",
+    "algorithm_license": "/absolute/reviewed/invisible-watermark-MIT.txt",
+    "memory_bytes": 1073741824
+  },
+  "timeout_milliseconds": 600000,
+  "maximum_working_bytes": 8589934592,
+  "minimum_free_bytes": 1073741824
+}

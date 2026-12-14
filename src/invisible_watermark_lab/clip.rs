@@ -81,6 +81,8 @@ fn bounded_source(a:&FinalVideoArtifact)->Result<()>{
     if a.frame_count==0||a.frame_count>64||a.video_interval.start!=crate::temporal::RationalTime::ZERO
         ||a.video_duration>crate::temporal::RationalTime::new(5,1).map_err(|_|invalid("clip duration bound"))?
         ||a.video_duration!=a.video_interval.duration().map_err(|_|invalid("clip interval invalid"))?
+        ||a.video_duration!=a.frame_rate.reciprocal().and_then(|p|p.checked_mul(a.frame_count))
+            .map_err(|_|invalid("clip exact CFR extent invalid"))?
         ||!(256..=2048).contains(&a.width)||!(256..=2048).contains(&a.height)
         ||a.width%8!=0||a.height%8!=0||u64::from(a.width)*u64::from(a.height)>1_048_576{
         return Err(invalid("select an accepted complete clean clip:1..64 frames, <=5seconds, <=1M RGB8 pixels/divisible by8"));
@@ -145,7 +147,9 @@ mod tests{
     use super::*;
     fn artifact()->FinalVideoArtifact{
         let mut a=crate::master_finishing::temporal::tests::operation(false).intent.payload.artifact;
-        a.video_duration=crate::temporal::RationalTime::new(1,1).unwrap();a
+        a.width=256;a.height=256;a.frame_count=30;a.frame_rate=crate::temporal::RationalTime::new(30,1).unwrap();
+        a.video_interval.start=crate::temporal::RationalTime::ZERO;
+        a.video_duration=crate::temporal::RationalTime::new(1,1).unwrap();a.video_interval.end=a.video_duration;a
     }
     #[test]
     fn complete_clip_admission_refuses_long_or_partial_or_oversized_inputs(){

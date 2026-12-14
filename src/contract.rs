@@ -13,6 +13,9 @@ pub const MACHINE_SCHEMA_VERSION: u32 = 1;
 #[non_exhaustive]
 pub enum CommandName {
     DeliveryCreatorCredentialSetup,
+    DeliveryInvisibleWatermarkClipPlan,
+    DeliveryInvisibleWatermarkClipRun,
+    DeliveryInvisibleWatermarkClipStatus,
     DeliveryInvisibleWatermarkLabPlan,
     DeliveryInvisibleWatermarkLabRun,
     DeliveryInvisibleWatermarkLabStatus,
@@ -325,6 +328,9 @@ impl fmt::Display for CommandName {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let name = match self {
             Self::DeliveryCreatorCredentialSetup=>"delivery_creator_credential_setup",
+            Self::DeliveryInvisibleWatermarkClipPlan=>"delivery_invisible_watermark_clip_plan",
+            Self::DeliveryInvisibleWatermarkClipRun=>"delivery_invisible_watermark_clip_run",
+            Self::DeliveryInvisibleWatermarkClipStatus=>"delivery_invisible_watermark_clip_status",
             Self::DeliveryInvisibleWatermarkLabPlan=>"delivery_invisible_watermark_lab_plan",
             Self::DeliveryInvisibleWatermarkLabRun=>"delivery_invisible_watermark_lab_run",
             Self::DeliveryInvisibleWatermarkLabStatus=>"delivery_invisible_watermark_lab_status",

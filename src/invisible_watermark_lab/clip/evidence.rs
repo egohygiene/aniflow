@@ -26,9 +26,12 @@ impl Report{
         for(name,frames)in [("original",&self.original.frames),("marked",&self.marked_png),
             ("master-frames",&self.master.frames),("delivery-frames",&self.delivery.frames)]{
             if frames.len()!=count{return Err(invalid("clip complete retained frame inventory differs"));}
+            let mut total=0_u64;
             for(i,f)in frames.iter().enumerate(){
                 cancelled(token)?;
-                if f.id!=format!("f{i:08}")||f.file!=work.join(name).join(format!("frame-{i:08}.png"))
+                total=total.checked_add(f.byte_count).filter(|n|*n<=self.plan.tools.maximum_total_frame_bytes)
+                    .ok_or_else(||invalid("clip retained sequence exceeds selected total-frame bound"))?;
+                if f.byte_count>self.plan.tools.maximum_frame_bytes||f.id!=format!("f{i:08}")||f.file!=work.join(name).join(format!("frame-{i:08}.png"))
                     ||f.width!=a.width||f.height!=a.height
                     ||inspect_png(&f.file,f.width,f.height,FRAME_BYTES)?!=(f.sha256.clone(),f.byte_count){
                     return Err(invalid("clip retained frame identity/index/geometry differs"));

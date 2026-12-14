@@ -158,7 +158,7 @@ pub(super) fn postflight(
     let before_tags=crate::delivery_metadata::inventory(&before.inventory)?;
     let after = observe(
         output,
-        &selection,
+        selection,
         settings,
         scratch,
         token,
