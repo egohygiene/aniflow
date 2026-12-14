@@ -122,6 +122,16 @@ pub fn describe() -> ReleaseContract {
         inventory_scope: "initial_flow_profiles; other native commands remain independently available",
         profiles: vec![
             Profile{
+                id:"ots-trusted-bitcoin-core-v1",input:"exact matched retained OTS subject/proof/header and explicit private local Core28.0 deployment",
+                output:"selected trusted active-mainnet membership/header/confirmation observations; no accurate UTC or creator identity claim",
+                plan_argv:&[],run_argv:&["--output","json","delivery","proof-verify-trusted-node","--request","{configuration}"],
+                status_argv:&[],resume_argv:&[],
+                acceptance_argv:&["--output","json","delivery","proof-verify-trusted-node","--request","{configuration}"],
+                requirements:&["explicit fixed loopback RPC and node/client trust reference; no media/proof upload",
+                    "exact private credential ownership/pins, synchronized mainnet, raw header and active-hash recheck",
+                    "real node/calendar/time/crypto/host qualification remains; no unsigned export dependency"],source_mutation:false,
+            },
+            Profile{
                 id:"ocio-sdr-cube-bake-v1",input:"explicit self-contained OCIO2.3.2 config and exact native tool pin",
                 output:"bounded unit-SDR17-cubed LUT for ordinary master finishing; no render or creative approval",
                 plan_argv:&["--output","json","video","master-finish","ocio-plan","--request","{configuration}"],
@@ -358,6 +368,8 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("ots-trusted-node-request-v1",include_bytes!("../docs/contracts/ots-trusted-node-request-v1.schema.json")),
+            schema("ots-trusted-node-verification-v1",include_bytes!("../docs/contracts/ots-trusted-node-verification-v1.schema.json")),
             schema("creator-encrypted-signing-request-v1",include_bytes!("../docs/contracts/creator-encrypted-signing-request-v1.schema.json")),
             schema("ocio-bake-request-v1",include_bytes!("../docs/contracts/ocio-bake-request-v1.schema.json")),
             schema("automatic-color-v1",include_bytes!("../docs/contracts/automatic-color-v1.schema.json")),

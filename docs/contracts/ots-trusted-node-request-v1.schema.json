@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://egohygiene.github.io/aniflow/contracts/ots-trusted-node-request-v1.schema.json",
+  "description": "Private operator input; never publish RPC credentials, their SHA256, configuration path or runtime deployment. This request explicitly authorizes fixed loopback read-only queries.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "selected_header",
+    "bitcoin_cli",
+    "credentials",
+    "rpc_port",
+    "trust_reference",
+    "acknowledge_loopback_rpc",
+    "required_confirmations",
+    "timeout_milliseconds",
+    "work_directory"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.ots-trusted-node-request/v1"
+    },
+    "selected_header": {
+      "allOf": [
+        {
+          "$ref": "ots-selected-header-request-v1.schema.json"
+        },
+        {
+          "type": "object",
+          "required": [
+            "header"
+          ],
+          "properties": {
+            "header": {
+              "type": "object"
+            }
+          }
+        }
+      ]
+    },
+    "bitcoin_cli": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "executable": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "version": {
+          "const": "28.0.0"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "credentials": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "rpc_port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "trust_reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "acknowledge_loopback_rpc": {
+      "const": true
+    },
+    "required_confirmations": {
+      "type": "integer",
+      "minimum": 6,
+      "maximum": 100000
+    },
+    "timeout_milliseconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 120000
+    },
+    "work_directory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  }
+}

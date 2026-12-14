@@ -264,6 +264,7 @@ pub enum CommandName {
     DeliveryProofCalendarResume,
     DeliveryProofCalendarStatus,
     DeliveryProofVerifyHeader,
+    DeliveryProofVerifyTrustedNode,
     DeliveryProofRestoreBound,
     DeliveryEvidenceHandoffPlan,
     DeliveryEvidenceHandoff,
@@ -568,6 +569,7 @@ impl fmt::Display for CommandName {
             Self::DeliveryProofCalendarRun => "delivery_proof_calendar_run",
             Self::DeliveryProofCalendarResume => "delivery_proof_calendar_resume",
             Self::DeliveryProofCalendarStatus => "delivery_proof_calendar_status",
+            Self::DeliveryProofVerifyTrustedNode => "delivery_proof_verify_trusted_node",
             Self::DeliveryProofVerifyHeader => "delivery_proof_verify_header",
             Self::DeliveryProofRestoreBound => "delivery_proof_restore_bound",
             Self::DeliveryEvidenceHandoffPlan => "delivery_evidence_handoff_plan",
@@ -1195,6 +1197,7 @@ mod toolchain_command_tests {
             (CommandName::DeliveryProofCalendarRun, "delivery_proof_calendar_run"),
             (CommandName::DeliveryProofCalendarResume, "delivery_proof_calendar_resume"),
             (CommandName::DeliveryProofCalendarStatus, "delivery_proof_calendar_status"),
+            (CommandName::DeliveryProofVerifyTrustedNode, "delivery_proof_verify_trusted_node"),
             (CommandName::DeliveryProofVerifyHeader, "delivery_proof_verify_header"),
             (CommandName::DeliveryProofInspect, "delivery_proof_inspect"),
             (

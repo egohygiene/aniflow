@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://egohygiene.github.io/aniflow/contracts/ots-trusted-node-verification-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "header_verification",
+    "chain_before",
+    "chain_after",
+    "confirmed_height",
+    "bitcoin_block_hash",
+    "confirmations",
+    "required_confirmations",
+    "header_time_unix_seconds",
+    "client_sha256",
+    "client_version_line",
+    "adapter_reference_revision",
+    "trust_reference",
+    "chain_verification",
+    "timestamp_state",
+    "observed_at",
+    "captures",
+    "accurate_utc_established",
+    "creator_ownership_established",
+    "native_qualified",
+    "publication_authority"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.ots-trusted-node-verification/v1"
+    },
+    "header_verification": {
+      "$ref": "ots-selected-header-verification-v1.schema.json"
+    },
+    "chain_before": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocks",
+        "headers",
+        "best_block_hash",
+        "chain_work",
+        "initial_block_download",
+        "verification_progress"
+      ],
+      "properties": {
+        "blocks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "headers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "best_block_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "chain_work": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "initial_block_download": {
+          "const": false
+        },
+        "verification_progress": {
+          "type": "number",
+          "minimum": 0.999,
+          "maximum": 1
+        }
+      }
+    },
+    "chain_after": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocks",
+        "headers",
+        "best_block_hash",
+        "chain_work",
+        "initial_block_download",
+        "verification_progress"
+      ],
+      "properties": {
+        "blocks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "headers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "best_block_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "chain_work": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "initial_block_download": {
+          "const": false
+        },
+        "verification_progress": {
+          "type": "number",
+          "minimum": 0.999,
+          "maximum": 1
+        }
+      }
+    },
+    "confirmed_height": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "bitcoin_block_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "confirmations": {
+      "type": "integer",
+      "minimum": 6,
+      "maximum": 4294967295
+    },
+    "required_confirmations": {
+      "type": "integer",
+      "minimum": 6,
+      "maximum": 100000
+    },
+    "header_time_unix_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "client_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "client_version_line": {
+      "const": "Bitcoin Core RPC client version v28.0.0"
+    },
+    "trust_reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "chain_verification": {
+      "type": "string",
+      "maxLength": 1024
+    },
+    "timestamp_state": {
+      "type": "string",
+      "maxLength": 1024
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "captures": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation",
+          "stdout_sha256",
+          "stdout_bytes"
+        ],
+        "properties": {
+          "operation": {
+            "enum": [
+              "-version",
+              "getblockhash",
+              "getblockchaininfo",
+              "getblockheader"
+            ]
+          },
+          "stdout_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "stdout_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1048576
+          }
+        }
+      }
+    },
+    "accurate_utc_established": {
+      "const": false
+    },
+    "creator_ownership_established": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    },
+    "publication_authority": {
+      "const": false
+    },
+    "adapter_reference_revision": {
+      "const": "110183746150428e6385880c79f8c5733b1361ba"
+    }
+  }
+}

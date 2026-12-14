@@ -3,6 +3,7 @@
 //! Protocol reference: python-opentimestamps 8c3dc6fbdf6fcba054e78643e9df5eccd8c9fce4.
 mod parser;
 pub mod header;
+pub mod trusted_node;
 pub mod calendar;
 use crate::{CancellationToken, Error, ErrorCategory, Result};
 use serde::{Deserialize, Serialize};

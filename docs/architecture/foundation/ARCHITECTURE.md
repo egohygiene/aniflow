@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.117
+version: 0.1.118
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,24 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Explicit trusted Bitcoin-node verification
+
+The OTS owner can explicitly compare an already matched exact retained
+subject/proof/header with a selected synchronized mainnet Bitcoin Core node.
+A private pinned RPC credentials file and exact28.0 client run through the
+existing isolated process owner with fixed loopback read-only calls. Actual
+active-chain hash, raw80-byte header, height/time/work, synchronization and
+minimum confirmations are checked and the selected active hash is queried again
+to detect an observed reorg. Native OTS parsing/Merkle mathematics remain in the
+existing owner; no consensus or networking engine is added.
+
+Public results retain chain/header/confirmation evidence and the explicitly
+selected node trust model, never RPC credentials or deployment paths. Node trust,
+Bitcoin recorded nTime, accurate UTC, creator ownership, native qualification
+and release authority remain distinct. Ordinary offline selected-header output
+retains its conditional meaning. Real node/calendar/clock qualification remains.
+
 
 ## Encrypted existing-key signing boundary
 
