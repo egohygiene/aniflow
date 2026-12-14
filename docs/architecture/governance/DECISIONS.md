@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.24
+version: 0.1.25
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-13
+updated: 2026-12-14
 governed_by:
   - architecture-decisions
 depends_on:
@@ -24,6 +24,15 @@ supersedes: []
 ---
 
 # aniflow Decisions
+
+## Explicit sampled SDR preparation proposal
+
+Proposed ADR0050 now includes bounded sampled gray-world/look preparation into
+an ordinary pinned LUT request through the existing full-master/process owners.
+No render, profile default, proposed approval, native/visual qualification or
+remaining OCIO/temporal/precision disposition is inferred. The proposal and its
+null approval remain unchanged.
+
 
 ## Imported master admission proposal
 

@@ -1,5 +1,14 @@
 # aniflow public contracts
 
+## Explicit sampled automatic SDR look preparation
+
+The additive [automatic-color-v1 bundle](automatic-color-v1.schema.json) defines
+closed request/plan/report/receipt/pin/inspection records. Actual native sampling
+prepares a global candidate LUT and ordinary master-finishing request; it never
+renders, approves or changes a default. Existing master/LUT wire contracts stay
+unchanged. See [guide](../automatic-sdr-look.md); all executable/native/visual
+checks remain NOT RUN and the remaining Flow171 A9 scope stays retained.
+
 ## Reviewed sampled vision (#257)
 
 Explicit selected native PNG advice composes current reference/final-video

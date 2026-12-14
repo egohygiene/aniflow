@@ -121,6 +121,19 @@ pub fn describe() -> ReleaseContract {
         library_version: env!("CARGO_PKG_VERSION"),
         inventory_scope: "initial_flow_profiles; other native commands remain independently available",
         profiles: vec![
+            Profile{
+                id:"automatic-sdr-look-v1",input:"current accepted clean FFV1 RGB8 BT709 master",
+                output:"sampled gray-world/look LUT and ordinary reviewable master-finishing request",
+                plan_argv:&["--output","json","video","master-finish","automatic-plan","--request","{configuration}"],
+                run_argv:&["--output","json","video","master-finish","automatic-analyze","--request","{configuration}","--output-directory","{output_parent}"],
+                status_argv:&["--output","json","video","master-finish","automatic-status","--pin","{pin}"],
+                resume_argv:&[],
+                acceptance_argv:&["--output","json","video","master-finish","automatic-status","--pin","{pin}"],
+                requirements:&["explicit sampled encoded-SDR gray-world assumption and exact original/tool pins",
+                    "no automatic render, temporal/color precision upgrade or creative approval",
+                    "new private receipt-last output; partial work never adopted; native/visual qualification remains"],
+                source_mutation:false,
+            },
             Profile {
                 id:"source-video-import-v1",
                 input:"explicit local H264 YUV420p8 limited BT709 MP4 and optional exact 48k AAC stream1",
@@ -334,6 +347,7 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("automatic-color-v1",include_bytes!("../docs/contracts/automatic-color-v1.schema.json")),
             schema("managed-cpu-package-draft-request-v1",include_bytes!("../docs/contracts/managed-cpu-package-draft-request-v1.schema.json")),
             schema("managed-cpu-package-draft-v1",include_bytes!("../docs/contracts/managed-cpu-package-draft-v1.schema.json")),
             schema("cpu-resource-report-v1",include_bytes!("../docs/contracts/cpu-resource-report-v1.schema.json")),

@@ -2,6 +2,9 @@ use super::*;
 use aniflow::master_finishing::{self as finishing, Request};
 #[derive(Debug, Subcommand)]
 pub(super) enum MasterFinishingCommands {
+    AutomaticPlan { #[arg(long)] request:PathBuf },
+    AutomaticAnalyze { #[arg(long)] request:PathBuf, #[arg(long)] output_directory:PathBuf },
+    AutomaticStatus { #[arg(long)] pin:PathBuf },
     Intent {
         #[arg(long)]
         request: PathBuf,
@@ -30,6 +33,9 @@ pub(super) enum MasterFinishingCommands {
 impl MasterFinishingCommands {
     pub(super) fn name(&self) -> CommandName {
         match self {
+            Self::AutomaticPlan{..}=>CommandName::VideoMasterFinishingAutomaticPlan,
+            Self::AutomaticAnalyze{..}=>CommandName::VideoMasterFinishingAutomaticAnalyze,
+            Self::AutomaticStatus{..}=>CommandName::VideoMasterFinishingAutomaticStatus,
             Self::Intent { .. } => CommandName::VideoMasterFinishingIntent,
             Self::Plan { .. } => CommandName::VideoMasterFinishingPlan,
             Self::Run { .. } => CommandName::VideoMasterFinishingRun,
@@ -48,6 +54,24 @@ pub(super) fn dispatch(
     let name = command.name();
     let token = cli_cancellation_token()?;
     match command {
+        MasterFinishingCommands::AutomaticPlan{request}=>{
+            let selected=finishing::automatic::Request::from_json_slice(
+                &aniflow::master_finishing::automatic::read_request_bytes(&request)?)?;
+            let value=finishing::automatic::plan(&selected,&token)?;
+            print_result(name,presentation,&value,||println!("Automatic SDR look plan: {}",value.plan_sha256))
+        }
+        MasterFinishingCommands::AutomaticAnalyze{request,output_directory}=>{
+            let selected=finishing::automatic::Request::from_json_slice(
+                &finishing::automatic::read_request_bytes(&request)?)?;
+            let value=finishing::automatic::analyze(&selected,&absolute_delivery_path(output_directory)?,&token)?;
+            print_result(name,presentation,&value,||println!("Private automatic SDR look preparation: {}",value.directory.display()))
+        }
+        MasterFinishingCommands::AutomaticStatus{pin}=>{
+            let selected=finishing::automatic::Pin::from_json_slice(
+                &finishing::automatic::read_request_bytes(&pin)?)?;
+            let value=finishing::automatic::inspect(&selected,&token)?;
+            print_result(name,presentation,&value,||println!("Automatic look request ready for review; candidate not rendered"))
+        }
         MasterFinishingCommands::Plan { request } => {
             let value = finishing::plan(&read(&request)?, &token)?;
             print_result(name, presentation, &value, || {
@@ -173,5 +197,19 @@ mod tests {
         for flag in ["--crop", "--trim", "--normalize", "--post", "--download"] {
             assert!(Cli::try_parse_from(args.into_iter().chain([flag])).is_err());
         }
+    }
+}
+
+#[cfg(test)]
+mod automatic_cli_tests{
+    use super::*;
+    #[test]
+    fn automatic_analysis_is_explicit_and_does_not_select_a_render_or_filter(){
+        let args=["aniflow","video","master-finish","automatic-analyze","--request","private.json"];
+        assert!(Cli::try_parse_from(args).is_err());
+        assert_eq!(Cli::try_parse_from(args.into_iter().chain(["--output-directory","private look"])).unwrap()
+            .command.name(),CommandName::VideoMasterFinishingAutomaticAnalyze);
+        assert!(Cli::try_parse_from(["aniflow","video","master-finish","automatic-plan","--request","r","--filter","arbitrary"]).is_err());
+        assert!(Cli::try_parse_from(["aniflow","video","master-finish","automatic-status","--pin","p"]).is_ok());
     }
 }
