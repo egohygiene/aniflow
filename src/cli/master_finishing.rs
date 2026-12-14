@@ -2,6 +2,9 @@ use super::*;
 use aniflow::master_finishing::{self as finishing, Request};
 #[derive(Debug, Subcommand)]
 pub(super) enum MasterFinishingCommands {
+    OcioPlan { #[arg(long)] request:PathBuf },
+    OcioBake { #[arg(long)] request:PathBuf, #[arg(long)] output_directory:PathBuf },
+    OcioStatus { #[arg(long)] pin:PathBuf },
     AutomaticPlan { #[arg(long)] request:PathBuf },
     AutomaticAnalyze { #[arg(long)] request:PathBuf, #[arg(long)] output_directory:PathBuf },
     AutomaticStatus { #[arg(long)] pin:PathBuf },
@@ -33,6 +36,9 @@ pub(super) enum MasterFinishingCommands {
 impl MasterFinishingCommands {
     pub(super) fn name(&self) -> CommandName {
         match self {
+            Self::OcioPlan{..}=>CommandName::VideoMasterFinishingOcioPlan,
+            Self::OcioBake{..}=>CommandName::VideoMasterFinishingOcioBake,
+            Self::OcioStatus{..}=>CommandName::VideoMasterFinishingOcioStatus,
             Self::AutomaticPlan{..}=>CommandName::VideoMasterFinishingAutomaticPlan,
             Self::AutomaticAnalyze{..}=>CommandName::VideoMasterFinishingAutomaticAnalyze,
             Self::AutomaticStatus{..}=>CommandName::VideoMasterFinishingAutomaticStatus,
@@ -54,6 +60,21 @@ pub(super) fn dispatch(
     let name = command.name();
     let token = cli_cancellation_token()?;
     match command {
+        MasterFinishingCommands::OcioPlan{request}=>{
+            let selected=finishing::ocio::Request::from_json_slice(&finishing::ocio::read_request_bytes(&request)?)?;
+            let value=finishing::ocio::plan(&selected,&token)?;
+            print_result(name,presentation,&value,||println!("Explicit self-contained OCIO plan: {}",value.plan_sha256))
+        }
+        MasterFinishingCommands::OcioBake{request,output_directory}=>{
+            let selected=finishing::ocio::Request::from_json_slice(&finishing::ocio::read_request_bytes(&request)?)?;
+            let value=finishing::ocio::bake(&selected,&absolute_delivery_path(output_directory)?,&token)?;
+            print_result(name,presentation,&value,||println!("Private OCIO LUT preparation: {}",value.directory.display()))
+        }
+        MasterFinishingCommands::OcioStatus{pin}=>{
+            let selected=finishing::ocio::Pin::from_json_slice(&finishing::ocio::read_request_bytes(&pin)?)?;
+            let value=finishing::ocio::inspect(&selected,&token)?;
+            print_result(name,presentation,&value,||println!("Retained SDR LUT: {}; render and review remain separate",value.lut.file.display()))
+        }
         MasterFinishingCommands::AutomaticPlan{request}=>{
             let selected=finishing::automatic::Request::from_json_slice(
                 &aniflow::master_finishing::automatic::read_request_bytes(&request)?)?;
@@ -211,5 +232,20 @@ mod automatic_cli_tests{
             .command.name(),CommandName::VideoMasterFinishingAutomaticAnalyze);
         assert!(Cli::try_parse_from(["aniflow","video","master-finish","automatic-plan","--request","r","--filter","arbitrary"]).is_err());
         assert!(Cli::try_parse_from(["aniflow","video","master-finish","automatic-status","--pin","p"]).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod ocio_cli_tests{
+    use super::*;
+    #[test]
+    fn ocio_baking_requires_an_explicit_request_and_fresh_output(){
+        let args=["aniflow","video","master-finish","ocio-bake","--request","selected.json"];
+        assert!(Cli::try_parse_from(args).is_err());
+        assert_eq!(Cli::try_parse_from(args.into_iter().chain(["--output-directory","private ocio"])).unwrap()
+            .command.name(),CommandName::VideoMasterFinishingOcioBake);
+        assert!(Cli::try_parse_from(["aniflow","video","master-finish","ocio-plan","--request","r","--lut","arbitrary"]).is_err());
+        assert_eq!(Cli::try_parse_from(["aniflow","video","master-finish","ocio-status","--pin","p"]).unwrap()
+            .command.name(),CommandName::VideoMasterFinishingOcioStatus);
     }
 }

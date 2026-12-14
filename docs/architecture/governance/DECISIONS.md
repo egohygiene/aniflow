@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.25
+version: 0.1.26
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,15 @@ supersedes: []
 ---
 
 # aniflow Decisions
+
+## OCIO preparation continuation
+
+Proposed ADR0050 now includes a fixed self-contained OCIO-to-CUBE preparation
+through the existing isolated process and LUT admission owners. Exact binary
+hashes and declared upstream source/version remain distinct from actual ABI,
+loaded-library, native/visual/precision and release qualification. No ADR approval
+or optional-feature waiver is inferred.
+
 
 ## Explicit sampled SDR preparation proposal
 

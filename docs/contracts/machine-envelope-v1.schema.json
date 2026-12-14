@@ -303,7 +303,10 @@
         "video_cpu_upscale_status",
         "video_master_finishing_automatic_plan",
         "video_master_finishing_automatic_analyze",
-        "video_master_finishing_automatic_status"
+        "video_master_finishing_automatic_status",
+        "video_master_finishing_ocio_plan",
+        "video_master_finishing_ocio_bake",
+        "video_master_finishing_ocio_status"
       ]
     },
     "status": {
