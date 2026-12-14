@@ -26,6 +26,10 @@ pub(crate) fn read<T: DeserializeOwned>(path: &Path) -> Result<T> {
     read_bounded(path, DOCUMENT_BYTES)
 }
 pub(crate) fn read_bounded<T: DeserializeOwned>(path: &Path, maximum: u64) -> Result<T> {
+    crate::provider::decode_json(&read_bytes_bounded(path,maximum)?, "local delivery evidence")
+}
+/// Same held-file identity checks for a caller's finite raw evidence capture.
+pub(crate) fn read_bytes_bounded(path:&Path,maximum:u64)->Result<Vec<u8>> {
     let before = identity(path, maximum)?;
     let mut bytes = Vec::new();
     crate::audio_inspection::process::open_regular(path)
@@ -36,7 +40,7 @@ pub(crate) fn read_bounded<T: DeserializeOwned>(path: &Path, maximum: u64) -> Re
     if (hash(&bytes), bytes.len() as u64) != before || identity(path, maximum)? != before {
         return Err(invalid("delivery evidence changed during read"));
     }
-    crate::provider::decode_json(&bytes, "local delivery evidence")
+    Ok(bytes)
 }
 pub(crate) fn sync(directory: &Path) -> Result<()> {
     fs::File::open(directory)

@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.114
+version: 0.1.115
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-13
+updated: 2026-12-14
 governed_by:
   - architecture-architecture
 depends_on:
@@ -23,6 +23,19 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Explicit automatic SDR look preparation
+
+The existing master-finishing owner can explicitly sample a current accepted
+RGB8/BT709 clean master and derive a bounded global gray-world/look LUT.
+Sampling reuses the pinned isolated media process owner and fixed metadata
+arguments; frame/sample membership, source/tool identities, elapsed/capture/
+working-space limits and retained bytes stay bound. Preparation writes a new
+private ordinary master-finishing request. Rendering remains the existing
+full-master v3 pipeline with its unchanged bypass, exact clocks/audio and
+candidate acceptance. It adds no automatic defaults, HDR/precision claim,
+motion-dependent correction, new runner or creative approval. Sampling and
+native/visual qualification remain separate evidence.
 
 ## Local CPU package setup boundary
 

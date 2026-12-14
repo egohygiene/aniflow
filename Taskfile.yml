@@ -2,6 +2,37 @@
 version: "3"
 
 tasks:
+  color:automatic:plan:
+    desc: Inspect selected automatic SDR look source without launching a provider
+    requires:
+      vars: [ANIFLOW_BIN, REQUEST]
+    env:
+      ANIFLOW_COLOR_BINARY: '{{.ANIFLOW_BIN}}'
+      ANIFLOW_COLOR_REQUEST: '{{.REQUEST}}'
+    cmds:
+      - '"$ANIFLOW_COLOR_BINARY" --output json video master-finish automatic-plan --request "$ANIFLOW_COLOR_REQUEST"'
+
+  color:automatic:analyze:
+    desc: Explicitly sample a clean master into a new private look preparation
+    requires:
+      vars: [ANIFLOW_BIN, REQUEST, OUTPUT]
+    env:
+      ANIFLOW_COLOR_BINARY: '{{.ANIFLOW_BIN}}'
+      ANIFLOW_COLOR_REQUEST: '{{.REQUEST}}'
+      ANIFLOW_COLOR_OUTPUT: '{{.OUTPUT}}'
+    cmds:
+      - '"$ANIFLOW_COLOR_BINARY" --output json video master-finish automatic-analyze --request "$ANIFLOW_COLOR_REQUEST" --output-directory "$ANIFLOW_COLOR_OUTPUT"'
+
+  color:automatic:status:
+    desc: Recheck a pinned retained look without rendering or native analysis
+    requires:
+      vars: [ANIFLOW_BIN, PIN]
+    env:
+      ANIFLOW_COLOR_BINARY: '{{.ANIFLOW_BIN}}'
+      ANIFLOW_COLOR_PIN: '{{.PIN}}'
+    cmds:
+      - '"$ANIFLOW_COLOR_BINARY" --output json video master-finish automatic-status --pin "$ANIFLOW_COLOR_PIN"'
+
   ci:local:plan:
     desc: Plan the reviewed local selection without executing checks (requires Realm checkout)
     requires:

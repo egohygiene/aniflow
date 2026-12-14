@@ -1,0 +1,33 @@
+{
+  "schema": "aniflow.automatic-color-request/v1",
+  "source_run_directory": "/absolute/private/current-accepted-master",
+  "artifact_id": "clean_master",
+  "tools": {
+    "schema": "aniflow.video-assembly-configuration/v1",
+    "ffmpeg": {
+      "executable": "/absolute/bin/ffmpeg",
+      "version": "8.0.1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "ffprobe": {
+      "executable": "/absolute/bin/ffprobe",
+      "version": "8.0.1",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "timeout_milliseconds": 120000,
+    "maximum_capture_bytes": 16777216,
+    "maximum_source_bytes": 1073741824,
+    "maximum_output_bytes": 4294967296,
+    "maximum_working_bytes": 34359738368,
+    "minimum_free_bytes": 1073741824,
+    "delivery_metadata": {
+      "schema": "aniflow.delivery-metadata-policy/v1",
+      "mode": "preserve",
+      "approved": {}
+    }
+  },
+  "provider_executable": "/absolute/independently-built/aniflow",
+  "maximum_samples": 256,
+  "look": "neutral",
+  "gray_world_balance": true
+}

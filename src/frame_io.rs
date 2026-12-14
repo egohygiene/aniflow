@@ -208,6 +208,18 @@ pub(crate) fn copy_pinned_with_reserve(
     copy_pinned_controlled(source, destination, expected, maximum, cancellation, Some(&guard))
 }
 
+/// Additive cooperative operation guard through the existing copy/hash owner.
+/// Legacy callers keep the same buffers, policy and identity checks.
+pub(crate) fn copy_pinned_with_reserve_guarded(
+    source:&Path,destination:&Path,expected:&(String,u64),maximum:u64,
+    cancellation:&CancellationToken,minimum_free_bytes:u64,control:&dyn Fn()->Result<()>,
+)->Result<()>{
+    control()?;
+    let parent=destination.parent().ok_or_else(||fail("frame snapshot has no parent"))?;
+    let guard=crate::cache_v3::storage_guard::StorageGuard::new(parent,minimum_free_bytes)?;
+    copy_pinned_guarded_controlled(source,destination,expected,maximum,cancellation,Some(&guard),Some(control))
+}
+
 fn copy_pinned_controlled(
     source: &Path,
     destination: &Path,
@@ -216,7 +228,23 @@ fn copy_pinned_controlled(
     cancellation: &CancellationToken,
     guard: Option<&crate::cache_v3::storage_guard::StorageGuard>,
 ) -> Result<()> {
-    if identity(source, maximum)? != *expected {
+    copy_pinned_guarded_controlled(source,destination,expected,maximum,cancellation,guard,None)
+}
+fn copy_pinned_guarded_controlled(
+    source:&Path,destination:&Path,expected:&(String,u64),maximum:u64,
+    cancellation:&CancellationToken,guard:Option<&crate::cache_v3::storage_guard::StorageGuard>,
+    control:Option<&dyn Fn()->Result<()>>,
+)->Result<()> {
+    let check=||{if let Some(check)=control{check()?;}Ok::<(),Error>(())};
+    let observed=|file:&Path|->Result<(String,u64)>{
+        check()?;
+        if control.is_none(){return identity(file,maximum);}
+        crate::audio_inspection::process::hash_regular_controlled(file,maximum,&||{
+            cancellation.is_cancelled()||check().is_err()
+        }).map_err(|_|Error::new(ErrorCategory::Execution,"guarded snapshot identity observation stopped or refused"))
+    };
+    check()?;
+    if observed(source)? != *expected {
         return Err(fail("frame input bytes differ from their pinned identity"));
     }
     let mut input = open_regular(source)
@@ -235,6 +263,7 @@ fn copy_pinned_controlled(
     // bounded 1 MiB write, avoiding per-64 KiB filesystem sampling overhead.
     let mut buffer = vec![0_u8; if guard.is_some() { 1_048_576 } else { 65_536 }];
     loop {
+        check()?;
         if cancellation.is_cancelled() {
             return Err(Error::new(
                 ErrorCategory::Execution,
@@ -251,6 +280,7 @@ fn copy_pinned_controlled(
             .checked_add(count as u64)
             .filter(|value| *value <= maximum)
             .ok_or_else(|| fail("frame snapshot exceeds its configured byte bound"))?;
+        check()?;
         if let Some(guard) = guard { guard.check_destination(&output, count as u64)?; }
         digest.update(&buffer[..count]);
         output
@@ -263,11 +293,11 @@ fn copy_pinned_controlled(
         .map_err(|_| fail("cannot synchronize frame snapshot"))?;
     if let Some(guard) = guard { guard.check_destination(&output, 0)?; }
     if (format!("{:x}", digest.finalize()), total) != *expected
-        || identity(destination, maximum)? != *expected
+        || observed(destination)? != *expected
     {
         return Err(fail("frame snapshot identity changed during staging"));
     }
-    Ok(())
+    check()?;Ok(())
 }
 
 const fn crc32_table() -> [u32; 256] {
@@ -514,3 +544,19 @@ mod tests {
 
 #[cfg(all(test, unix))]
 mod reserve_tests;
+
+#[cfg(test)]
+mod controlled_copy_tests{
+    use super::*;
+    #[test]
+    fn refused_operation_guard_creates_no_output_and_preserves_source(){
+        let root=tempfile::tempdir().unwrap();let root=root.path().canonicalize().unwrap();
+        let input=root.join("input");let output=root.join("output");
+        std::fs::write(&input,b"unchanged source").unwrap();
+        let pin=identity(&input,1024).unwrap();
+        let result=copy_pinned_with_reserve_guarded(&input,&output,&pin,1024,
+            &CancellationToken::default(),0,&||Err(Error::new(ErrorCategory::Execution,"selected guard refusal")));
+        assert!(result.is_err());assert!(!output.exists());
+        assert_eq!(std::fs::read(input).unwrap(),b"unchanged source");
+    }
+}

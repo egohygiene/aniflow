@@ -92,3 +92,15 @@ publication authority is retroactively invented for old candidates.
 genuine creative review and unimplemented retained color/LUT/OCIO/temporal scope.
 #248/#250 retain managed native checks. #212 and flow #88 retain final verification
 and releases. Merging source neither ratifies this proposal nor closes those gates.
+
+## Automatic SDR preparation continuation — December14,2026
+
+The proposed existing full-master boundary also includes explicit bounded
+sampled gray-world/look preparation. It reuses current clean-parent admission,
+pinned isolated process execution, private local evidence I/O and the ordinary
+v2 LUT renderer. Sampling creates no video candidate and changes no default.
+A separate explicit ordinary render retains full source/audio/clock acceptance.
+The assumed global neutral scene, mild gain limits and unchanged bypass remain
+visible. Actual native/color/visual qualification and compatible OCIO/temporal/
+other precision work remain unfinished under Flow171 A9. This continuation
+does not ratify the proposal or supply an approval.
