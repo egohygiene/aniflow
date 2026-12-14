@@ -358,6 +358,7 @@ pub fn describe() -> ReleaseContract {
             ),
         ],
         schemas: vec![
+            schema("creator-encrypted-signing-request-v1",include_bytes!("../docs/contracts/creator-encrypted-signing-request-v1.schema.json")),
             schema("ocio-bake-request-v1",include_bytes!("../docs/contracts/ocio-bake-request-v1.schema.json")),
             schema("automatic-color-v1",include_bytes!("../docs/contracts/automatic-color-v1.schema.json")),
             schema("managed-cpu-package-draft-request-v1",include_bytes!("../docs/contracts/managed-cpu-package-draft-request-v1.schema.json")),

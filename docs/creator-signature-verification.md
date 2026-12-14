@@ -151,3 +151,48 @@ use placeholder hashes/files. They are not a genuine certificate, credential,
 signature, acceptance receipt or executable demo.
 All native/crypto/host checks remain NOT RUN; see the
 [validation ledger](validation/aniflow-258-creator-signature.md).
+
+
+## Explicit encrypted existing-key use
+
+The separate private
+[creator-encrypted-signing-request/v1](contracts/creator-encrypted-signing-request-v1.schema.json)
+selects the same public verification request and signing-work directory, one
+encrypted PKCS8 PEM `key` and a distinct `passphrase` file. Each private
+selection contains its normalized absolute file locator and actual SHA-256.
+Neither private request type implements Serialize or Debug. Keep the request and
+both files in current-user-owned private storage; never bundle their locators,
+pins or contents with media/software/public evidence.
+
+```sh
+aniflow --output json delivery creator-signature sign-encrypted --request /absolute/private/encrypted-signing.json
+```
+
+The SDK is `release_evidence::creator_signature::signing::sign_encrypted`.
+Both credentials must be single-link regular nonsymlink current-user files with
+owner-only access in a canonical owner-only directory. The passphrase file is
+nonempty and at most1024bytes; OpenSSL's file-password source reads its first line.
+Use a strong separately protected password; this facade is not a password
+generator or OS keystore. Actual encrypted PKCS8 support depends on the selected
+pinned OpenSSL3 executable and linked libraries.
+
+No decrypted key, credential copy or password value is written into work/output,
+argv, environment, logs or verification records. The only password argument is
+a fixed `file:` locator, passed directly as one OS argument; it is private
+operational data and is never retained in public/native provider payloads.
+The existing strict runner, shared guard/deadline, changed-file/permission
+checks and withheld diagnostics remain. Missing/wrong/stale credentials fail;
+there is no prompt, empty-password downgrade, alternate key, retry or fallback.
+
+The existing exact statement/public-subject, RSA3072/SPKI/certificate/current-time/
+local-denylist checks and independent RSA-PSS verification run before the final
+fresh signature is written. Public result/verification contracts remain unchanged.
+The legacy `sign` command remains explicitly unencrypted; it is not selected
+automatically when encrypted use fails.
+
+Four argument/CLI/wire controls are authored, **NOT RUN**. Actual wrong-password,
+wrong-key/certificate, permission/change/interruption, encryption compatibility,
+crypto/identity/host/release tests remain final B5/B6 work. Separate requested
+credential generation/import/storage lifecycle, public chain distribution,
+rotation policy, old-release archival verification and independently proven
+identity/C2PA retain their original scopes; encrypted use does not complete them.

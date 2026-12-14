@@ -3,6 +3,8 @@ use super::*;
 use aniflow::release_evidence::creator_signature::{self as signature,PrepareRequest,Request};
 #[derive(Debug,Subcommand)]
 pub(super) enum SignatureCommands{
+    /// Sign with an explicit encrypted PKCS8 key and owner-only pinned passphrase file.
+    SignEncrypted{#[arg(long)] request:PathBuf},
     /// Sign with one explicitly selected existing private PKCS8 key; never discover or create credentials.
     Sign{#[arg(long)] request:PathBuf},
     /// Write exact canonical public statement bytes from explicitly public retained subjects.
@@ -19,7 +21,8 @@ pub(super) enum SignatureCommands{
 }
 impl SignatureCommands{
     pub(super) fn name(&self)->CommandName{
-        match self{Self::Sign{..}=>CommandName::DeliveryCreatorSignatureSign,
+        match self{Self::SignEncrypted{..}=>CommandName::DeliveryCreatorSignatureSignEncrypted,
+            Self::Sign{..}=>CommandName::DeliveryCreatorSignatureSign,
             Self::Prepare{..}=>CommandName::DeliveryCreatorSignaturePrepare,
             Self::Plan{..}=>CommandName::DeliveryCreatorSignaturePlan,Self::Verify{..}=>CommandName::DeliveryCreatorSignatureVerify,
             Self::Run{..}=>CommandName::DeliveryCreatorSignatureRun,Self::Resume{..}=>CommandName::DeliveryCreatorSignatureResume,
@@ -33,6 +36,12 @@ fn read(path:&Path)->Result<Request>{
 pub(super) fn dispatch(command:SignatureCommands,presentation:Presentation)->CommandResult<()>{
     let name=command.name();let token=cli_cancellation_token()?;
     match command{
+        SignatureCommands::SignEncrypted{request}=>{
+            let selected=signature::signing::EncryptedSigningRequest::from_json_slice(
+                &read_bounded_configuration(&request,"private encrypted-key signing request",65_536)?)?;
+            let value=signature::signing::sign_encrypted(&selected,&token)?;
+            print_result(name,presentation,&value,||println!("Detached encrypted-key signature independently verified: {}; creator identity remains self-declared.",value.signature_sha256))
+        }
         SignatureCommands::Sign{request}=>{
             let value=signature::signing::SigningRequest::from_json_slice(
                 &read_bounded_configuration(&request,"private existing-key signing request",65_536)?)?;
@@ -83,5 +92,16 @@ mod tests{
         for action in ["sign","generate","import-key","keychain","c2pa","trust"]{
             assert!(Cli::try_parse_from(["aniflow","delivery","creator-signature",action]).is_err());
         }
+    }
+}
+
+#[cfg(test)]
+mod encrypted_cli_tests{
+    use super::*;
+    #[test]
+    fn encrypted_signing_has_an_explicit_request_and_no_inline_password_flag(){
+        let args=["aniflow","delivery","creator-signature","sign-encrypted","--request","private.json"];
+        assert_eq!(Cli::try_parse_from(args).unwrap().command.name(),CommandName::DeliveryCreatorSignatureSignEncrypted);
+        assert!(Cli::try_parse_from(args.into_iter().chain(["--password","inline-secret"])).is_err());
     }
 }

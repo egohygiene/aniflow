@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.26
+version: 0.1.27
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,15 @@ supersedes: []
 ---
 
 # aniflow Decisions
+
+## Encrypted-key continuation
+
+Proposed ADR0049 now records additive encrypted existing-key signing with a
+pinned private passphrase file, retaining the original unencrypted signing and
+public verifier contracts. The existing strict crypto/receipt owners remain;
+no secret values enter public/generic payloads or a new signer runtime. Actual
+crypto/key-lifecycle/identity and host qualification remains unperformed.
+
 
 ## OCIO preparation continuation
 

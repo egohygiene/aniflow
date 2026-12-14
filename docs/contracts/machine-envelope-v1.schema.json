@@ -306,7 +306,8 @@
         "video_master_finishing_automatic_status",
         "video_master_finishing_ocio_plan",
         "video_master_finishing_ocio_bake",
-        "video_master_finishing_ocio_status"
+        "video_master_finishing_ocio_status",
+        "delivery_creator_signature_sign_encrypted"
       ]
     },
     "status": {

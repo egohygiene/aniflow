@@ -69,7 +69,7 @@ fn unsigned_roots(request:&SigningRequest)->Result<Vec<PathBuf>> {
     unsigned_paths(request).into_iter().map(|file|file.parent().map(Path::to_owned)
         .ok_or_else(||invalid("signing input root missing"))).collect()
 }
-pub(super) fn key_pin(key:&ExistingKey,control:&WorkControl<'_>)->Result<()> {
+fn private_file_pin(key:&ExistingKey,control:&WorkControl<'_>)->Result<()> {
     control.check()?;
     #[cfg(unix)]
     {
@@ -87,32 +87,65 @@ pub(super) fn key_pin(key:&ExistingKey,control:&WorkControl<'_>)->Result<()> {
     {return Err(invalid("existing-key signing is currently Unix-only"));}
     let observed=binding::identity_controlled(&key.file,16_384,control)?;
     if observed.0!=key.sha256{return Err(invalid("selected private key bytes changed"));}
-    let header=b"-----BEGIN PRIVATE KEY-----\n";
+    control.check()
+}
+fn key_header(key:&ExistingKey,encrypted:bool,control:&WorkControl<'_>)->Result<()> {
+    private_file_pin(key,control)?;
+    let header=if encrypted {b"-----BEGIN ENCRYPTED PRIVATE KEY-----\n".as_slice()}
+        else {b"-----BEGIN PRIVATE KEY-----\n".as_slice()};
     let mut actual=vec![0;header.len()];
     crate::audio_inspection::process::open_regular(&key.file).map_err(|_|invalid("cannot open selected private key"))?
         .read_exact(&mut actual).map_err(|_|invalid("unsupported private key encoding"))?;
-    if actual.as_slice()!=header.as_slice(){return Err(invalid("only an explicitly selected unencrypted PKCS8 PEM key is supported; no prompt or credential fallback"));}
+    if actual.as_slice()!=header{return Err(invalid("selected key encoding differs from the explicit encrypted/unencrypted PKCS8 profile; no prompt or credential fallback"));}
     control.check()
+}
+pub(super) fn key_pin(key:&ExistingKey,control:&WorkControl<'_>)->Result<()> {
+    key_header(key,false,control)
+}
+fn passphrase_pin(passphrase:&ExistingKey,control:&WorkControl<'_>)->Result<()> {
+    private_file_pin(passphrase,control)?;
+    let(_,count)=binding::identity_controlled(&passphrase.file,1024,control)?;
+    if count==0||count>1024{return Err(invalid("private passphrase file exceeds its finite profile"));}
+    Ok(())
 }
 fn args(values:&[&str])->Vec<OsString>{values.iter().map(OsString::from).collect()}
 pub(super) fn signature_arguments(key:&Path)->Vec<OsString> {
+    signature_arguments_private(key,OsString::from("pass:"))
+}
+fn signature_arguments_private(key:&Path,passphrase:OsString)->Vec<OsString> {
     let mut values=args(&["dgst","-sha256","-sign"]);
     values.push(key.as_os_str().into());
-    values.extend(args(&["-passin","pass:","-sigopt","rsa_padding_mode:pss","-sigopt",
+    values.push("-passin".into());values.push(passphrase);
+    values.extend(args(&["-sigopt","rsa_padding_mode:pss","-sigopt",
         "rsa_mgf1_md:sha256","-sigopt","rsa_pss_saltlen:32","statement.json"]));values
 }
 /// No generation/import, passphrase handling, discovery, keychain, remote signer,
 /// media mutation or credential copy. Output stays a candidate until verification.
 pub fn sign(request:&SigningRequest,token:&CancellationToken)->Result<SigningResult> {
+    sign_inner(request,None,token)
+}
+fn sign_inner(request:&SigningRequest,passphrase:Option<&ExistingKey>,token:&CancellationToken)->Result<SigningResult> {
     request.validate()?;
     let r=&request.verification;let control=WorkControl::new(r,token);control.check()?;
     require_absent(&r.signature_file)?;
-    check_roots(&unsigned_roots(request)?)?;
+    let mut protected=unsigned_roots(request)?;
+    if let Some(secret)=passphrase{
+        pin(&secret.sha256)?;
+        if !normalized(&secret.file)||secret.file==request.key.file{return Err(invalid("distinct explicit private passphrase file required"));}
+        let root=secret.file.parent().ok_or_else(||invalid("passphrase root missing"))?.to_path_buf();
+        for output in [&request.signing_work_directory,&r.verification_work_directory,
+            r.signature_file.parent().ok_or_else(||invalid("signature output parent missing"))?]{
+            protect(output,std::slice::from_ref(&root))?;
+        }
+        protected.push(root);
+    }
+    check_roots(&protected)?;
     for directory in [&request.signing_work_directory,&r.verification_work_directory,
         r.signature_file.parent().ok_or_else(||invalid("signature output parent missing"))?] {
         ensure_canonical_directory(directory)?;
     }
-    key_pin(&request.key,&control)?;
+    if passphrase.is_some(){key_header(&request.key,true,&control)?;}else{key_pin(&request.key,&control)?;}
+    if let Some(secret)=passphrase{passphrase_pin(secret,&control)?;}
     let raw=binding::bytes_controlled(&r.statement_file,DOCUMENT_BYTES,&control)?;
     if local::hash(&raw)!=r.statement_sha256{return Err(invalid("exact signing statement pin differs"));}
     let statement=Statement::from_json_slice(&raw)?;binding::validate_selection(r,&statement)?;
@@ -154,7 +187,9 @@ pub fn sign(request:&SigningRequest,token:&CancellationToken)->Result<SigningRes
         ("statement.json".to_owned(),r.statement_sha256.clone(),raw.len() as u64),
         ("certificate.der".to_owned(),r.certificate_sha256.clone(),original[1].2)]);
     let guard=||->Result<()> {
-        control.check()?;key_pin(&request.key,&control)?;
+        control.check()?;
+        if passphrase.is_some(){key_header(&request.key,true,&control)?;}else{key_pin(&request.key,&control)?;}
+        if let Some(secret)=passphrase{passphrase_pin(secret,&control)?;}
         crate::video_assembly::require_storage(&root,0,r.limits.minimum_free_bytes)?;
         for (path,sha,count) in &original {
             if binding::identity_controlled(path,*count,&control)?!=(sha.clone(),*count){return Err(invalid("signing public inputs or tool changed"));}
@@ -207,10 +242,14 @@ pub fn sign(request:&SigningRequest,token:&CancellationToken)->Result<SigningRes
         {return Err(invalid("selected signing denylist is stale or denies the key/certificate"));}
     }
     let mut key_args=args(&["pkey","-in"]);key_args.push(request.key.file.as_os_str().into());
-    key_args.extend(args(&["-passin","pass:","-pubout","-outform","DER"]));
+    let password=passphrase_argument(passphrase);
+    key_args.push("-passin".into());key_args.push(password.clone());
+    key_args.extend(args(&["-pubout","-outform","DER"]));
     let key_spki=call(key_args)?;
     if key_spki!=cert_spki{return Err(invalid("selected private key does not match the selected public certificate"));}
-    let signature=call(signature_arguments(&request.key.file))?;
+    let signing_args=if passphrase.is_some(){signature_arguments_private(&request.key.file,password)}
+        else{signature_arguments(&request.key.file)};
+    let signature=call(signing_args)?;
     if signature.len()!=384{return Err(invalid("signature does not match the RSA3072 profile"));}
     let digest=local::hash(&signature);
     local::write(&root.join("signature.bin"),&signature)?;
@@ -227,4 +266,63 @@ pub fn sign(request:&SigningRequest,token:&CancellationToken)->Result<SigningRes
     let verification=verify_current(&candidate)?;guard()?;control.check()?;
     Ok(SigningResult {schema:"aniflow.creator-signing-result/v1".into(),
         signature_sha256:digest,signature_byte_count:384,verification})
+}
+
+/// Private input only. No Serialize/Debug implementation and no raw credential values.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EncryptedSigningRequest{
+    pub schema:String,pub verification:Request,pub key:ExistingKey,
+    pub passphrase:ExistingKey,pub signing_work_directory:PathBuf,
+}
+impl EncryptedSigningRequest{
+    pub fn from_json_slice(bytes:&[u8])->Result<Self>{
+        if bytes.len()as u64>DOCUMENT_BYTES{return Err(invalid("private encrypted signing request exceeds64KiB"));}
+        let wire:serde_json::Value=decode_json(bytes,"private encrypted signing request")?;
+        for p in ["","/verification","/key","/passphrase"]{
+            if !wire.pointer(p).is_some_and(serde_json::Value::is_object){return Err(invalid("encrypted signing requires closed objects"));}
+        }
+        let value:Self=decode_json(bytes,"private encrypted signing request")?;
+        if value.schema!="aniflow.creator-encrypted-signing-request/v1"
+            ||!normalized(&value.passphrase.file)||value.passphrase.file==value.key.file{
+            return Err(invalid("explicit distinct encrypted-key/passphrase inputs required"));
+        }
+        pin(&value.passphrase.sha256)?;
+        value.as_legacy().validate()?;Ok(value)
+    }
+    fn as_legacy(&self)->SigningRequest{
+        SigningRequest{schema:SIGN_REQUEST_SCHEMA.into(),verification:self.verification.clone(),
+            key:ExistingKey{file:self.key.file.clone(),sha256:self.key.sha256.clone()},
+            signing_work_directory:self.signing_work_directory.clone()}
+    }
+}
+fn passphrase_argument(passphrase:Option<&ExistingKey>)->OsString{
+    match passphrase{None=>"pass:".into(),Some(secret)=>{
+        let mut value=OsString::from("file:");value.push(secret.file.as_os_str());value
+    }}
+}
+/// Explicit encrypted use only. Missing/wrong credentials never prompt, retry,
+/// decrypt into a retained file, select a different key or invoke a keystore.
+pub fn sign_encrypted(request:&EncryptedSigningRequest,token:&CancellationToken)->Result<SigningResult>{
+    if request.schema!="aniflow.creator-encrypted-signing-request/v1"{return Err(invalid("unsupported encrypted signing schema"));}
+    sign_inner(&request.as_legacy(),Some(&request.passphrase),token)
+}
+#[cfg(test)]
+mod encrypted_tests{
+    use super::*;
+    #[test]
+    fn password_values_never_become_signing_arguments(){
+        let pass=ExistingKey{file:"/private credentials/passphrase 曲.txt".into(),sha256:"a".repeat(64)};
+        let arguments=signature_arguments_private(Path::new("/private key.pem"),passphrase_argument(Some(&pass)));
+        assert!(arguments.windows(2).any(|pair|pair==[OsString::from("-passin"),OsString::from("file:/private credentials/passphrase 曲.txt")]));
+        assert!(!arguments.iter().any(|v|v==&OsString::from(pass.sha256.clone())));
+        assert!(!arguments.iter().any(|v|v==&OsString::from("pass:")));
+        assert!(arguments.ends_with(&args(&["rsa_pss_saltlen:32","statement.json"])));
+    }
+    #[test]
+    fn legacy_empty_password_policy_stays_explicit(){
+        let arguments=signature_arguments(Path::new("/private/key.pem"));
+        assert!(arguments.windows(2).any(|pair|pair==[OsString::from("-passin"),OsString::from("pass:")]));
+        assert!(EncryptedSigningRequest::from_json_slice(br#"[]"#).is_err());
+    }
 }

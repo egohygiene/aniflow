@@ -13,6 +13,7 @@ pub const MACHINE_SCHEMA_VERSION: u32 = 1;
 #[non_exhaustive]
 pub enum CommandName {
     DeliveryCreatorSignatureSign,
+    DeliveryCreatorSignatureSignEncrypted,
     DeliveryCreatorSignaturePrepare,
     DeliveryCreatorSignaturePlan,
     DeliveryCreatorSignatureVerify,
@@ -318,6 +319,7 @@ pub enum CommandName {
 impl fmt::Display for CommandName {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let name = match self {
+            Self::DeliveryCreatorSignatureSignEncrypted => "delivery_creator_signature_sign_encrypted",
             Self::DeliveryCreatorSignatureSign => "delivery_creator_signature_sign",
             Self::DeliveryCreatorSignaturePrepare => "delivery_creator_signature_prepare",
             Self::DeliveryCreatorSignaturePlan => "delivery_creator_signature_plan",
@@ -1306,5 +1308,15 @@ mod toolchain_command_tests {
             let decoded: CommandName = serde_json::from_value(serde_json::json!(expected)).unwrap();
             assert_eq!(decoded, command);
         }
+    }
+}
+
+#[cfg(test)]
+mod encrypted_signing_command_identity{
+    #[test]
+    fn encrypted_signing_keeps_display_and_wire_name_equal(){
+        let command=super::CommandName::DeliveryCreatorSignatureSignEncrypted;
+        assert_eq!(command.to_string(),"delivery_creator_signature_sign_encrypted");
+        assert_eq!(serde_json::to_value(command).unwrap(),"delivery_creator_signature_sign_encrypted");
     }
 }
