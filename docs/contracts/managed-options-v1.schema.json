@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-options-v1.schema.json",
+  "$comment": "Shape contract for explicitly selected managed user settings. Rust captures at most64KiB, rejects duplicate/unknown fields and requires root/options/selected tool objects. Relative/null optional path/version/model declarations keep their loader semantics; existing role/default/cache/native owners apply current path/version/model/availability policy later. This schema does not grant acquisition or native readiness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "options"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aniflow.managed-options/v1"
+    },
+    "options": {
+      "$ref": "#/$defs/options"
+    }
+  },
+  "$defs": {
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "executable": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_directory": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_param": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_weights": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cache_directory": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "offline": {
+          "type": "boolean",
+          "default": false
+        },
+        "no_download": {
+          "type": "boolean",
+          "default": false
+        },
+        "upscayl": {
+          "$ref": "#/$defs/tool"
+        },
+        "rife": {
+          "$ref": "#/$defs/tool"
+        }
+      }
+    }
+  }
+}

@@ -76,7 +76,8 @@ of at most 64 KiB. On Unix, opening refuses a final-component symlink and uses
 nonblocking admission so a substituted FIFO cannot stall configuration loading.
 The reader compares the original, opened and final file identities and exact
 byte count. Root, options and selected tool records must be JSON objects;
-positional arrays are refused. Typed decoding still uses the original bytes,
+positional arrays are refused. The [managed-options shape schema](contracts/managed-options-v1.schema.json)
+is included in the compiled source contract inventory. Typed decoding still uses the original bytes,
 retaining duplicate-key and unknown-field refusal. Missing, malformed, oversized or changed selected settings are
 errors; none selects fallback models, downloads or installation.
 
