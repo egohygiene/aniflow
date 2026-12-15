@@ -1995,3 +1995,15 @@ shared-device, pool, concurrent-use and reservation limits. Cache and repeated
 future failures remain separate. Source/import versus output pixel policies
 lower consistently into native owners; legacy default configuration shape is
 preserved. No new media runner, resource authority or automatic mutation is added.
+
+## Offline CPU publisher production
+
+A separate publisher-side production recipe may assemble a complete CPython
+prefix, locked dependency wheels and an explicitly selected official checkpoint
+from current local ingredients. This boundary owns reproducible package layout,
+ingredient/license inventory and the ordinary catalog-authoring request.
+It is separate from runtime dependency preparation, managed installation, media
+execution and release admission. Existing archive/store/receipt owners retain
+installation and member validation; the CPU worker retains model/native checks.
+Source declarations and production bytes establish no host, license, relocation,
+quality or release qualification.

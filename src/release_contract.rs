@@ -495,6 +495,7 @@ pub fn describe() -> ReleaseContract {
             schema("managed-source-preparation-lifecycle-v1",include_bytes!("../docs/contracts/managed-source-preparation-lifecycle-v1.schema.json")),
             schema("managed-source-preparation-request-v1",include_bytes!("../docs/contracts/managed-source-preparation-request-v1.schema.json")),
             schema("managed-source-settings-v1",include_bytes!("../docs/contracts/managed-source-settings-v1.schema.json")),
+            schema("cpu-bundle-recipe-v1",include_bytes!("../docs/contracts/cpu-bundle-recipe-v1.schema.json")),
             schema("managed-source-preparation-status-v1",include_bytes!("../docs/contracts/managed-source-preparation-status-v1.schema.json")),
             schema("managed-source-preparation-receipt-v1",include_bytes!("../docs/contracts/managed-source-preparation-receipt-v1.schema.json")),
             schema(

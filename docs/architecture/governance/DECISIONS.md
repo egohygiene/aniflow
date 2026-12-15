@@ -418,3 +418,10 @@ ADR-0059 remains proposed with null approval. Source implements a finite native
 CPU profile through the existing checkpoint/process/decoder owners; code, schema,
 plan or report does not establish native/platform/quality acceptance or a working
 managed CPU install. Remaining integration and final execution gates are retained.
+
+## Offline CPU publisher production
+
+Proposed ADR-0060 remains unratified/null. Separate source-authored publisher
+production assembles pinned local ingredients and emits an ordinary catalog draft
+request. Runtime preparation/store/media owners are unchanged. No package or
+native/platform/license/release qualification has been executed or inferred.

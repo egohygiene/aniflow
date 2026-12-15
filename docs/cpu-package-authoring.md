@@ -90,3 +90,12 @@ escaping, public-upload and cache-seeding work; a real reviewed CPython/PyTorch/
 RealESRGAN/BasicSR dependency closure and supported official checkpoint still
 have to be supplied. Runtime creation, licenses/redistribution, relocation,
 ABI/offline/native/media/quality and release remain separate gates.
+
+## Produce the supplied runtime layout
+
+The separate [offline CPU bundle producer](cpu-bundle-production.md) now provides
+source for assembling a full prefix from pinned local CPython/wheel/model/license
+ingredients and emitting this owner's ordinary request. It has read-only planning
+and separate explicit trusted build authority. It does not run during catalog or
+managed preparation. Real production, license/ABI/relocation/native/release proof
+remain NOT RUN and no curated public package is added.
