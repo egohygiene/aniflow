@@ -312,7 +312,10 @@
         "delivery_invisible_watermark_lab_plan",
         "delivery_invisible_watermark_lab_run",
         "delivery_invisible_watermark_lab_status",
-        "delivery_creator_credential_setup"
+        "delivery_creator_credential_setup",
+        "delivery_invisible_watermark_clip_plan",
+        "delivery_invisible_watermark_clip_run",
+        "delivery_invisible_watermark_clip_status"
       ]
     },
     "status": {

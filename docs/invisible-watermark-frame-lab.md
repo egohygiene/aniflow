@@ -1,5 +1,9 @@
 # Explicit invisible-watermark frame lab
 
+A separate [short-video composition](invisible-watermark-clip-lab.md) now has
+source for complete bounded clean clips and final encoded-frame detection.
+The still-frame lab's evidence scope remains unchanged; neither lab is qualified.
+
 Flow171 A13, December14,2026. **Experimental, private, source-only and unqualified.**
 This adds actual embed/detect calls to one selected licensed helper. It does not
 add a production video watermark, promise invisibility/robustness or prove identity.

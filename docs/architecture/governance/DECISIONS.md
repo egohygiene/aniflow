@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-decisions
 title: aniflow Decisions
 kind: architecture-document
-version: 0.1.32
+version: 0.1.33
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,14 @@ supersedes: []
 ---
 
 # aniflow Decisions
+
+## Short-video watermark lab proposal
+
+[ADR0065](../../decisions/ADR-0065-short-video-watermark-lab.md) proposes
+bounded composition of the existing exact licensed frame algorithm and media
+owners, with separate decode-only final-frame observations and private exact
+retention. Source adoption does not ratify the ADR, qualify a native platform,
+approve visual quality or establish creator identity.
 
 ## Cut-aware full-master temporal proposal
 

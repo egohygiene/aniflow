@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.122
+version: 0.1.123
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,18 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Private short-video watermark lab
+
+The existing selected frame algorithm and native media owners compose an explicit
+complete <=64frame/5second RGB8 BT709 clip experiment. Original source and AAC
+remain intact; separate FFV1/H.264 candidates have retained decode-only
+control/marked/encoded pixel and bit-error relationships. No final-frame
+re-embedding, general decoder/graph/runner or production watermark is introduced.
+Private receipt-last status rechecks retained evidence; actual native, quality,
+robustness, identity and platform acceptance remains unperformed.
+See [guide](../../invisible-watermark-clip-lab.md) and proposed
+[ADR0065](../../decisions/ADR-0065-short-video-watermark-lab.md).
 
 ## Cut-aware full-master temporal candidates
 

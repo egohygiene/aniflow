@@ -134,6 +134,18 @@ pub fn describe() -> ReleaseContract {
                     "RGB8 source/output with explicit YUV444P8 or YUV444P16 intermediate; no HDR or inferred native/creative qualification"],source_mutation:false,
             },
             Profile{
+                id:"invisible-watermark-clip-lab-v1",input:"accepted complete short clean FFV1 RGB8 BT709 master, sealed local algorithm prefix and private32-byte token",
+                output:"private clean fallback, marked FFV1/H264 candidates and retained decode-only frame/bit-error/pixel evidence",
+                plan_argv:&["--output","json","delivery","watermark-lab","clip","plan","--request","{configuration}"],
+                run_argv:&["--output","json","delivery","watermark-lab","clip","run","--request","{configuration}","--output-directory","{output_parent}"],
+                status_argv:&["--output","json","delivery","watermark-lab","clip","status","--pin","{pin}"],resume_argv:&[],
+                acceptance_argv:&["--output","json","delivery","watermark-lab","clip","status","--pin","{pin}"],
+                requirements:&["explicit1..64 complete source frames, <=5seconds/1M pixels, current clean parent and finite resources",
+                    "paired unmarked/marked-PNG/FFV1/H264 detector roles; detection never embeds or repairs its input",
+                    "copied AAC, exact frame clock, metadata and complete decode remain existing media-owner observations",
+                    "private experimental source; no actual native, quality, identity, robustness or publishing qualification"],source_mutation:false,
+            },
+            Profile{
                 id:"invisible-watermark-frame-lab-v1",input:"explicit1..8 pinned RGB8 still frames, sealed CPython prefix and private32-byte unauthenticated token",
                 output:"private original/candidate/detection/wrong-token/JPEG/crop/resize metrics; no video or authorship proof",
                 plan_argv:&["--output","json","delivery","watermark-lab","plan","--request","{configuration}"],

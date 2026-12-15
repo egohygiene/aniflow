@@ -8,6 +8,7 @@ mod intent;
 mod provider;
 mod runtime;
 pub use intent::{intent, recheck};
+pub(crate) use intent::{observe_clean_parent,check_source_with_tools};
 pub use runtime::{observe, plan, resume, run};
 pub use provider::execute_invocation;
 
