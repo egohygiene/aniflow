@@ -1,0 +1,197 @@
+{
+  "schema": "aniflow.cpu-bundle-recipe/v1",
+  "python": {
+    "file": "python-REPLACE.tar.gz",
+    "sha256": "REPLACE_WITH_OBSERVED_SHA256",
+    "byte_count": 1,
+    "source_url": "https://github.com/REPLACE/source",
+    "source_revision": "REPLACE_WITH_IMMUTABLE_SOURCE_REVISION",
+    "licenses": [
+      {
+        "file": "licenses/python-REPLACE.tar.gz.txt",
+        "sha256": "REPLACE_WITH_OBSERVED_LICENSE_SHA256",
+        "byte_count": 1,
+        "spdx": "REPLACE_WITH_REVIEWED_SPDX",
+        "source_url": "https://github.com/REPLACE/source/LICENSE"
+      }
+    ],
+    "archive_prefix": "python",
+    "version": "3.11.11"
+  },
+  "pip": {
+    "file": "pip-REPLACE.whl",
+    "sha256": "REPLACE_WITH_OBSERVED_SHA256",
+    "byte_count": 1,
+    "source_url": "https://github.com/REPLACE/source",
+    "source_revision": "REPLACE_WITH_IMMUTABLE_SOURCE_REVISION",
+    "licenses": [
+      {
+        "file": "licenses/pip-REPLACE.whl.txt",
+        "sha256": "REPLACE_WITH_OBSERVED_LICENSE_SHA256",
+        "byte_count": 1,
+        "spdx": "REPLACE_WITH_REVIEWED_SPDX",
+        "source_url": "https://github.com/REPLACE/source/LICENSE"
+      }
+    ],
+    "name": "pip",
+    "version": "REPLACE"
+  },
+  "wheels": [
+    {
+      "file": "torch-REPLACE.whl",
+      "sha256": "REPLACE_WITH_OBSERVED_SHA256",
+      "byte_count": 1,
+      "source_url": "https://github.com/REPLACE/source",
+      "source_revision": "REPLACE_WITH_IMMUTABLE_SOURCE_REVISION",
+      "licenses": [
+        {
+          "file": "licenses/torch-REPLACE.whl.txt",
+          "sha256": "REPLACE_WITH_OBSERVED_LICENSE_SHA256",
+          "byte_count": 1,
+          "spdx": "REPLACE_WITH_REVIEWED_SPDX",
+          "source_url": "https://github.com/REPLACE/source/LICENSE"
+        }
+      ],
+      "name": "torch",
+      "version": "REPLACE"
+    },
+    {
+      "file": "torchvision-REPLACE.whl",
+      "sha256": "REPLACE_WITH_OBSERVED_SHA256",
+      "byte_count": 1,
+      "source_url": "https://github.com/REPLACE/source",
+      "source_revision": "REPLACE_WITH_IMMUTABLE_SOURCE_REVISION",
+      "licenses": [
+        {
+          "file": "licenses/torchvision-REPLACE.whl.txt",
+          "sha256": "REPLACE_WITH_OBSERVED_LICENSE_SHA256",
+          "byte_count": 1,
+          "spdx": "REPLACE_WITH_REVIEWED_SPDX",
+          "source_url": "https://github.com/REPLACE/source/LICENSE"
+        }
+      ],
+      "name": "torchvision",
+      "version": "REPLACE"
+    },
+    {
+      "file": "basicsr-REPLACE.whl",
+      "sha256": "REPLACE_WITH_OBSERVED_SHA256",
+      "byte_count": 1,
+      "source_url": "https://github.com/REPLACE/source",
+      "source_revision": "REPLACE_WITH_IMMUTABLE_SOURCE_REVISION",
+      "licenses": [
+        {
+          "file": "licenses/basicsr-REPLACE.whl.txt",
+          "sha256": "REPLACE_WITH_OBSERVED_LICENSE_SHA256",
+          "byte_count": 1,
+          "spdx": "REPLACE_WITH_REVIEWED_SPDX",
+          "source_url": "https://github.com/REPLACE/source/LICENSE"
+        }
+      ],
+      "name": "basicsr",
+      "version": "1.4.2"
+    },
+    {
+      "file": "realesrgan-REPLACE.whl",
+      "sha256": "REPLACE_WITH_OBSERVED_SHA256",
+      "byte_count": 1,
+      "source_url": "https://github.com/REPLACE/source",
+      "source_revision": "REPLACE_WITH_IMMUTABLE_SOURCE_REVISION",
+      "licenses": [
+        {
+          "file": "licenses/realesrgan-REPLACE.whl.txt",
+          "sha256": "REPLACE_WITH_OBSERVED_LICENSE_SHA256",
+          "byte_count": 1,
+          "spdx": "REPLACE_WITH_REVIEWED_SPDX",
+          "source_url": "https://github.com/REPLACE/source/LICENSE"
+        }
+      ],
+      "name": "realesrgan",
+      "version": "0.3.0"
+    },
+    {
+      "file": "numpy-REPLACE.whl",
+      "sha256": "REPLACE_WITH_OBSERVED_SHA256",
+      "byte_count": 1,
+      "source_url": "https://github.com/REPLACE/source",
+      "source_revision": "REPLACE_WITH_IMMUTABLE_SOURCE_REVISION",
+      "licenses": [
+        {
+          "file": "licenses/numpy-REPLACE.whl.txt",
+          "sha256": "REPLACE_WITH_OBSERVED_LICENSE_SHA256",
+          "byte_count": 1,
+          "spdx": "REPLACE_WITH_REVIEWED_SPDX",
+          "source_url": "https://github.com/REPLACE/source/LICENSE"
+        }
+      ],
+      "name": "numpy",
+      "version": "REPLACE"
+    },
+    {
+      "file": "opencv-python-REPLACE.whl",
+      "sha256": "REPLACE_WITH_OBSERVED_SHA256",
+      "byte_count": 1,
+      "source_url": "https://github.com/REPLACE/source",
+      "source_revision": "REPLACE_WITH_IMMUTABLE_SOURCE_REVISION",
+      "licenses": [
+        {
+          "file": "licenses/opencv-python-REPLACE.whl.txt",
+          "sha256": "REPLACE_WITH_OBSERVED_LICENSE_SHA256",
+          "byte_count": 1,
+          "spdx": "REPLACE_WITH_REVIEWED_SPDX",
+          "source_url": "https://github.com/REPLACE/source/LICENSE"
+        }
+      ],
+      "name": "opencv-python",
+      "version": "REPLACE"
+    }
+  ],
+  "model": {
+    "file": "RealESRGAN_x2plus.pth",
+    "sha256": "REPLACE_WITH_OBSERVED_SHA256",
+    "byte_count": 1,
+    "source_url": "https://github.com/xinntao/Real-ESRGAN/releases/download/REPLACE/RealESRGAN_x2plus.pth",
+    "source_revision": "REPLACE_WITH_IMMUTABLE_SOURCE_REVISION",
+    "licenses": [
+      {
+        "file": "licenses/RealESRGAN_x2plus.pth.txt",
+        "sha256": "REPLACE_WITH_OBSERVED_LICENSE_SHA256",
+        "byte_count": 1,
+        "spdx": "REPLACE_WITH_REVIEWED_SPDX",
+        "source_url": "https://github.com/REPLACE/source/LICENSE"
+      }
+    ],
+    "id": "realesrgan_x2plus",
+    "scale": 2
+  },
+  "package": {
+    "id": "REPLACE-cpu-package",
+    "version": "0.3.0",
+    "platform": {
+      "os": "macos",
+      "arch": "aarch64"
+    },
+    "source_revision": "REPLACE_WITH_PRODUCTION_SOURCE_REVISION",
+    "model_id": "realesrgan_x2plus",
+    "model_scale": 2,
+    "executable": "python/bin/python3",
+    "weights": "models/RealESRGAN_x2plus.pth",
+    "cpu_profile": {
+      "prefix": "python",
+      "site_packages": "lib/python3.11/site-packages",
+      "python_version": "3.11.11",
+      "minimum_macos_major": 13
+    },
+    "artifact_id": "REPLACE-runtime-zip",
+    "artifact_url": "https://github.com/egohygiene/aniflow/releases/download/UNRELEASED/REPLACE-cpu-runtime.zip",
+    "catalog_revision": "REPLACE_WITH_REVIEWED_CATALOG_REVISION",
+    "notes": [
+      "INERT TEMPLATE. No package, source, licenses, host or release qualification established."
+    ]
+  },
+  "production": {
+    "profile": "import-only-no-console-scripts-v1",
+    "timeout_seconds": 3600,
+    "minimum_free_bytes": 1073741824
+  }
+}

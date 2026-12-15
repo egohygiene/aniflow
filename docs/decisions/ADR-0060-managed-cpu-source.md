@@ -46,3 +46,20 @@ with no network transport. This preserves immutable package IDs and existing
 archive/member/receipt/retention owners. It does not build a Python runtime,
 execute code/models, activate or repair a package, approve licensing/ABI or
 manufacture a curated public artifact. Proposed status and null approval remain.
+
+## Publisher production continuation
+
+A source-authored offline producer can construct the supplied prefix/model layout
+from a locked local relocatable-CPython archive, exact complete wheel closure,
+checkpoint and retained license ingredients. Plan is read/hash-only. Its separate
+explicit build operation executes the pinned interpreter/pip bootstrap without
+network/index resolution; it is trusted publisher code execution, not runtime
+preparation or a sandbox. The import-only profile omits generated console scripts/
+bytecode and normalizes retained RECORD inventories to remove staging-dependent
+metadata. A sorted uncompressed fixed-timestamp ZIP and ordinary draft request
+flow back to the existing catalog/archive/store owner.
+
+No curated download row, wheel/source authenticity, redistribution decision,
+relocation/ABI/native/offline/quality proof or release is manufactured. Actual
+production and all executable controls remain NOT RUN. Proposed/null approval
+status remains unchanged.
