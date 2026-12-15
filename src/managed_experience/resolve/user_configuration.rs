@@ -127,4 +127,42 @@ mod tests {
         }).is_err());
         assert!(root.path().read_dir().unwrap().count() == 2);
     }
+
+    #[test]
+    fn positional_settings_records_are_refused_before_role_resolution() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("settings.json");
+        for json in [
+            r#"["aniflow.managed-options/v1",{}]"#,
+            r#"{"schema":"aniflow.managed-options/v1","options":[null,false,false,{},{}]}"#,
+            r#"{"schema":"aniflow.managed-options/v1","options":{"upscayl":[null,null,null,null,null,null]}}"#,
+            r#"{"schema":"aniflow.managed-options/v1","options":{"rife":[null,null,null,null,null,null]}}"#,
+            r#"{"schema":"aniflow.managed-options/v1","options":{"rife":null}}"#,
+        ] {
+            fs::write(&path, json).unwrap();
+            assert!(super::super::load_user_configuration(&path).is_err(), "{json}");
+        }
+        assert_eq!(root.path().read_dir().unwrap().count(), 1);
+    }
+
+    #[test]
+    fn object_settings_keep_duplicate_and_unknown_field_refusal() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("settings.json");
+        for json in [
+            r#"{"schema":"aniflow.managed-options/v1","schema":"aniflow.managed-options/v1","options":{}}"#,
+            r#"{"schema":"aniflow.managed-options/v1","options":{"offline":false,"offline":true}}"#,
+            r#"{"schema":"aniflow.managed-options/v1","options":{"upscayl":{"version":null,"version":"2.15.0"}}}"#,
+            r#"{"schema":"aniflow.managed-options/v1","options":{"unexpected":true}}"#,
+        ] {
+            fs::write(&path, json).unwrap();
+            assert!(super::super::load_user_configuration(&path).is_err(), "{json}");
+        }
+        fs::write(&path,
+            r#"{"schema":"aniflow.managed-options/v1","options":{"offline":true,"upscayl":{},"rife":{}}}"#
+        ).unwrap();
+        assert!(super::super::load_user_configuration(&path).unwrap().offline);
+        assert_eq!(root.path().read_dir().unwrap().count(), 1);
+    }
+
 }

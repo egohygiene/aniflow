@@ -48,6 +48,18 @@ pub struct ManagedExperiencePlan {
 
 pub fn load_user_configuration(path: impl AsRef<Path>) -> Result<ManagedOptions> {
     let bytes = user_configuration::read(path.as_ref())?;
+    // Serde struct visitors can also accept positional sequences. Check the
+    // wire's object records, then decode ORIGINAL bytes to retain duplicate-key
+    // refusal rather than deserializing a lossy intermediate Value.
+    let shape: serde_json::Value = serde_json::from_slice(&bytes)
+        .map_err(|_| configuration("invalid closed managed user configuration"))?;
+    if !shape.is_object() || !shape["options"].is_object()
+        || ["upscayl", "rife"].iter().any(|key| {
+            shape["options"].get(*key).is_some_and(|value| !value.is_object())
+        })
+    {
+        return Err(configuration("managed settings root, options and selected tool records must be objects"));
+    }
     let value: ManagedUserConfiguration = serde_json::from_slice(&bytes)
         .map_err(|_| configuration("invalid closed managed user configuration"))?;
     if value.schema != MANAGED_OPTIONS_SCHEMA {

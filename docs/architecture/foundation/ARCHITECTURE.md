@@ -430,7 +430,9 @@ See [managed toolchains](../../managed-toolchains.md) and proposed ADR-0025.
 
 Explicit managed user settings are captured from one bounded regular-file
 descriptor. Final-component links and special-file substitutions refuse before
-parsing; file identity and bytes must remain stable through capture. A failed or
+parsing; file identity and bytes must remain stable through capture. The root,
+options and selected tool records must be objects; typed decoding consumes the
+original bytes so duplicate keys are not erased by a Value roundtrip. A failed or
 changed explicit configuration never falls back to another model or managed
 installation. The reader has no acquisition, directory-creation or native effect.
 Default cache resolution evaluates the explicit nonempty product override and
