@@ -8,6 +8,8 @@ fetching, model loading, native inference, catalog admission or release occurs.
 import argparse
 import base64
 import csv
+from email import policy as email_policy
+from email.parser import Parser as HeaderParser
 import io
 import hashlib
 import json
@@ -244,6 +246,76 @@ def members(archive, prefix):
     return result
 
 
+def wheel_inventory(archive, locked):
+    """Read bounded wheel identity/inventory only; never import dependency code."""
+    seen = set()
+    infos = {}
+    expanded = 0
+    dist_infos = set()
+    for item in archive.infolist():
+        key = relative(item.filename.rstrip("/"))
+        spelling = str(key)
+        if spelling.casefold() in seen or len(seen) >= MAX_FILES or item.flag_bits & 1 or item.file_size > MAX_ARCHIVE:
+            refuse("invalid or unbounded wheel inventory")
+        mode = stat.S_IFMT(item.external_attr >> 16)
+        if mode not in (0, stat.S_IFREG, stat.S_IFDIR) or item.is_dir() and mode == stat.S_IFREG or not item.is_dir() and mode == stat.S_IFDIR:
+            refuse("wheel links and special or contradictory member types are unavailable")
+        seen.add(spelling.casefold())
+        infos[spelling] = item
+        expanded += item.file_size
+        if expanded > MAX_INSTALLED:
+            refuse("expanded wheel exceeds installed bound")
+        if key.parts[0].endswith(".dist-info"):
+            dist_infos.add(key.parts[0])
+    for spelling in infos:
+        for parent in PurePosixPath(spelling).parents:
+            selected = infos.get(str(parent))
+            if selected is not None and not selected.is_dir():
+                refuse("wheel file/directory member collision")
+    if len(dist_infos) != 1:
+        refuse("one wheel distribution metadata directory required")
+    directory = next(iter(dist_infos))
+
+    def headers(basename, maximum):
+        item = infos.get(directory + "/" + basename)
+        if item is None or item.is_dir() or item.file_size > maximum:
+            refuse("missing or oversized required wheel metadata")
+        with archive.open(item) as reader:
+            raw = reader.read(maximum + 1)
+        if len(raw) != item.file_size or len(raw) > maximum:
+            refuse("wheel metadata size changed or exceeded bound")
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeError:
+            refuse("wheel metadata must be UTF-8")
+        parsed = HeaderParser(policy=email_policy.default).parsestr(text, headersonly=True)
+        if parsed.defects:
+            refuse("malformed wheel metadata headers")
+        return parsed
+
+    def single(message, key):
+        values = message.get_all(key, [])
+        if len(values) != 1:
+            refuse("wheel metadata identity field must occur exactly once")
+        return str(values[0])
+
+    metadata = headers("METADATA", 1 << 20)
+    name = single(metadata, "Name")
+    version = single(metadata, "Version")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name) or re.sub(r"[-_.]+", "-", name).lower() != locked["name"] or version != locked["version"]:
+        refuse("wheel distribution/version differs from locked ingredient")
+    if not re.fullmatch(r"[12]\.[0-9]+", single(metadata, "Metadata-Version")):
+        refuse("unsupported wheel core metadata version")
+    wheel = headers("WHEEL", 16384)
+    if single(wheel, "Wheel-Version") != "1.0" or single(wheel, "Root-Is-Purelib") not in ("true", "false"):
+        refuse("unsupported wheel format or purelib declaration")
+    tags = [str(value) for value in wheel.get_all("Tag", [])]
+    if not 1 <= len(tags) <= 128 or len(tags) != len(set(tags)) or any(len(tag) > 200 or not re.fullmatch(r"[A-Za-z0-9_.]+-[A-Za-z0-9_.]+-[A-Za-z0-9_.]+", tag) for tag in tags):
+        refuse("bounded explicit wheel tag declarations required")
+    # Compatibility and dependency closure remain pip/native qualification.
+    return expanded
+
+
 def write_new(path, content):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with path.open("xb") as output:
@@ -362,13 +434,7 @@ def plan(recipe, ingredients, output):
         expanded = sum(item.size for _, item in python_files)
     for value in [recipe["pip"], *recipe["wheels"]]:
         with zipfile.ZipFile(ingredients / value["file"]) as archive:
-            seen = set()
-            for item in archive.infolist():
-                key = relative(item.filename.rstrip("/"))
-                if str(key).casefold() in seen or len(seen) >= MAX_FILES or item.flag_bits & 1 or item.file_size > MAX_ARCHIVE or stat.S_ISLNK(item.external_attr >> 16):
-                    refuse("invalid or unbounded wheel inventory")
-                seen.add(str(key).casefold())
-                expanded += item.file_size
+            expanded += wheel_inventory(archive, value)
     # Conservative preparation floor, not a reservation or runtime RSS proof.
     if expanded > MAX_INSTALLED:
         refuse("declared runtime plus wheels exceeds existing installed bound")
@@ -404,6 +470,10 @@ def build(recipe, ingredients, output, accepted):
             if prior is None:
                 copy_exact(originals / selected["file"], ingredients / selected["file"], selected)
                 unique_inputs[selected["file"]] = identity
+    # Recheck identity on exact private snapshots, not merely an earlier path view.
+    for selected in [recipe["pip"], *recipe["wheels"]]:
+        with zipfile.ZipFile(ingredients / selected["file"]) as archive:
+            wheel_inventory(archive, selected)
     write_new(output / "recipe.json", canonical(recipe))
     write_new(output / "production-plan.json", canonical(observed))
     layout = output / "layout"

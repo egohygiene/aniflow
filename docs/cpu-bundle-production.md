@@ -50,6 +50,14 @@ python3 scripts/build-cpu-bundle.py --recipe /absolute/publisher/recipe.json --i
 
 Planning reads/pins local ingredients and archive inventories, validates finite
 layout/closure/version/model metadata, and declares a conservative disk floor.
+It checks one bounded distribution metadata directory in every wheel, including
+the pip bootstrap, and requires the actual Name/Version to match its lock.
+Required WHEEL/core metadata, duplicate identity fields, tags, links/special
+members and finite inventories are checked without importing dependency code.
+The exact private copied wheels are checked again before trusted execution.
+Tags remain declarations; pip and later native qualification own compatibility
+and complete dependency closure.
+
 It creates no output directory and executes no dependency. This is not a disk
 reservation, memory/ABI observation or native inference proof.
 
