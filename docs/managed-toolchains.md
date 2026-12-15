@@ -75,7 +75,9 @@ An explicitly selected managed user configuration is read from a regular file
 of at most 64 KiB. On Unix, opening refuses a final-component symlink and uses
 nonblocking admission so a substituted FIFO cannot stall configuration loading.
 The reader compares the original, opened and final file identities and exact
-byte count. Missing, malformed, oversized or changed selected settings are
+byte count. Root, options and selected tool records must be JSON objects;
+positional arrays are refused. Typed decoding still uses the original bytes,
+retaining duplicate-key and unknown-field refusal. Missing, malformed, oversized or changed selected settings are
 errors; none selects fallback models, downloads or installation.
 
 The capture controls are authored and **NOT RUN** in this source sprint.
