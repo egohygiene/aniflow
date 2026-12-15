@@ -1,4 +1,5 @@
 use super::*;
+mod user_configuration;
 use crate::toolchain::managed::{
     ManagedCatalog, ManagedControl, ManagedDownloader, ManagedFileRole, ManagedPackage,
     ManagedPlan, ManagedPlanState, ManagedPlatform, ManagedProvider, ManagedStore,
@@ -45,22 +46,7 @@ pub struct ManagedExperiencePlan {
 }
 
 pub fn load_user_configuration(path: impl AsRef<Path>) -> Result<ManagedOptions> {
-    let metadata = std::fs::symlink_metadata(path.as_ref())
-        .map_err(|_| dependency("cannot inspect explicitly selected managed user configuration"))?;
-    if !metadata.is_file() || metadata.len() > 65_536 {
-        return Err(configuration(
-            "managed user configuration must be a regular file of at most64KiB",
-        ));
-    }
-    let mut bytes = Vec::new();
-    File::open(path.as_ref())
-        .map_err(|_| dependency("cannot read explicitly selected managed user configuration"))?
-        .take(65_537)
-        .read_to_end(&mut bytes)
-        .map_err(|_| dependency("cannot read explicitly selected managed user configuration"))?;
-    if bytes.len() > 65_536 {
-        return Err(configuration("managed user configuration exceeds 64 KiB"));
-    }
+    let bytes = user_configuration::read(path.as_ref())?;
     let value: ManagedUserConfiguration = serde_json::from_slice(&bytes)
         .map_err(|_| configuration("invalid closed managed user configuration"))?;
     if value.schema != MANAGED_OPTIONS_SCHEMA {

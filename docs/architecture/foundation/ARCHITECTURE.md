@@ -8,7 +8,7 @@ status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-14
+updated: 2026-12-15
 governed_by:
   - architecture-architecture
 depends_on:
@@ -427,6 +427,12 @@ owners consume resolved pinned paths without a second media runner. Durable
 retained-run references serialize with repair/uninstall and protect old versions.
 Acquisition does not imply native/GPU/Mac qualification or release approval.
 See [managed toolchains](../../managed-toolchains.md) and proposed ADR-0025.
+
+Explicit managed user settings are captured from one bounded regular-file
+descriptor. Final-component links and special-file substitutions refuse before
+parsing; file identity and bytes must remain stable through capture. A failed or
+changed explicit configuration never falls back to another model or managed
+installation. The reader has no acquisition, directory-creation or native effect.
 
 ## Local support diagnostics
 

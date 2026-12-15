@@ -50,6 +50,19 @@ revision may reuse an unchanged package; it cannot repoint an installed id to a
 different declaration. Receipt provenance is neither a publisher signature nor
 a native execution observation.
 
+## Explicit user settings
+
+An explicitly selected managed user configuration is read from a regular file
+of at most 64 KiB. On Unix, opening refuses a final-component symlink and uses
+nonblocking admission so a substituted FIFO cannot stall configuration loading.
+The reader compares the original, opened and final file identities and exact
+byte count. Missing, malformed, oversized or changed selected settings are
+errors; none selects fallback models, downloads or installation.
+
+The capture controls are authored and **NOT RUN** in this source sprint.
+Non-Unix/native filesystem behavior remains subject to existing platform
+qualification; this change does not advertise a new supported host.
+
 ## Acquisition and ownership
 
 The store contains `owner`, `writer.lock`, `versions/<package-id>/receipt.json`,
