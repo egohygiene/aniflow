@@ -1,5 +1,6 @@
 use super::*;
 mod user_configuration;
+mod cache_directory;
 use crate::toolchain::managed::{
     ManagedCatalog, ManagedControl, ManagedDownloader, ManagedFileRole, ManagedPackage,
     ManagedPlan, ManagedPlanState, ManagedPlatform, ManagedProvider, ManagedStore,
@@ -55,25 +56,7 @@ pub fn load_user_configuration(path: impl AsRef<Path>) -> Result<ManagedOptions>
     Ok(value.options)
 }
 pub fn default_cache_directory() -> Result<PathBuf> {
-    if let Some(path) = std::env::var_os("ANIFLOW_MANAGED_CACHE") {
-        return absolute(PathBuf::from(path));
-    }
-    let home = std::env::var_os("HOME")
-        .ok_or_else(|| configuration("set --managed-cache-directory when HOME is unavailable"))?;
-    let base = if cfg!(target_os = "macos") {
-        PathBuf::from(home).join("Library/Caches/aniflow/managed")
-    } else if cfg!(target_os = "windows") {
-        std::env::var_os("LOCALAPPDATA")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from(home).join("AppData/Local"))
-            .join("aniflow/managed")
-    } else {
-        std::env::var_os("XDG_CACHE_HOME")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from(home).join(".cache"))
-            .join("aniflow/managed")
-    };
-    absolute(base)
+    cache_directory::resolve()
 }
 fn root(options: &ManagedOptions) -> Result<PathBuf> {
     options

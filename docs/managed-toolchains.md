@@ -50,6 +50,25 @@ revision may reuse an unchanged package; it cannot repoint an installed id to a
 different declaration. Receipt provenance is neither a publisher signature nor
 a native execution observation.
 
+## Default cache location
+
+An explicit cache directory in CLI/configuration keeps priority over defaults.
+Otherwise a nonempty `ANIFLOW_MANAGED_CACHE` selects the product cache directly.
+An empty value is treated as unset.
+
+The native Mac default remains `$HOME/Library/Caches/aniflow/managed`. Linux
+uses an absolute nonempty `XDG_CACHE_HOME` plus `aniflow/managed`, or falls back
+to `$HOME/.cache/aniflow/managed`. An empty or relative XDG root is ignored;
+it must not silently create a cache relative to the current directory. A valid
+XDG root works without HOME. The existing Windows source layout similarly
+prefers an absolute LOCALAPPDATA before its home fallback, without claiming
+Windows provider availability.
+
+HOME is required only for an actually selected fallback and must be absolute/
+nonempty. Traversal is refused. Relative nonempty explicitly selected product
+overrides retain their existing current-directory resolution. Resolution itself
+writes nothing, starts no acquisition and establishes no native readiness.
+
 ## Explicit user settings
 
 An explicitly selected managed user configuration is read from a regular file

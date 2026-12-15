@@ -433,6 +433,11 @@ descriptor. Final-component links and special-file substitutions refuse before
 parsing; file identity and bytes must remain stable through capture. A failed or
 changed explicit configuration never falls back to another model or managed
 installation. The reader has no acquisition, directory-creation or native effect.
+Default cache resolution evaluates the explicit nonempty product override and
+valid absolute platform cache roots before requiring HOME. Empty/relative XDG
+cache roots follow the normal home fallback instead of selecting the working
+directory. Missing fallback home is an explicit configuration error; resolution
+creates no directories and supplies no installation or native readiness.
 
 ## Local support diagnostics
 
