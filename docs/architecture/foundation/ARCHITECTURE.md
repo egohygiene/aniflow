@@ -2011,7 +2011,10 @@ preserved. No new media runner, resource authority or automatic mutation is adde
 
 A separate publisher-side production recipe may assemble a complete CPython
 prefix, locked dependency wheels and an explicitly selected official checkpoint
-from current local ingredients. This boundary owns reproducible package layout,
+from current local ingredients. Both read-only planning and the private
+snapshot recheck each wheel's bounded WHEEL/METADATA identity against its locked
+distribution/version before trusted dependency execution. Wheel tags remain
+declarations, not host/ABI qualification. This boundary owns reproducible package layout,
 ingredient/license inventory and the ordinary catalog-authoring request.
 It is separate from runtime dependency preparation, managed installation, media
 execution and release admission. Existing archive/store/receipt owners retain

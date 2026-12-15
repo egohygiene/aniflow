@@ -5,6 +5,8 @@ from pathlib import Path
 import tarfile
 import tempfile
 import unittest
+from unittest import mock
+import zipfile
 
 SOURCE = Path(__file__).resolve().parents[1] / "scripts" / "build-cpu-bundle.py"
 SPEC = importlib.util.spec_from_file_location("cpu_bundle_production", SOURCE)
@@ -89,6 +91,59 @@ class ProductionControls(unittest.TestCase):
         for value in ("../outside", "/absolute", "a//b", "CON.txt", "a\\b"):
             with self.subTest(path=value), self.assertRaises(ValueError):
                 producer.relative(value)
+
+    def wheel(self, metadata=None, wheel=None, extra=()):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as archive:
+            archive.writestr("sample_pkg/__init__.py", b"")
+            if metadata is not None:
+                archive.writestr("sample_pkg-1.0.dist-info/METADATA", metadata)
+            if wheel is not None:
+                archive.writestr("sample_pkg-1.0.dist-info/WHEEL", wheel)
+            for name, content in extra:
+                archive.writestr(name, content)
+        data.seek(0)
+        return zipfile.ZipFile(data)
+
+    def test_wheel_identity_is_checked_without_import_or_process_execution(self):
+        metadata = b"Metadata-Version: 2.1\nName: sample_Pkg\nVersion: 1.0\n\nDescription\n"
+        wheel = b"Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n\n"
+        with self.wheel(metadata, wheel) as archive, mock.patch.object(producer.subprocess, "run") as run:
+            total = producer.wheel_inventory(archive, {"name": "sample-pkg", "version": "1.0"})
+            self.assertGreater(total, 0)
+            run.assert_not_called()
+
+    def test_wheel_mismatched_or_duplicate_identity_and_bootstrap_labels_refuse(self):
+        metadata = "Metadata-Version: 2.1\nName: sample-pkg\nVersion: 1.0\n\n"
+        wheel = "Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n\n"
+        for changed in (
+            metadata.replace("sample-pkg", "other"),
+            metadata.replace("Version: 1.0", "Version: 2.0"),
+            metadata.replace("Name:", "Name: sample-pkg\nName:", 1),
+            metadata.replace("Version: 1.0", "Version: 1.0\nVersion: 1.0"),
+        ):
+            with self.subTest(metadata=changed), self.wheel(changed, wheel) as archive:
+                with self.assertRaises(ValueError):
+                    producer.wheel_inventory(archive, {"name": "sample-pkg", "version": "1.0"})
+        with self.wheel(metadata, wheel) as archive, self.assertRaises(ValueError):
+            producer.wheel_inventory(archive, {"name": "pip", "version": "1.0"})
+
+    def test_wheel_required_metadata_bounds_and_multiple_distributions_refuse(self):
+        metadata = "Metadata-Version: 2.1\nName: sample-pkg\nVersion: 1.0\n\n"
+        wheel = "Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n\n"
+        for meta, headers, extra in (
+            (None, wheel, ()),
+            (metadata, None, ()),
+            (metadata, wheel + "x" * 16385, ()),
+            (metadata, wheel, (("other-1.dist-info/METADATA", metadata),)),
+            (metadata, wheel.replace("Tag:", "Tag: py3-none-any\nTag:", 1), ()),
+            (metadata, wheel.replace("py3-none-any", "unframed"), ()),
+            (metadata, wheel, (("../outside", b"no"),)),
+            (metadata, wheel, (("sample_pkg", b"file conflicts with package directory"),)),
+        ):
+            with self.subTest(extra=extra), self.wheel(meta, headers, extra) as archive:
+                with self.assertRaises(ValueError):
+                    producer.wheel_inventory(archive, {"name": "sample-pkg", "version": "1.0"})
 
 
 if __name__ == "__main__":
