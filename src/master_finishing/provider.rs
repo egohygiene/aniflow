@@ -202,7 +202,7 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             lut.observe_at(&root.join(lut::PRIVATE_NAME),&token)?;
         }
         let candidate = root.join("candidate.mp4");
-        let media = crate::video_assembly::media::master_finishing::execute(
+        let (media,temporal_evidence) = crate::video_assembly::media::master_finishing::execute(
             &operation,
             &private_settings,
             &private_source,
@@ -245,6 +245,7 @@ pub fn execute_invocation(request: &ProviderInvocationRequest) -> Result<()> {
             output_artifact_id: OUTPUT_ARTIFACT_ID.into(),
             output_relative_path: OUTPUT_RELATIVE_PATH.into(),
             precision_scope: operation.intent.payload.request.configuration.profile.precision_scope().into(),
+            temporal_evidence,
             clean_parent_role: "retained_clean_archival_master; unchanged_bypass_control".into(),
             output_role: "restored_archival_candidate; not_approved_clean".into(),
             media,

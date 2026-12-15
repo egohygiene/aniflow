@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: aniflow Architecture
 kind: architecture-document
-version: 0.1.121
+version: 0.1.122
 status: draft
 owners:
   - egohygiene
@@ -23,6 +23,26 @@ supersedes: []
 ---
 
 # aniflow Architecture
+
+## Cut-aware full-master temporal candidates
+
+The existing master-finishing owner adds an explicit v3 candidate profile for
+bounded deflicker/adaptive temporal denoise, with independently declared hard
+cut frame ordinals. Native work processes each shot serially into bounded
+lossless RGB8 segments, resetting temporal filter state at cuts, then uses the
+same exact-clock assembly and original AAC/full-media postflight owners.
+Source/master/upscale acceptance is never replaced or rerun implicitly.
+
+Eight-bit and selected sixteen-bit SDR intermediate arithmetic are explicit;
+source and final master remain RGB8/BT709. The16-bit branch excludes eight-bit
+spatial/numeric-color filters rather than silently reducing precision. Segment
+storage and conservative filter-buffer admission are finite declarations, not
+measured RSS, an OS memory reservation or creative/native qualification.
+Existing v1/v2 wire/schema meanings remain closed. Public Rust profile/report
+literals gain explicit optional fields and need a documented source migration.
+No new processing graph, scheduler, decoder, model or cross-repo dependency is
+introduced. Proposed ADR0064 remains unratified; actual media/host proof stays
+with final Flow88.
 
 ## Retained private-packet admission
 

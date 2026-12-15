@@ -10,6 +10,7 @@ fn selected_profile() -> profile::Profile {
         processing_precision: profile::PRECISION.into(),
         spatial: None,
         lut3d: None,
+        temporal: None,
         color: Some(profile::ColorAdjust {
             brightness_thousandths: -25,
             contrast_thousandths: 1050,

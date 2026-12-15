@@ -9,7 +9,12 @@ pub(crate) fn geometry(a: &FinalVideoArtifact) -> Result<ResolvedGeometry> {
 
 pub(crate) fn check_source(a: &FinalVideoArtifact, configuration: &Configuration) -> Result<()> {
     configuration.validate()?;
-    check_source_with_tools(a,&configuration.tools)
+    check_source_with_tools(a,&configuration.tools)?;
+    if let Some(temporal)=&configuration.profile.temporal{
+        temporal.buffer_bytes(a,configuration.profile.sixteen_bit())?;
+        super::temporal::join_filter(a)?;
+    }
+    Ok(())
 }
 pub(super) fn check_source_with_tools(a:&FinalVideoArtifact,tools:&AssemblyConfiguration)->Result<()> {
     tools.validate()?;

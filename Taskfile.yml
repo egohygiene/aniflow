@@ -1249,3 +1249,24 @@ tasks:
       OWNER_REPORT_OUTPUT: '{{.OUTPUT_DIRECTORY}}'
     cmds:
       - python3 scripts/owner_reports.py qualified --request "$OWNER_REPORT_REQUEST" --output-directory "$OWNER_REPORT_OUTPUT"
+
+  color:master:plan:
+    desc: Read-only exact selected master-finishing plan, including explicit v3 cuts
+    requires:
+      vars: [ANIFLOW_BIN, REQUEST]
+    env:
+      ANIFLOW_MASTER_BINARY: '{{.ANIFLOW_BIN}}'
+      ANIFLOW_MASTER_REQUEST: '{{.REQUEST}}'
+    cmds:
+      - '"$ANIFLOW_MASTER_BINARY" --output json video master-finish plan --request "$ANIFLOW_MASTER_REQUEST"'
+
+  color:master:run:
+    desc: Explicitly run the selected full-master candidate into fresh private work
+    requires:
+      vars: [ANIFLOW_BIN, REQUEST, OUTPUT_DIRECTORY]
+    env:
+      ANIFLOW_MASTER_BINARY: '{{.ANIFLOW_BIN}}'
+      ANIFLOW_MASTER_REQUEST: '{{.REQUEST}}'
+      ANIFLOW_MASTER_OUTPUT: '{{.OUTPUT_DIRECTORY}}'
+    cmds:
+      - '"$ANIFLOW_MASTER_BINARY" --output json video master-finish run --request "$ANIFLOW_MASTER_REQUEST" --output-directory "$ANIFLOW_MASTER_OUTPUT"'

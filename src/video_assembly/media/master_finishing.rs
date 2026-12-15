@@ -1,3 +1,4 @@
+mod temporal;
 use super::*;
 use crate::master_finishing::Operation;
 use crate::destination::video::VideoExportMedia;
@@ -25,6 +26,14 @@ pub(super) fn observed_arguments(
     output: &Path,
     before: &Observation,
 ) -> Result<Vec<OsString>> {
+    observed_arguments_with_audio(geometry,frame_count,filter,output_limit,settings,source,output,before,true)
+}
+#[allow(clippy::too_many_arguments)]
+fn observed_arguments_with_audio(
+    geometry:&crate::destination::video::ResolvedGeometry,frame_count:usize,
+    filter:&str,output_limit:u64,settings:&AssemblyConfiguration,source:&Path,
+    output:&Path,before:&Observation,allow_audio:bool,
+)->Result<Vec<OsString>>{
     let period = before
         .temporal
         .video_timeline()
@@ -40,8 +49,9 @@ pub(super) fn observed_arguments(
         source_inspection: before.temporal.clone(),
         derived_video_clock: None,
     };
-    let audio = before.audio.as_ref().map(|_| 1);
-    let scales = timescales(period, before.audio.as_ref())?;
+    let selected_audio=if allow_audio{before.audio.as_ref()}else{None};
+    let audio=selected_audio.map(|_|1);
+    let scales = timescales(period, selected_audio)?;
     let mut args = encode_arguments(
         AssemblyStageKind::Delivery,
         source,
@@ -99,7 +109,7 @@ pub(crate) fn execute(
     output: &Path,
     scratch: &Path,
     token: &CancellationToken,
-) -> Result<VideoExportMedia> {
+) -> Result<(VideoExportMedia,Option<crate::master_finishing::temporal::Evidence>)> {
     operation.validate()?;
     if let Some(lut)=&operation.intent.payload.request.configuration.profile.lut3d {
         lut.observe_at(&scratch.join(crate::master_finishing::lut::PRIVATE_NAME),token)?;
@@ -127,10 +137,14 @@ pub(crate) fn execute(
             "master finishing refuses unselected tracks/chapters/programs",
         ));
     }
+    if operation.intent.payload.request.configuration.profile.temporal.is_some(){
+        return temporal::execute(operation,settings,source,output,scratch,token,before);
+    }
     let args = arguments(operation, settings, source, output, &before)?;
     run(&settings.ffmpeg, "ffmpeg", &args, settings, scratch, token)?;
-    postflight(before, &selection, &operation.intent.payload.geometry,
-        operation.output_limit(), settings, source, output, scratch, token)
+    let media=postflight(before, &selection, &operation.intent.payload.geometry,
+        operation.output_limit(), settings, source, output, scratch, token)?;
+    Ok((media,None))
 }
 
 pub(super) fn postflight(
@@ -299,6 +313,11 @@ fn require_filters(operation: &Operation, settings: &AssemblyConfiguration,
     }
     if profile.color.is_some() { required.push("eq"); }
     if profile.lut3d.is_some() {required.push("lut3d");}
+    if let Some(temporal)=&profile.temporal{
+        required.extend(["trim","settb","setpts"]);
+        if temporal.deflicker.is_some(){required.push("deflicker");}
+        if temporal.denoise.is_some(){required.push("atadenoise");}
+    }
     for name in required {
         let available = listing.lines().any(|line| {
             let fields: Vec<_> = line.split_whitespace().collect();
@@ -315,7 +334,7 @@ fn require_filters(operation: &Operation, settings: &AssemblyConfiguration,
 mod tests {
     use super::*;
     use serde_json::json;
-    fn before() -> Observation {
+    pub(super) fn before() -> Observation {
         let selection = StreamSelection {
             video_stream: Some(0),
             no_audio: true,
