@@ -7,6 +7,32 @@ The `music_video_recipe::finishing::coordinator` library and
 The original video and accepted clean archival master stay unchanged.
 Keeping that master does not generate another clean H.264 copy.
 
+## Rehearse the source and finishing checks
+
+On a Unix host with cached locked Cargo dependencies, Task, Python 3 and
+FFmpeg and ffprobe 8.0.1 in the same directory, use a fresh private path
+outside the checkout. Allow space for a local Rust release build.
+
+~~~sh
+work="$(mktemp -d)"
+work="$(cd "$work" && pwd -P)"
+task publishing:verify FFMPEG="$(command -v ffmpeg)" FFPROBE="$(command -v ffprobe)" OUTPUT="$work/check"
+cat "$work/check/verification.json"
+~~~
+
+The command requires 32 named synthetic checks to pass exactly once. They
+exercise target selection, stubbed Upscayl recovery, changed inputs, CPU model
+dimensions, variant dependencies, text and caption assets and the exclusive
+105,000,000 byte cap. The source pilot then generates 64 real frames and two
+manual SRT cues, preserves the input, checks resume and refuses unreviewed
+export. The QC pilot measures the final H.264 audio and tests stale evidence.
+Inspect each step's logs if the run stops. Retry under a new path.
+
+The report keeps actual neural inference, burned text or captions, a real
+size-constrained encode, visual review and release qualification open. Before
+delivery, inspect those variants from a reviewed clean master, then measure
+the final remuxed share again. Keep only files strictly below the byte cap.
+
 ## Version 1 text/share selections
 
 Select 1..16 explicit stable IDs and distinct portable relative `.mp4` paths.

@@ -394,6 +394,19 @@ tasks:
     cmds:
       - python3 -B scripts/temporal-corpus.py generate --output "$CORPUS_OUTPUT"
 
+  publishing:verify:
+    desc: Run the offline synthetic Rust matrix and fresh FFmpeg 8.0.1 source and QC pilots
+    requires:
+      vars: [FFMPEG, FFPROBE, OUTPUT]
+    env:
+      VERIFY_FFMPEG: "{{.FFMPEG}}"
+      VERIFY_FFPROBE: "{{.FFPROBE}}"
+      VERIFY_OUTPUT: "{{.OUTPUT}}"
+    cmds:
+      - >-
+        python3 -B scripts/verify_publishing.py --ffmpeg "$VERIFY_FFMPEG"
+        --ffprobe "$VERIFY_FFPROBE" --output "$VERIFY_OUTPUT"
+
   publishing:pilot:
     desc: Run the tiny FFmpeg 8.0.1 source-recipe/manual-SRT pilot with explicit local tools
     requires:
